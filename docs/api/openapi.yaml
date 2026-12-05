@@ -983,7 +983,9 @@ components:
           enum: [queued, streaming, completed, cancelled, failed]
         modelAlias:
           type: string
-          created_at:
+        errorCode:
+          type: string
+        createdAt:
           type: string
           format: date-time
         completedAt:
