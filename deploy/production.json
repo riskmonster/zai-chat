@@ -19,6 +19,10 @@
     "origin": "https://flumenflow.net",
     "healthPath": "/api/v1/health"
   },
+  "wechat": {
+    "appId": "wx0b7d4bcc943343c6",
+    "ciEgressIps": ["240e:b8f:9722:4f00:cf8c:19f5:7007:4db1"]
+  },
   "nginx": {
     "siteConfig": "/etc/nginx/sites-available/flumenflow.net",
     "backupDirectory": "/root/zai-chat-deploy-backups"

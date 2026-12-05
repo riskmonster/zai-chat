@@ -1,5 +1,6 @@
 export default defineAppConfig({
   pages: ['pages/login/index', 'pages/chat/index', 'pages/chat/detail', 'pages/me/index'],
+  lazyCodeLoading: 'requiredComponents',
   window: {
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#f6f8f7',

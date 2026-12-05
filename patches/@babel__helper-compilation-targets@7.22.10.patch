@@ -1,0 +1,14 @@
+diff --git a/lib/index.js b/lib/index.js
+index a01a871772909c2e68454ee4d4211c6528493be3..a55447f2da4cf27864aa39b88c6096ac10e5010e 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -44,7 +44,8 @@ Object.defineProperty(exports, "unreleasedLabels", {
+ var _browserslist = require("browserslist");
+ var _helperValidatorOption = require("@babel/helper-validator-option");
+ var _nativeModules = require("@babel/compat-data/native-modules");
+-var _lruCache = require("lru-cache");
++var _lruCacheModule = require("lru-cache");
++var _lruCache = _lruCacheModule.LRUCache || _lruCacheModule;
+ var _utils = require("./utils");
+ var _targets = require("./targets");
+ var _options = require("./options");

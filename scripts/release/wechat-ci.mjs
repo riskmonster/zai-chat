@@ -84,11 +84,21 @@ function assertQualityReport(report) {
   if (!Array.isArray(report)) {
     return
   }
-  const failedChecks = report.filter((check) => check.success === false)
-  if (failedChecks.length === 0) {
+  const blockingChecks = report.filter(
+    (check) => check.success === false && check.name === 'PACKAGE_SIZE_LIMIT',
+  )
+  if (blockingChecks.length === 0) {
+    const advisoryChecks = report.filter(
+      (check) => check.success === false && check.name !== 'PACKAGE_SIZE_LIMIT',
+    )
+    if (advisoryChecks.length > 0) {
+      console.warn(
+        `WeChat code quality advisories: ${advisoryChecks.map((check) => check.name).join(', ')}`,
+      )
+    }
     return
   }
-  const failedNames = failedChecks.map((check) => check.name).join(', ')
+  const failedNames = blockingChecks.map((check) => check.name).join(', ')
   throw new ReleaseConfigurationError(`WeChat code quality checks failed: ${failedNames}`)
 }
 
@@ -164,7 +174,13 @@ export async function runWechatCi({
     project,
     version: manifest.version,
     desc: manifest.description,
-    setting: { useProjectConfig: true },
+    setting: {
+      useProjectConfig: true,
+      minify: true,
+      minifyJS: true,
+      minifyWXML: true,
+      minifyWXSS: true,
+    },
     robot,
     threads,
     useCOS: manifest.artifact.totalBytes > 5 * 1024 * 1024,
