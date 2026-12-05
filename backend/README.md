@@ -6,9 +6,12 @@
 - Access JWT、refresh token 轮换和退出登录撤销；
 - 当前用户默认会话的单条消息幂等写入；
 - 当前用户消息游标分页读取；
+- 用户消息、助手占位消息和异步 Context7 generation run；
+- run 查询、SSE 回放、取消和重试；
 - PostgreSQL 表结构由 Alembic 管理。
 
-阶段一不调用 AI 模型，不创建 run，也不实现 SSE。完整会话和流式能力继续使用根目录 OpenAPI 中保留的后续契约。
+Context7 通过官方 MCP 主机的 `resolve-library-id → query-docs` 工具链检索，并使用后端进程级
+共享 HTTP 客户端与连接池；模型供应商密钥只存在于后端环境变量。
 
 ## 环境
 
@@ -19,11 +22,15 @@ DATABASE_URL
 WX_APP_ID
 WX_APP_SECRET
 WX_API_BASE_URL
+CONTEXT7_API_KEY
 JWT_SECRET
 ```
 
 `WX_APP_SECRET` 只能存在于后端环境。未配置时登录接口返回
 `503 WECHAT_NOT_CONFIGURED`，不会尝试伪造登录。
+
+Context7 连接池、并发、超时、重试和缓存参数见 `.env.example`。发布前置检查会调用
+`/api/v1/health/context7`，上游不可用或密钥未配置时阻止发布。
 
 ## 初始化
 
@@ -68,8 +75,10 @@ WX_API_BASE_URL=http://127.0.0.1:8010
 -> 本地 jscode2session mock
 -> users upsert
 -> JWT
--> POST /messages
--> messages 落库
+-> POST /conversations/{userId}/messages
+-> queued run + messages 落库
+-> GET /runs/{runId}/events
+-> Context7 + SSE done
 -> GET /messages 回读
 ```
 
@@ -84,4 +93,4 @@ cd backend
 ```
 
 测试使用真实 PostgreSQL 连接和可替换的微信客户端，覆盖登录、JWT、消息幂等、用户隔离、refresh
-token 轮换及退出撤销。
+token 轮换、run/SSE 回放、取消、重试，以及 Context7 并发、重试、单飞、缓存和日志脱敏。

@@ -13,6 +13,12 @@
 .\deploy\set-wechat-secret.ps1
 ```
 
+Context7 API key 通过标准输入传给服务器上的配置更新脚本，不进入命令行参数或 Git：
+
+```powershell
+$secret | ssh root@host "python3 /opt/zai-chat/deploy/update-context7-secret.py /opt/zai-chat/deploy/backend.env.production"
+```
+
 ## 服务器目录
 
 ```text
