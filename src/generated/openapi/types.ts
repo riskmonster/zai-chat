@@ -85,6 +85,16 @@ export type AuthWxLoginUsingPostResponses = {
   500: ErrorResponse;
 };
 
+export type Context7Health = {
+  status: 'ok' | 'degraded';
+  configured: boolean;
+  requestId: string;
+  code?: string;
+  retryable?: boolean;
+  durationMs?: number;
+  attempts?: number;
+};
+
 export type Conversation = {
   id: string;
   title: string;
@@ -143,6 +153,10 @@ export type ConversationsConversationIdMessagesUsingPostParams = {
 };
 
 export type ConversationsConversationIdMessagesUsingPostResponses = {
+  /**
+   * Existing idempotent message and generation run
+   */
+  200: SendMessageResponse;
   /**
    * Message and run created
    */
@@ -308,6 +322,17 @@ export type ErrorResponse = {
   code: string;
   message: string;
   requestId: string;
+};
+
+export type HealthContext7UsingGetResponses = {
+  /**
+   * Current Context7 health state
+   */
+  200: Context7Health;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
 };
 
 export type Message = {
@@ -575,11 +600,8 @@ export enum StatusEnum {
 export type IStatusEnum = keyof typeof StatusEnum;
 
 export enum StatusEnum2 {
-  pending = 'pending',
-  streaming = 'streaming',
-  completed = 'completed',
-  cancelled = 'cancelled',
-  failed = 'failed',
+  ok = 'ok',
+  degraded = 'degraded',
 }
 
 export type IStatusEnum2 = keyof typeof StatusEnum2;
@@ -595,7 +617,7 @@ export enum StatusEnum3 {
 export type IStatusEnum3 = keyof typeof StatusEnum3;
 
 export enum StatusEnum4 {
-  queued = 'queued',
+  pending = 'pending',
   streaming = 'streaming',
   completed = 'completed',
   cancelled = 'cancelled',
@@ -603,6 +625,16 @@ export enum StatusEnum4 {
 }
 
 export type IStatusEnum4 = keyof typeof StatusEnum4;
+
+export enum StatusEnum5 {
+  queued = 'queued',
+  streaming = 'streaming',
+  completed = 'completed',
+  cancelled = 'cancelled',
+  failed = 'failed',
+}
+
+export type IStatusEnum5 = keyof typeof StatusEnum5;
 
 export enum TypeEnum {
   text = 'text',
