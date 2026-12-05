@@ -13,6 +13,7 @@ servers:
 tags:
   - name: Auth
   - name: Users
+  - name: Health
   - name: Conversations
   - name: Messages
   - name: Runs
@@ -99,6 +100,21 @@ paths:
                 $ref: "#/components/schemas/UserResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/v1/health/context7:
+    get:
+      tags: [Health]
+      operationId: getContext7Health
+      summary: Probe Context7 configuration and upstream availability
+      security: []
+      responses:
+        "200":
+          description: Current Context7 health state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Context7Health"
         "500":
           $ref: "#/components/responses/ServerError"
   /api/v1/messages:
@@ -298,6 +314,12 @@ paths:
             schema:
               $ref: "#/components/schemas/SendMessageRequest"
       responses:
+        "200":
+          description: Existing idempotent message and generation run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendMessageResponse"
         "201":
           description: Message and run created
           content:
@@ -655,6 +677,28 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/User"
+    Context7Health:
+      type: object
+      additionalProperties: false
+      required: [status, configured, requestId]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        configured:
+          type: boolean
+        requestId:
+          type: string
+        code:
+          type: string
+        retryable:
+          type: boolean
+        durationMs:
+          type: integer
+          minimum: 0
+        attempts:
+          type: integer
+          minimum: 0
     CreateConversationRequest:
       type: object
       additionalProperties: false
@@ -939,9 +983,7 @@ components:
           enum: [queued, streaming, completed, cancelled, failed]
         modelAlias:
           type: string
-        errorCode:
-          type: string
-        createdAt:
+          created_at:
           type: string
           format: date-time
         completedAt:
