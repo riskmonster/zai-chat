@@ -2,7 +2,8 @@ param(
   [string]$SshHost = '8.133.255.47',
   [string]$SshUser = 'root',
   [string]$IdentityFile = 'C:\Users\User\.ssh\zai_chat_deploy_ed25519',
-  [string]$RemoteEnvFile = '/opt/zai-chat/deploy/backend.env.production'
+  [string]$RemoteEnvFile = '/opt/zai-chat/deploy/backend.env.production',
+  [string]$RemoteHelperFile = '/opt/zai-chat/deploy/update-wechat-secret.py'
 )
 
 Set-StrictMode -Version Latest
@@ -10,6 +11,22 @@ $ErrorActionPreference = 'Stop'
 
 if (-not (Test-Path -LiteralPath $IdentityFile -PathType Leaf)) {
   throw "SSH identity file not found: $IdentityFile"
+}
+
+$helperPath = Join-Path $PSScriptRoot 'update-wechat-secret.py'
+if (-not (Test-Path -LiteralPath $helperPath -PathType Leaf)) {
+  throw "Secret helper not found: $helperPath"
+}
+
+& scp.exe `
+  -i $IdentityFile `
+  -o BatchMode=yes `
+  -o StrictHostKeyChecking=yes `
+  $helperPath `
+  "$SshUser@$SshHost`:$RemoteHelperFile"
+
+if ($LASTEXITCODE -ne 0) {
+  throw 'Failed to upload the secret helper.'
 }
 
 $secureSecret = Read-Host -AsSecureString 'Enter WX_APP_SECRET (input is hidden)'
@@ -21,33 +38,12 @@ try {
     throw 'WX_APP_SECRET cannot be empty.'
   }
 
-  $pythonLines = @(
-    'import pathlib'
-    'import sys'
-    ''
-    "path = pathlib.Path(r'$RemoteEnvFile')"
-    'secret = sys.stdin.read().strip()'
-    'if not secret:'
-    "    raise SystemExit('empty secret')"
-    'lines = path.read_text().splitlines()'
-    "lines = [line for line in lines if not line.startswith('WX_APP_SECRET=')]"
-    "lines.append(f'WX_APP_SECRET={secret}')"
-    "path.write_text('\n'.join(lines) + '\n')"
-    'path.chmod(0o600)'
-    "print('WX_APP_SECRET_UPDATED')"
-  )
-  $pythonCode = $pythonLines -join "`n"
-  $pythonBase64 = [Convert]::ToBase64String(
-    [Text.Encoding]::UTF8.GetBytes($pythonCode)
-  )
-  $remotePython = "import base64; exec(base64.b64decode('$pythonBase64').decode('utf-8'))"
-
   $plainSecret | & ssh.exe `
     -i $IdentityFile `
     -o BatchMode=yes `
     -o StrictHostKeyChecking=yes `
     "$SshUser@$SshHost" `
-    $remotePython
+    "python3 $RemoteHelperFile $RemoteEnvFile"
 
   if ($LASTEXITCODE -ne 0) {
     throw 'Failed to update WX_APP_SECRET.'
