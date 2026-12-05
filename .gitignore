@@ -18,6 +18,8 @@ private.*.key
 .agents/
 .playwright-mcp/
 backend/.env
+deploy/backend.env.production
+deploy/production.local.json
 backend/.venv/
 backend/.pytest_cache/
 backend/.ruff_cache/

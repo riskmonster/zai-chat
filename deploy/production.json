@@ -1,0 +1,26 @@
+{
+  "provider": "aliyun",
+  "publicIp": "8.133.255.47",
+  "hostname": "flumenflow.net",
+  "os": "Ubuntu 22.04",
+  "ssh": {
+    "user": "root",
+    "port": 22,
+    "credentialTarget": "zai-chat-prod-ssh",
+    "identityFile": "C:/Users/User/.ssh/zai_chat_deploy_ed25519"
+  },
+  "deployDirectory": "/opt/zai-chat",
+  "backend": {
+    "serviceName": "zai-chat-api",
+    "hostBind": "127.0.0.1",
+    "port": 8000
+  },
+  "publicApi": {
+    "origin": "https://flumenflow.net",
+    "healthPath": "/api/v1/health"
+  },
+  "nginx": {
+    "siteConfig": "/etc/nginx/sites-available/flumenflow.net",
+    "backupDirectory": "/root/zai-chat-deploy-backups"
+  }
+}

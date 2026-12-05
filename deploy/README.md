@@ -1,0 +1,43 @@
+# 生产服务器部署
+
+## 配置
+
+非敏感目标配置位于 `deploy/production.json`。root 密码不进入仓库，保存在 Windows 凭据管理器的
+`zai-chat-prod-ssh` 项中。
+
+生产环境文件为服务器上的 `/opt/zai-chat/deploy/backend.env.production`，不得提交到 Git。
+
+## 服务器目录
+
+```text
+/opt/zai-chat/
+├── backend/
+├── deploy/
+│   ├── backend.env.production
+│   ├── docker-compose.production.yml
+│   └── nginx-flumenflow-api.conf
+└── backups/
+```
+
+## 部署
+
+```bash
+cd /opt/zai-chat
+docker compose \
+  --env-file deploy/backend.env.production \
+  -f deploy/docker-compose.production.yml \
+  up -d --build
+```
+
+Nginx 必须在现有 `flumenflow.net` server block 中加入 `/api/` 反代，然后执行：
+
+```bash
+nginx -t
+systemctl reload nginx
+curl -fsS https://flumenflow.net/api/v1/health
+```
+
+### 回退
+
+修改 Nginx 前先复制配置到 `/root/zai-chat-deploy-backups/`。后端回退使用上一个 Git
+commit 重新构建；数据库迁移只做向前迁移，涉及破坏性迁移前必须先备份 PostgreSQL volume。
