@@ -352,7 +352,7 @@ function generateReviewPacket() {
   return reviewPacketPath
 }
 
-export async function runDoctor() {
+export async function runDoctor({ skipBackendCheck = false } = {}) {
   const runtimeEnv = loadReleaseRuntimeEnv()
   const blockers = []
   const warnings = []
@@ -396,7 +396,7 @@ export async function runDoctor() {
     blockers.push('miniprogram-ci is not installed.')
   }
 
-  if (settings !== null) {
+  if (settings !== null && !skipBackendCheck) {
     try {
       const backend = await verifyBackendConfiguration(settings.apiOrigin)
       if (!backend.ready) {
@@ -486,6 +486,17 @@ export async function runSop({
     throw new ReleaseConfigurationError(
       'Usage: node ./scripts/release/sop.mjs <doctor|preview|upload|status|stage|packet>',
     )
+  }
+
+  if (!dryRun) {
+    const doctor = await runDoctor({ skipBackendCheck: skipHealthCheck })
+    const blockers = doctor.blockers.filter(
+      (message) =>
+        !(allowDirty && message === 'Git worktree is dirty. Commit changes before upload.'),
+    )
+    if (blockers.length > 0) {
+      throw new ReleaseConfigurationError(`Release doctor failed: ${blockers.join('; ')}`)
+    }
   }
 
   await validateWechatCiPrerequisites({ dryRun, skipHealthCheck })
