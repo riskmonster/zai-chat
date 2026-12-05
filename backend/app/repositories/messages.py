@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import and_, or_, select
@@ -119,6 +119,49 @@ async def get_assistant_message(
             Message.client_message_id == client_message_id,
         ),
     )
+
+
+async def get_message_by_id(
+    session: AsyncSession,
+    *,
+    message_id: UUID,
+    user_id: UUID,
+) -> Message | None:
+    return await session.scalar(
+        select(Message).where(
+            Message.id == message_id,
+            Message.user_id == user_id,
+        ),
+    )
+
+
+async def update_assistant_message(
+    session: AsyncSession,
+    *,
+    message_id: UUID,
+    user_id: UUID,
+    text: str,
+    status: str,
+    error_code: str | None = None,
+    now: datetime | None = None,
+) -> Message | None:
+    message = await session.scalar(
+        select(Message).where(
+            Message.id == message_id,
+            Message.user_id == user_id,
+            Message.role == "assistant",
+        ),
+    )
+    if message is None:
+        return None
+    timestamp = now or datetime.now(UTC)
+    message.content = {"type": "text", "text": text}
+    message.status = status
+    message.completed_at = timestamp
+    if error_code is not None:
+        message.content = {**message.content, "errorCode": error_code}
+    await session.flush()
+    return message
 
 
 async def list_user_messages(

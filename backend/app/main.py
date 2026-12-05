@@ -14,14 +14,22 @@ from app.core.logging import configure_logging
 from app.core.request_context import create_request_id, get_request_id
 from app.db.session import engine
 from app.schemas.common import ApiErrorResponse
+from app.services.context7 import HttpContext7Client
+from app.services.run_events import RunEventBroker
 
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
-    yield
-    await engine.dispose()
+async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
+    context7_client = HttpContext7Client()
+    application.state.context7_client = context7_client
+    application.state.run_event_broker = RunEventBroker()
+    try:
+        yield
+    finally:
+        await context7_client.close()
+        await engine.dispose()
 
 
 def create_app() -> FastAPI:
