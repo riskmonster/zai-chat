@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { setDefaultResultOrder } from 'node:dns'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -14,6 +15,8 @@ import {
   validateAppId,
 } from './release-config.mjs'
 import { verifyReleaseArtifact } from './artifact.mjs'
+
+setDefaultResultOrder('ipv4first')
 
 function parseRobot(value) {
   const robot = Number.parseInt(value ?? '1', 10)

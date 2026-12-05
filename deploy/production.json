@@ -21,7 +21,7 @@
   },
   "wechat": {
     "appId": "wx0b7d4bcc943343c6",
-    "ciEgressIps": ["240e:b8f:9722:4f00:cf8c:19f5:7007:4db1"]
+    "ciEgressIps": ["124.79.117.203", "240e:b8f:9722:4f00:cf8c:19f5:7007:4db1"]
   },
   "nginx": {
     "siteConfig": "/etc/nginx/sites-available/flumenflow.net",
