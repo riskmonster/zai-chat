@@ -222,6 +222,36 @@ async function readEgressIp() {
   }
 }
 
+async function verifyBackendConfiguration(apiOrigin) {
+  const healthUrl = new URL('/api/v1/health', apiOrigin)
+  const health = await fetch(healthUrl, {
+    headers: { accept: 'application/json' },
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (!health.ok) {
+    return { ready: false, reason: `Health endpoint returned ${health.status}.` }
+  }
+
+  const loginUrl = new URL('/api/v1/auth/wx-login', apiOrigin)
+  const login = await fetch(loginUrl, {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ code: 'configuration-probe', privacyVersion: '2026-11' }),
+    signal: AbortSignal.timeout(10_000),
+  })
+  const payload = await login.json()
+  if (login.status === 503 && payload.code === 'WECHAT_NOT_CONFIGURED') {
+    return { ready: false, reason: 'WeChat login is not configured on the backend.' }
+  }
+  if (login.status >= 500) {
+    return { ready: false, reason: `Login probe returned ${login.status}.` }
+  }
+  return { ready: true, reason: null }
+}
+
 function readJsonIfExists(filePath) {
   if (!existsSync(filePath)) {
     return null
@@ -364,6 +394,19 @@ export async function runDoctor() {
   }
   if (!existsSync(path.join(rootDir, 'node_modules', 'miniprogram-ci'))) {
     blockers.push('miniprogram-ci is not installed.')
+  }
+
+  if (settings !== null) {
+    try {
+      const backend = await verifyBackendConfiguration(settings.apiOrigin)
+      if (!backend.ready) {
+        blockers.push(backend.reason)
+      }
+    } catch (error) {
+      blockers.push(
+        `Backend readiness check failed: ${error instanceof Error ? error.message : String(error)}`,
+      )
+    }
   }
 
   const gitHub = verifyGitHubEnvironment()
