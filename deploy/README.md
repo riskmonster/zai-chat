@@ -7,6 +7,12 @@
 
 生产环境文件为服务器上的 `/opt/zai-chat/deploy/backend.env.production`，不得提交到 Git。
 
+微信 AppSecret 通过安全提示写入服务器，不把明文放进聊天或仓库：
+
+```powershell
+.\deploy\set-wechat-secret.ps1
+```
+
 ## 服务器目录
 
 ```text
