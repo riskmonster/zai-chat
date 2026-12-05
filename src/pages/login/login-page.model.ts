@@ -18,10 +18,12 @@ export interface LoginPageController {
 }
 
 export const LOGIN_PAGE_COPY = {
-  title: 'AI 聊天助手',
-  description: '使用微信登录后即可开始对话。当前基础版本会保存你发送的消息。',
+  brand: '小翟 AI',
+  title: '让每一个想法，都有回应',
+  description: '随时提问、整理思路，让对话自然发生。',
   privacy: '我已阅读并同意隐私政策',
   login: '微信授权登录',
   submitting: '正在登录',
   retry: '登录失败，请重试',
+  footnote: '微信授权仅用于身份识别与同步你的对话',
 } as const
