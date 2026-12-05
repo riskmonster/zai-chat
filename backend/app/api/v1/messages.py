@@ -1,9 +1,9 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Query, Request, status
 from fastapi.responses import JSONResponse
 
-from app.api.deps import CurrentUserDep, SessionDep
+from app.api.deps import Context7ClientDep, CurrentUserDep, SessionDep
 from app.core.request_context import get_request_id
 from app.schemas.common import ApiEnvelope
 from app.schemas.message import (
@@ -12,7 +12,7 @@ from app.schemas.message import (
     PersistedMessageOut,
     PersistedMessagePage,
 )
-from app.services.context7 import Context7Client, Context7UnavailableError, get_context7_client
+from app.services.context7 import Context7UnavailableError
 from app.services.message import (
     find_assistant_message,
     get_message_page,
@@ -21,7 +21,6 @@ from app.services.message import (
 )
 
 router = APIRouter(prefix="/messages", tags=["Messages"])
-Context7ClientDep = Annotated[Context7Client, Depends(get_context7_client)]
 
 
 @router.post(
@@ -54,7 +53,7 @@ async def create_persisted_message(
     if assistant_message is None:
         assistant_status = "completed"
         try:
-            answer = await context7_client.answer(payload.content.text)
+            answer = await context7_client.answer(payload.content.text, request_id)
         except Context7UnavailableError:
             answer = "Context7 暂时不可用，请稍后重试。你的消息已保存。"
             assistant_status = "failed"

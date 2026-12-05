@@ -1,6 +1,6 @@
-from typing import Annotated
+from typing import Annotated, cast
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,6 +9,8 @@ from app.core.security import decode_access_token
 from app.db.models.user import User
 from app.db.session import get_session
 from app.repositories.users import get_user_by_id
+from app.services.context7 import Context7Client
+from app.services.run_events import RunEventBroker
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -30,3 +32,17 @@ async def get_current_user(
 
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
+
+
+def get_context7_client(request: Request) -> Context7Client:
+    return cast("Context7Client", request.app.state.context7_client)
+
+
+Context7ClientDep = Annotated[Context7Client, Depends(get_context7_client)]
+
+
+def get_run_event_broker(request: Request) -> RunEventBroker:
+    return cast("RunEventBroker", request.app.state.run_event_broker)
+
+
+RunEventBrokerDep = Annotated[RunEventBroker, Depends(get_run_event_broker)]
