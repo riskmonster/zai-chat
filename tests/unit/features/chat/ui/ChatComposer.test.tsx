@@ -38,6 +38,7 @@ vi.mock('@/shared/ui/shell', async () => {
         }),
     })
   const Button = ({
+    ariaLabel,
     children,
     icon: _icon,
     loading: _loading,
@@ -47,11 +48,20 @@ vi.mock('@/shared/ui/shell', async () => {
     ...props
   }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
     icon?: React.ReactNode
+    ariaLabel?: string
     loading?: boolean
     color?: string
     shape?: string
     size?: string
-  }) => React.createElement('button', props, children)
+  }) =>
+    React.createElement(
+      'button',
+      {
+        ...props,
+        'aria-label': ariaLabel,
+      },
+      children,
+    )
   const ArrowUp = () => React.createElement('span', { 'data-icon': 'send' })
   const StopCircle = () => React.createElement('span', { 'data-icon': 'stop' })
 
@@ -71,7 +81,7 @@ describe('ChatComposer', () => {
     const textarea = screen.getByRole('textbox', { name: '输入消息' })
 
     fireEvent.change(textarea, { target: { value: '你好' } })
-    fireEvent.click(screen.getByText('发送'))
+    fireEvent.click(screen.getByLabelText('发送'))
 
     await waitFor(() => expect(textarea).toHaveValue(''))
     expect(onSubmit).toHaveBeenCalledWith('你好')
@@ -88,7 +98,7 @@ describe('ChatComposer', () => {
     const textarea = screen.getByRole('textbox', { name: '输入消息' })
 
     fireEvent.change(textarea, { target: { value: '不要丢失' } })
-    fireEvent.click(screen.getByText('发送'))
+    fireEvent.click(screen.getByLabelText('发送'))
 
     await waitFor(() => expect(textarea).toHaveValue('不要丢失'))
   })
@@ -103,7 +113,7 @@ describe('ChatComposer', () => {
       />,
     )
 
-    fireEvent.click(screen.getByText('停止'))
+    fireEvent.click(screen.getByLabelText('停止'))
 
     expect(onStop).toHaveBeenCalledOnce()
   })

@@ -1,28 +1,79 @@
 .chat-list-page {
+  position: relative;
   min-height: 100vh;
-  padding: 48px 32px 240px;
-  background: var(--app-bg);
+  overflow: hidden;
+  padding: 40px 32px 240px;
+  background:
+    radial-gradient(circle at 92% 2%, rgba(8, 127, 104, 0.1), transparent 30%), var(--app-bg);
+}
+
+.chat-list-page__ambient {
+  position: absolute;
+  top: -170px;
+  right: -150px;
+  width: 390px;
+  height: 390px;
+  border: 1px solid rgba(8, 127, 104, 0.1);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.chat-list-topbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.chat-list-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.chat-list-brand__mark {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: var(--app-primary);
+  box-shadow: 0 12px 30px rgba(8, 127, 104, 0.18);
+}
+
+.chat-list-brand__name {
+  color: var(--app-text);
+  font-size: 27px;
+  font-weight: 650;
+}
+
+.chat-list-new {
+  --button-height-small: 64px;
+  --button-padding-small: 0 24px;
+
+  flex-shrink: 0;
+  font-size: 25px;
+  font-weight: 600;
 }
 
 .chat-list-heading {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-bottom: 48px;
-}
-
-.chat-list-eyebrow {
-  color: var(--app-primary);
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: 4px;
+  margin-top: 54px;
 }
 
 .chat-list-title {
   color: var(--app-text);
   font-size: 56px;
-  font-weight: 700;
+  font-weight: 750;
   line-height: 1.2;
+  letter-spacing: -1px;
 }
 
 .chat-list-description {
@@ -32,18 +83,50 @@
   line-height: 1.7;
 }
 
-.chat-list-actions {
-  margin-bottom: 56px;
+.chat-list-section-heading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 48px 4px 20px;
+}
+
+.chat-list-section-title {
+  color: var(--app-text);
+  font-size: 30px;
+  font-weight: 650;
+}
+
+.chat-list-section-meta {
+  color: var(--app-muted);
+  font-size: 22px;
 }
 
 .chat-list-status {
   display: block;
-  margin-bottom: 24px;
+  margin: 0 0 18px 4px;
   color: var(--app-muted);
-  font-size: 25px;
+  font-size: 24px;
+}
+
+.chat-list-loading {
+  position: relative;
+  z-index: 1;
+}
+
+.chat-list-skeleton {
+  margin-bottom: 16px;
+  padding: 28px;
+  border: 1px solid var(--app-border);
+  border-radius: 24px;
+  background: var(--app-surface);
 }
 
 .chat-list-error {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;

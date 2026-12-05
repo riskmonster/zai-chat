@@ -11,6 +11,8 @@ export interface ChatMessageView {
   id: string
   role: 'user' | 'assistant'
   text: string
+  createdAt: string
+  timeLabel: string
   isStreaming: boolean
   isThinking: boolean
   stateLabel: string | null
@@ -45,12 +47,30 @@ export function toChatMessageViews(messages: Message[]): ChatMessageView[] {
       id: message.id,
       role,
       text: message.content.text,
+      createdAt: message.createdAt,
+      timeLabel: formatConversationTime(message.createdAt),
       isStreaming: role === 'assistant' && message.status === 'streaming',
       isThinking,
       stateLabel,
       isErrorState: message.status === 'failed',
     }
   })
+}
+
+export function formatMessageDayLabel(messages: ChatMessageView[]): string {
+  const firstMessage = messages[0]
+  if (firstMessage === undefined) {
+    return ''
+  }
+  const date = new Date(firstMessage.createdAt)
+  if (Number.isNaN(date.getTime())) {
+    return ''
+  }
+  const now = new Date()
+  if (date.toDateString() === now.toDateString()) {
+    return '今天'
+  }
+  return `${String(date.getMonth() + 1)}月${String(date.getDate())}日`
 }
 
 function formatConversationTime(value: string): string {

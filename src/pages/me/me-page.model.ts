@@ -1,17 +1,41 @@
+interface MePageModel {
+  displayName: string
+  avatarUrl: string | undefined
+  avatarFallback: string
+  isLogoutDialogOpen: boolean
+  isLoggingOut: boolean
+}
+
 interface MePageActions {
-  openSettings: () => void
+  openPrivacy: () => void
+  openAbout: () => void
+  openLogoutDialog: () => void
+  closeLogoutDialog: () => void
+  confirmLogout: () => void
 }
 
 export interface MePageController {
+  model: MePageModel
   actions: MePageActions
 }
 
 export const ME_PAGE_COPY = {
-  avatar: 'AI',
-  name: '聊天助手',
-  caption: '微信登录接口待接入',
-  panelTitle: '基础设置',
-  openSettings: '打开设置',
-  settingsPending: '设置页待实现',
-  version: 'Taro React 技术基线 · 4.3.2',
+  defaultName: '微信用户',
+  connected: '微信账号已连接',
+  dataSection: '对话数据',
+  dataTitle: '消息自动保存',
+  dataDescription: '历史对话会安全保存在云端',
+  appSection: '应用设置',
+  privacy: '隐私政策',
+  privacyContent: '我们仅使用微信身份完成登录，并保存你发送的消息以继续历史对话。',
+  about: '关于小翟 AI',
+  aboutContent: '小翟 AI 是一个面向微信小程序的 AI 聊天助手。',
+  logout: '退出登录',
+  logoutDialogTitle: '退出当前账号？',
+  logoutDialogMessage: '退出后可以再次使用微信登录。',
+  cancel: '取消',
+  confirm: '退出',
+  logoutFailed: '退出失败，请重试',
+  version: 'v1.0.0',
+  versionNote: 'Taro React 技术基线 · 4.3.2',
 } as const

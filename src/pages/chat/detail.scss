@@ -1,23 +1,27 @@
 .chat-detail-page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background: var(--app-bg);
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 96% 0%, rgba(8, 127, 104, 0.08), transparent 28%), var(--app-bg);
+}
+
+.chat-detail-scroll {
+  width: 100%;
+  height: 100vh;
 }
 
 .chat-detail-messages {
   display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 32px 260px;
+  min-height: 100vh;
+  flex-direction: column;
+  padding: 24px 32px 230px;
 }
 
 .chat-detail-error {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  align-self: stretch;
   gap: 20px;
   margin-bottom: 24px;
   padding: 22px 24px;
@@ -35,5 +39,23 @@
   flex-shrink: 0;
   color: var(--app-primary);
   font-size: 24px;
+  font-weight: 600;
+}
+
+.chat-detail-bottom-anchor {
+  height: 1px;
+}
+
+.chat-detail-jump {
+  position: fixed;
+  bottom: calc(188px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 20;
+  transform: translateX(-50%);
+  border: 1px solid rgba(8, 127, 104, 0.22);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 28px rgba(28, 57, 48, 0.12);
+  color: var(--app-primary);
+  font-size: 23px;
   font-weight: 600;
 }

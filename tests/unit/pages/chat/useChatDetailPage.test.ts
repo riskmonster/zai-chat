@@ -16,6 +16,7 @@ const { controllerMock, detailModel, routerParams } = vi.hoisted(() => ({
     runPhase: 'idle' as const,
     runError: null,
     messageError: null,
+    messagePhase: 'empty' as const,
     canRetry: false,
   },
   routerParams: {
@@ -27,6 +28,7 @@ const { controllerMock, detailModel, routerParams } = vi.hoisted(() => ({
 vi.mock('@tarojs/taro', () => ({
   default: {
     reLaunch: vi.fn(),
+    setNavigationBarTitle: vi.fn(),
   },
   useRouter: () => ({ params: routerParams }),
 }))

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { Text, View } from '@/shared/ui/shell'
+import { Cell, CellGroup, Chat, View } from '@/shared/ui/shell'
 
 import type { ConversationListProps } from './ConversationList.model'
 import { useConversationList } from './useConversationList'
@@ -12,22 +12,36 @@ export default function ConversationList(props: ConversationListProps): ReactEle
   const { handleOpen } = useConversationList(props)
 
   return (
-    <View className='conversation-list'>
+    <CellGroup
+      className='conversation-list'
+      bordered={false}
+      inset
+    >
       {conversations.map((conversation) => (
-        <View
+        <Cell
           key={conversation.id}
+          brief={conversation.preview}
+          briefClass='conversation-list__preview'
           className='conversation-list__item'
+          clickable
+          extra={conversation.timeLabel}
+          icon={
+            <View className='conversation-list__icon'>
+              <Chat
+                color='#087f68'
+                size={32}
+              />
+            </View>
+          }
           onClick={() => {
             handleOpen(conversation.id)
           }}
-        >
-          <View className='conversation-list__content'>
-            <Text className='conversation-list__title'>{conversation.title}</Text>
-            <Text className='conversation-list__preview'>{conversation.preview}</Text>
-          </View>
-          <Text className='conversation-list__time'>{conversation.timeLabel}</Text>
-        </View>
+          size='large'
+          title={conversation.title}
+          titleClass='conversation-list__title'
+          valueClass='conversation-list__time'
+        />
       ))}
-    </View>
+    </CellGroup>
   )
 }

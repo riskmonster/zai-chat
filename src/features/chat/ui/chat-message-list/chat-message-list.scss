@@ -2,67 +2,136 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-  gap: 22px;
+  gap: 30px;
+}
+
+.chat-message-list--loading {
+  gap: 16px;
+}
+
+.chat-message-skeleton {
+  padding: 26px;
+  border: 1px solid var(--app-border);
+  border-radius: 24px;
+  background: var(--app-surface);
 }
 
 .chat-message-list--empty {
+  min-height: 58vh;
   align-items: center;
   justify-content: center;
-  gap: 16px;
   text-align: center;
 }
 
+.chat-message-list__empty-mark {
+  display: flex;
+  width: 88px;
+  height: 88px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #0b967b 0%, #087f68 100%);
+  box-shadow: 0 18px 42px rgba(8, 127, 104, 0.2);
+}
+
 .chat-message-list__welcome-title {
+  margin-top: 18px;
   color: var(--app-text);
-  font-size: 38px;
-  font-weight: 650;
+  font-size: 40px;
+  font-weight: 700;
 }
 
 .chat-message-list__welcome-copy {
-  max-width: 560px;
+  max-width: 550px;
+  margin-top: 12px;
   color: var(--app-muted);
-  font-size: 28px;
-  line-height: 1.7;
+  font-size: 27px;
+  line-height: 1.65;
+}
+
+.chat-message-list__starters {
+  display: flex;
+  width: 100%;
+  max-width: 610px;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.chat-message-list__starter {
+  height: 84px;
+  border-color: var(--app-border);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #23463e;
+  font-size: 25px;
+  font-weight: 550;
+}
+
+.chat-message-list__date {
+  margin: 4px 0 2px;
+  color: var(--app-muted);
+  font-size: 22px;
 }
 
 .chat-message {
   display: flex;
-  max-width: 84%;
-  flex-direction: column;
-  gap: 8px;
+  width: 100%;
+  gap: 14px;
 }
 
 .chat-message--user {
-  align-self: flex-end;
+  flex-direction: column;
   align-items: flex-end;
 }
 
 .chat-message--assistant {
-  align-self: flex-start;
   align-items: flex-start;
 }
 
+.chat-message__avatar {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  border-radius: 16px;
+  background: #e7f2ee;
+}
+
+.chat-message__content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.chat-message--user .chat-message__content {
+  max-width: 82%;
+  align-items: flex-end;
+}
+
 .chat-message__bubble {
-  padding: 22px 26px;
-  border: 1px solid var(--app-border);
-  border-radius: 24px 8px 24px 24px;
-  background: var(--app-surface);
   color: var(--app-text);
   font-size: 29px;
-  line-height: 1.65;
+  line-height: 1.72;
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
 
-.chat-message--user .chat-message__bubble {
-  border-color: var(--app-primary);
-  border-radius: 24px 8px 24px 24px;
-  background: var(--app-primary);
-  color: #fff;
+.chat-message--assistant .chat-message__bubble {
+  padding-right: 6px;
 }
 
-.chat-message--assistant .chat-message__bubble {
-  border-radius: 8px 24px 24px;
+.chat-message--user .chat-message__bubble {
+  padding: 20px 24px;
+  border-radius: 24px 24px 8px;
+  background: var(--app-primary);
+  color: #fff;
 }
 
 .chat-message__cursor {
@@ -73,6 +142,30 @@
 
 .chat-message__thinking::after {
   content: '…';
+}
+
+.chat-message__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.chat-message__time {
+  color: var(--app-muted);
+  font-size: 21px;
+}
+
+.chat-message__time--user {
+  margin-right: 4px;
+}
+
+.chat-message__action {
+  min-width: 64px;
+  height: 52px;
+  padding: 0 10px;
+  color: var(--app-muted);
+  font-size: 21px;
 }
 
 .chat-message__state {
@@ -87,19 +180,21 @@
 .chat-message__error {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 18px;
-  align-self: flex-start;
   padding: 18px 20px;
-  border-radius: 16px;
+  border-radius: 18px;
   background: #fff1f0;
 }
 
 .chat-message__error-copy {
   color: #b42318;
   font-size: 24px;
+  line-height: 1.5;
 }
 
 .chat-message__retry {
+  flex-shrink: 0;
   color: var(--app-primary);
   font-size: 24px;
   font-weight: 600;

@@ -36,6 +36,7 @@ export interface ChatDetailModel {
     | 'completed'
     | 'failed'
     | 'cancelled'
+  messagePhase: 'idle' | 'loading' | 'ready' | 'empty' | 'error'
   runError: string | null
   messageError: string | null
   canRetry: boolean
@@ -46,6 +47,9 @@ export function useChatDetailModel(routeConversationId: string | null): ChatDeta
   const conversationId = routeConversationId ?? activeConversationId
   const rawMessages = useChatStore((state) => selectMessages(state, conversationId))
   const run = useChatStore((state) => selectRun(state, conversationId))
+  const messagePhase = useChatStore((state) =>
+    conversationId === null ? 'idle' : (state.messagePhaseByConversation[conversationId] ?? 'idle'),
+  )
   const messageError = useChatStore((state) => selectMessageError(state, conversationId))
   const messages = useMemo(() => toChatMessageViews(rawMessages), [rawMessages])
   const runPhase = run?.phase ?? 'idle'
@@ -54,8 +58,9 @@ export function useChatDetailModel(routeConversationId: string | null): ChatDeta
     conversationId,
     messages,
     runPhase,
+    messagePhase,
     runError: run?.error?.message ?? null,
     messageError: messageError?.message ?? null,
-    canRetry: runPhase === 'failed' || runPhase === 'cancelled',
+    canRetry: runPhase === 'completed' || runPhase === 'failed' || runPhase === 'cancelled',
   }
 }

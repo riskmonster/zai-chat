@@ -20,6 +20,7 @@ export interface ChatComposerState {
   isStopping: boolean
   isSubmitting: boolean
   canSubmit: boolean
+  shouldShowCount: boolean
   primaryLabel: string
 }
 
@@ -29,6 +30,8 @@ interface ChatComposerActions {
 }
 
 export type ChatComposerController = ChatComposerState & ChatComposerActions
+
+export const CHAT_COMPOSER_COUNT_THRESHOLD = 1800
 
 export function getChatComposerLabels(
   status: ChatRunPhase,

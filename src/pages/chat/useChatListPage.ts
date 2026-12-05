@@ -14,6 +14,7 @@ export function useChatListPage(): ChatListPageController {
       void Taro.reLaunch({ url: '/pages/login/index' })
       return
     }
+    void Taro.pageScrollTo({ scrollTop: 0, duration: 0 })
     void chatController.loadDefaultConversation(user.id)
   })
 

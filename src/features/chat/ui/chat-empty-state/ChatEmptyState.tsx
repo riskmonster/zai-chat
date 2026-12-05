@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { Button, Text, View } from '@/shared/ui/shell'
+import { Add, Button, Text, View } from '@/shared/ui/shell'
 
 import { CHAT_EMPTY_STATE_COPY, type ChatEmptyStateProps } from './ChatEmptyState.model'
 import { useChatEmptyState } from './useChatEmptyState'
@@ -20,11 +20,13 @@ export default function ChatEmptyState(props: ChatEmptyStateProps): ReactElement
           <Button
             key={prompt}
             className='chat-empty-state__starter'
-            variant='text'
             block
+            icon={<Add size={28} />}
             onClick={() => {
               handleSelectSuggestion(prompt)
             }}
+            shape='round'
+            variant='outlined'
           >
             {prompt}
           </Button>

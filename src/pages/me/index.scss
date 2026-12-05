@@ -1,69 +1,147 @@
 .me-page {
+  position: relative;
   min-height: 100vh;
-  padding: 48px 32px 180px;
-  background: var(--app-bg);
+  overflow: hidden;
+  padding: 44px 32px 210px;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(8, 127, 104, 0.09), transparent 30%), var(--app-bg);
+}
+
+.me-page__ambient {
+  position: absolute;
+  top: -170px;
+  right: -150px;
+  width: 390px;
+  height: 390px;
+  border: 1px solid rgba(8, 127, 104, 0.1);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 .me-profile {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 32px;
-  border: 1px solid var(--app-border);
-  border-radius: 28px;
-  background: var(--app-surface);
+  gap: 26px;
+  padding: 34px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .me-avatar {
-  display: flex;
-  width: 96px;
-  height: 96px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--app-primary);
-  color: #fff;
-  font-size: 30px;
-  font-weight: 700;
+  --avatar-size-large: 112px;
+  --avatar-background-color: var(--app-primary);
+  --avatar-color: #fff;
+  --avatar-font-size-large: 34px;
+  --avatar-font-weight: 650;
+
+  flex-shrink: 0;
+  box-shadow: 0 16px 34px rgba(8, 127, 104, 0.2);
 }
 
-.me-profile-copy {
+.me-profile__copy {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .me-name {
+  overflow: hidden;
   color: var(--app-text);
-  font-size: 34px;
-  font-weight: 650;
+  font-size: 36px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .me-caption {
   color: var(--app-muted);
-  font-size: 25px;
+  font-size: 24px;
 }
 
-.me-panel {
-  margin-top: 32px;
-  padding: 32px;
+.me-section {
+  position: relative;
+  z-index: 1;
+  margin-top: 42px;
+}
+
+.me-section__title {
+  display: block;
+  margin: 0 4px 16px;
+  color: var(--app-muted);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.me-cell-group {
+  --cell-background-color: var(--app-surface);
+  --cell-border-color: var(--app-border);
+  --cell-horizontal-padding: 24px;
+  --cell-vertical-padding: 24px;
+
+  overflow: hidden;
+  margin: 0;
   border: 1px solid var(--app-border);
-  border-radius: 28px;
+  border-radius: 26px;
   background: var(--app-surface);
 }
 
-.me-panel-title {
-  display: block;
-  margin-bottom: 24px;
+.me-cell {
+  min-height: 104px;
+}
+
+.me-cell__icon {
+  display: flex;
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 19px;
+  background: #e7f2ee;
+}
+
+.me-cell__title {
   color: var(--app-text);
-  font-size: 29px;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.me-cell__brief {
+  color: var(--app-muted);
+  font-size: 22px;
+  line-height: 1.5;
+}
+
+.me-cell__value {
+  color: var(--app-muted);
+  font-size: 22px;
+}
+
+.me-cell-group .taroify-cell:last-child::after {
+  display: none;
+}
+
+.me-logout {
+  position: relative;
+  z-index: 1;
+  height: 84px;
+  margin-top: 40px;
+  border-radius: 22px;
+  font-size: 27px;
   font-weight: 600;
 }
 
 .me-version {
+  position: relative;
+  z-index: 1;
   display: block;
-  margin-top: 40px;
+  margin-top: 20px;
   color: var(--app-muted);
-  font-size: 22px;
+  font-size: 21px;
   text-align: center;
 }

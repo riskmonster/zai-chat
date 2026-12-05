@@ -1,36 +1,36 @@
 .chat-empty-state {
-  padding: 40px 32px;
-  border: 1px solid var(--app-border);
-  border-radius: 28px;
-  background: var(--app-surface);
+  padding: 8px 4px 0;
 }
 
 .chat-empty-state__title {
   display: block;
   color: var(--app-text);
-  font-size: 32px;
-  font-weight: 600;
+  font-size: 34px;
+  font-weight: 650;
 }
 
 .chat-empty-state__copy {
   display: block;
-  margin-top: 12px;
+  margin-top: 14px;
   color: var(--app-muted);
-  font-size: 26px;
+  font-size: 25px;
   line-height: 1.6;
 }
 
 .chat-empty-state__starters {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 32px;
+  gap: 14px;
+  margin-top: 28px;
 }
 
 .chat-empty-state__starter {
-  padding: 22px 24px;
-  border-radius: 18px;
-  background: #eff4f2;
+  height: 84px;
+  padding: 0 24px;
+  border-color: var(--app-border);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.78);
   color: #23463e;
-  font-size: 27px;
+  font-size: 26px;
+  font-weight: 550;
 }

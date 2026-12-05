@@ -3,24 +3,28 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useChatListPage } from '@/pages/chat/useChatListPage'
 
-const { controllerMock, didShowCallbackRef, model, navigateToMock } = vi.hoisted(() => ({
-  controllerMock: {
-    loadDefaultConversation: vi.fn(),
-    loadPersistedMessages: vi.fn(),
-    openConversation: vi.fn(),
-  },
-  didShowCallbackRef: { current: undefined as undefined | (() => void) },
-  model: {
-    conversations: [],
-    conversationPhase: 'empty' as const,
-    conversationError: null,
-  },
-  navigateToMock: vi.fn(),
-}))
+const { controllerMock, didShowCallbackRef, model, navigateToMock, pageScrollToMock } = vi.hoisted(
+  () => ({
+    controllerMock: {
+      loadDefaultConversation: vi.fn(),
+      loadPersistedMessages: vi.fn(),
+      openConversation: vi.fn(),
+    },
+    didShowCallbackRef: { current: undefined as undefined | (() => void) },
+    model: {
+      conversations: [],
+      conversationPhase: 'empty' as const,
+      conversationError: null,
+    },
+    navigateToMock: vi.fn(),
+    pageScrollToMock: vi.fn(),
+  }),
+)
 
 vi.mock('@tarojs/taro', () => ({
   default: {
     navigateTo: navigateToMock,
+    pageScrollTo: pageScrollToMock,
   },
   useDidShow: (callback: () => void) => {
     didShowCallbackRef.current = callback

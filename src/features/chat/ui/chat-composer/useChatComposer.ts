@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 
 import {
+  CHAT_COMPOSER_COUNT_THRESHOLD,
   getChatComposerLabels,
   type ChatComposerController,
   type ChatComposerInputEvent,
@@ -55,6 +56,7 @@ export function useChatComposer({
     draft,
     ...labels,
     canSubmit,
+    shouldShowCount: draft.length >= CHAT_COMPOSER_COUNT_THRESHOLD,
     handleInput,
     handlePrimaryAction,
   }
