@@ -25,13 +25,7 @@ export function displayStatusEnum(field: API.StatusEnum) {
 }
 
 export function displayStatusEnum2(field: API.StatusEnum2) {
-  return {
-    pending: 'pending',
-    streaming: 'streaming',
-    completed: 'completed',
-    cancelled: 'cancelled',
-    failed: 'failed',
-  }[field];
+  return { ok: 'ok', degraded: 'degraded' }[field];
 }
 
 export function displayStatusEnum3(field: API.StatusEnum3) {
@@ -45,6 +39,16 @@ export function displayStatusEnum3(field: API.StatusEnum3) {
 }
 
 export function displayStatusEnum4(field: API.StatusEnum4) {
+  return {
+    pending: 'pending',
+    streaming: 'streaming',
+    completed: 'completed',
+    cancelled: 'cancelled',
+    failed: 'failed',
+  }[field];
+}
+
+export function displayStatusEnum5(field: API.StatusEnum5) {
   return {
     queued: 'queued',
     streaming: 'streaming',

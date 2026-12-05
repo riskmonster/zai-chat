@@ -162,26 +162,20 @@ describe('chatController', () => {
     expect(useChatStore.getState().runsByConversation[conversation.id]?.phase).toBe('cancelled')
   })
 
-  it('persists a message exchange without creating a generation run', async () => {
+  it('persists a default-conversation message through the generation run flow', async () => {
     const persistedMessage: Message = {
       ...userMessage,
       id: 'message-server-1',
       status: 'completed',
       completedAt: userMessage.createdAt,
     }
-    const assistantMessage: Message = {
-      id: 'message-server-2',
-      conversationId: conversation.id,
-      role: 'assistant',
-      content: { type: 'text', text: '你好，有什么可以帮助你？' },
-      status: 'completed',
-      createdAt: '2026-11-07T10:00:00.001Z',
-      completedAt: '2026-11-07T10:00:00.001Z',
-    }
-    apiMock.sendPersistedMessage.mockResolvedValue({
+    const connection = { abort: vi.fn() }
+    apiMock.sendMessage.mockResolvedValue({
       userMessage: persistedMessage,
-      assistantMessage,
+      assistantMessageId,
+      runId,
     })
+    apiMock.streamRun.mockReturnValue(connection)
 
     const controller = createChatController({
       api: apiMock as unknown as ChatApi,
@@ -191,14 +185,25 @@ describe('chatController', () => {
     const didAccept = await controller.sendPersistedText(conversation.id, '你好')
 
     expect(didAccept).toBe(true)
-    expect(apiMock.sendPersistedMessage).toHaveBeenCalledWith({
+    expect(apiMock.sendMessage).toHaveBeenCalledWith({
+      conversationId: conversation.id,
       clientMessageId: userMessage.id,
       text: '你好',
     })
-    expect(useChatStore.getState().messagesByConversation[conversation.id]).toEqual([
-      persistedMessage,
-      assistantMessage,
-    ])
-    expect(useChatStore.getState().runsByConversation[conversation.id]?.phase).toBe('idle')
+    const messages = useChatStore.getState().messagesByConversation[conversation.id]
+    expect(messages?.[0]).toEqual(persistedMessage)
+    expect(messages?.[1]).toMatchObject({
+      id: assistantMessageId,
+      conversationId: conversation.id,
+      role: 'assistant',
+      status: 'pending',
+      content: { type: 'text', text: '' },
+    })
+    expect(useChatStore.getState().runsByConversation[conversation.id]).toMatchObject({
+      phase: 'queued',
+      runId,
+      assistantMessageId,
+    })
+    expect(apiMock.streamRun).toHaveBeenCalledWith(expect.objectContaining({ runId }))
   })
 })

@@ -118,7 +118,7 @@ export function createChatController({
     async loadDefaultConversation(userId) {
       store.getState().applyDomainAction({ type: 'conversations_loading' })
       try {
-        const page = await api.listPersistedMessages()
+        const page = await api.listMessages({ conversationId: userId })
         const latest = page.items[page.items.length - 1]
         const updatedAt = latest?.createdAt ?? now()
         const conversation: Conversation = {
@@ -208,7 +208,7 @@ export function createChatController({
       }
       store.getState().applyDomainAction({ type: 'messages_loading', conversationId: userId })
       try {
-        const page = await api.listPersistedMessages()
+        const page = await api.listMessages({ conversationId: userId })
         store.getState().applyDomainAction({
           type: 'messages_loaded',
           conversationId: userId,
@@ -327,17 +327,19 @@ export function createChatController({
       })
 
       try {
-        const exchange = await api.sendPersistedMessage({
+        const accepted = await api.sendMessage({
+          conversationId: userId,
           clientMessageId,
           text: content,
         })
         store.getState().applyDomainAction({
-          type: 'persisted_message_sent',
+          type: 'send_accepted',
           conversationId: userId,
-          clientMessageId,
-          userMessage: exchange.userMessage,
-          assistantMessage: exchange.assistantMessage,
+          userMessage: accepted.userMessage,
+          assistantMessageId: accepted.assistantMessageId,
+          runId: accepted.runId,
         })
+        startRunStream(userId, accepted.runId)
         return true
       } catch (error) {
         store.getState().applyDomainAction({
