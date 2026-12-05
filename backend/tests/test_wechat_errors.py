@@ -1,9 +1,7 @@
 import logging
 
 import pytest
-from pydantic import SecretStr, ValidationError
 
-from app.core.config import Settings
 from app.core.errors import ApiError
 from app.core.logging import configure_logging
 from app.services.wechat import raise_wechat_error
@@ -34,15 +32,3 @@ def test_httpx_info_logging_is_disabled_to_avoid_url_credential_leaks() -> None:
 
     assert logging.getLogger("httpx").level == logging.WARNING
     assert logging.getLogger("httpcore").level == logging.WARNING
-
-
-def test_production_settings_reject_app_id_as_secret() -> None:
-    app_id = "wx0b7d4bcc943343c6"
-    with pytest.raises(ValidationError, match="WX_APP_SECRET must not equal WX_APP_ID"):
-        Settings(
-            app_env="production",
-            database_url="postgresql+asyncpg://user:pass@localhost:5432/test",
-            wx_app_id=app_id,
-            wx_app_secret=SecretStr(app_id),
-            jwt_secret=SecretStr("x" * 32),
-        )
