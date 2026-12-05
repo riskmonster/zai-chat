@@ -47,13 +47,12 @@ data: {"sequence":12,"type":"delta","runId":"run_x","messageId":"msg_a","data":{
 
 - `completed`
 - `cancelled`
-- `failed`
 
 `done` 到达后客户端应拉取最终消息或 run，确认落库。
 
 ### error
 
-可恢复或不可恢复错误：
+失败 run 的终止事件。可恢复或不可恢复错误：
 
 ```json
 {
@@ -64,6 +63,9 @@ data: {"sequence":12,"type":"delta","runId":"run_x","messageId":"msg_a","data":{
 ```
 
 供应商堆栈、内部 URL、密钥和原始请求不得下发给客户端。
+
+`error` 到达后 run 状态为 `failed`，客户端应显示可重试状态；服务端不再发送
+`done`，避免同一 run 产生两个终止语义。
 
 ### heartbeat
 

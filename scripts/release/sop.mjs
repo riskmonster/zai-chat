@@ -252,6 +252,28 @@ async function verifyBackendConfiguration(apiOrigin) {
   if (login.status >= 500) {
     return { ready: false, reason: `Login probe returned ${login.status}.` }
   }
+
+  const context7Url = new URL('/api/v1/health/context7', apiOrigin)
+  const context7 = await fetch(context7Url, {
+    headers: { accept: 'application/json' },
+    signal: AbortSignal.timeout(60_000),
+  })
+  if (!context7.ok) {
+    return { ready: false, reason: `Context7 probe returned ${context7.status}.` }
+  }
+  const context7Payload = await context7.json()
+  if (context7Payload.status !== 'ok') {
+    return {
+      ready: false,
+      reason: `Context7 provider is not ready: ${String(context7Payload.code ?? 'UNKNOWN')}.`,
+    }
+  }
+  if (context7Payload.configured !== true) {
+    return {
+      ready: false,
+      reason: 'CONTEXT7_API_KEY is missing on the backend.',
+    }
+  }
   return { ready: true, reason: null }
 }
 

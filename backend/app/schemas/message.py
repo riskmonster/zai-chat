@@ -9,6 +9,10 @@ from app.schemas.common import CamelModel
 
 class MessageContent(CamelModel):
     type: Literal["text"] = "text"
+    text: str = Field(max_length=2000)
+
+
+class UserMessageContent(MessageContent):
     text: str = Field(min_length=1, max_length=2000)
 
     @field_validator("text")
@@ -22,7 +26,7 @@ class MessageContent(CamelModel):
 
 class CreatePersistedMessageRequest(CamelModel):
     client_message_id: UUID
-    content: MessageContent
+    content: UserMessageContent
 
 
 class PersistedMessageOut(CamelModel):

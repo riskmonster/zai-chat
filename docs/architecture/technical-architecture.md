@@ -2,7 +2,7 @@
 
 ## 产品边界
 
-当前阶段实现微信小程序登录、默认会话单条消息持久化和消息回读。AI 模型、流式回复、多会话、run 状态机保持为后续能力，不在两表切片中伪装实现。
+当前阶段实现微信小程序登录、默认会话消息持久化、Context7 文档检索、异步 run 状态机、SSE 事件回放和消息回读。原生多会话表、通用模型路由和分布式事件总线仍保留为后续能力。
 
 ## 技术栈
 
@@ -13,12 +13,15 @@
 
 ## 数据模型
 
-阶段一只创建 `users` 和 `messages` 两张业务表。表名使用复数，避免 PostgreSQL 的 `user`
-关键字。阶段一默认令 `messages.conversation_id = users.id`，未来引入 `conversations`
+当前创建 `users`、`messages` 和 `generation_runs` 三张业务表。表名使用复数，避免 PostgreSQL 的
+`user` 关键字。默认令 `messages.conversation_id = users.id`，未来引入 `conversations`
 表时可直接以该 ID 补建默认会话。
 
 `users` 保存微信 `openid`、隐私授权版本、token 版本和单个 refresh token 哈希。`messages` 使用
 `(user_id, conversation_id, client_message_id)` 唯一约束实现幂等写入。微信 `session_key` 不入库。
+
+`generation_runs` 保存用户消息、助手占位消息、`queued/streaming/completed/cancelled/failed`
+状态、取消标记和稳定错误码。重试会创建新 run，并复用原用户消息，避免重复提交问题。
 
 ## 认证
 
@@ -34,16 +37,19 @@ token 使用短期 JWT；refresh token 使用高熵随机值，数据库只保�
 ## 接口分层
 
 - 普通 JSON 接口统一使用 `/api/v1` 和 envelope。
-- 阶段一消息接口为
-  `/api/v1/messages`，同步返回用户消息和 Context7 辅助回答，不包含 run 或 SSE 语义。
-- 完整会话接口和 `/runs/*/events` 等契约保留，待 `conversations`、`runs` 和模型适配层落地后启用。
+- `/api/v1/conversations/{conversationId}/messages` 立即持久化用户消息、助手占位消息和 queued
+  run，不等待 Context7 网络请求。
+- `/api/v1/runs/{runId}` 提供权威 run 状态；`/events` 使用 SSE 回放 `meta/delta/done/error`；
+  `/cancel` 和 `/retry` 分别处理用户停止与失败重试。
+- `/api/v1/messages` 作为兼容入口保留，新的小程序聊天链路使用 run 语义。
+- `/api/v1/health/context7` 执行绕过缓存的上游探针，供发布前置检查使用。
 
 ## 前端编排
 
 - 页面只组合 feature public API 和 shared UI。
 - `View + use同名Hook + Model` 保持三层结构。
 - 网络调用进入 auth/chat application 层，Store 不执行网络副作用。
-- `/messages` 阶段一响应同时写入用户消息和助手消息，不启动 run SSE。
+- 默认会话发送后立即进入 `queued`，通过 SSE 更新助手占位消息，并以 run 快照或消息回读兜底。
 - `build:weapp` 产出 DevTools 可运行包；正式发布必须使用 `build:weapp:release`，并配置 HTTPS
   API 域名。
 - `scripts/release/`
@@ -54,4 +60,7 @@ token 使用短期 JWT；refresh token 使用高熵随机值，数据库只保�
 
 - 微信 AppSecret、JWT 密钥和数据库密码只进入后端环境变量。
 - 日志不得输出 Authorization、code、refresh token、openid 或消息正文。
+- Context7 使用进程级共享 `httpx.AsyncClient`、连接池、并发信号量、有限重试、`Retry-After`
+  和短 TTL 缓存；请求走稳定可用的官方 MCP 主机，并通过 `resolve-library-id → query-docs`
+  两步检索；健康探针绕过缓存。
 - Alembic 是表结构唯一迁移入口，禁止通过数据库管理 UI 手工维护表结构。

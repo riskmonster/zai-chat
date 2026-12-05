@@ -71,17 +71,21 @@ async def persist_assistant_message(
     *,
     user_id: UUID,
     user_message_id: UUID,
+    client_message_id: UUID | None = None,
     text: str,
     status: str,
     request_id: str,
 ) -> Message:
-    client_message_id = uuid5(NAMESPACE_URL, f"context7-assistant:{user_message_id}")
+    message_client_id = client_message_id or uuid5(
+        NAMESPACE_URL,
+        f"context7-assistant:{user_message_id}",
+    )
     content = {"type": "text", "text": text}
     message, _ = await insert_assistant_message(
         session,
         user_id=user_id,
         conversation_id=user_id,
-        client_message_id=client_message_id,
+        client_message_id=message_client_id,
         content=content,
         status=status,
         request_id=request_id,
