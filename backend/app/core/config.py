@@ -1,8 +1,8 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -40,6 +40,15 @@ class Settings(BaseSettings):
         if len(secret) < 32:
             raise ValueError("JWT_SECRET must contain at least 32 characters")
         return value
+
+    @model_validator(mode="after")
+    def validate_wechat_credentials(self) -> Self:
+        secret = self.wx_app_secret.get_secret_value()
+        if secret == self.wx_app_id:
+            raise ValueError("WX_APP_SECRET must not equal WX_APP_ID")
+        if self.app_env == "production" and secret and len(secret) < 32:
+            raise ValueError("WX_APP_SECRET is invalid for the production environment")
+        return self
 
 
 @lru_cache

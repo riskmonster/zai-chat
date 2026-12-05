@@ -246,6 +246,9 @@ async function verifyBackendConfiguration(apiOrigin) {
   if (login.status === 503 && payload.code === 'WECHAT_NOT_CONFIGURED') {
     return { ready: false, reason: 'WeChat login is not configured on the backend.' }
   }
+  if (login.status === 503 && payload.code === 'WECHAT_CREDENTIALS_INVALID') {
+    return { ready: false, reason: 'WeChat AppID or AppSecret is invalid on the backend.' }
+  }
   if (login.status >= 500) {
     return { ready: false, reason: `Login probe returned ${login.status}.` }
   }

@@ -1,6 +1,7 @@
 param(
   [string]$SshHost = '8.133.255.47',
   [string]$SshUser = 'root',
+  [string]$WeChatAppId = 'wx0b7d4bcc943343c6',
   [string]$IdentityFile = 'C:\Users\User\.ssh\zai_chat_deploy_ed25519',
   [string]$RemoteEnvFile = '/opt/zai-chat/deploy/backend.env.production',
   [string]$RemoteHelperFile = '/opt/zai-chat/deploy/update-wechat-secret.py'
@@ -33,9 +34,15 @@ $secureSecret = Read-Host -AsSecureString 'Enter WX_APP_SECRET (input is hidden)
 $secretPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureSecret)
 
 try {
-  $plainSecret = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($secretPointer)
+  $plainSecret = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($secretPointer).Trim()
   if ([string]::IsNullOrWhiteSpace($plainSecret)) {
     throw 'WX_APP_SECRET cannot be empty.'
+  }
+  if ($plainSecret -eq $WeChatAppId) {
+    throw 'WX_APP_SECRET cannot equal WX_APP_ID.'
+  }
+  if ($plainSecret -notmatch '^[0-9A-Za-z]{32}$') {
+    throw 'WX_APP_SECRET must be the 32-character WeChat AppSecret.'
   }
 
   $plainSecret | & ssh.exe `
