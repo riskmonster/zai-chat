@@ -10,6 +10,8 @@ const allowedTargets = new Set([
   '.cache',
   '.temp',
   '.swc',
+  '.release',
+  '.release/weapp',
   '.playwright-mcp',
   '.pnpm-store',
   'node_modules/.cache',

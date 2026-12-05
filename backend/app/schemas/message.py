@@ -29,15 +29,16 @@ class PersistedMessageOut(CamelModel):
     id: UUID
     client_message_id: UUID
     conversation_id: UUID
-    role: Literal["user"]
+    role: Literal["user", "assistant", "system", "tool"]
     content: MessageContent
-    status: Literal["completed"]
+    status: Literal["pending", "streaming", "completed", "cancelled", "failed"]
     created_at: datetime
     completed_at: datetime
 
 
 class PersistedMessageData(CamelModel):
-    message: PersistedMessageOut
+    user_message: PersistedMessageOut
+    assistant_message: PersistedMessageOut
 
 
 class PersistedMessagePage(CamelModel):

@@ -5,7 +5,7 @@
 - 产品：微信小程序优先的 AI 聊天智能体。
 - 技术栈：Taro 4.3.2 + React 18 + TypeScript + Sass + Taroify + Zustand。
 - 后端：FastAPI + PostgreSQL，通过 OpenAPI/SSE 契约对接。
-- 当前阶段：技术基线验证和页面骨架，尚未接入真实后端。
+- 当前阶段：微信登录、默认会话消息持久化和回读已接入；AI run/SSE 待接入。
 
 ## 必须遵守
 
@@ -66,12 +66,21 @@ pnpm lint
 pnpm test:run
 pnpm contract:check
 pnpm build:weapp
+pnpm check:release-env
+pnpm release:preflight
+pnpm build:weapp:release
+pnpm release:preview
+pnpm release:upload
+pnpm sop:doctor
+pnpm sop:preview
+pnpm sop:upload
+pnpm sop:status
 pnpm build:h5
 
 cd backend
 .\.venv\Scripts\alembic.exe upgrade head
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m ruff check app tests alembic
+.\.venv\Scripts\python.exe -m ruff check app tests alembic tools
 .\.venv\Scripts\pyright.exe --pythonpath .\.venv\Scripts\python.exe
 ```
 

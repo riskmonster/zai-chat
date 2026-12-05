@@ -4,6 +4,7 @@ import type {
   Message as MessageDto,
   MessagePage as MessagePageDto,
   PersistedMessage as PersistedMessageDto,
+  PersistedMessageData as PersistedMessageDataDto,
   PersistedMessagePage as PersistedMessagePageDto,
   Run as RunDto,
   SendMessageAccepted as SendMessageAcceptedDto,
@@ -14,6 +15,7 @@ import type {
   ConversationPage,
   Message,
   MessagePage,
+  PersistedMessageExchange,
   Run,
   SendMessageAccepted,
 } from '../model/chat-types'
@@ -59,7 +61,7 @@ export function toMessagePage(dto: MessagePageDto): MessagePage {
   }
 }
 
-export function toPersistedMessage(dto: PersistedMessageDto): Message {
+function toPersistedMessage(dto: PersistedMessageDto): Message {
   return {
     id: dto.id,
     conversationId: dto.conversationId,
@@ -71,6 +73,13 @@ export function toPersistedMessage(dto: PersistedMessageDto): Message {
     status: dto.status,
     createdAt: dto.createdAt,
     completedAt: dto.completedAt,
+  }
+}
+
+export function toPersistedMessageExchange(dto: PersistedMessageDataDto): PersistedMessageExchange {
+  return {
+    userMessage: toPersistedMessage(dto.userMessage),
+    assistantMessage: toPersistedMessage(dto.assistantMessage),
   }
 }
 

@@ -1,4 +1,5 @@
 dist/
+.release/
 deploy_versions/
 .temp/
 .cache/
@@ -12,6 +13,8 @@ coverage/
 *.local
 project.private.config.json
 *.log
+*.key
+private.*.key
 .agents/
 .playwright-mcp/
 backend/.env

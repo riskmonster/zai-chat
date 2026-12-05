@@ -1,5 +1,7 @@
 dist/
+.release/
 node_modules/
 coverage/
 .cache/
 src/generated/
+backend/

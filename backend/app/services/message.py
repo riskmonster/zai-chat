@@ -1,13 +1,18 @@
 import base64
 import json
 from datetime import UTC, datetime
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ApiError
 from app.db.models.message import Message
-from app.repositories.messages import insert_user_message, list_user_messages
+from app.repositories.messages import (
+    get_assistant_message,
+    insert_assistant_message,
+    insert_user_message,
+    list_user_messages,
+)
 
 
 def encode_cursor(message: Message) -> str:
@@ -59,6 +64,45 @@ async def persist_message(
             "同一 clientMessageId 不能提交不同内容",
         )
     return message, is_created
+
+
+async def persist_assistant_message(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    user_message_id: UUID,
+    text: str,
+    status: str,
+    request_id: str,
+) -> Message:
+    client_message_id = uuid5(NAMESPACE_URL, f"context7-assistant:{user_message_id}")
+    content = {"type": "text", "text": text}
+    message, _ = await insert_assistant_message(
+        session,
+        user_id=user_id,
+        conversation_id=user_id,
+        client_message_id=client_message_id,
+        content=content,
+        status=status,
+        request_id=request_id,
+        now=datetime.now(UTC),
+    )
+    return message
+
+
+async def find_assistant_message(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    user_message_id: UUID,
+) -> Message | None:
+    client_message_id = uuid5(NAMESPACE_URL, f"context7-assistant:{user_message_id}")
+    return await get_assistant_message(
+        session,
+        user_id=user_id,
+        conversation_id=user_id,
+        client_message_id=client_message_id,
+    )
 
 
 async def get_message_page(

@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     database_url: str
     wx_app_id: str
     wx_app_secret: SecretStr = SecretStr("")
+    wx_api_base_url: str = "https://api.weixin.qq.com"
+    context7_api_key: SecretStr = SecretStr("")
+    context7_base_url: str = "https://context7.com"
+    context7_timeout_seconds: float = Field(default=20.0, gt=0, le=60)
+    context7_max_answer_chars: int = Field(default=6000, ge=500, le=12000)
     jwt_secret: SecretStr
     jwt_issuer: str = "zai-wp-chat-api"
     jwt_audience: str = "zai-wp-chat-mini-program"

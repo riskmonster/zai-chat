@@ -47,7 +47,8 @@ export type ChatDomainAction =
       type: 'persisted_message_sent'
       conversationId: string
       clientMessageId: string
-      message: Message
+      userMessage: Message
+      assistantMessage: Message
     }
   | { type: 'send_failed'; conversationId: string; error: AppError }
   | { type: 'run_stopping'; conversationId: string }
@@ -213,7 +214,7 @@ export function chatDomainReducer(
         (messages) =>
           mergeMessages(
             messages.filter((message) => message.id !== action.clientMessageId),
-            [action.message],
+            [action.userMessage, action.assistantMessage],
           ),
         {
           runsByConversation: {

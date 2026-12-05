@@ -361,11 +361,11 @@ export type MessagesUsingGetResponses = {
 
 export type MessagesUsingPostResponses = {
   /**
-   * Existing idempotent message
+   * Existing idempotent message exchange
    */
   200: PersistedMessageResponse;
   /**
-   * Message persisted
+   * User and assistant messages persisted
    */
   201: PersistedMessageResponse;
   /**
@@ -390,15 +390,16 @@ export type PersistedMessage = {
   id: string;
   clientMessageId: string;
   conversationId: string;
-  role: 'user';
+  role: 'user' | 'assistant' | 'system' | 'tool';
   content: MessageContent;
-  status: 'completed';
+  status: 'pending' | 'streaming' | 'completed' | 'cancelled' | 'failed';
   createdAt: string;
   completedAt: string;
 };
 
 export type PersistedMessageData = {
-  message: PersistedMessage;
+  userMessage: PersistedMessage;
+  assistantMessage: PersistedMessage;
 };
 
 export type PersistedMessagePage = {
@@ -429,6 +430,9 @@ export type RetryRunRequest = {
 
 export enum RoleEnum {
   user = 'user',
+  assistant = 'assistant',
+  system = 'system',
+  tool = 'tool',
 }
 
 export type IRoleEnum = keyof typeof RoleEnum;
@@ -571,7 +575,11 @@ export enum StatusEnum {
 export type IStatusEnum = keyof typeof StatusEnum;
 
 export enum StatusEnum2 {
+  pending = 'pending',
+  streaming = 'streaming',
   completed = 'completed',
+  cancelled = 'cancelled',
+  failed = 'failed',
 }
 
 export type IStatusEnum2 = keyof typeof StatusEnum2;

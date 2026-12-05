@@ -58,6 +58,11 @@ export interface SendMessageAccepted {
   runId: string
 }
 
+export interface PersistedMessageExchange {
+  userMessage: Message
+  assistantMessage: Message
+}
+
 export interface ConversationRunState {
   phase: ChatRunPhase
   runId?: string

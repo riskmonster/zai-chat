@@ -56,6 +56,71 @@ async def insert_user_message(
     return existing, False
 
 
+async def insert_assistant_message(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    conversation_id: UUID,
+    client_message_id: UUID,
+    content: dict[str, str],
+    status: str,
+    request_id: str,
+    now: datetime,
+) -> tuple[Message, bool]:
+    statement = (
+        insert(Message)
+        .values(
+            user_id=user_id,
+            conversation_id=conversation_id,
+            client_message_id=client_message_id,
+            role="assistant",
+            content=content,
+            status=status,
+            request_id=request_id,
+            created_at=now,
+            completed_at=now,
+        )
+        .on_conflict_do_nothing(
+            index_elements=[
+                Message.user_id,
+                Message.conversation_id,
+                Message.client_message_id,
+            ],
+        )
+        .returning(Message)
+    )
+    inserted = (await session.execute(statement)).scalar_one_or_none()
+    if inserted is not None:
+        return inserted, True
+
+    existing = await session.scalar(
+        select(Message).where(
+            Message.user_id == user_id,
+            Message.conversation_id == conversation_id,
+            Message.client_message_id == client_message_id,
+        ),
+    )
+    if existing is None:
+        raise RuntimeError("assistant message conflict could not be reconciled")
+    return existing, False
+
+
+async def get_assistant_message(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    conversation_id: UUID,
+    client_message_id: UUID,
+) -> Message | None:
+    return await session.scalar(
+        select(Message).where(
+            Message.user_id == user_id,
+            Message.conversation_id == conversation_id,
+            Message.client_message_id == client_message_id,
+        ),
+    )
+
+
 async def list_user_messages(
     session: AsyncSession,
     *,

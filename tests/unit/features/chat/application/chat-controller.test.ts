@@ -162,14 +162,26 @@ describe('chatController', () => {
     expect(useChatStore.getState().runsByConversation[conversation.id]?.phase).toBe('cancelled')
   })
 
-  it('persists a stage-one message without creating an assistant placeholder', async () => {
+  it('persists a message exchange without creating a generation run', async () => {
     const persistedMessage: Message = {
       ...userMessage,
       id: 'message-server-1',
       status: 'completed',
       completedAt: userMessage.createdAt,
     }
-    apiMock.sendPersistedMessage.mockResolvedValue(persistedMessage)
+    const assistantMessage: Message = {
+      id: 'message-server-2',
+      conversationId: conversation.id,
+      role: 'assistant',
+      content: { type: 'text', text: '你好，有什么可以帮助你？' },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.001Z',
+      completedAt: '2026-11-07T10:00:00.001Z',
+    }
+    apiMock.sendPersistedMessage.mockResolvedValue({
+      userMessage: persistedMessage,
+      assistantMessage,
+    })
 
     const controller = createChatController({
       api: apiMock as unknown as ChatApi,
@@ -185,6 +197,7 @@ describe('chatController', () => {
     })
     expect(useChatStore.getState().messagesByConversation[conversation.id]).toEqual([
       persistedMessage,
+      assistantMessage,
     ])
     expect(useChatStore.getState().runsByConversation[conversation.id]?.phase).toBe('idle')
   })

@@ -45,7 +45,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ASYNC", "S"]
 ignore = ["S101", "RUF001", "UP046"]
 
 [tool.pyright]
-include = ["app", "tests", "alembic"]
+include = ["app", "tests", "alembic", "tools"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 reportMissingTypeStubs = false

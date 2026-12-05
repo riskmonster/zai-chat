@@ -20,7 +20,7 @@ export interface ChatMessageListActions {
 
 export const CHAT_MESSAGE_LIST_COPY = {
   title: 'AI 助手',
-  emptyDescription: '输入一个问题开始对话，回答会实时显示在这里。',
+  emptyDescription: '输入消息后会保存并显示；AI 回答将在模型接口接入后启用。',
   thinking: '正在思考',
   streamingCursor: '▍',
   retry: '重新生成',

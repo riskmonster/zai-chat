@@ -327,7 +327,7 @@ export function createChatController({
       })
 
       try {
-        const message = await api.sendPersistedMessage({
+        const exchange = await api.sendPersistedMessage({
           clientMessageId,
           text: content,
         })
@@ -335,7 +335,8 @@ export function createChatController({
           type: 'persisted_message_sent',
           conversationId: userId,
           clientMessageId,
-          message,
+          userMessage: exchange.userMessage,
+          assistantMessage: exchange.assistantMessage,
         })
         return true
       } catch (error) {

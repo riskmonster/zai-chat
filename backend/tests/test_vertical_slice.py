@@ -46,13 +46,18 @@ async def test_login_message_idempotency_refresh_and_logout(client: httpx.AsyncC
         }
         created = await client.post("/api/v1/messages", headers=headers, json=body)
         assert created.status_code == 201, created.text
-        created_message = created.json()["data"]["message"]
+        created_exchange = created.json()["data"]
+        created_message = created_exchange["userMessage"]
+        assistant_message = created_exchange["assistantMessage"]
         assert created_message["conversationId"] == user_id
         assert created_message["content"]["text"] == "你好，落库测试"
+        assert assistant_message["role"] == "assistant"
+        assert assistant_message["content"]["text"] == "Context7 answer for: 你好，落库测试"
 
         duplicate = await client.post("/api/v1/messages", headers=headers, json=body)
         assert duplicate.status_code == 200
-        assert duplicate.json()["data"]["message"]["id"] == created_message["id"]
+        assert duplicate.json()["data"]["userMessage"]["id"] == created_message["id"]
+        assert duplicate.json()["data"]["assistantMessage"]["id"] == assistant_message["id"]
 
         conflicting = {
             **body,
@@ -65,7 +70,8 @@ async def test_login_message_idempotency_refresh_and_logout(client: httpx.AsyncC
         page = await client.get("/api/v1/messages", headers=headers)
         assert page.status_code == 200
         items = page.json()["data"]["items"]
-        assert [item["id"] for item in items] == [created_message["id"]]
+        assert [item["id"] for item in items] == [assistant_message["id"], created_message["id"]]
+        assert [item["role"] for item in items] == ["assistant", "user"]
 
         refreshed = await client.post(
             "/api/v1/auth/refresh",
@@ -111,7 +117,7 @@ async def test_messages_are_isolated_by_authenticated_user(client: httpx.AsyncCl
             },
         )
         assert created.status_code == 201
-        assert UUID(created.json()["data"]["message"]["conversationId"]) == UUID(
+        assert UUID(created.json()["data"]["userMessage"]["conversationId"]) == UUID(
             first_auth["user"]["id"],
         )
 

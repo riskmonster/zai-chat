@@ -33,7 +33,7 @@ class HttpWechatSessionClient:
         try:
             async with httpx.AsyncClient(timeout=settings.request_timeout_seconds) as client:
                 response = await client.get(
-                    "https://api.weixin.qq.com/sns/jscode2session",
+                    f"{settings.wx_api_base_url.rstrip('/')}/sns/jscode2session",
                     params=params,
                 )
                 response.raise_for_status()

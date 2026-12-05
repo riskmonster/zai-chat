@@ -77,7 +77,7 @@ export function messagesUsingGet({
   });
 }
 
-/** Persist one user message in the default conversation Stage-one vertical-slice endpoint. It does not create a generation run orimply an AI reply. The same clientMessageId with identical content isidempotent; reusing it with different content returns 409. POST /api/v1/messages */
+/** Persist one user message and its Context7-assisted answer Persists the user message, queries Context7 documentation search, andpersists the resulting assistant message. The same clientMessageId withidentical content is idempotent; reusing it with different content returns 409. POST /api/v1/messages */
 export function messagesUsingPost({
   body,
   options,

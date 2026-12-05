@@ -22,12 +22,37 @@ pnpm install
 pnpm dev:weapp
 ```
 
-生产构建：
+DevTools 可运行构建：
 
 ```bash
 pnpm build:weapp
 pnpm build:h5
 ```
+
+正式发布构建必须提供真实 HTTPS API origin：
+
+```powershell
+Copy-Item .env.release.example .env.release.local
+pnpm release:preflight
+pnpm build:weapp:release
+```
+
+`.env.release.local` 已被 Git 忽略；缺少地址、使用 HTTP 或占位域名时， `build:weapp:release`
+会直接失败，避免再次生成“可上传但请求不可达”的包。
+
+预览和上传开发版：
+
+```powershell
+$env:WECHAT_CI_PRIVATE_KEY_PATH = 'C:\secure\private.YOUR_APPID.key'
+pnpm release:preview
+pnpm release:upload
+```
+
+当前单主体小程序的体验版设置、提交审核和正式发布仍需在微信公众平台完成。完整账号准备、CI 环境、状态机、回退步骤和错误处理见
+[微信小程序发布闭环](./docs/release/wechat-release.md)。
+
+开发模式的自动 SOP、官方 API 矩阵和人工资料清单见
+[开发模式全流程 SOP](./docs/release/wechat-development-mode-sop.md)。
 
 将微信开发者工具项目目录指向本仓库，`project.config.json` 中的 `miniprogramRoot` 为
 `./dist/weapp`。微信产物为 `dist/weapp`，H5 产物为 `dist/h5`，两者互不覆盖。
@@ -75,5 +100,7 @@ Library、SCSS、Prettier、Knip 和 Git hooks，详见
 - PostgreSQL 数据库 `zai-wp-chat` 及其 `users`、`messages` 表已由 Alembic 创建。
 - 完整会话、run、SSE 和真实模型回复仍保留给后续阶段。
 - 真实微信登录运行前需在后端 `.env` 配置 `WX_APP_SECRET`。
+- 本地没有真实微信密钥时，可通过 `backend/tools/mock_wechat_server.py`
+  跑通完整登录、发消息、落库和回读流程。
 
 后端启动、数据库迁移和测试命令见 [backend/README.md](./backend/README.md)。

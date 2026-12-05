@@ -126,11 +126,11 @@ paths:
     post:
       tags: [Messages]
       operationId: persistMessage
-      summary: Persist one user message in the default conversation
+      summary: Persist one user message and its Context7-assisted answer
       description: |
-        Stage-one vertical-slice endpoint. It does not create a generation run or
-        imply an AI reply. The same clientMessageId with identical content is
-        idempotent; reusing it with different content returns 409.
+        Persists the user message, queries Context7 documentation search, and
+        persists the resulting assistant message. The same clientMessageId with
+        identical content is idempotent; reusing it with different content returns 409.
       requestBody:
         required: true
         content:
@@ -139,13 +139,13 @@ paths:
               $ref: "#/components/schemas/CreatePersistedMessageRequest"
       responses:
         "200":
-          description: Existing idempotent message
+          description: Existing idempotent message exchange
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/PersistedMessageResponse"
         "201":
-          description: Message persisted
+          description: User and assistant messages persisted
           content:
             application/json:
               schema:
@@ -770,12 +770,12 @@ components:
           format: uuid
         role:
           type: string
-          enum: [user]
+          enum: [user, assistant, system, tool]
         content:
           $ref: "#/components/schemas/MessageContent"
         status:
           type: string
-          enum: [completed]
+          enum: [pending, streaming, completed, cancelled, failed]
         createdAt:
           type: string
           format: date-time
@@ -785,9 +785,11 @@ components:
     PersistedMessageData:
       type: object
       additionalProperties: false
-      required: [message]
+      required: [userMessage, assistantMessage]
       properties:
-        message:
+        userMessage:
+          $ref: "#/components/schemas/PersistedMessage"
+        assistantMessage:
           $ref: "#/components/schemas/PersistedMessage"
     PersistedMessageResponse:
       allOf:

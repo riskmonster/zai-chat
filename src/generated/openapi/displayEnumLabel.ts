@@ -3,7 +3,12 @@
 import * as API from './types';
 
 export function displayRoleEnum(field: API.RoleEnum) {
-  return { user: 'user' }[field];
+  return {
+    user: 'user',
+    assistant: 'assistant',
+    system: 'system',
+    tool: 'tool',
+  }[field];
 }
 
 export function displayRoleEnum2(field: API.RoleEnum2) {
@@ -20,7 +25,13 @@ export function displayStatusEnum(field: API.StatusEnum) {
 }
 
 export function displayStatusEnum2(field: API.StatusEnum2) {
-  return { completed: 'completed' }[field];
+  return {
+    pending: 'pending',
+    streaming: 'streaming',
+    completed: 'completed',
+    cancelled: 'cancelled',
+    failed: 'failed',
+  }[field];
 }
 
 export function displayStatusEnum3(field: API.StatusEnum3) {

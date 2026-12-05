@@ -4,6 +4,20 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: WeChat release action
+        required: true
+        default: preview
+        type: choice
+        options:
+          - preview
+          - upload
+      release_version:
+        description: Optional version override (64 characters or fewer)
+        required: false
+        type: string
 
 jobs:
   verify:
@@ -28,3 +42,83 @@ jobs:
       - run: pnpm clean:cache
       - run: pnpm build:weapp
       - run: pnpm build:h5
+
+  wechat-release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: [self-hosted, Windows, X64, wechat-release]
+    environment: wechat-release
+    concurrency:
+      group: wechat-release-${{ inputs.mode }}-${{ vars.WECHAT_CI_ROBOT || '1' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Prepare release environment
+        shell: pwsh
+        env:
+          RELEASE_APP_ID: ${{ vars.WECHAT_APP_ID }}
+          RELEASE_API_ORIGIN: ${{ vars.TARO_APP_API_BASE_URL }}
+          RELEASE_VERSION_INPUT: ${{ inputs.release_version }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:RELEASE_APP_ID)) {
+            throw 'GitHub environment variable WECHAT_APP_ID is required.'
+          }
+          if ([string]::IsNullOrWhiteSpace($env:RELEASE_API_ORIGIN)) {
+            throw 'GitHub environment variable TARO_APP_API_BASE_URL is required.'
+          }
+          New-Item -ItemType Directory -Force -Path .release/weapp | Out-Null
+          $releaseEnv = @(
+            "TARO_APP_ID=$env:RELEASE_APP_ID"
+            "TARO_APP_API_BASE_URL=$env:RELEASE_API_ORIGIN"
+            "WECHAT_CI_ROBOT=${{ vars.WECHAT_CI_ROBOT || '1' }}"
+            "WECHAT_CI_THREADS=${{ vars.WECHAT_CI_THREADS || '4' }}"
+            "WECHAT_CI_FETCH_SOURCE_MAP=${{ vars.WECHAT_CI_FETCH_SOURCE_MAP || 'false' }}"
+          )
+          $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+          [System.IO.File]::WriteAllLines((Join-Path $PWD '.env.release.local'), $releaseEnv, $utf8NoBom)
+          if (-not [string]::IsNullOrWhiteSpace($env:RELEASE_VERSION_INPUT)) {
+            [System.IO.File]::AppendAllText(
+              $env:GITHUB_ENV,
+              "RELEASE_VERSION=$env:RELEASE_VERSION_INPUT`n",
+              $utf8NoBom
+            )
+          }
+      - name: Record runner egress IP
+        shell: pwsh
+        run: |
+          $egressIp = (Invoke-RestMethod -Uri 'https://api.ipify.org?format=json').ip
+          "egress_ip=$egressIp" | Set-Content -Encoding utf8 .release/weapp/egress-ip.txt
+          Write-Host "Release runner egress IP: $egressIp"
+      - name: Build and preview
+        if: inputs.mode == 'preview'
+        env:
+          WECHAT_CI_PRIVATE_KEY: ${{ secrets.WECHAT_CI_PRIVATE_KEY }}
+        run: pnpm release:preview
+      - name: Build and upload
+        if: inputs.mode == 'upload'
+        env:
+          WECHAT_CI_PRIVATE_KEY: ${{ secrets.WECHAT_CI_PRIVATE_KEY }}
+        run: pnpm release:upload
+      - name: Upload release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wechat-${{ inputs.mode }}-${{ github.run_id }}
+          path: |
+            .release/weapp/release-manifest.json
+            .release/weapp/quality-report.json
+            .release/weapp/preview.png
+            .release/weapp/preview-result.json
+            .release/weapp/upload-result.json
+            .release/weapp/sourcemap.zip
+            .release/weapp/egress-ip.txt
+          if-no-files-found: warn
+          retention-days: 14

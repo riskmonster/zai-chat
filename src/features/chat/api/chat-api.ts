@@ -13,8 +13,8 @@ import {
 import type {
   Conversation,
   ConversationPage,
-  Message,
   MessagePage,
+  PersistedMessageExchange,
   Run,
   SendMessageAccepted,
 } from '../model/chat-types'
@@ -22,7 +22,7 @@ import {
   toConversation,
   toConversationPage,
   toMessagePage,
-  toPersistedMessage,
+  toPersistedMessageExchange,
   toPersistedMessagePage,
   toRun,
   toSendMessageAccepted,
@@ -51,7 +51,10 @@ export interface ChatApi {
   }): Promise<MessagePage>
   sendMessage(input: SendMessageInput): Promise<SendMessageAccepted>
   listPersistedMessages(input?: { cursor?: string; limit?: number }): Promise<MessagePage>
-  sendPersistedMessage(input: { clientMessageId: string; text: string }): Promise<Message>
+  sendPersistedMessage(input: {
+    clientMessageId: string
+    text: string
+  }): Promise<PersistedMessageExchange>
   getRun(runId: string): Promise<Run>
   cancelRun(runId: string): Promise<Run>
   retryRun(runId: string): Promise<Run>
@@ -117,7 +120,7 @@ export const chatApi: ChatApi = {
         },
       },
     })
-    return toPersistedMessage(response.message)
+    return toPersistedMessageExchange(response)
   },
   async getRun(runId) {
     return toRun(

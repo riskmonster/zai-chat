@@ -84,7 +84,7 @@ describe('chatApi', () => {
 
   it('uses persisted message operations without starting a run', async () => {
     serviceMock.messagesUsingPost.mockResolvedValue({
-      message: {
+      userMessage: {
         id: 'persisted-1',
         clientMessageId: 'client-1',
         conversationId: 'user-1',
@@ -94,9 +94,19 @@ describe('chatApi', () => {
         createdAt: '2026-11-07T10:00:00.000Z',
         completedAt: '2026-11-07T10:00:00.000Z',
       },
+      assistantMessage: {
+        id: 'persisted-2',
+        clientMessageId: 'client-1',
+        conversationId: 'user-1',
+        role: 'assistant',
+        content: { type: 'text', text: '你好，有什么可以帮助你？' },
+        status: 'completed',
+        createdAt: '2026-11-07T10:00:00.001Z',
+        completedAt: '2026-11-07T10:00:00.001Z',
+      },
     })
 
-    const saved = await chatApi.sendPersistedMessage({
+    const exchange = await chatApi.sendPersistedMessage({
       clientMessageId: 'client-1',
       text: '你好',
     })
@@ -107,8 +117,9 @@ describe('chatApi', () => {
         content: { type: 'text', text: '你好' },
       },
     })
-    expect(saved.status).toBe('completed')
-    expect(saved.conversationId).toBe('user-1')
+    expect(exchange.userMessage.status).toBe('completed')
+    expect(exchange.userMessage.conversationId).toBe('user-1')
+    expect(exchange.assistantMessage.content.text).toBe('你好，有什么可以帮助你？')
   })
 
   it('maps desc-paginated persisted messages into chronological render order', async () => {

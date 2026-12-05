@@ -18,6 +18,7 @@
 DATABASE_URL
 WX_APP_ID
 WX_APP_SECRET
+WX_API_BASE_URL
 JWT_SECRET
 ```
 
@@ -43,12 +44,41 @@ cd backend
 
 OpenAPI 文档：`http://127.0.0.1:8000/docs`
 
+## 本地完整流程
+
+没有真实微信 AppSecret 时，可启动本地微信上游模拟器：
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn tools.mock_wechat_server:app --host 127.0.0.1 --port 8010
+```
+
+后端环境配置为：
+
+```text
+WX_APP_SECRET=local-e2e-secret
+WX_API_BASE_URL=http://127.0.0.1:8010
+```
+
+微信开发者工具将 `wx.login` 返回固定 code 后，可验证：
+
+```text
+小程序 wx.login
+-> FastAPI /auth/wx-login
+-> 本地 jscode2session mock
+-> users upsert
+-> JWT
+-> POST /messages
+-> messages 落库
+-> GET /messages 回读
+```
+
 ## 验证
 
 ```powershell
 cd backend
-.\.venv\Scripts\python.exe -m ruff check app tests alembic
-.\.venv\Scripts\python.exe -m ruff format --check app tests alembic
+.\.venv\Scripts\python.exe -m ruff check app tests alembic tools
+.\.venv\Scripts\python.exe -m ruff format --check app tests alembic tools
 .\.venv\Scripts\pyright.exe --pythonpath .\.venv\Scripts\python.exe
 .\.venv\Scripts\python.exe -m pytest -q
 ```

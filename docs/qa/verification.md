@@ -116,7 +116,43 @@
 
 ![未配置微信密钥时的错误提示](./login-missing-secret-runtime.jpg)
 
+## 2026-11-22 打包不可用修复
+
+| 验收项        | 结果 | 证据                                                      |
+| ------------- | ---- | --------------------------------------------------------- |
+| 打包 API 地址 | 修复 | `dist/weapp/common.js` 不再包含 `https://api.example.com` |
+| 正式发布防错  | 通过 | 缺少 HTTPS API 域名时 `build:weapp:release` 失败          |
+| 本地微信上游  | 通过 | `tools.mock_wechat_server.py`                             |
+| 小程序登录    | 通过 | `wx-login` 返回 200，保存用户 `78a2cfee-...`              |
+| 消息发送      | 通过 | `POST /api/v1/messages` 返回 201                          |
+| 数据库落库    | 通过 | `端到端测试 23:17` 状态 `completed`                       |
+| 页面回显      | 通过 | 消息气泡即时显示                                          |
+| 干净微信构建  | 通过 | `pnpm build:weapp`                                        |
+
+修复前：打包请求占位域名 `https://api.example.com`，Network 返回 `status 0`。
+
+![修复前打包请求不可达](./production-api-failure-before-fix.jpg)
+
+修复后：登录、发送和数据库落库完整链路通过。
+
+![修复后消息发送成功](./local-e2e-message-sent.jpg)
+
 ## 已知警告
 
 当前 Taro 4.3.2 的 Vite 4 构建会输出 Sass `legacy-js-api` 弃用警告。该警告来自 Taro Vite
 Runner 的 Sass 调用方式，不影响构建结果；待 Taro 支持更高 Vite 主版本后再移除。
+
+## 2026-12-05 微信发布工具链
+
+| 验收项                 | 结果       | 证据                                                                  |
+| ---------------------- | ---------- | --------------------------------------------------------------------- |
+| 发布配置解析           | 通过       | 按 Taro 的 `.env`、`.env.release`、`.env.release.local` 覆盖顺序读取  |
+| 危险 API URL           | 通过       | HTTP、localhost、私网 IP、非 443、路径和占位域均被拒绝                |
+| 发布环境检查           | 通过       | 临时合法 origin 下 `check:release-env` 成功；验证后已移除本地临时配置 |
+| 正式构建               | 通过       | `build:weapp:release` 完成 838 个模块构建                             |
+| 产物审计               | 通过       | 39 个文件，检查 AppID、API origin、隐私文件和禁入内容                 |
+| 发布清单               | 通过       | `.release/weapp/release-manifest.json` 记录 Git、版本和聚合 SHA256    |
+| Preview/upload dry-run | 通过       | `release:preview -- --dry-run` 校验制品后可进入官方 CI 调用           |
+| 完整前端门禁           | 通过       | `pnpm check`                                                          |
+| 单元与组件测试         | 通过       | 18 个测试文件、53 个用例                                              |
+| 真实上传               | 待外部配置 | 需要代码上传密钥、固定出口 IP 和生产 HTTPS API                        |
