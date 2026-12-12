@@ -35,6 +35,7 @@ from app.repositories.tool_invocations import (
     finish_tool_invocation,
     start_tool_invocation,
 )
+from app.services.content_security import check_message_content
 from app.services.context7 import Context7Client, Context7UnavailableError
 from app.services.llm import (
     LlmChatMessage,
@@ -63,6 +64,7 @@ async def create_generation_run(
     session: AsyncSession,
     *,
     user_id: UUID,
+    openid: str,
     conversation_id: UUID,
     client_message_id: UUID,
     text: str,
@@ -73,6 +75,8 @@ async def create_generation_run(
     manifest = get_skill_manifest(skill_id)
     if manifest is None:
         raise ApiError(400, "SKILL_UNKNOWN", "未知的技能")
+
+    await check_message_content(openid=openid, content=text)
 
     user_message, _ = await persist_message(
         session,

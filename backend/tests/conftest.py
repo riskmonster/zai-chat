@@ -48,6 +48,17 @@ FAKE_CREDENTIAL = UserLlmCredential(
 )
 
 
+async def fake_check_message_content(
+    *,
+    openid: str,
+    content: str,
+    client: object = None,
+) -> None:
+    _ = openid
+    _ = content
+    _ = client
+
+
 async def fake_resolve_credential(session: object, *, user_id: object) -> UserLlmCredential:
     _ = session
     _ = user_id
@@ -102,6 +113,11 @@ async def client(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[httpx.AsyncCl
         generation,
         "stream_chat_completion",
         fake_stream_chat_completion,
+    )
+    monkeypatch.setattr(
+        generation,
+        "check_message_content",
+        fake_check_message_content,
     )
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as http_client:

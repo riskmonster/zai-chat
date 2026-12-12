@@ -191,6 +191,7 @@ async def submit_message(
     run, user_message, assistant_message_id, is_created = await create_generation_run(
         session,
         user_id=current_user.id,
+        openid=current_user.openid,
         conversation_id=conversation_id,
         client_message_id=payload.client_message_id,
         text=payload.content.text,
