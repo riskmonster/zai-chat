@@ -1,0 +1,94 @@
+.me-page {
+  min-height: 100vh;
+  padding-bottom: 48px;
+  background: var(--app-surface);
+}
+
+.me-group {
+  margin-top: 24px;
+}
+
+.me-cell-group {
+  --cell-background-color: transparent;
+  --cell-border-color: var(--app-border);
+  --cell-horizontal-padding: 32px;
+  --cell-vertical-padding: 20px;
+
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.me-cell {
+  min-height: 104px;
+}
+
+.me-cell__icon {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  color: var(--app-primary);
+}
+
+.me-cell__icon--primary {
+  background: #e7f2ee;
+  color: var(--app-primary);
+}
+
+.me-cell__icon--info {
+  background: #e8f0fd;
+  color: #3563d9;
+}
+
+.me-cell__icon--warning {
+  background: #f7ecd9;
+  color: #a96f1f;
+}
+
+.me-cell__icon--neutral {
+  background: #eef1f0;
+  color: var(--app-muted);
+}
+
+.me-page .me-cell-group .me-cell__title {
+  overflow: hidden;
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--app-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.me-page .me-cell-group .me-cell__brief {
+  overflow: hidden;
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--app-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.me-page .me-cell-group .me-cell__value {
+  font-size: 22px;
+  color: var(--app-muted);
+}
+
+.me-logout {
+  display: block;
+  width: fit-content;
+  margin: 48px auto 0;
+  font-size: 26px;
+}
+
+.me-version {
+  display: block;
+  margin-top: 20px;
+  font-size: 21px;
+  color: var(--app-muted);
+  text-align: center;
+}

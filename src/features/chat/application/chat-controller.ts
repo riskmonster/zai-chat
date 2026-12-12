@@ -14,6 +14,7 @@ import { RunConnectionRegistry } from './run-connections'
 
 const terminalPhases = new Set<ChatRunPhase>(['completed', 'failed', 'cancelled'])
 const busyPhases = new Set<ChatRunPhase>(['submitting', 'queued', 'streaming', 'stopping'])
+const MAX_MESSAGE_TEXT_LENGTH = 2000
 
 export interface ChatControllerDependencies {
   api?: ChatApi
@@ -23,6 +24,12 @@ export interface ChatControllerDependencies {
   connections?: RunConnectionRegistry
 }
 
+export interface ChatSendResult {
+  accepted: boolean
+  /** 实际承载消息的会话 id；new 会话懒创建后返回真实 id，失败时也可能已创建 */
+  conversationId: string | null
+}
+
 export interface ChatController {
   loadConversations: () => Promise<void>
   loadDefaultConversation: (userId: string) => Promise<void>
@@ -30,13 +37,11 @@ export interface ChatController {
   startNewConversation: () => void
   openConversation: (conversationId: string) => Promise<void>
   loadMessages: (conversationId: string) => Promise<void>
-  loadPersistedMessages: (userId: string) => Promise<void>
   sendText: (
     conversationId: string | null,
     text: string,
     skillId?: string | null,
-  ) => Promise<boolean>
-  sendPersistedText: (userId: string, text: string, skillId?: string | null) => Promise<boolean>
+  ) => Promise<ChatSendResult>
   stopGeneration: (conversationId: string) => Promise<void>
   retryGeneration: (conversationId: string) => Promise<void>
   renameConversation: (conversationId: string, title: string) => Promise<boolean>
@@ -136,16 +141,23 @@ export function createChatController({
       try {
         const page = await api.listMessages({ conversationId: userId })
         const latest = page.items[page.items.length - 1]
-        const updatedAt = latest?.createdAt ?? now()
+        if (latest === undefined) {
+          store.getState().applyDomainAction({
+            type: 'conversations_loaded',
+            page: { items: [] },
+          })
+          store.getState().applyDomainAction({
+            type: 'active_conversation_changed',
+            conversationId: userId,
+          })
+          return
+        }
+        const updatedAt = latest.createdAt
         const conversation: Conversation = {
           id: userId,
           title: '默认会话',
-          ...(latest !== undefined
-            ? {
-                lastMessagePreview: latest.content.text.slice(0, 160),
-                lastMessageAt: latest.createdAt,
-              }
-            : {}),
+          lastMessagePreview: latest.content.text.slice(0, 160),
+          lastMessageAt: latest.createdAt,
           createdAt: updatedAt,
           updatedAt,
         }
@@ -218,47 +230,38 @@ export function createChatController({
       }
     },
 
-    async loadPersistedMessages(userId) {
-      if (store.getState().messagePhaseByConversation[userId] === 'loading') {
-        return
-      }
-      store.getState().applyDomainAction({ type: 'messages_loading', conversationId: userId })
-      try {
-        const page = await api.listMessages({ conversationId: userId })
-        store.getState().applyDomainAction({
-          type: 'messages_loaded',
-          conversationId: userId,
-          page,
-        })
-      } catch (error) {
-        store.getState().applyDomainAction({
-          type: 'messages_failed',
-          conversationId: userId,
-          error: toAppError(error, 'REQUEST_FAILED'),
-        })
-      }
-    },
-
     async sendText(conversationId, text, skillId) {
       const content = text.trim()
       if (content.length === 0) {
-        return false
+        return { accepted: false, conversationId: null }
       }
 
       let targetConversationId = conversationId
       if (targetConversationId !== null) {
         const currentRun = store.getState().runsByConversation[targetConversationId]
         if (currentRun && busyPhases.has(currentRun.phase)) {
-          return false
+          return { accepted: false, conversationId: targetConversationId }
         }
       }
 
       if (targetConversationId === null) {
         const conversation = await controller.createConversation(createConversationTitle(content))
         if (!conversation) {
-          return false
+          return { accepted: false, conversationId: null }
         }
         targetConversationId = conversation.id
+      }
+
+      if (content.length > MAX_MESSAGE_TEXT_LENGTH) {
+        store.getState().applyDomainAction({
+          type: 'send_failed',
+          conversationId: targetConversationId,
+          error: new AppError({
+            code: 'MESSAGE_TEXT_TOO_LONG',
+            message: '单条消息不能超过 2000 字',
+          }),
+        })
+        return { accepted: false, conversationId: targetConversationId }
       }
 
       const clientMessageId = createMessageId()
@@ -296,76 +299,14 @@ export function createChatController({
           runId: accepted.runId,
         })
         startRunStream(targetConversationId, accepted.runId)
-        return true
+        return { accepted: true, conversationId: targetConversationId }
       } catch (error) {
         store.getState().applyDomainAction({
           type: 'send_failed',
           conversationId: targetConversationId,
           error: toAppError(error, 'REQUEST_FAILED'),
         })
-        return false
-      }
-    },
-
-    async sendPersistedText(userId, text, skillId) {
-      const content = text.trim()
-      if (content.length === 0) {
-        return false
-      }
-      if (content.length > 2000) {
-        store.getState().applyDomainAction({
-          type: 'send_failed',
-          conversationId: userId,
-          error: new AppError({
-            code: 'MESSAGE_TEXT_TOO_LONG',
-            message: '单条消息不能超过 2000 字',
-          }),
-        })
-        return false
-      }
-
-      const clientMessageId = createMessageId()
-      const createdAt = now()
-      const optimisticMessage: Message = {
-        id: clientMessageId,
-        conversationId: userId,
-        role: 'user',
-        content: {
-          type: 'text',
-          text: content,
-        },
-        status: 'pending',
-        createdAt,
-      }
-      store.getState().applyDomainAction({
-        type: 'send_started',
-        conversationId: userId,
-        userMessage: optimisticMessage,
-      })
-
-      try {
-        const accepted = await api.sendMessage({
-          conversationId: userId,
-          clientMessageId,
-          text: content,
-          skillId,
-        })
-        store.getState().applyDomainAction({
-          type: 'send_accepted',
-          conversationId: userId,
-          userMessage: accepted.userMessage,
-          assistantMessageId: accepted.assistantMessageId,
-          runId: accepted.runId,
-        })
-        startRunStream(userId, accepted.runId)
-        return true
-      } catch (error) {
-        store.getState().applyDomainAction({
-          type: 'send_failed',
-          conversationId: userId,
-          error: toAppError(error, 'REQUEST_FAILED'),
-        })
-        return false
+        return { accepted: false, conversationId: targetConversationId }
       }
     },
 

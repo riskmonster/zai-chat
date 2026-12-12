@@ -1,0 +1,80 @@
+.model-settings-page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 32px 48px;
+  background: var(--app-bg);
+  box-sizing: border-box;
+}
+
+.model-settings-loading,
+.model-settings-error {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 120px 32px;
+}
+
+.model-settings-loading__text,
+.model-settings-error__copy {
+  color: var(--app-muted);
+  font-size: 26px;
+}
+
+.model-settings-hint {
+  padding: 32px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+}
+
+.model-settings-hint__title {
+  display: block;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.model-settings-hint__description {
+  display: block;
+  margin-top: 8px;
+  font-size: 24px;
+  line-height: 1.6;
+  color: var(--app-muted);
+}
+
+.model-settings-group {
+  --cell-group-inset-border-radius: 16px;
+  --cell-background-color: transparent;
+  --cell-border-color: var(--app-border);
+  --cell-horizontal-padding: 32px;
+  --cell-vertical-padding: 24px;
+}
+
+.model-settings-form-error {
+  display: block;
+  margin: 0 8px;
+  color: #ee0a24;
+  font-size: 24px;
+}
+
+.model-settings-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.model-settings-actions-row {
+  display: flex;
+  width: 100%;
+  gap: 16px;
+}
+
+.model-settings-actions-row .taroify-button {
+  flex: 1;
+}

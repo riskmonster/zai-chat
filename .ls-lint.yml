@@ -17,6 +17,11 @@ ls:
   src/custom-tab-bar:
     .tsx: kebab-case
 
+  src/shared/ui:
+    .model.ts: kebab-case
+    .ts: kebab-case | camelCase
+    .tsx: PascalCase
+
   src/features/*/ui/*:
     .model.ts: PascalCase
     .ts: camelCase

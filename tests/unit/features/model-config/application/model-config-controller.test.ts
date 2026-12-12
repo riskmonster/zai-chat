@@ -6,6 +6,7 @@ import type {
   ModelConfigView,
   ModelProviderInfo,
 } from '@/features/model-config/model/model-config-types'
+import { createModelConfigStore } from '@/features/model-config/store/model-config-store'
 
 vi.mock('@/features/model-config/api/model-config-api', () => ({
   modelConfigApi: {},
@@ -50,33 +51,40 @@ function createApi(overrides: Partial<ModelConfigApi> = {}): ModelConfigApi {
   }
 }
 
+function createFixture(overrides: Partial<ModelConfigApi> = {}) {
+  const store = createModelConfigStore()
+  const controller = createModelConfigController({ api: createApi(overrides), store })
+  return { store, controller }
+}
+
 describe('modelConfigController', () => {
   it('loads providers and applies provider defaults on selection', async () => {
-    const controller = createModelConfigController({ api: createApi() })
+    const { store, controller } = createFixture()
     await controller.load()
 
-    expect(controller.getState().phase).toBe('ready')
-    expect(controller.getState().providers).toHaveLength(2)
+    expect(store.getState().phase).toBe('ready')
+    expect(store.getState().providers).toHaveLength(2)
 
-    controller.selectProvider('deepseek')
-    expect(controller.getState().draft.provider).toBe('deepseek')
-    expect(controller.getState().draft.model).toBe('deepseek-chat')
-    expect(controller.getState().draft.apiBase).toBe('https://api.deepseek.com/v1')
+    store.getState().selectProvider('deepseek')
+    expect(store.getState().draft.provider).toBe('deepseek')
+    expect(store.getState().draft.model).toBe('deepseek-chat')
+    expect(store.getState().draft.apiBase).toBe('https://api.deepseek.com/v1')
   })
 
   it('requires base url and api key flow through save', async () => {
     const saveConfig = vi.fn().mockResolvedValue(savedConfig)
     const api = createApi({ saveConfig })
-    const controller = createModelConfigController({ api })
+    const store = createModelConfigStore()
+    const controller = createModelConfigController({ api, store })
     await controller.load()
 
-    controller.selectProvider('fastgpt')
-    controller.updateDraft({ model: 'app', apiKey: 'sk-test-1234' })
+    store.getState().selectProvider('fastgpt')
+    store.getState().updateDraft({ model: 'app', apiKey: 'sk-test-1234' })
     const didSaveIncomplete = await controller.save()
     expect(didSaveIncomplete).toBe(false)
-    expect(controller.getState().error?.code).toBe('MODEL_CONFIG_INCOMPLETE')
+    expect(store.getState().error?.code).toBe('MODEL_CONFIG_INCOMPLETE')
 
-    controller.updateDraft({ apiBase: 'https://fastgpt.example.com' })
+    store.getState().updateDraft({ apiBase: 'https://fastgpt.example.com' })
     const didSave = await controller.save()
     expect(didSave).toBe(true)
     expect(saveConfig).toHaveBeenCalledWith(
@@ -86,8 +94,8 @@ describe('modelConfigController', () => {
         apiKey: 'sk-test-1234',
       }),
     )
-    expect(controller.getState().draft.apiKey).toBe('')
-    expect(controller.getState().config?.keyHint).toBe('1234')
+    expect(store.getState().draft.apiKey).toBe('')
+    expect(store.getState().config?.keyHint).toBe('1234')
   })
 
   it('keeps stored key when api key is left empty', async () => {
@@ -96,11 +104,12 @@ describe('modelConfigController', () => {
       getConfig: vi.fn().mockResolvedValue(savedConfig),
       saveConfig,
     })
-    const controller = createModelConfigController({ api })
+    const store = createModelConfigStore()
+    const controller = createModelConfigController({ api, store })
     await controller.load()
 
-    expect(controller.getState().draft.apiKey).toBe('')
-    controller.updateDraft({ model: 'deepseek-reasoner' })
+    expect(store.getState().draft.apiKey).toBe('')
+    store.getState().updateDraft({ model: 'deepseek-reasoner' })
     const didSave = await controller.save()
     expect(didSave).toBe(true)
     expect(saveConfig).toHaveBeenCalledWith(expect.objectContaining({ apiKey: '' }))
@@ -111,16 +120,17 @@ describe('modelConfigController', () => {
       getConfig: vi.fn().mockResolvedValue(savedConfig),
       verifyConfig: vi.fn().mockResolvedValue({ ok: false, code: 'MODEL_AUTH_FAILED' }),
     })
-    const controller = createModelConfigController({ api })
+    const store = createModelConfigStore()
+    const controller = createModelConfigController({ api, store })
     await controller.load()
 
     const verifyResult = await controller.verify()
     expect(verifyResult).toEqual({ ok: false, code: 'MODEL_AUTH_FAILED' })
-    expect(controller.getState().error?.code).toBe('MODEL_AUTH_FAILED')
+    expect(store.getState().error?.code).toBe('MODEL_AUTH_FAILED')
 
     const didRemove = await controller.remove()
     expect(didRemove).toBe(true)
-    expect(controller.getState().config).toBeNull()
-    expect(controller.getState().draft.provider).toBeNull()
+    expect(store.getState().config).toBeNull()
+    expect(store.getState().draft.provider).toBeNull()
   })
 })

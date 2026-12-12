@@ -18,7 +18,7 @@ export default defineConfig<'vite'>((merge) => {
     },
     sourceRoot: 'src',
     outputRoot: process.env.TARO_ENV === 'h5' ? 'dist/h5' : 'dist/weapp',
-    plugins: ['@tarojs/plugin-generator'],
+    plugins: ['@tarojs/plugin-generator', '@taro-hooks/plugin-react', 'tarojs-router-next-plugin'],
     alias: {
       '@': path.resolve(__dirname, '..', 'src'),
     },
@@ -30,6 +30,9 @@ export default defineConfig<'vite'>((merge) => {
     framework: 'react',
     compiler: 'vite',
     mini: {
+      imageUrlLoaderOption: {
+        limit: 100 * 1024,
+      },
       postcss: {
         pxtransform: {
           enable: true,

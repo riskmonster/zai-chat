@@ -76,9 +76,9 @@ describe('chatController', () => {
       createMessageId: () => userMessage.id,
       now: () => userMessage.createdAt,
     })
-    const didAccept = await controller.sendText(null, '  你好  ')
+    const result = await controller.sendText(null, '  你好  ')
 
-    expect(didAccept).toBe(true)
+    expect(result).toEqual({ accepted: true, conversationId: conversation.id })
     expect(useChatStore.getState().activeConversationId).toBe(conversation.id)
     expect(useChatStore.getState().runsByConversation[conversation.id]?.phase).toBe('queued')
 
@@ -123,9 +123,9 @@ describe('chatController', () => {
       createMessageId: () => userMessage.id,
       now: () => userMessage.createdAt,
     })
-    const didAccept = await controller.sendText(conversation.id, '你好')
+    const result = await controller.sendText(conversation.id, '你好')
 
-    expect(didAccept).toBe(false)
+    expect(result).toEqual({ accepted: false, conversationId: conversation.id })
     expect(useChatStore.getState().messagesByConversation[conversation.id]).toEqual([])
     expect(useChatStore.getState().runsByConversation[conversation.id]?.phase).toBe('failed')
   })
@@ -162,7 +162,7 @@ describe('chatController', () => {
     expect(useChatStore.getState().runsByConversation[conversation.id]?.phase).toBe('cancelled')
   })
 
-  it('persists a default-conversation message through the generation run flow', async () => {
+  it('sends a message through the generation run flow', async () => {
     const persistedMessage: Message = {
       ...userMessage,
       id: 'message-server-1',
@@ -182,9 +182,9 @@ describe('chatController', () => {
       createMessageId: () => userMessage.id,
       now: () => userMessage.createdAt,
     })
-    const didAccept = await controller.sendPersistedText(conversation.id, '你好')
+    const result = await controller.sendText(conversation.id, '你好')
 
-    expect(didAccept).toBe(true)
+    expect(result.accepted).toBe(true)
     expect(apiMock.sendMessage).toHaveBeenCalledWith({
       conversationId: conversation.id,
       clientMessageId: userMessage.id,

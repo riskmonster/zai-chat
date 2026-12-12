@@ -3,8 +3,11 @@ export default defineAppConfig({
     'pages/login/index',
     'pages/chat/index',
     'pages/chat/detail',
+    'pages/skills/index',
+    'pages/skills/detail',
     'pages/me/index',
-    'pages/me/model-settings/index',
+    'pages/me/about/index',
+    'pages/me/about/model-settings/index',
   ],
   lazyCodeLoading: 'requiredComponents',
   window: {
@@ -25,6 +28,12 @@ export default defineAppConfig({
         iconPath: 'assets/tabbar/chat.png',
         selectedIconPath: 'assets/tabbar/chat-active.png',
         text: '对话',
+      },
+      {
+        pagePath: 'pages/skills/index',
+        iconPath: 'assets/tabbar/skills.png',
+        selectedIconPath: 'assets/tabbar/skills-active.png',
+        text: '技能',
       },
       {
         pagePath: 'pages/me/index',

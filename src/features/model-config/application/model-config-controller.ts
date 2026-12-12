@@ -1,144 +1,57 @@
 import { AppError, toAppError } from '@/shared/lib/errors'
 
 import { modelConfigApi, type ModelConfigApi } from '../api/model-config-api'
+import { findProvider, isDraftComplete, type VerifyResult } from '../model/model-config-types'
 import {
-  findProvider,
-  isDraftComplete,
-  resolveProviderDefaults,
-  type ModelConfigDraft,
-  type ModelConfigView,
-  type ModelProviderInfo,
-  type VerifyResult,
-} from '../model/model-config-types'
-
-export type ModelConfigLoadPhase = 'idle' | 'loading' | 'ready' | 'error'
-
-export interface ModelConfigState {
-  phase: ModelConfigLoadPhase
-  providers: ModelProviderInfo[]
-  config: ModelConfigView | null
-  draft: ModelConfigDraft
-  error: AppError | null
-}
+  draftFromConfig,
+  useModelConfigStore,
+  type ModelConfigState,
+} from '../store/model-config-store'
 
 export interface ModelConfigController {
-  getState(): ModelConfigState
-  subscribe(listener: () => void): () => void
   load(): Promise<void>
-  selectProvider(providerId: string): void
-  updateDraft(patch: Partial<ModelConfigDraft>): void
   save(): Promise<boolean>
   verify(): Promise<VerifyResult | null>
   remove(): Promise<boolean>
-  resetDraftFromConfig(): void
 }
 
-const emptyDraft: ModelConfigDraft = {
-  provider: null,
-  model: '',
-  apiBase: '',
-  apiKey: '',
-}
-
-const initialState: ModelConfigState = {
-  phase: 'idle',
-  providers: [],
-  config: null,
-  draft: emptyDraft,
-  error: null,
-}
-
-function draftFromConfig(config: ModelConfigView | null): ModelConfigDraft {
-  if (config === null) {
-    return emptyDraft
-  }
-  return {
-    provider: config.provider,
-    model: config.model,
-    apiBase: config.apiBase ?? '',
-    apiKey: '',
-  }
-}
+type ModelConfigStoreApi = Pick<typeof useModelConfigStore, 'getState'>
 
 export function createModelConfigController({
   api = modelConfigApi,
+  store = useModelConfigStore,
 }: {
   api?: ModelConfigApi
+  store?: ModelConfigStoreApi
 } = {}): ModelConfigController {
-  let state = initialState
-  const listeners = new Set<() => void>()
-
-  const emit = () => {
-    for (const listener of listeners) {
-      listener()
-    }
+  const patchStore = (patch: Partial<ModelConfigState>) => {
+    store.getState().patch(patch)
   }
-
-  const setState = (patch: Partial<ModelConfigState>) => {
-    state = { ...state, ...patch }
-    emit()
-  }
-
-  const getProvider = () => findProvider(state.providers, state.draft.provider)
 
   const controller: ModelConfigController = {
-    getState: () => state,
-
-    subscribe(listener) {
-      listeners.add(listener)
-      return () => {
-        listeners.delete(listener)
-      }
-    },
-
     async load() {
-      if (state.phase === 'loading') {
+      if (store.getState().phase === 'loading') {
         return
       }
-      setState({ phase: 'loading', error: null })
+      patchStore({ phase: 'loading', error: null })
       try {
         const [providers, config] = await Promise.all([api.listProviders(), api.getConfig()])
-        state = {
-          ...state,
+        patchStore({
           providers,
           config,
           draft: draftFromConfig(config),
           phase: 'ready',
           error: null,
-        }
-        emit()
+        })
       } catch (error) {
-        setState({ phase: 'error', error: toAppError(error, 'REQUEST_FAILED') })
+        patchStore({ phase: 'error', error: toAppError(error, 'REQUEST_FAILED') })
       }
     },
 
-    selectProvider(providerId) {
-      const provider = findProvider(state.providers, providerId)
-      const defaults = resolveProviderDefaults(provider)
-      const isKeepingExisting = state.config?.provider === providerId
-      setState({
-        draft: {
-          ...state.draft,
-          provider: providerId,
-          model: isKeepingExisting ? state.draft.model : defaults.model,
-          apiBase:
-            isKeepingExisting &&
-            state.config?.apiBase !== null &&
-            state.config?.apiBase !== undefined
-              ? state.draft.apiBase
-              : defaults.apiBase,
-        },
-      })
-    },
-
-    updateDraft(patch) {
-      setState({ draft: { ...state.draft, ...patch } })
-    },
-
     async save() {
-      const provider = getProvider()
-      if (!isDraftComplete(state.draft, provider)) {
-        setState({
+      const { draft, providers } = store.getState()
+      if (!isDraftComplete(draft, findProvider(providers, draft.provider))) {
+        patchStore({
           error: new AppError({
             code: 'MODEL_CONFIG_INCOMPLETE',
             message: '请完整填写供应商、模型和必要的服务地址',
@@ -147,27 +60,27 @@ export function createModelConfigController({
         return false
       }
       try {
-        const config = await api.saveConfig(state.draft)
-        setState({
+        const config = await api.saveConfig(draft)
+        patchStore({
           config,
-          draft: { ...state.draft, apiKey: '' },
+          draft: { ...draft, apiKey: '' },
           error: null,
         })
         return true
       } catch (error) {
-        setState({ error: toAppError(error, 'REQUEST_FAILED') })
+        patchStore({ error: toAppError(error, 'REQUEST_FAILED') })
         return false
       }
     },
 
     async verify() {
-      if (state.config === null) {
+      if (store.getState().config === null) {
         return null
       }
       try {
         const result = await api.verifyConfig()
         if (!result.ok) {
-          setState({
+          patchStore({
             error: new AppError({
               code: result.code ?? 'MODEL_VERIFY_FAILED',
               message: '验证失败，请检查密钥和服务地址',
@@ -176,7 +89,7 @@ export function createModelConfigController({
         }
         return result
       } catch (error) {
-        setState({ error: toAppError(error, 'REQUEST_FAILED') })
+        patchStore({ error: toAppError(error, 'REQUEST_FAILED') })
         return null
       }
     },
@@ -184,20 +97,16 @@ export function createModelConfigController({
     async remove() {
       try {
         await api.removeConfig()
-        setState({
+        patchStore({
           config: null,
-          draft: emptyDraft,
+          draft: { provider: null, model: '', apiBase: '', apiKey: '' },
           error: null,
         })
         return true
       } catch (error) {
-        setState({ error: toAppError(error, 'REQUEST_FAILED') })
+        patchStore({ error: toAppError(error, 'REQUEST_FAILED') })
         return false
       }
-    },
-
-    resetDraftFromConfig() {
-      setState({ draft: draftFromConfig(state.config), error: null })
     },
   }
 

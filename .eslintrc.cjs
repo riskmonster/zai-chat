@@ -6,6 +6,7 @@ module.exports = {
     'plugin:@typescript-eslint/strict-type-checked',
     'plugin:@typescript-eslint/stylistic-type-checked',
     'plugin:jsx-a11y/recommended',
+    'plugin:react-you-might-not-need-an-effect/legacy-strict',
     'prettier',
   ],
   parser: '@typescript-eslint/parser',
@@ -15,7 +16,7 @@ module.exports = {
     },
     tsconfigRootDir: __dirname,
   },
-  plugins: ['@typescript-eslint'],
+  plugins: ['@typescript-eslint', 'check-file'],
   settings: {
     'import/resolver': {
       typescript: {
@@ -111,6 +112,12 @@ module.exports = {
         allowDefaultCaseForExhaustiveSwitch: false,
         considerDefaultExhaustiveForUnions: true,
         requireDefaultForNonUnion: true,
+      },
+    ],
+    'check-file/filename-blocklist': [
+      'error',
+      {
+        '**/hooks/!(use*).{ts,tsx}': 'use*.{ts,tsx}',
       },
     ],
     'import/no-cycle': [
@@ -212,6 +219,17 @@ module.exports = {
       files: ['config/**/*.ts', 'scripts/**/*.mjs'],
       env: {
         node: true,
+      },
+    },
+    {
+      files: ['src/pages/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}'],
+      rules: {
+        'check-file/folder-match-with-fex': [
+          'error',
+          {
+            'use*.{ts,tsx}': '**/{hooks,ui/*}/',
+          },
+        ],
       },
     },
     {

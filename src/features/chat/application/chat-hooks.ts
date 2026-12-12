@@ -43,8 +43,7 @@ export interface ChatDetailModel {
 }
 
 export function useChatDetailModel(routeConversationId: string | null): ChatDetailModel {
-  const activeConversationId = useChatStore((state) => state.activeConversationId)
-  const conversationId = routeConversationId ?? activeConversationId
+  const conversationId = routeConversationId
   const rawMessages = useChatStore((state) => selectMessages(state, conversationId))
   const run = useChatStore((state) => selectRun(state, conversationId))
   const messagePhase = useChatStore((state) =>

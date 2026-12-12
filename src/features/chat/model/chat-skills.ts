@@ -38,10 +38,3 @@ export const CHAT_SKILLS = [
     suggestions: ['规划周末两天一夜行程', '比较高铁和飞机方案', '安排一条城市散步路线'],
   },
 ] as const satisfies readonly ChatSkill[]
-
-export function findChatSkill(skillId: ChatSkillId | null): ChatSkill | null {
-  if (skillId === null) {
-    return null
-  }
-  return CHAT_SKILLS.find((skill) => skill.id === skillId) ?? null
-}

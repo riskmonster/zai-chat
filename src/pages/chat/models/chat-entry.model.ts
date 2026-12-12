@@ -1,0 +1,75 @@
+export type ChatPanelEntryKind = 'history' | 'new'
+
+export interface ChatPanelEntry {
+  kind: ChatPanelEntryKind
+  conversationId: string | null
+  skillId: string | null
+  prompt: string
+}
+
+export interface ChatPanelEntryContext {
+  entry: ChatPanelEntry
+  /** 会话作用域标识：用于组件 key 与调试，history 各自唯一，new 为常量 */
+  sessionKey: string
+  /** 入口解析出的初始草稿 */
+  initialPrompt: string
+}
+
+export const CHAT_PANEL_ENTRY_PARAMS = {
+  entry: 'entry',
+  conversationId: 'conversationId',
+  skill: 'skill',
+  prompt: 'prompt',
+} as const
+
+function normalizeParam(value: string | undefined): string {
+  if (value === undefined) {
+    return ''
+  }
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
+export function parseChatPanelEntry(
+  params: Record<string, string | undefined>,
+  validSkillIds: readonly string[],
+): ChatPanelEntryContext {
+  const kindParam = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.entry])
+  const conversationId = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.conversationId])
+  const skillId = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.skill])
+  const prompt = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.prompt])
+
+  let entry: ChatPanelEntry
+  if (kindParam === 'history' && conversationId.length > 0) {
+    entry = { kind: 'history', conversationId, skillId: null, prompt }
+  } else {
+    // new 入口允许携带合法 skill：全新会话 + 技能预设上下文
+    entry = {
+      kind: 'new',
+      conversationId: null,
+      skillId: validSkillIds.includes(skillId) ? skillId : null,
+      prompt,
+    }
+  }
+
+  let sessionKey = 'new'
+  if (entry.kind === 'new' && entry.skillId !== null) {
+    sessionKey = `new:skill:${entry.skillId}`
+  } else if (entry.kind === 'history') {
+    sessionKey = `history:${entry.conversationId ?? ''}`
+  }
+
+  return { entry, sessionKey, initialPrompt: entry.prompt }
+}
+
+/**
+ * 解析入口对应的会话 id：
+ * - history：路由携带的会话 id
+ * - new：null，首次发送时由 controller 懒创建
+ */
+export function resolveEntryConversationId(entry: ChatPanelEntry): string | null {
+  return entry.kind === 'history' ? entry.conversationId : null
+}

@@ -17,8 +17,24 @@
 - 契约事实源：`docs/api/openapi.yaml`、`docs/api/sse-events.md`。
 - 状态使用显式状态机，不用多个布尔值表达聊天运行状态。
 - Store 只保存可序列化状态与同步 transition，网络与 SSE 副作用进入 feature application 层。
+- 状态管理统一使用 Zustand，分两级：
+  - 共享/持久状态用 `create()` 模块单例（`features/*/store/`、`shared/ui/*/*.store.ts`）；
+  - 页面级与组件级状态用 `createStore()` 实例级 store，hook 内 `useState(() => createXxxStore())`
+    初始化，组件卸载即回收，禁止手写 listeners/`useSyncExternalStore`。
+- 页面 hook 中的鉴权守卫统一使用 `useRequireAuth()`（`features/auth/public`），Router 跳转拦截由
+  `src/app.ts` 注册的鉴权中间件负责，不得在页面重复实现守卫。
 - 页面只组合 feature public API、shared UI 和 Taro 路由生命周期。
 - 基础组件统一从 `@/shared/ui/shell` 引入，禁止业务模块直接导入 Taro/Taroify UI 包。
+- 样式文件统一放 `src/styles/` 并镜像所属模块目录，禁止在业务目录内保留 `.scss`；组件内以
+  `@/styles/...` 侧效导入，且必须位于相对导入之前。
+- 每个页面目录统一采用 `views/`、`models/`、`hooks/` 三层结构（范式见 `src/pages/login`）：
+  - `index.tsx`/`detail.tsx` 只做组合：调用页面 hook 并渲染对应 View，不写 JSX 编排与业务逻辑；
+  - `hooks/` 承载全部页面状态、副作用（`useState`/`useEffect`/`useDidShow`、Taro
+    API、Controller 调用）与 actions；
+  - `models/` 只放类型、纯函数与文案常量，不依赖 React、Taro 或传输层；
+  - `views/` 是纯渲染层，只消费 `model`/`actions` props，不得使用 React hooks、Taro
+    API 或 Controller；
+  - 每个 View 配套同名 `*-view.model.ts` 定义 props 契约，引用 `models/` 中的 Controller 类型。
 - 交互型 View 必须采用 `View + use同名Hook + Model` 三层结构。
 - View 只做 JSX 编排，不得持有 `useState`、`useEffect`、Taro API 或 Controller 调用。
 - 组件 Props、局部状态、动作、常量和纯函数统一放入同名 `*.model.ts`。
@@ -37,15 +53,21 @@
 - 交互组件使用 `PascalCase.tsx`、`usePascalCase.ts`、`PascalCase.model.ts`。
 - 普通模块使用 kebab-case；Taro 路由 `index.tsx`、`detail.tsx` 是框架例外。
 - 文件名和目录名必须通过 `pnpm lint:names`，不得引入第二套文件命名插件。
+- Hook 文件位置由 `eslint-plugin-check-file` 静态强制：`hooks/` 目录只允许 `use*` 文件，`use*`
+  文件必须位于 `hooks/` 或 feature `ui/` 组件目录内。
 - Model 不得依赖 React、Taro、Zustand、OpenAPI DTO 或传输层。
 - 不得跨 feature 导入内部文件；跨功能组合放在 `src/pages`。
 - 新组件优先使用 Taro 组件和 Taroify 按需组件。
 - 不新增第二套状态库、样式框架或跨端框架。
+- `taro-hooks` v2 必须配合 `@taro-hooks/plugin-react`（已在 `config/index.ts`
+  plugins 注册），它通过 vite alias 提供 `@taro-hooks/core`；缺插件时构建报
+  `Rollup failed to resolve import "@taro-hooks/core"`。
 
 ## 目录
 
 ```text
-src/pages/                  Taro 路由与页面组合
+src/pages/                  Taro 路由页面，统一 views/models/hooks 三层，
+                           页面级实例 store 放各页 store/ 目录（*.store.ts）
 src/features/chat/          聊天 API、模型、Controller、Store 和 UI
 src/features/auth/          认证模型、Store 和持久化适配
 src/features/model-config/  BYOK 模型配置 API、Controller 和类型
@@ -54,7 +76,10 @@ src/shared/ui/              无业务含义的共享 UI
 src/shared/ui/shell.ts      外部基础组件唯一导出口
 src/shared/lib/             错误、ID 等通用能力
 src/generated/openapi/      OpenAPI 生成代码
-src/custom-tab-bar/         微信自定义 tabbar
+src/custom-tab-bar/         Taro 强制约定入口（custom-tab-bar/index 薄 shim）
+src/shared/ui/custom-tab-bar/  自定义 tabbar 组件、hook、model、Zustand store
+src/styles/                 全部样式文件，镜像 src 目录结构
+                           （src/pages/chat/index.scss → src/styles/pages/chat/index.scss）
 docs/api/                   API/SSE 契约
 ```
 
@@ -87,6 +112,19 @@ cd backend
 ```
 
 Windows 使用 `pnpm.cmd`。
+
+## 本地调试（绕过真实微信登录）
+
+小程序默认构建指向生产域名；本地联调走「mock 微信上游 + 本地后端」：
+
+1. `backend/.env` 配置
+   `WX_APP_SECRET=local-e2e-secret`、`WX_API_BASE_URL=http://127.0.0.1:8010`（已 gitignore，不提交）。
+2. `.env.development.local`（已 gitignore）写 `TARO_APP_API_BASE_URL=http://127.0.0.1:8000`，覆盖
+   `.env.development` 的生产域名。
+3. 三个进程：`backend/.venv/Scripts/python.exe -m uvicorn tools.mock_wechat_server:app --port 8010`、`uvicorn app.main:app --port 8000`、`pnpm exec taro build --type weapp --watch`（必须带
+   `--watch` 才会加载 development 环境变量；`pnpm build:weapp` 是 production 模式会打生产域名）。
+4. 微信开发者工具需勾选「不校验合法域名」才能请求 `http://127.0.0.1:8000`。
+5. mock 接受任意 `wx.login` code，登录链路与生产一致（users upsert → JWT）。
 
 ## 微信开发者工具 CLI（wechatide）
 

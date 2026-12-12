@@ -1,0 +1,322 @@
+import Taro, { useDidShow } from '@tarojs/taro'
+import { useState } from 'react'
+import { Router } from 'tarojs-router-next'
+import { useStore } from 'zustand'
+
+import { useRequireAuth } from '@/features/auth/public'
+import { CHAT_SKILLS, chatController, useChatDetailModel } from '@/features/chat/public'
+import type { ChatPanelMessage } from '@/shared/ui/chat-panel/models/chat-panel.model'
+
+import {
+  parseChatPanelEntry,
+  resolveEntryConversationId,
+  type ChatPanelEntryContext,
+} from '../models/chat-entry.model'
+import {
+  CHAT_DETAIL_PAGE_COPY,
+  ChatMessageActionId,
+  MEDIA_UPLOAD_DELAY_MS,
+  VOICE_TRANSCRIBE_DELAY_MS,
+  composeOutgoingText,
+  isChatRunBusy,
+  pickMockVoiceTranscript,
+  resolveChatMessageActions,
+  toChatPanelMessages,
+  toChatPanelRunState,
+  type ChatDetailPageController,
+} from '../models/chat-detail-page.model'
+import { createChatDetailPageStore } from '../store/chat-detail-page.store'
+
+const RETRY_ACTION_ID: string = ChatMessageActionId.RETRY
+const COPY_ACTION_ID: string = ChatMessageActionId.COPY
+const SPEAK_ACTION_ID: string = ChatMessageActionId.SPEAK
+const SHARE_ACTION_ID: string = ChatMessageActionId.SHARE
+
+const CHAT_SKILL_IDS: readonly string[] = CHAT_SKILLS.map((skill) => skill.id)
+
+export function useChatDetailPage(): ChatDetailPageController {
+  const user = useRequireAuth()
+  const [entryContext] = useState<ChatPanelEntryContext>(() =>
+    parseChatPanelEntry(Router.getParams(), CHAT_SKILL_IDS),
+  )
+  const { entry } = entryContext
+  const presetSkill =
+    entry.skillId === null ? undefined : CHAT_SKILLS.find((skill) => skill.id === entry.skillId)
+  const baseConversationId = resolveEntryConversationId(entry)
+  const [pageStore] = useState(() => createChatDetailPageStore())
+  const sessionConversationId = useStore(pageStore, (state) => state.sessionConversationId)
+  const chatRecord = useStore(pageStore, (state) => state.chatRecord)
+  const mediaAttachments = useStore(pageStore, (state) => state.mediaAttachments)
+  const conversationId = entry.kind === 'new' ? sessionConversationId : baseConversationId
+  const detailModel = useChatDetailModel(conversationId)
+
+  useDidShow(() => {
+    if (user === null) {
+      return
+    }
+    void Taro.setNavigationBarTitle({ title: CHAT_DETAIL_PAGE_COPY.navigationTitle })
+    if (entry.kind === 'history' && entry.conversationId !== null) {
+      void chatController.openConversation(entry.conversationId)
+      return
+    }
+    chatController.startNewConversation()
+  })
+
+  const latestAssistant = [...detailModel.messages]
+    .reverse()
+    .find((message) => message.role === 'assistant')
+  const panelAttachments = [
+    ...(chatRecord === null
+      ? []
+      : [{ id: chatRecord.id, label: chatRecord.name, kind: 'context' }]),
+    ...mediaAttachments.map((item) => ({
+      id: item.id,
+      label: item.label,
+      kind: item.kind,
+      thumbUrl: item.kind === 'image' ? item.tempFilePath : undefined,
+    })),
+  ]
+
+  const reloadMessages = () => {
+    if (detailModel.conversationId !== null) {
+      void chatController.loadMessages(detailModel.conversationId)
+    }
+  }
+
+  const retryGeneration = () => {
+    if (detailModel.conversationId !== null) {
+      void chatController.retryGeneration(detailModel.conversationId)
+    }
+  }
+
+  const sendText = async (text: string): Promise<boolean> => {
+    if (user === null) {
+      return false
+    }
+    const scopeId =
+      entry.kind === 'new' ? pageStore.getState().sessionConversationId : conversationId
+    const result = await chatController.sendText(scopeId, text, presetSkill?.id ?? null)
+    if (
+      entry.kind === 'new' &&
+      result.conversationId !== null &&
+      pageStore.getState().sessionConversationId === null
+    ) {
+      pageStore.getState().setSessionConversationId(result.conversationId)
+    }
+    return result.accepted
+  }
+
+  const simulateMediaUpload = async () => {
+    await Taro.showLoading({ title: CHAT_DETAIL_PAGE_COPY.mediaUploading, mask: true })
+    try {
+      await new Promise((resolve) => {
+        setTimeout(resolve, MEDIA_UPLOAD_DELAY_MS)
+      })
+    } finally {
+      Taro.hideLoading()
+    }
+  }
+
+  const submitPanelText = async (text: string) => {
+    const content = composeOutgoingText(text, chatRecord, mediaAttachments)
+    if (content.length === 0) {
+      return false
+    }
+    if (mediaAttachments.length > 0) {
+      await simulateMediaUpload()
+    }
+    const isAccepted = await sendText(content)
+    if (isAccepted) {
+      pageStore.getState().setChatRecord(null)
+      pageStore.getState().setMediaAttachments([])
+    }
+    return isAccepted
+  }
+
+  const sendSuggestedText = (text: string) => {
+    void sendText(text)
+  }
+
+  const readTextFile = (filePath: string) =>
+    new Promise<string>((resolve, reject) => {
+      Taro.getFileSystemManager().readFile({
+        filePath,
+        encoding: 'utf-8',
+        success: (result) => {
+          resolve(typeof result.data === 'string' ? result.data : '')
+        },
+        fail: () => {
+          reject(new Error('readFile failed'))
+        },
+      })
+    })
+
+  const pickChatRecord = () => {
+    if (isChatRunBusy(detailModel.runPhase)) {
+      void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.generating, icon: 'none' })
+      return
+    }
+    void (async () => {
+      try {
+        const result = await Taro.chooseMessageFile({
+          count: 1,
+          type: 'file',
+          extension: ['txt', 'md'],
+        })
+        const file = result.tempFiles[0]
+        if (file === undefined) {
+          return
+        }
+        const text = await readTextFile(file.path)
+        if (text.trim().length === 0) {
+          void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.chatRecordEmpty, icon: 'none' })
+          return
+        }
+        pageStore.getState().setChatRecord({
+          id: `chat-record-${String(Date.now())}`,
+          name: file.name,
+          text,
+        })
+      } catch {
+        void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.chatRecordReadFailed, icon: 'none' })
+      }
+    })()
+  }
+
+  const pickAlbumFile = () => {
+    if (isChatRunBusy(detailModel.runPhase)) {
+      void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.generating, icon: 'none' })
+      return
+    }
+    void (async () => {
+      try {
+        const result = await Taro.chooseMedia({
+          count: 9,
+          mediaType: ['image', 'video'],
+          sourceType: ['album'],
+        })
+        const picked = result.tempFiles.map((file, index) => ({
+          id: `media-${String(Date.now())}-${String(index)}`,
+          label: file.fileType === 'video' ? '视频' : '图片',
+          kind: file.fileType === 'video' ? ('video' as const) : ('image' as const),
+          tempFilePath: file.tempFilePath,
+        }))
+        if (picked.length === 0) {
+          return
+        }
+        pageStore.getState().setMediaAttachments((current) => [...current, ...picked])
+      } catch {
+        void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.albumPickFailed, icon: 'none' })
+      }
+    })()
+  }
+
+  const removePanelAttachment = (attachmentId: string) => {
+    if (chatRecord !== null && chatRecord.id === attachmentId) {
+      pageStore.getState().setChatRecord(null)
+      return
+    }
+    pageStore
+      .getState()
+      .setMediaAttachments((current) => current.filter((item) => item.id !== attachmentId))
+  }
+
+  const handleVoiceSubmit = (durationMs: number) => {
+    if (isChatRunBusy(detailModel.runPhase) || user === null) {
+      return
+    }
+    void (async () => {
+      await Taro.showLoading({ title: CHAT_DETAIL_PAGE_COPY.voiceTranscribing, mask: true })
+      await new Promise((resolve) => {
+        setTimeout(resolve, VOICE_TRANSCRIBE_DELAY_MS)
+      })
+      Taro.hideLoading()
+      const transcript = pickMockVoiceTranscript(Date.now() + durationMs)
+      await sendText(transcript)
+    })()
+  }
+
+  const resolveMessageActions = (message: ChatPanelMessage) =>
+    resolveChatMessageActions(message, {
+      latestAssistantId: latestAssistant?.id ?? null,
+      canRetry: detailModel.canRetry,
+    })
+
+  const copyMessageText = (text: string) => {
+    void (async () => {
+      try {
+        await Taro.setClipboardData({ data: text })
+        await Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.copied, icon: 'none' })
+      } catch {
+        await Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.copyFailed, icon: 'none' })
+      }
+    })()
+  }
+
+  const handleMessageAction = (messageId: string, actionId: string) => {
+    if (actionId === RETRY_ACTION_ID) {
+      retryGeneration()
+      return
+    }
+    const message = detailModel.messages.find((item) => item.id === messageId)
+    if (message === undefined) {
+      return
+    }
+    if (actionId === COPY_ACTION_ID) {
+      copyMessageText(message.text)
+      return
+    }
+    if (actionId === SPEAK_ACTION_ID) {
+      void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.speakUnavailable, icon: 'none' })
+      return
+    }
+    if (actionId === SHARE_ACTION_ID) {
+      void (async () => {
+        try {
+          await Taro.showShareMenu({ withShareTicket: true })
+        } catch {
+          // 分享面板不可用时静默降级
+        }
+        await Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.shareHint, icon: 'none' })
+      })()
+    }
+  }
+
+  const stopGeneration = () => {
+    if (detailModel.conversationId !== null) {
+      void chatController.stopGeneration(detailModel.conversationId)
+    }
+  }
+
+  return {
+    model: {
+      ...detailModel,
+      panelMessages: toChatPanelMessages(detailModel.messages),
+      panelRunState: toChatPanelRunState(detailModel.runPhase),
+      sessionKey: entryContext.sessionKey,
+      initialPrompt: entryContext.initialPrompt,
+      composerPlaceholder: presetSkill?.placeholder,
+      panelAttachments,
+      composerNotice:
+        detailModel.messages.length === 0 &&
+        detailModel.runError !== null &&
+        detailModel.runError.length > 0
+          ? detailModel.runError
+          : undefined,
+    },
+    actions: {
+      reloadMessages,
+      retryGeneration,
+      sendText,
+      sendSuggestedText,
+      submitPanelText,
+      pickChatRecord,
+      pickAlbumFile,
+      removePanelAttachment,
+      handleVoiceSubmit,
+      resolveMessageActions,
+      handleMessageAction,
+      stopGeneration,
+    },
+  }
+}

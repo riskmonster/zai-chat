@@ -57,22 +57,6 @@ export function toChatMessageViews(messages: Message[]): ChatMessageView[] {
   })
 }
 
-export function formatMessageDayLabel(messages: ChatMessageView[]): string {
-  const firstMessage = messages[0]
-  if (firstMessage === undefined) {
-    return ''
-  }
-  const date = new Date(firstMessage.createdAt)
-  if (Number.isNaN(date.getTime())) {
-    return ''
-  }
-  const now = new Date()
-  if (date.toDateString() === now.toDateString()) {
-    return '今天'
-  }
-  return `${String(date.getMonth() + 1)}月${String(date.getDate())}日`
-}
-
 function formatConversationTime(value: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) {

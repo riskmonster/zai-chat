@@ -1,15 +1,45 @@
 /// <reference types="@tarojs/taro" />
 
-declare module '*.png'
-declare module '*.gif'
-declare module '*.jpg'
-declare module '*.jpeg'
-declare module '*.svg'
-declare module '*.css'
-declare module '*.less'
-declare module '*.scss'
-declare module '*.sass'
-declare module '*.styl'
+declare module '*.png' {
+  const src: string
+  export default src
+}
+declare module '*.gif' {
+  const src: string
+  export default src
+}
+declare module '*.jpg' {
+  const src: string
+  export default src
+}
+declare module '*.jpeg' {
+  const src: string
+  export default src
+}
+declare module '*.svg' {
+  const src: string
+  export default src
+}
+declare module '*.css' {
+  const src: string
+  export default src
+}
+declare module '*.less' {
+  const src: string
+  export default src
+}
+declare module '*.scss' {
+  const src: string
+  export default src
+}
+declare module '*.sass' {
+  const src: string
+  export default src
+}
+declare module '*.styl' {
+  const src: string
+  export default src
+}
 
 declare namespace NodeJS {
   interface ProcessEnv {

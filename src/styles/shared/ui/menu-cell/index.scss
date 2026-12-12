@@ -1,0 +1,84 @@
+.menu-cell__head {
+  min-height: 104px;
+}
+
+.menu-cell__title {
+  overflow: hidden;
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--app-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-cell__brief {
+  overflow: hidden;
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--app-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-cell__value {
+  font-size: 22px;
+  color: var(--app-muted);
+}
+
+.menu-cell__arrow {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-muted);
+}
+
+.menu-cell__arrow-icon {
+  transform: rotate(-90deg);
+  transition: transform 0.2s ease;
+}
+
+.menu-cell__arrow-icon--open {
+  transform: rotate(0deg);
+}
+
+.menu-cell__panel {
+  padding: 8px 0 12px;
+}
+
+.menu-cell__item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 32px 20px 120px;
+}
+
+.menu-cell__item--active {
+  opacity: 0.6;
+}
+
+.menu-cell__item-icon {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-muted);
+}
+
+.menu-cell__item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 26px;
+  color: var(--app-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-cell__item-arrow {
+  flex-shrink: 0;
+  color: var(--app-muted);
+}
