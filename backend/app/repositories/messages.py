@@ -156,10 +156,9 @@ async def update_assistant_message(
         return None
     timestamp = now or datetime.now(UTC)
     message.content = {"type": "text", "text": text}
+    message.error_code = error_code
     message.status = status
     message.completed_at = timestamp
-    if error_code is not None:
-        message.content = {**message.content, "errorCode": error_code}
     await session.flush()
     return message
 

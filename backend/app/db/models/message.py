@@ -64,6 +64,7 @@ class Message(Base):
         server_default=text("'user'"),
     )
     content: Mapped[dict[str, str]] = mapped_column(JSONB, nullable=False)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     status: Mapped[str] = mapped_column(
         String(16),
         nullable=False,

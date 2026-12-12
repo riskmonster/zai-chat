@@ -307,6 +307,7 @@ async def execute_run(
         if credential_error is not None:
             code = credential_error.code
             message = credential_error.message
+        await _stamp_model_alias(run_id, "unconfigured")
         await _fail_run(
             run_id=run_id,
             prepared=prepared,
