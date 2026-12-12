@@ -8,6 +8,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq5 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.lock pyproject.toml ./
 RUN pip install --no-cache-dir --index-url "${PIP_INDEX_URL}" -r requirements.lock
 

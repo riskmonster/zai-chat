@@ -314,7 +314,7 @@ export type CreateConversationRequest = {
 
 export type CreatePersistedMessageRequest = {
   clientMessageId: string;
-  content: MessageContent;
+  content: UserMessageContent;
 };
 
 export type ErrorResponse = {
@@ -466,6 +466,7 @@ export type Message = {
 
 export type MessageContent = {
   type: 'text';
+  /** Message text. Responses are not length-capped because assistant output may exceed the user input limit. */
   text: string;
 };
 
@@ -716,7 +717,7 @@ export type SendMessageAccepted = {
 
 export type SendMessageRequest = {
   clientMessageId: string;
-  content: MessageContent;
+  content: UserMessageContent;
   stream: boolean;
   /** Optional capability/skill identifier routed by the backend */
   skillId?: string;
@@ -778,6 +779,12 @@ export enum TypeEnum {
 
 export type ITypeEnum = keyof typeof TypeEnum;
 
+export enum TypeEnum2 {
+  text = 'text',
+}
+
+export type ITypeEnum2 = keyof typeof TypeEnum2;
+
 export type UpdateConversationRequest = {
   title: string;
 };
@@ -796,6 +803,11 @@ export type User = {
   avatarUrl?: string;
   status: 'active' | 'disabled';
   createdAt: string;
+};
+
+export type UserMessageContent = {
+  type: 'text';
+  text: string;
 };
 
 export type UserResponse =

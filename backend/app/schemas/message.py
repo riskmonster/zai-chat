@@ -9,7 +9,7 @@ from app.schemas.common import CamelModel
 
 class MessageContent(CamelModel):
     type: Literal["text"] = "text"
-    text: str = Field(max_length=2000)
+    text: str
 
 
 class UserMessageContent(MessageContent):

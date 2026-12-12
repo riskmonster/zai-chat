@@ -61,3 +61,7 @@ export function displayStatusEnum5(field: API.StatusEnum5) {
 export function displayTypeEnum(field: API.TypeEnum) {
   return { text: 'text' }[field];
 }
+
+export function displayTypeEnum2(field: API.TypeEnum2) {
+  return { text: 'text' }[field];
+}

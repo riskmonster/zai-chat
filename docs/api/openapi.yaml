@@ -888,6 +888,19 @@ components:
           enum: [text]
         text:
           type: string
+          description:
+            Message text. Responses are not length-capped because assistant output may exceed the
+            user input limit.
+    UserMessageContent:
+      type: object
+      additionalProperties: false
+      required: [type, text]
+      properties:
+        type:
+          type: string
+          enum: [text]
+        text:
+          type: string
           minLength: 1
           maxLength: 2000
     CreatePersistedMessageRequest:
@@ -899,7 +912,7 @@ components:
           type: string
           format: uuid
         content:
-          $ref: "#/components/schemas/MessageContent"
+          $ref: "#/components/schemas/UserMessageContent"
     PersistedMessage:
       type: object
       additionalProperties: false
@@ -1038,7 +1051,7 @@ components:
           type: string
           format: uuid
         content:
-          $ref: "#/components/schemas/MessageContent"
+          $ref: "#/components/schemas/UserMessageContent"
         stream:
           type: boolean
           default: true
