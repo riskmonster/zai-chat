@@ -95,5 +95,4 @@ uvicorn==0.54.0
 watchfiles==1.3.0
 websockets==17.4
 yarl==1.25.1
--e git+https://github.com/riskmonster/zai-chat.git@73e814627464b100ac87e97e10f720b728bcb646#egg=zai_wp_chat_backend&subdirectory=backend
 zipp==4.1.2
