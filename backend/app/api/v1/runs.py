@@ -3,10 +3,10 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Body, Header, Query, Request, status
+from fastapi import APIRouter, Body, Header, Query, Request, status
 from fastapi.responses import StreamingResponse
 
-from app.api.deps import Context7ClientDep, CurrentUserDep, RunEventBrokerDep, SessionDep
+from app.api.deps import CurrentUserDep, RunDispatcherDep, RunEventBrokerDep, SessionDep
 from app.core.errors import ApiError
 from app.core.request_context import get_request_id
 from app.db.models.generation_run import GenerationRun
@@ -14,12 +14,8 @@ from app.repositories.messages import get_message_by_id
 from app.repositories.runs import get_run_for_user
 from app.schemas.common import ApiEnvelope
 from app.schemas.run import RetryRunRequest, RunOut
-from app.services.generation import (
-    cancel_context7_run,
-    create_retry_run,
-    execute_context7_run,
-)
-from app.services.run_events import RunEventBroker
+from app.services.generation import cancel_generation_run, create_retry_run
+from app.services.run_events import RunEventPublisher
 
 router = APIRouter(prefix="/runs", tags=["Runs"])
 SSE_HEADERS = {
@@ -51,8 +47,8 @@ async def stream_run_events(
     last_event_id: Annotated[str | None, Header()] = None,
 ) -> StreamingResponse:
     run = await require_run(session, run_id=run_id, user_id=current_user.id)
-    if not broker.has_events(run_id):
-        await seed_run_events(session, broker, run)
+    if not await broker.has_events(run_id):
+        await seed_run_events(session, run)
 
     resume_after = parse_resume_sequence(after, last_event_id)
 
@@ -78,7 +74,7 @@ async def cancel_run(
     current_user: CurrentUserDep,
     session: SessionDep,
 ) -> ApiEnvelope[RunOut]:
-    run = await cancel_context7_run(session, run_id=run_id, user_id=current_user.id)
+    run = await cancel_generation_run(session, run_id=run_id, user_id=current_user.id)
     await session.commit()
     return ApiEnvelope(data=to_run_out(run), request_id=get_request_id(request))
 
@@ -93,9 +89,7 @@ async def retry_run(
     run_id: UUID,
     current_user: CurrentUserDep,
     session: SessionDep,
-    context7_client: Context7ClientDep,
-    broker: RunEventBrokerDep,
-    background_tasks: BackgroundTasks,
+    dispatcher: RunDispatcherDep,
     _payload: Annotated[RetryRunRequest | None, Body()] = None,
 ) -> ApiEnvelope[RunOut]:
     request_id = get_request_id(request)
@@ -106,7 +100,7 @@ async def retry_run(
         request_id=request_id,
     )
     await session.commit()
-    background_tasks.add_task(execute_context7_run, run.id, context7_client, broker)
+    await dispatcher.dispatch(run.id)
     return ApiEnvelope(data=to_run_out(run), request_id=request_id)
 
 
@@ -119,10 +113,11 @@ async def require_run(session: SessionDep, *, run_id: UUID, user_id: UUID) -> Ge
 
 async def seed_run_events(
     session: SessionDep,
-    broker: RunEventBroker,
     run: GenerationRun,
 ) -> None:
-    await broker.publish(
+    """Persist replayable events for runs created before event sourcing."""
+    publisher = RunEventPublisher()
+    await publisher.publish(
         run_id=run.id,
         event_type="meta",
         message_id=run.assistant_message_id,
@@ -142,25 +137,25 @@ async def seed_run_events(
     )
     text = assistant_message.content.get("text", "") if assistant_message is not None else ""
     if text:
-        await broker.publish(
+        await publisher.publish(
             run_id=run.id,
             event_type="delta",
             message_id=run.assistant_message_id,
             data={"text": text},
         )
     if run.status == "failed":
-        await broker.publish(
+        await publisher.publish(
             run_id=run.id,
             event_type="error",
             message_id=run.assistant_message_id,
             data={
-                "code": run.error_code or "CONTEXT7_UNAVAILABLE",
-                "message": run.error_message or "Context7 暂时不可用",
+                "code": run.error_code or "RUN_FAILED",
+                "message": run.error_message or "生成失败",
                 "retryable": True,
             },
         )
         return
-    await broker.publish(
+    await publisher.publish(
         run_id=run.id,
         event_type="done",
         message_id=run.assistant_message_id,

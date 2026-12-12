@@ -38,4 +38,12 @@ export type ChatRunEvent =
         retryable: boolean
       }
     >
+  | ChatRunEventBase<
+      'tool',
+      {
+        tool: string
+        status: 'started' | 'succeeded' | 'failed'
+        code?: string
+      }
+    >
   | ChatRunEventBase<'heartbeat', { serverTime: string }>

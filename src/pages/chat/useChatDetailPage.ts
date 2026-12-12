@@ -2,7 +2,7 @@ import Taro, { useRouter } from '@tarojs/taro'
 import { useEffect, useRef, useState } from 'react'
 
 import { useAuthUser } from '@/features/auth/public'
-import { chatController, useChatDetailModel } from '@/features/chat/public'
+import { chatController, useChatDetailModel, type ChatSkillId } from '@/features/chat/public'
 
 import {
   CHAT_DETAIL_PAGE_COPY,
@@ -58,16 +58,16 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
   }
 
-  const sendText = (text: string) => {
+  const sendText = (text: string, skillId?: ChatSkillId | null) => {
     if (user === null) {
       return Promise.resolve(false)
     }
     setIsFollowingLatest(true)
-    return chatController.sendPersistedText(user.id, text)
+    return chatController.sendPersistedText(user.id, text, skillId ?? null)
   }
 
   const sendSuggestedText = (text: string) => {
-    void sendText(text)
+    void sendText(text, null)
   }
 
   const stopGeneration = () => {

@@ -7,6 +7,7 @@ import {
   CellGroup,
   Chat,
   Dialog,
+  Edit,
   InfoOutlined,
   SettingOutlined,
   Text,
@@ -73,6 +74,25 @@ export default function MePage(): ReactElement {
           bordered={false}
           inset
         >
+          <Cell
+            brief={ME_PAGE_COPY.modelSettingsBrief}
+            briefClass='me-cell__brief'
+            className='me-cell'
+            clickable
+            icon={
+              <View className='me-cell__icon'>
+                <Edit
+                  color='#087f68'
+                  size={32}
+                />
+              </View>
+            }
+            isLink
+            onClick={actions.openModelSettings}
+            size='large'
+            title={ME_PAGE_COPY.modelSettings}
+            titleClass='me-cell__title'
+          />
           <Cell
             className='me-cell'
             clickable

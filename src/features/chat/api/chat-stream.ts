@@ -6,11 +6,16 @@ import type { ChatRunEvent } from '../model/chat-events'
 
 export type { StreamConnection } from '@/shared/api/sse'
 
-const EVENT_TYPES = new Set(['meta', 'delta', 'usage', 'done', 'error', 'heartbeat'])
+const EVENT_TYPES = new Set(['meta', 'delta', 'usage', 'tool', 'done', 'error', 'heartbeat'])
+const TERMINAL_EVENT_TYPES = new Set(['done', 'error'])
+const DEFAULT_MAX_RECONNECTS = 3
+const DEFAULT_RECONNECT_DELAY_MS = 800
 
 export interface StreamRunEventsOptions {
   runId: string
   after?: number
+  maxReconnects?: number
+  reconnectDelayMs?: number
   getAccessToken?: () => string | null
   onEvent: (event: ChatRunEvent) => void
   onError?: (error: Error) => void
@@ -18,29 +23,102 @@ export interface StreamRunEventsOptions {
 }
 
 export function streamRunEvents(options: StreamRunEventsOptions): StreamConnection {
+  const maxReconnects = options.maxReconnects ?? DEFAULT_MAX_RECONNECTS
+  const reconnectDelayMs = options.reconnectDelayMs ?? DEFAULT_RECONNECT_DELAY_MS
+  const resumeAfter = options.after ?? -1
   let lastSequence = -1
-  const after =
-    options.after !== undefined ? `?after=${encodeURIComponent(String(options.after))}` : ''
-  const url = `${API_BASE_URL}/api/v1/runs/${encodeURIComponent(options.runId)}/events${after}`
+  let didSeeTerminalEvent = false
+  let reconnectAttempts = 0
+  let isAborted = false
+  let reconnectTimer: ReturnType<typeof setTimeout> | undefined
+  let activeConnection: StreamConnection | undefined
+  let lastError: Error | undefined
 
-  return streamSse({
-    url,
-    getAccessToken: options.getAccessToken ?? getConfiguredAccessToken,
-    onMessage: (message) => {
-      try {
-        const event = parseChatRunEvent(message.data)
-        if (event.sequence <= lastSequence) {
-          return
-        }
-        lastSequence = event.sequence
-        options.onEvent(event)
-      } catch (error) {
-        options.onError?.(error instanceof Error ? error : new Error(String(error)))
+  const buildUrl = () => {
+    const cursor = Math.max(lastSequence, resumeAfter)
+    const after = cursor >= 0 ? `?after=${encodeURIComponent(String(cursor))}` : ''
+    return `${API_BASE_URL}/api/v1/runs/${encodeURIComponent(options.runId)}/events${after}`
+  }
+
+  const fail = (error: Error) => {
+    isAborted = true
+    options.onError?.(error)
+  }
+
+  const scheduleReconnect = () => {
+    if (isAborted || didSeeTerminalEvent) {
+      if (!isAborted) {
+        options.onComplete?.()
       }
+      return
+    }
+    if (reconnectAttempts >= maxReconnects) {
+      fail(lastError ?? new Error('SSE connection lost'))
+      return
+    }
+    reconnectAttempts += 1
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = undefined
+      connect()
+    }, reconnectDelayMs * reconnectAttempts)
+  }
+
+  const connect = () => {
+    if (isAborted) {
+      return
+    }
+    try {
+      activeConnection = streamSse({
+        url: buildUrl(),
+        getAccessToken: options.getAccessToken ?? getConfiguredAccessToken,
+        onMessage: (message) => {
+          if (message.event === 'heartbeat') {
+            return
+          }
+          try {
+            const event = parseChatRunEvent(message.data)
+            if (event.sequence <= lastSequence) {
+              return
+            }
+            lastSequence = event.sequence
+            reconnectAttempts = 0
+            if (TERMINAL_EVENT_TYPES.has(event.type)) {
+              didSeeTerminalEvent = true
+            }
+            options.onEvent(event)
+          } catch (error) {
+            options.onError?.(error instanceof Error ? error : new Error(String(error)))
+          }
+        },
+        onError: (error) => {
+          activeConnection = undefined
+          lastError = error
+          scheduleReconnect()
+        },
+        onComplete: () => {
+          activeConnection = undefined
+          scheduleReconnect()
+        },
+      })
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error))
+      scheduleReconnect()
+    }
+  }
+
+  connect()
+
+  return {
+    abort: () => {
+      isAborted = true
+      if (reconnectTimer !== undefined) {
+        clearTimeout(reconnectTimer)
+        reconnectTimer = undefined
+      }
+      activeConnection?.abort()
+      activeConnection = undefined
     },
-    ...(options.onError ? { onError: options.onError } : {}),
-    ...(options.onComplete ? { onComplete: options.onComplete } : {}),
-  })
+  }
 }
 
 export function parseChatRunEvent(payload: string): ChatRunEvent {
@@ -69,6 +147,11 @@ function isValidEventData(event: ChatRunEvent): boolean {
       return typeof event.data.text === 'string'
     case 'usage':
       return Number.isFinite(event.data.inputTokens) && Number.isFinite(event.data.outputTokens)
+    case 'tool':
+      return (
+        isNonEmptyString(event.data.tool) &&
+        ['started', 'succeeded', 'failed'].includes(event.data.status)
+      )
     case 'done':
       return (
         ['completed', 'cancelled', 'failed'].includes(event.data.status) &&

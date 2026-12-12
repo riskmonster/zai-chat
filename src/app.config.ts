@@ -1,5 +1,11 @@
 export default defineAppConfig({
-  pages: ['pages/login/index', 'pages/chat/index', 'pages/chat/detail', 'pages/me/index'],
+  pages: [
+    'pages/login/index',
+    'pages/chat/index',
+    'pages/chat/detail',
+    'pages/me/index',
+    'pages/me/model-settings/index',
+  ],
   lazyCodeLoading: 'requiredComponents',
   window: {
     backgroundTextStyle: 'light',

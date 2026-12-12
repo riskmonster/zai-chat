@@ -335,6 +335,124 @@ export type HealthContext7UsingGetResponses = {
   500: ErrorResponse;
 };
 
+export type LlmProvider = {
+  /** Stable provider identifier used in model-config writes */
+  provider: string;
+  /** Display name */
+  name: string;
+  /** Pre-filled base URL; null for providers that require a custom one */
+  defaultBaseUrl?: string | null;
+  /** Suggested model name; clients should allow free-text override */
+  defaultModel?: string | null;
+  requiresBaseUrl: boolean;
+  docsUrl: string;
+};
+
+export type LlmProviderList = {
+  items: LlmProvider[];
+};
+
+export type LlmProviderListResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: LlmProviderList;
+  };
+
+export type LlmProvidersUsingGetResponses = {
+  /**
+   * Provider catalog
+   */
+  200: LlmProviderListResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
+export type MeModelConfigUsingDeleteResponses = {
+  /**
+   * Configuration removed
+   */
+  204: unknown;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
+export type MeModelConfigUsingGetResponses = {
+  /**
+   * Model configuration, or null when not configured
+   */
+  200: ModelConfigResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
+export type MeModelConfigUsingPutResponses = {
+  /**
+   * Saved model configuration
+   */
+  200: ModelConfigResponse;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Rate limit or token quota exceeded
+   */
+  429: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
+export type MeModelConfigVerifyUsingPostResponses = {
+  /**
+   * Verification result
+   */
+  200: VerifyModelConfigResponse;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Resource does not exist or is not owned by the current user
+   */
+  404: ErrorResponse;
+  /**
+   * Rate limit or token quota exceeded
+   */
+  429: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
 export type Message = {
   id: string;
   conversationId: string;
@@ -410,6 +528,22 @@ export type MessagesUsingPostResponses = {
    */
   500: ErrorResponse;
 };
+
+export type ModelConfig = {
+  provider: string;
+  model: string;
+  apiBase?: string | null;
+  /** Masked suffix of the stored API key for display only */
+  keyHint: string;
+  hasApiKey: boolean;
+  isEnabled: boolean;
+};
+
+export type ModelConfigResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: ModelConfig | null;
+  };
 
 export type PersistedMessage = {
   id: string;
@@ -584,6 +718,8 @@ export type SendMessageRequest = {
   clientMessageId: string;
   content: MessageContent;
   stream: boolean;
+  /** Optional capability/skill identifier routed by the backend */
+  skillId?: string;
 };
 
 export type SendMessageResponse =
@@ -646,6 +782,14 @@ export type UpdateConversationRequest = {
   title: string;
 };
 
+export type UpsertModelConfigRequest = {
+  provider: string;
+  model: string;
+  apiBase?: string | null;
+  /** Write-only credential; never echoed back by any endpoint */
+  apiKey?: string;
+};
+
 export type User = {
   id: string;
   nickname: string;
@@ -673,6 +817,18 @@ export type UsersMeUsingGetResponses = {
    * Internal error without provider or secret details
    */
   500: ErrorResponse;
+};
+
+export type VerifyModelConfigResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: VerifyModelConfigResult;
+  };
+
+export type VerifyModelConfigResult = {
+  ok: boolean;
+  /** Stable error code when verification fails */
+  code?: string | null;
 };
 
 export type WxLoginRequest = {

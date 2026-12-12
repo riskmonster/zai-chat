@@ -89,6 +89,7 @@ export default function ChatListPage(): ReactElement {
         <ConversationList
           conversations={model.conversations}
           onOpen={actions.openHistoryConversation}
+          onManage={actions.manageConversation}
         />
       ) : (
         <ChatEmptyState

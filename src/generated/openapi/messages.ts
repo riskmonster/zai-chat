@@ -77,7 +77,7 @@ export function messagesUsingGet({
   });
 }
 
-/** Persist one user message and its Context7-assisted answer Persists the user message, queries Context7 documentation search, andpersists the resulting assistant message. The same clientMessageId withidentical content is idempotent; reusing it with different content returns 409. POST /api/v1/messages */
+/** Persist one user message and enqueue its generation run Persists the user message, creates a generation run, and returns thepending assistant message. The answer is produced asynchronously by therun pipeline; clients subscribe to `GET /api/v1/runs/{runId}/events`for streamed output. The same clientMessageId with identical contentis idempotent; reusing it with different content returns 409. POST /api/v1/messages */
 export function messagesUsingPost({
   body,
   options,

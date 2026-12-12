@@ -52,7 +52,7 @@ async def test_login_message_idempotency_refresh_and_logout(client: httpx.AsyncC
         assert created_message["conversationId"] == user_id
         assert created_message["content"]["text"] == "你好，落库测试"
         assert assistant_message["role"] == "assistant"
-        assert assistant_message["content"]["text"] == "Context7 answer for: 你好，落库测试"
+        assert assistant_message["content"]["text"] == "模拟回答：你好，落库测试"
 
         duplicate = await client.post("/api/v1/messages", headers=headers, json=body)
         assert duplicate.status_code == 200

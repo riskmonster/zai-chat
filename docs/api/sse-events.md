@@ -41,6 +41,11 @@ data: {"sequence":12,"type":"delta","runId":"run_x","messageId":"msg_a","data":{
 
 服务端内部 token 统计。客户端可忽略，不展示供应商计费细节。
 
+### tool
+
+能力工具调用状态（如文档检索）。客户端可用于展示"正在检索资料"等提示，不改变消息内容；`status`
+取值为 `started` / `succeeded` / `failed`，失败时附带稳定 `code`。
+
 ### done
 
 最终 run 状态：

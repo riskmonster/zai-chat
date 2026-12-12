@@ -1,18 +1,139 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Query, Request, status
+from fastapi import APIRouter, Query, Request, Response, status
 from fastapi.responses import JSONResponse
 
-from app.api.deps import Context7ClientDep, CurrentUserDep, RunEventBrokerDep, SessionDep
-from app.core.errors import ApiError
+from app.api.deps import (
+    CurrentUserDep,
+    RunDispatcherDep,
+    SessionDep,
+)
 from app.core.request_context import get_request_id
 from app.schemas.common import ApiEnvelope
+from app.schemas.conversation import (
+    ConversationOut,
+    ConversationPageOut,
+    CreateConversationRequest,
+    UpdateConversationRequest,
+)
 from app.schemas.run import MessageOut, MessagePageOut, SendMessageAcceptedOut, SendMessageRequest
-from app.services.generation import create_context7_run, execute_context7_run
-from app.services.message import get_message_page
+from app.services.generation import create_generation_run
+from app.services.message import (
+    create_new_conversation,
+    delete_user_conversation,
+    get_message_page,
+    list_conversation_page,
+    rename_user_conversation,
+    require_conversation,
+)
 
 router = APIRouter(prefix="/conversations", tags=["Conversations"])
+
+
+@router.get("", response_model=ApiEnvelope[ConversationPageOut])
+async def list_conversations(
+    request: Request,
+    current_user: CurrentUserDep,
+    session: SessionDep,
+    cursor: Annotated[str | None, Query(max_length=512)] = None,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+) -> ApiEnvelope[ConversationPageOut]:
+    conversations, next_cursor = await list_conversation_page(
+        session,
+        user_id=current_user.id,
+        cursor=cursor,
+        limit=limit,
+    )
+    return ApiEnvelope(
+        data=ConversationPageOut(
+            items=[ConversationOut.model_validate(item) for item in conversations],
+            next_cursor=next_cursor,
+        ),
+        request_id=get_request_id(request),
+    )
+
+
+@router.post(
+    "",
+    response_model=ApiEnvelope[ConversationOut],
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_conversation(
+    request: Request,
+    payload: CreateConversationRequest,
+    current_user: CurrentUserDep,
+    session: SessionDep,
+) -> ApiEnvelope[ConversationOut]:
+    conversation = await create_new_conversation(
+        session,
+        user_id=current_user.id,
+        title=payload.title,
+    )
+    await session.commit()
+    return ApiEnvelope(
+        data=ConversationOut.model_validate(conversation),
+        request_id=get_request_id(request),
+    )
+
+
+@router.get("/{conversation_id}", response_model=ApiEnvelope[ConversationOut])
+async def get_conversation(
+    request: Request,
+    conversation_id: UUID,
+    current_user: CurrentUserDep,
+    session: SessionDep,
+) -> ApiEnvelope[ConversationOut]:
+    conversation = await require_conversation(
+        session,
+        conversation_id=conversation_id,
+        user_id=current_user.id,
+    )
+    return ApiEnvelope(
+        data=ConversationOut.model_validate(conversation),
+        request_id=get_request_id(request),
+    )
+
+
+@router.put("/{conversation_id}", response_model=ApiEnvelope[ConversationOut])
+async def update_conversation(
+    request: Request,
+    conversation_id: UUID,
+    payload: UpdateConversationRequest,
+    current_user: CurrentUserDep,
+    session: SessionDep,
+) -> ApiEnvelope[ConversationOut]:
+    conversation = await require_conversation(
+        session,
+        conversation_id=conversation_id,
+        user_id=current_user.id,
+    )
+    conversation = await rename_user_conversation(
+        session,
+        conversation=conversation,
+        title=payload.title,
+    )
+    await session.commit()
+    return ApiEnvelope(
+        data=ConversationOut.model_validate(conversation),
+        request_id=get_request_id(request),
+    )
+
+
+@router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_conversation(
+    conversation_id: UUID,
+    current_user: CurrentUserDep,
+    session: SessionDep,
+) -> Response:
+    conversation = await require_conversation(
+        session,
+        conversation_id=conversation_id,
+        user_id=current_user.id,
+    )
+    await delete_user_conversation(session, conversation=conversation)
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get(
@@ -27,10 +148,15 @@ async def list_messages(
     cursor: Annotated[str | None, Query(max_length=512)] = None,
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> ApiEnvelope[MessagePageOut]:
-    ensure_default_conversation(conversation_id, current_user.id)
+    await require_conversation(
+        session,
+        conversation_id=conversation_id,
+        user_id=current_user.id,
+    )
     messages, next_cursor = await get_message_page(
         session,
         user_id=current_user.id,
+        conversation_id=conversation_id,
         cursor=cursor,
         limit=limit,
     )
@@ -54,24 +180,27 @@ async def submit_message(
     payload: SendMessageRequest,
     current_user: CurrentUserDep,
     session: SessionDep,
-    context7_client: Context7ClientDep,
-    broker: RunEventBrokerDep,
-    background_tasks: BackgroundTasks,
+    dispatcher: RunDispatcherDep,
 ) -> JSONResponse:
-    ensure_default_conversation(conversation_id, current_user.id)
+    await require_conversation(
+        session,
+        conversation_id=conversation_id,
+        user_id=current_user.id,
+    )
     request_id = get_request_id(request)
-    run, user_message, assistant_message_id, is_created = await create_context7_run(
+    run, user_message, assistant_message_id, is_created = await create_generation_run(
         session,
         user_id=current_user.id,
         conversation_id=conversation_id,
         client_message_id=payload.client_message_id,
         text=payload.content.text,
+        skill_id=payload.skill_id,
         request_id=request_id,
     )
     await session.commit()
 
     if is_created:
-        background_tasks.add_task(execute_context7_run, run.id, context7_client, broker)
+        await dispatcher.dispatch(run.id)
 
     envelope = ApiEnvelope(
         data=SendMessageAcceptedOut(
@@ -85,8 +214,3 @@ async def submit_message(
         status_code=status.HTTP_201_CREATED if is_created else status.HTTP_200_OK,
         content=envelope.model_dump(mode="json", by_alias=True),
     )
-
-
-def ensure_default_conversation(conversation_id: UUID, user_id: UUID) -> None:
-    if conversation_id != user_id:
-        raise ApiError(404, "CONVERSATION_NOT_FOUND", "会话不存在")

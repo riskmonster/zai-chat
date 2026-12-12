@@ -12,7 +12,7 @@
     },
     "type": {
       "type": "string",
-      "enum": ["meta", "delta", "usage", "done", "error", "heartbeat"]
+      "enum": ["meta", "delta", "usage", "tool", "done", "error", "heartbeat"]
     },
     "runId": {
       "type": "string",
@@ -32,6 +32,9 @@
         },
         {
           "$ref": "#/$defs/usage"
+        },
+        {
+          "$ref": "#/$defs/tool"
         },
         {
           "$ref": "#/$defs/done"
@@ -84,6 +87,24 @@
         "outputTokens": {
           "type": "integer",
           "minimum": 0
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "status"],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": ["started", "succeeded", "failed"]
+        },
+        "code": {
+          "type": "string"
         }
       }
     },

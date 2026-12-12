@@ -1,6 +1,8 @@
 import {
   conversationsConversationIdMessagesUsingGet,
   conversationsConversationIdMessagesUsingPost,
+  conversationsConversationIdUsingDelete,
+  conversationsConversationIdUsingPut,
   conversationsUsingGet,
   conversationsUsingPost,
   messagesUsingGet,
@@ -35,6 +37,7 @@ interface SendMessageInput {
   conversationId: string
   clientMessageId: string
   text: string
+  skillId?: string | null | undefined
 }
 
 interface StreamRunInput extends Omit<StreamRunEventsOptions, 'runId'> {
@@ -50,6 +53,8 @@ export interface ChatApi {
     limit?: number
   }): Promise<MessagePage>
   sendMessage(input: SendMessageInput): Promise<SendMessageAccepted>
+  renameConversation(input: { conversationId: string; title: string }): Promise<Conversation>
+  deleteConversation(conversationId: string): Promise<void>
   listPersistedMessages(input?: { cursor?: string; limit?: number }): Promise<MessagePage>
   sendPersistedMessage(input: {
     clientMessageId: string
@@ -87,7 +92,7 @@ export const chatApi: ChatApi = {
     })
     return toMessagePage(page)
   },
-  async sendMessage({ conversationId, clientMessageId, text }) {
+  async sendMessage({ conversationId, clientMessageId, text, skillId }) {
     const accepted = await conversationsConversationIdMessagesUsingPost({
       params: { conversationId },
       body: {
@@ -97,9 +102,22 @@ export const chatApi: ChatApi = {
           text,
         },
         stream: true,
+        ...(skillId !== undefined && skillId !== null ? { skillId } : {}),
       },
     })
     return toSendMessageAccepted(accepted)
+  },
+  async renameConversation({ conversationId, title }) {
+    const conversation = await conversationsConversationIdUsingPut({
+      params: { conversationId },
+      body: { title },
+    })
+    return toConversation(conversation)
+  },
+  async deleteConversation(conversationId) {
+    await conversationsConversationIdUsingDelete({
+      params: { conversationId },
+    })
   },
   async listPersistedMessages({ cursor, limit = 20 } = {}) {
     const page = await messagesUsingGet({

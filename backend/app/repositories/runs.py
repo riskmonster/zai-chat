@@ -1,8 +1,8 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import cast
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -95,6 +95,81 @@ async def mark_run_streaming(
     return cast("CursorResult[object]", result).rowcount > 0
 
 
+async def claim_run_for_execution(
+    session: AsyncSession,
+    *,
+    run_id: UUID,
+    lease_owner: str,
+    lease_seconds: int,
+    now: datetime | None = None,
+) -> bool:
+    timestamp = now if now is not None else datetime.now(UTC)
+    lease_expires_at = timestamp + timedelta(seconds=lease_seconds)
+    result = await session.execute(
+        update(GenerationRun)
+        .where(
+            GenerationRun.id == run_id,
+            GenerationRun.cancel_requested.is_(False),
+            or_(
+                GenerationRun.status == "queued",
+                (
+                    (GenerationRun.status == "streaming")
+                    & (
+                        GenerationRun.lease_expires_at.is_(None)
+                        | (GenerationRun.lease_expires_at < timestamp)
+                    )
+                ),
+            ),
+        )
+        .values(
+            status="streaming",
+            lease_owner=lease_owner,
+            lease_expires_at=lease_expires_at,
+            attempt_count=GenerationRun.attempt_count + 1,
+            updated_at=timestamp,
+        ),
+    )
+    return cast("CursorResult[object]", result).rowcount > 0
+
+
+async def clear_run_lease(
+    session: AsyncSession,
+    *,
+    run_id: UUID,
+    now: datetime | None = None,
+) -> None:
+    timestamp = now if now is not None else datetime.now(UTC)
+    await session.execute(
+        update(GenerationRun)
+        .where(GenerationRun.id == run_id)
+        .values(
+            lease_owner=None,
+            lease_expires_at=None,
+            updated_at=timestamp,
+        ),
+    )
+
+
+async def list_stalled_runs(
+    session: AsyncSession,
+    *,
+    now: datetime | None = None,
+    limit: int = 50,
+) -> list[GenerationRun]:
+    timestamp = now if now is not None else datetime.now(UTC)
+    runs = await session.scalars(
+        select(GenerationRun)
+        .where(
+            GenerationRun.status == "streaming",
+            GenerationRun.lease_expires_at.is_not(None),
+            GenerationRun.lease_expires_at < timestamp,
+        )
+        .order_by(GenerationRun.updated_at)
+        .limit(limit),
+    )
+    return list(runs.all())
+
+
 async def mark_run_terminal(
     session: AsyncSession,
     *,
@@ -117,6 +192,8 @@ async def mark_run_terminal(
             error_message=error_message,
             completed_at=timestamp,
             updated_at=timestamp,
+            lease_owner=None,
+            lease_expires_at=None,
         ),
     )
     return cast("CursorResult[object]", result).rowcount > 0
@@ -137,6 +214,8 @@ async def request_run_cancel(
     if run.status in ("queued", "streaming"):
         run.status = "cancelled"
         run.completed_at = timestamp
+        run.lease_owner = None
+        run.lease_expires_at = None
     run.updated_at = timestamp
     await session.flush()
     return run

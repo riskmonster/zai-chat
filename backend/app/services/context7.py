@@ -12,6 +12,7 @@ from typing import Protocol
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.capabilities.context7 import Context7DocsResult, LibraryResolution
 from app.core.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
@@ -67,6 +68,19 @@ class McpRpcResponse(McpModel):
 
 
 class Context7Client(Protocol):
+    async def resolve_library_id(
+        self,
+        question: str,
+        request_id: str | None = None,
+    ) -> LibraryResolution: ...
+
+    async def query_docs(
+        self,
+        library_id: str,
+        question: str,
+        request_id: str | None = None,
+    ) -> Context7DocsResult: ...
+
     async def answer(
         self,
         question: str,
@@ -169,6 +183,53 @@ class HttpContext7Client:
             if self._inflight.get(cache_key) is task:
                 self._inflight.pop(cache_key, None)
         return answer
+
+    async def resolve_library_id(
+        self,
+        question: str,
+        request_id: str | None = None,
+    ) -> LibraryResolution:
+        resolution = await self._call_tool(
+            "resolve-library-id",
+            {
+                "query": question,
+                "libraryName": question,
+            },
+            request_id,
+        )
+        candidates = tuple(
+            dict.fromkeys(
+                match.group(1)
+                for match in LIBRARY_ID_PATTERN.finditer(resolution)
+                if match.group(1)
+            ),
+        )
+        return LibraryResolution(
+            library_id=candidates[0] if candidates else None,
+            candidates=candidates,
+        )
+
+    async def query_docs(
+        self,
+        library_id: str,
+        question: str,
+        request_id: str | None = None,
+    ) -> Context7DocsResult:
+        answer = await self._call_tool(
+            "query-docs",
+            {
+                "libraryId": library_id,
+                "query": question,
+            },
+            request_id,
+        )
+        normalized = answer.strip()
+        max_chars = self._settings.context7_max_answer_chars
+        return Context7DocsResult(
+            library_id=library_id,
+            text=normalize_answer(normalized, max_chars),
+            truncated=len(normalized) > max_chars,
+        )
 
     async def _answer_with_limit(self, question: str, request_id: str | None) -> str:
         async with self._semaphore:

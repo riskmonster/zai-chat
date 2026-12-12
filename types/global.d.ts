@@ -24,6 +24,6 @@ declare namespace NodeJS {
      */
     TARO_APP_ID: string
     /** 后端 API 根地址 */
-    TARO_APP_API_BASE_URL: string
+    TARO_APP_API_BASE_URL?: string
   }
 }

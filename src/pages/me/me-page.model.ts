@@ -9,6 +9,7 @@ interface MePageModel {
 interface MePageActions {
   openPrivacy: () => void
   openAbout: () => void
+  openModelSettings: () => void
   openLogoutDialog: () => void
   closeLogoutDialog: () => void
   confirmLogout: () => void
@@ -26,6 +27,8 @@ export const ME_PAGE_COPY = {
   dataTitle: '消息自动保存',
   dataDescription: '历史对话会安全保存在云端',
   appSection: '应用设置',
+  modelSettings: '模型设置',
+  modelSettingsBrief: '管理模型供应商与 API Key',
   privacy: '隐私政策',
   privacyContent: '我们仅使用微信身份完成登录，并保存你发送的消息以继续历史对话。',
   about: '关于小翟 AI',

@@ -10,6 +10,7 @@ from app.db.models.user import User
 from app.db.session import get_session
 from app.repositories.users import get_user_by_id
 from app.services.context7 import Context7Client
+from app.services.run_dispatch import RunDispatcher
 from app.services.run_events import RunEventBroker
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -46,3 +47,10 @@ def get_run_event_broker(request: Request) -> RunEventBroker:
 
 
 RunEventBrokerDep = Annotated[RunEventBroker, Depends(get_run_event_broker)]
+
+
+def get_run_dispatcher(request: Request) -> RunDispatcher:
+    return cast("RunDispatcher", request.app.state.run_dispatcher)
+
+
+RunDispatcherDep = Annotated[RunDispatcher, Depends(get_run_dispatcher)]

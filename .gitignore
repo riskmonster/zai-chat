@@ -28,3 +28,6 @@ backend/.mypy_cache/
 backend/**/__pycache__/
 backend/**/*.pyc
 backend/*.egg-info/
+
+# 本地备份目录
+backups/

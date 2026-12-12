@@ -1,6 +1,16 @@
 import type { ReactElement } from 'react'
 
-import { Button, Chat, Divider, Replay, Skeleton, Text, View } from '@/shared/ui/shell'
+import {
+  Button,
+  Chat,
+  Divider,
+  Replay,
+  ShareOutlined,
+  Skeleton,
+  Text,
+  View,
+  VolumeOutlined,
+} from '@/shared/ui/shell'
 
 import { CHAT_STARTERS } from '../../model/chat-starters'
 import {
@@ -23,6 +33,8 @@ export default function ChatMessageList(props: ChatMessageListProps): ReactEleme
     latestAssistantId,
     handleRetry,
     handleCopy,
+    handleSpeak,
+    handleShare,
     handleSelectSuggestion,
   } = useChatMessageList(props)
 
@@ -135,17 +147,41 @@ export default function ChatMessageList(props: ChatMessageListProps): ReactEleme
                   >
                     {CHAT_MESSAGE_LIST_COPY.copy}
                   </Button>
-                  {canRetry && isLatestAssistant ? (
-                    <Button
-                      ariaLabel={CHAT_MESSAGE_LIST_COPY.retry}
-                      className='chat-message__action'
-                      icon={<Replay size={24} />}
-                      variant='text'
-                      size='mini'
-                      onClick={handleRetry}
-                    >
-                      {CHAT_MESSAGE_LIST_COPY.retry}
-                    </Button>
+                  {isLatestAssistant ? (
+                    <>
+                      <Button
+                        ariaLabel={CHAT_MESSAGE_LIST_COPY.speak}
+                        className='chat-message__action'
+                        icon={<VolumeOutlined size={24} />}
+                        variant='text'
+                        size='mini'
+                        onClick={handleSpeak}
+                      >
+                        {CHAT_MESSAGE_LIST_COPY.speak}
+                      </Button>
+                      <Button
+                        ariaLabel={CHAT_MESSAGE_LIST_COPY.share}
+                        className='chat-message__action'
+                        icon={<ShareOutlined size={24} />}
+                        variant='text'
+                        size='mini'
+                        onClick={handleShare}
+                      >
+                        {CHAT_MESSAGE_LIST_COPY.share}
+                      </Button>
+                      {canRetry ? (
+                        <Button
+                          ariaLabel={CHAT_MESSAGE_LIST_COPY.retry}
+                          className='chat-message__action'
+                          icon={<Replay size={24} />}
+                          variant='text'
+                          size='mini'
+                          onClick={handleRetry}
+                        >
+                          {CHAT_MESSAGE_LIST_COPY.retry}
+                        </Button>
+                      ) : null}
+                    </>
                   ) : null}
                 </View>
               ) : null}

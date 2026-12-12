@@ -8,4 +8,5 @@ export * from './users';
 export * from './health';
 export * from './messages';
 export * from './conversations';
+export * from './modelConfig';
 export * from './runs';

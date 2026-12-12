@@ -39,6 +39,23 @@ TARO_APP_ID=wx0b7d4bcc943343c6
 TARO_APP_API_BASE_URL=https://api.example-production-domain.com
 ```
 
+提审材料字段（`pnpm sop:packet` 生成 `review-packet.md`
+时自动填充，缺失标记为待填写；也可用同名环境变量在 CI 中覆盖）：
+
+```dotenv
+RELEASE_REVIEW_CATEGORY_L1=
+RELEASE_REVIEW_CATEGORY_L2=
+RELEASE_REVIEW_CATEGORY_L3=
+RELEASE_REVIEW_PAGE_PATH=
+RELEASE_REVIEW_PAGE_TITLE=
+RELEASE_REVIEW_VERSION_DESC=
+RELEASE_REVIEW_UGC_SCENE=
+RELEASE_REVIEW_UGC_SAFETY=
+RELEASE_REVIEW_PRIVACY_VERSION=
+RELEASE_REVIEW_EVIDENCE_PATHS=
+RELEASE_REVIEW_TEST_ACCOUNT=
+```
+
 预检会拒绝 HTTP、localhost、私网 IP、非 443 端口、带路径或查询参数的 URL，以及
 `.local`、`.example.com`、`.your-domain.com` 等占位域名。
 
@@ -57,6 +74,13 @@ CI 使用 GitHub Environment Secret：
 - Variables：`WECHAT_CI_ROBOT`、`WECHAT_CI_THREADS`、`WECHAT_CI_FETCH_SOURCE_MAP`
 
 ## 4. 命令
+
+一键发版（质量门禁 → doctor → 构建 → 上传开发版 → 提审材料）：
+
+```powershell
+pnpm release:all
+pnpm release:all -- --dry-run   # 本地演练，不联网上传
+```
 
 检查环境：
 
@@ -124,7 +148,9 @@ prepared
 1. 在「版本管理 → 开发版本」中找到 robot、版本号和备注匹配的开发版。
 2. 选择该版本设为体验版。
 3. 使用体验成员完成登录、消息发送、历史回读、SSE、tabbar 和安全区验收。
-4. 提交审核，填写类目、页面路径、截图/录屏、版本说明、隐私与 UGC 声明。
+4. 提交审核，填写类目、页面路径、截图/录屏、版本说明、隐私与 UGC 声明； `sop:upload`/`release:all`
+   已生成 `.release/weapp/review-packet.md`，其中提审字段由 `.env.release.local` 的
+   `RELEASE_REVIEW_*` 自动填充。
 5. 审核通过后选择全量发布或分阶段发布。
 6. 发布后执行线上冒烟，并持续观察接口错误、登录失败、审核反馈和用户反馈。
 

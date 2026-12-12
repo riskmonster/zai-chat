@@ -331,12 +331,35 @@ function nextActionForStage(stage) {
   return nextActions[stage]
 }
 
+const reviewFieldKeys = [
+  ['RELEASE_REVIEW_CATEGORY_L1', '一级类目'],
+  ['RELEASE_REVIEW_CATEGORY_L2', '二级类目'],
+  ['RELEASE_REVIEW_CATEGORY_L3', '三级类目'],
+  ['RELEASE_REVIEW_PAGE_PATH', '提审页面路径'],
+  ['RELEASE_REVIEW_PAGE_TITLE', '页面标题'],
+  ['RELEASE_REVIEW_VERSION_DESC', '版本说明'],
+  ['RELEASE_REVIEW_UGC_SCENE', 'UGC 场景'],
+  ['RELEASE_REVIEW_UGC_SAFETY', 'UGC 内容安全机制'],
+  ['RELEASE_REVIEW_PRIVACY_VERSION', '用户隐私保护指引版本'],
+  ['RELEASE_REVIEW_EVIDENCE_PATHS', '截图/录屏文件路径'],
+  ['RELEASE_REVIEW_TEST_ACCOUNT', '测试账号或测试路径'],
+]
+
+function reviewField(runtimeEnv, key) {
+  const value = process.env[key] ?? runtimeEnv[key]
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : '待填写'
+}
+
 function generateReviewPacket() {
   const manifest = readJsonIfExists(manifestPath)
   if (manifest === null) {
     throw new ReleaseConfigurationError('Release manifest is missing. Build or upload first.')
   }
   const upload = readJsonIfExists(uploadResultPath)
+  const runtimeEnv = loadReleaseRuntimeEnv()
+  const reviewLines = reviewFieldKeys.map(
+    ([key, label]) => `- ${label}：${reviewField(runtimeEnv, key)}`,
+  )
   const lines = [
     '# 微信小程序提审材料',
     '',
@@ -348,19 +371,11 @@ function generateReviewPacket() {
     `- 上传 robot：${upload?.robot ?? '待上传'}`,
     `- 上传时间：${upload?.uploadedAt ?? '待上传'}`,
     '',
-    '## 待填写',
+    '## 提审填写项',
     '',
-    '- 一级类目：',
-    '- 二级类目：',
-    '- 三级类目：',
-    '- 提审页面路径：',
-    '- 页面标题：',
-    '- 版本说明：',
-    '- UGC 场景：',
-    '- UGC 内容安全机制：',
-    '- 用户隐私保护指引版本：',
-    '- 截图/录屏文件路径：',
-    '- 测试账号或测试路径：',
+    '以下字段由 `.env.release.local` 的 `RELEASE_REVIEW_*` 变量自动填充，缺失项标记为待填写：',
+    '',
+    ...reviewLines,
     '',
     '## 必验项',
     '',
@@ -475,6 +490,33 @@ export async function runDoctor({ skipBackendCheck = false } = {}) {
   }
 }
 
+const qualityGateSteps = ['format:check', 'contract:check', 'typecheck', 'lint', 'test:run']
+
+function runQualityGate(scriptName) {
+  const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
+  const result = spawnSync(pnpm, [scriptName], {
+    cwd: rootDir,
+    env: process.env,
+    shell: process.platform === 'win32',
+    stdio: 'inherit',
+  })
+  if (result.error !== undefined) {
+    throw result.error
+  }
+  if (result.status !== 0) {
+    throw new ReleaseConfigurationError(
+      `Release quality gate "pnpm ${scriptName}" failed with exit code ${result.status}.`,
+    )
+  }
+}
+
+function runQualityGates() {
+  for (const scriptName of qualityGateSteps) {
+    console.log(`\n=== release gate: pnpm ${scriptName} ===`)
+    runQualityGate(scriptName)
+  }
+}
+
 export async function runSop({
   command,
   allowDirty = false,
@@ -482,6 +524,12 @@ export async function runSop({
   dryRun = false,
   note = null,
 }) {
+  if (command === 'all') {
+    if (!dryRun) {
+      runQualityGates()
+    }
+    command = 'upload'
+  }
   if (command === 'doctor') {
     return runDoctor()
   }
@@ -509,7 +557,7 @@ export async function runSop({
   }
   if (command !== 'preview' && command !== 'upload') {
     throw new ReleaseConfigurationError(
-      'Usage: node ./scripts/release/sop.mjs <doctor|preview|upload|status|stage|packet>',
+      'Usage: node ./scripts/release/sop.mjs <all|doctor|preview|upload|status|stage|packet>',
     )
   }
 

@@ -6,7 +6,6 @@ from uuid import UUID, uuid4
 import httpx
 from sqlalchemy import select
 
-from app.api.deps import get_context7_client
 from app.db.models.generation_run import GenerationRun
 from app.db.models.user import User
 from app.db.session import async_session_factory
@@ -71,7 +70,7 @@ async def test_run_flow_retry_and_sse_replay(client: httpx.AsyncClient) -> None:
         assert page.status_code == 200, page.text
         items = page.json()["data"]["items"]
         assert [item["role"] for item in items] == ["user", "assistant"]
-        assert items[1]["content"]["text"] == "Context7 answer for: 测试异步生成"
+        assert items[1]["content"]["text"] == "模拟回答：测试异步生成"
 
         duplicate = await client.post(
             f"/api/v1/conversations/{user_id}/messages",
@@ -84,7 +83,7 @@ async def test_run_flow_retry_and_sse_replay(client: httpx.AsyncClient) -> None:
         async with client.stream("GET", f"/api/v1/runs/{run_id}/events", headers=headers) as stream:
             assert stream.status_code == 200
             events = parse_sse_events((await stream.aread()).decode())
-        assert [event["type"] for event in events] == ["meta", "delta", "done"]
+        assert [event["type"] for event in events] == ["meta", "delta", "usage", "done"]
         assert events[-1]["data"]["status"] == "completed"
 
         retried = await client.post(f"/api/v1/runs/{run_id}/retry", headers=headers, json={})
@@ -132,7 +131,7 @@ async def test_cancel_preserves_user_message_and_marks_assistant_cancelled(
         started = asyncio.Event()
         release = asyncio.Event()
         blocking_client = BlockingContext7Client(started, release)
-        app.dependency_overrides[get_context7_client] = lambda: blocking_client
+        app.state.context7_client = blocking_client
 
         submit_task = asyncio.create_task(
             client.post(
@@ -142,6 +141,7 @@ async def test_cancel_preserves_user_message_and_marks_assistant_cancelled(
                     "clientMessageId": str(uuid4()),
                     "content": {"type": "text", "text": "取消时保留这条用户消息"},
                     "stream": True,
+                    "skillId": "context7-docs",
                 },
             ),
         )

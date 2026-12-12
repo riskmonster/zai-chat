@@ -48,6 +48,7 @@
 src/pages/                  Taro 路由与页面组合
 src/features/chat/          聊天 API、模型、Controller、Store 和 UI
 src/features/auth/          认证模型、Store 和持久化适配
+src/features/model-config/  BYOK 模型配置 API、Controller 和类型
 src/shared/api/             普通请求与通用 SSE 传输
 src/shared/ui/              无业务含义的共享 UI
 src/shared/ui/shell.ts      外部基础组件唯一导出口
@@ -76,6 +77,7 @@ pnpm sop:preview
 pnpm sop:upload
 pnpm sop:status
 pnpm build:h5
+pnpm deploy:backend          # 同步 backend/+deploy/ 到阿里云并 docker compose 重建（--sync-only 仅同步）
 
 cd backend
 .\.venv\Scripts\alembic.exe upgrade head
@@ -85,6 +87,84 @@ cd backend
 ```
 
 Windows 使用 `pnpm.cmd`。
+
+## 微信开发者工具 CLI（wechatide）
+
+发版自动化入口。官方用法：`wechatide -c <clientName> <toolName> [flags]`，本项目 clientName 固定为
+`devin`（首次使用触发开发者工具内授权）。
+
+- 状态门禁（每会话首次必跑）： `wechatide -c devin check_wechatide_status --skill-version 0.4.2`
+  须确认 `versionRelation: equal` 且 `loginExpired: false`；返回 `pending + taskId`
+  的 auth/login 任务需在开发者工具内完成授权后用 `polling_task_result` 轮询。
+- Git Bash 中 `wechatide` 不在 PATH，用 `cmd //c "wechatide ..."` 或绝对路径
+  `"C:\Program Files (x86)\Tencent\微信web开发者工具\wechatide.cmd" ...` 调用。
+- 业务 scene 文档真源在 skillPath：
+  `C:\Program Files (x86)\Tencent\微信web开发者工具\resources\app.asar.unpacked\wechatide-skill\`
+- 常用工具：`login`（扫码）、`open_project_window` / `close_project_window`、 `project_list` /
+  `project_import`、`build_npm`、`auto_preview`（真机预览）、
+  `create_preview_qrcode`、`upload`（体验版）、`get_simulator_console` / `get_simulator_network` /
+  `simulator_screenshot`（取证）、`simulator_set_device` / `simulator_set_darkmode`、`compile_wxml`
+  / `compile_wxss`（只读诊断）。
+- 与本仓库 SOP 脚本配合：先 `pnpm sop:doctor`/`sop:stage` 完成构建与产物校验，再用 `wechatide`
+  打开项目窗口、编译预览或上传；`sop:preview`/`sop:upload`
+  内部已封装对应 CLI 调用，优先走 SOP 而非手写 wechatide 命令。
+- 详细场景路由见 `.agents/skills/wechatide-skill/SKILL.md`。
+
+## 发版 SOP（小程序）
+
+### 凭据存放规则（强制）
+
+| 资料                                 | 存放位置                                                                                                                                       | 禁止                         |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| 代码上传私钥                         | `C:\Users\User\.wechat-ci\zai-chat\private.wx0b7d4bcc943343c6.key`（仓库外），`.env.release.local` 只存 `WECHAT_CI_PRIVATE_KEY_PATH`           | 写入仓库、`TARO_APP_*`、日志 |
+| AppID / API 域名 / robot             | `.env.release.local`（已 gitignore）                                                                                                           | 提交到 Git                   |
+| 提审资料（类目/版本说明/测试账号等） | `.env.release.local` 的 `RELEASE_REVIEW_*` 变量                                                                                                | —                            |
+| 微信 AppSecret                       | 服务器 `/opt/zai-chat/deploy/backend.env.production`，用 `deploy/set-wechat-secret.ps1` 写入                                                   | 聊天明文、仓库               |
+| 公众平台账号密码                     | 仅人工登录公众平台时使用，存密码管理器                                                                                                         | 写入任何 env/仓库文件        |
+| SSH 部署                             | `~/.ssh/zai_chat_deploy_ed25519` + 凭据管理器 `zai-chat-prod-ssh`；服务器 `/opt/zai-chat`（阿里云 8.133.255.47，Ubuntu 22.04，docker compose） | —                            |
+
+### 后端部署（阿里云）
+
+```bash
+pnpm deploy:backend          # tar 同步 backend/+deploy/（排除 .env/.venv/密钥）→ 服务器 docker compose up -d --build → 健康检查
+pnpm deploy:backend -- --sync-only   # 只同步代码不重建
+```
+
+服务器非 Git 仓库，部署一律走该脚本；`backend.env.production`
+只存在于服务器，同步时被排除不会被覆盖。容器启动自动执行 `alembic upgrade heads`。Nginx 变更仍按
+`deploy/README.md` 手动执行并先备份到 `/root/zai-chat-deploy-backups/`。
+
+### 一键发版
+
+```bash
+pnpm release:all        # = 质量门禁(format/contract/typecheck/lint/test) → sop:doctor → 构建 → 上传开发版 → 生成提审材料
+pnpm release:all -- --dry-run   # 本地演练，不联网上传
+```
+
+正式上传要求 Git 工作区干净；`--allow-dirty` 仅限本地预览诊断。
+
+### 分步命令
+
+```bash
+pnpm sop:doctor         # 环境体检（私钥/GitHub Env/后端健康/产物）
+pnpm sop:preview        # 生成预览二维码（.release/weapp/preview.png）
+pnpm sop:upload         # 上传开发版（体验版）
+pnpm sop:status         # 查看状态机与下一步
+pnpm sop:stage -- experience-verified --note "..."   # 人工节点打卡
+pnpm sop:packet         # 重新生成 .release/weapp/review-packet.md
+pnpm build:weapp:release / pnpm release:verify       # 仅构建/校验
+```
+
+### 人工节点（不可自动化，miniprogram-ci 不支持提审）
+
+1. `sop:upload` 后在公众平台「版本管理」把对应开发版设为体验版
+2. 体验成员扫码验收（登录/消息/SSE/tabbar/安全区），通过后 `sop:stage -- experience-verified`
+3. 按 `review-packet.md` 填写类目/隐私/UGC 声明，提交审核，`sop:stage -- submitted`
+4. 审核通过 `approved` → 公众平台全量/分阶段发布 → `sop:stage -- released`
+5. 驳回 `rejected` → 修复后重新走 `release:all`（勿重复传同一错误版本）
+
+状态机：`prepared → built → preview-generated → uploaded → experience-verified → submitted → approved|rejected → released|rolled-back`，详见
+`docs/release/wechat-release.md`。
 
 ## 交付门禁
 

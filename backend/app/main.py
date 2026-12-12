@@ -1,6 +1,7 @@
 import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from uuid import UUID
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -9,26 +10,47 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
 from app.api.v1.router import router as v1_router
+from app.core.config import get_settings
 from app.core.errors import ApiError
 from app.core.logging import configure_logging
 from app.core.request_context import create_request_id, get_request_id
 from app.db.session import engine
 from app.schemas.common import ApiErrorResponse
-from app.services.context7 import HttpContext7Client
-from app.services.run_events import RunEventBroker
+from app.services.context7_factory import create_context7_client
+from app.services.generation import execute_run
+from app.services.run_dispatch import InlineRunDispatcher, QueueRunDispatcher
+from app.services.run_events import RunEventBroker, RunEventPublisher
+from app.task_queue import task_app
 
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
-    context7_client = HttpContext7Client()
+    settings = get_settings()
+    context7_client = create_context7_client(settings)
+    broker = RunEventBroker()
+    publisher = RunEventPublisher()
+    await broker.start()
+    if settings.run_execution_mode == "queue":
+        await task_app.open_async()
+        dispatcher = QueueRunDispatcher()
+    else:
+
+        async def _execute(run_id: UUID) -> None:
+            await execute_run(run_id, context7_client, publisher)
+
+        dispatcher = InlineRunDispatcher(_execute)
     application.state.context7_client = context7_client
-    application.state.run_event_broker = RunEventBroker()
+    application.state.run_event_broker = broker
+    application.state.run_dispatcher = dispatcher
     try:
         yield
     finally:
+        await broker.stop()
         await context7_client.close()
+        if settings.run_execution_mode == "queue":
+            await task_app.close_async()
         await engine.dispose()
 
 

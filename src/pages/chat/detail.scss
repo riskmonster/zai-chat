@@ -15,7 +15,7 @@
   display: flex;
   min-height: 100vh;
   flex-direction: column;
-  padding: 24px 32px 230px;
+  padding: 24px 32px 470px;
 }
 
 .chat-detail-error {
@@ -48,7 +48,7 @@
 
 .chat-detail-jump {
   position: fixed;
-  bottom: calc(188px + env(safe-area-inset-bottom));
+  bottom: 430px;
   left: 50%;
   z-index: 20;
   transform: translateX(-50%);

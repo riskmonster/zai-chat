@@ -9,7 +9,7 @@ import './conversation-list.scss'
 
 export default function ConversationList(props: ConversationListProps): ReactElement {
   const { conversations } = props
-  const { handleOpen } = useConversationList(props)
+  const { handleOpen, handleManage } = useConversationList(props)
 
   return (
     <CellGroup
@@ -35,6 +35,9 @@ export default function ConversationList(props: ConversationListProps): ReactEle
           }
           onClick={() => {
             handleOpen(conversation.id)
+          }}
+          onLongPress={() => {
+            handleManage(conversation)
           }}
           size='large'
           title={conversation.title}

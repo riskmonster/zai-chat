@@ -27,6 +27,10 @@ export function useMePage(): MePageController {
     })
   }
 
+  const openModelSettings = () => {
+    void Taro.navigateTo({ url: '/pages/me/model-settings/index' })
+  }
+
   const openAbout = () => {
     void Taro.showModal({
       title: ME_PAGE_COPY.about,
@@ -77,6 +81,7 @@ export function useMePage(): MePageController {
     actions: {
       openPrivacy,
       openAbout,
+      openModelSettings,
       openLogoutDialog,
       closeLogoutDialog,
       confirmLogout,

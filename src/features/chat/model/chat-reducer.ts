@@ -13,6 +13,7 @@ import {
   type Run,
 } from './chat-types'
 import type { ChatRunEvent } from './chat-events'
+import { describeRunErrorCode } from './chat-error-messages'
 
 type MessageStatus = Message['status']
 interface MessagePatch {
@@ -27,6 +28,7 @@ export type ChatDomainAction =
   | { type: 'conversations_failed'; error: AppError }
   | { type: 'conversation_error_cleared' }
   | { type: 'conversation_upserted'; conversation: Conversation }
+  | { type: 'conversation_removed'; conversationId: string }
   | { type: 'active_conversation_changed'; conversationId: string | null }
   | { type: 'messages_loading'; conversationId: string }
   | { type: 'messages_loaded'; conversationId: string; page: MessagePage }
@@ -100,6 +102,16 @@ export function chatDomainReducer(
         conversations: dedupeConversations([action.conversation, ...state.conversations]),
         conversationPhase: 'ready',
         conversationError: null,
+      }
+    case 'conversation_removed':
+      return {
+        ...state,
+        conversations: state.conversations.filter(
+          (conversation) => conversation.id !== action.conversationId,
+        ),
+        activeConversationId:
+          state.activeConversationId === action.conversationId ? null : state.activeConversationId,
+        conversationPhase: state.conversations.length > 1 ? 'ready' : 'empty',
       }
     case 'active_conversation_changed':
       return {
@@ -289,7 +301,7 @@ export function chatDomainReducer(
         action.run.errorCode !== undefined && action.run.errorCode.length > 0
           ? new AppError({
               code: action.run.errorCode,
-              message: '生成失败，请稍后重试',
+              message: describeRunErrorCode(action.run.errorCode),
             })
           : null
 
@@ -391,6 +403,7 @@ function applyRunEvent(
       )
     }
     case 'usage':
+    case 'tool':
     case 'heartbeat':
       return updateRun(state, conversationId, () => nextRun)
   }

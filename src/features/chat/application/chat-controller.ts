@@ -31,10 +31,16 @@ export interface ChatController {
   openConversation: (conversationId: string) => Promise<void>
   loadMessages: (conversationId: string) => Promise<void>
   loadPersistedMessages: (userId: string) => Promise<void>
-  sendText: (conversationId: string | null, text: string) => Promise<boolean>
-  sendPersistedText: (userId: string, text: string) => Promise<boolean>
+  sendText: (
+    conversationId: string | null,
+    text: string,
+    skillId?: string | null,
+  ) => Promise<boolean>
+  sendPersistedText: (userId: string, text: string, skillId?: string | null) => Promise<boolean>
   stopGeneration: (conversationId: string) => Promise<void>
   retryGeneration: (conversationId: string) => Promise<void>
+  renameConversation: (conversationId: string, title: string) => Promise<boolean>
+  deleteConversation: (conversationId: string) => Promise<boolean>
   clearConversationError: () => void
 }
 
@@ -46,17 +52,27 @@ export function createChatController({
   connections = new RunConnectionRegistry(),
 }: ChatControllerDependencies = {}): ChatController {
   const reconcileRun = async (conversationId: string, runId: string) => {
-    if (terminalPhases.has(store.getState().runsByConversation[conversationId]?.phase ?? 'idle')) {
+    const phase = store.getState().runsByConversation[conversationId]?.phase ?? 'idle'
+    if (terminalPhases.has(phase)) {
       return
     }
-    try {
-      const run = await api.getRun(runId)
-      store.getState().applyDomainAction({ type: 'run_snapshot', conversationId, run })
-    } catch (error) {
-      store.getState().applyDomainAction({
-        type: 'run_stream_error',
-        conversationId,
-        error: toAppError(error, 'REQUEST_FAILED'),
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      try {
+        const run = await api.getRun(runId)
+        store.getState().applyDomainAction({ type: 'run_snapshot', conversationId, run })
+        if (terminalPhases.has(run.status)) {
+          return
+        }
+      } catch (error) {
+        store.getState().applyDomainAction({
+          type: 'run_stream_error',
+          conversationId,
+          error: toAppError(error, 'REQUEST_FAILED'),
+        })
+        return
+      }
+      await new Promise((resolve) => {
+        setTimeout(resolve, 1200)
       })
     }
   }
@@ -223,7 +239,7 @@ export function createChatController({
       }
     },
 
-    async sendText(conversationId, text) {
+    async sendText(conversationId, text, skillId) {
       const content = text.trim()
       if (content.length === 0) {
         return false
@@ -270,6 +286,7 @@ export function createChatController({
           conversationId: targetConversationId,
           clientMessageId,
           text: content,
+          skillId,
         })
         store.getState().applyDomainAction({
           type: 'send_accepted',
@@ -290,7 +307,7 @@ export function createChatController({
       }
     },
 
-    async sendPersistedText(userId, text) {
+    async sendPersistedText(userId, text, skillId) {
       const content = text.trim()
       if (content.length === 0) {
         return false
@@ -331,6 +348,7 @@ export function createChatController({
           conversationId: userId,
           clientMessageId,
           text: content,
+          skillId,
         })
         store.getState().applyDomainAction({
           type: 'send_accepted',
@@ -394,6 +412,41 @@ export function createChatController({
           conversationId,
           error: toAppError(error, 'REQUEST_FAILED'),
         })
+      }
+    },
+
+    async renameConversation(conversationId, title) {
+      const normalized = title.trim()
+      if (normalized.length === 0) {
+        return false
+      }
+      try {
+        const conversation = await api.renameConversation({
+          conversationId,
+          title: normalized,
+        })
+        store.getState().applyDomainAction({ type: 'conversation_upserted', conversation })
+        return true
+      } catch (error) {
+        store.getState().applyDomainAction({
+          type: 'conversations_failed',
+          error: toAppError(error, 'REQUEST_FAILED'),
+        })
+        return false
+      }
+    },
+
+    async deleteConversation(conversationId) {
+      try {
+        await api.deleteConversation(conversationId)
+        store.getState().applyDomainAction({ type: 'conversation_removed', conversationId })
+        return true
+      } catch (error) {
+        store.getState().applyDomainAction({
+          type: 'conversations_failed',
+          error: toAppError(error, 'REQUEST_FAILED'),
+        })
+        return false
       }
     },
 

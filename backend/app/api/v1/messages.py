@@ -3,8 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Request, status
 from fastapi.responses import JSONResponse
 
-from app.api.deps import Context7ClientDep, CurrentUserDep, SessionDep
+from app.api.deps import CurrentUserDep, RunDispatcherDep, SessionDep
 from app.core.request_context import get_request_id
+from app.repositories.conversations import ensure_default_conversation
+from app.repositories.messages import get_message_by_id
 from app.schemas.common import ApiEnvelope
 from app.schemas.message import (
     CreatePersistedMessageRequest,
@@ -12,13 +14,8 @@ from app.schemas.message import (
     PersistedMessageOut,
     PersistedMessagePage,
 )
-from app.services.context7 import Context7UnavailableError
-from app.services.message import (
-    find_assistant_message,
-    get_message_page,
-    persist_assistant_message,
-    persist_message,
-)
+from app.services.generation import create_generation_run
+from app.services.message import get_message_page
 
 router = APIRouter(prefix="/messages", tags=["Messages"])
 
@@ -33,39 +30,31 @@ async def create_persisted_message(
     payload: CreatePersistedMessageRequest,
     current_user: CurrentUserDep,
     session: SessionDep,
-    context7_client: Context7ClientDep,
+    dispatcher: RunDispatcherDep,
 ) -> JSONResponse:
     request_id = get_request_id(request)
-    user_message, is_created = await persist_message(
+    conversation = await ensure_default_conversation(session, user_id=current_user.id)
+    run, user_message, assistant_message_id, is_created = await create_generation_run(
         session,
         user_id=current_user.id,
+        conversation_id=conversation.id,
         client_message_id=payload.client_message_id,
         text=payload.content.text,
+        skill_id=None,
         request_id=request_id,
     )
     await session.commit()
 
-    assistant_message = await find_assistant_message(
+    if is_created:
+        await dispatcher.dispatch(run.id)
+
+    assistant_message = await get_message_by_id(
         session,
+        message_id=assistant_message_id,
         user_id=current_user.id,
-        user_message_id=user_message.id,
     )
     if assistant_message is None:
-        assistant_status = "completed"
-        try:
-            answer = await context7_client.answer(payload.content.text, request_id)
-        except Context7UnavailableError:
-            answer = "Context7 暂时不可用，请稍后重试。你的消息已保存。"
-            assistant_status = "failed"
-        assistant_message = await persist_assistant_message(
-            session,
-            user_id=current_user.id,
-            user_message_id=user_message.id,
-            text=answer,
-            status=assistant_status,
-            request_id=request_id,
-        )
-        await session.commit()
+        raise RuntimeError("assistant message missing after run creation")
 
     envelope = ApiEnvelope(
         data=PersistedMessageData(
@@ -89,9 +78,11 @@ async def list_persisted_messages(
     cursor: Annotated[str | None, Query(max_length=512)] = None,
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> ApiEnvelope[PersistedMessagePage]:
+    conversation = await ensure_default_conversation(session, user_id=current_user.id)
     messages, next_cursor = await get_message_page(
         session,
         user_id=current_user.id,
+        conversation_id=conversation.id,
         cursor=cursor,
         limit=limit,
     )

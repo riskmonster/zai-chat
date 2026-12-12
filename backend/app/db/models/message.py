@@ -51,7 +51,11 @@ class Message(Base):
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
     )
-    conversation_id: Mapped[UUID] = mapped_column(PostgresUUID(as_uuid=True), nullable=False)
+    conversation_id: Mapped[UUID] = mapped_column(
+        PostgresUUID(as_uuid=True),
+        ForeignKey("conversations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
     client_message_id: Mapped[UUID] = mapped_column(PostgresUUID(as_uuid=True), nullable=False)
     role: Mapped[str] = mapped_column(
         String(16),

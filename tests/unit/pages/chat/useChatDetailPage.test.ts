@@ -85,6 +85,7 @@ describe('useChatDetailPage', () => {
     expect(controllerMock.sendPersistedText).toHaveBeenCalledWith(
       '11111111-1111-4111-8111-111111111111',
       '继续',
+      null,
     )
   })
 })

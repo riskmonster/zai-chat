@@ -6,11 +6,18 @@ requires-python = ">=3.12"
 dependencies = [
   "alembic>=1.16,<2",
   "asyncpg>=0.31,<1",
+  "cryptography>=43,<46",
   "fastapi>=0.116,<1",
   "httpx>=0.28,<1",
+  "httpx2>=2,<3",
+  "litellm>=1.60,<2",
+  "mcp>=2.3,<3",
+  "procrastinate[alembic]>=3.12,<4",
   "pydantic-settings>=2.10,<3",
   "PyJWT>=2.10,<3",
+  "sse-starlette>=3.7,<4",
   "sqlalchemy[asyncio]>=2.0.43,<3",
+  "tenacity>=9.2,<10",
   "uvicorn[standard]>=0.35,<1",
 ]
 

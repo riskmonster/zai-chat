@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     wx_api_base_url: str = "https://api.weixin.qq.com"
     context7_api_key: SecretStr = SecretStr("")
     context7_mcp_url: str = "https://mcp.context7.com/mcp"
+    context7_transport: Literal["mcp_sdk", "legacy_http"] = "mcp_sdk"
     context7_connect_timeout_seconds: float = Field(default=10.0, gt=0, le=30)
     context7_read_timeout_seconds: float = Field(default=20.0, gt=0, le=60)
     context7_write_timeout_seconds: float = Field(default=10.0, gt=0, le=30)
@@ -34,6 +35,19 @@ class Settings(BaseSettings):
     context7_retry_base_delay_seconds: float = Field(default=0.2, ge=0, le=5)
     context7_cache_ttl_seconds: int = Field(default=60, ge=0, le=3600)
     context7_max_answer_chars: int = Field(default=6000, ge=500, le=12000)
+    run_execution_mode: Literal["queue", "inline"] = "queue"
+    run_event_poll_interval_seconds: float = Field(default=0.5, gt=0, le=5)
+    run_worker_lease_seconds: int = Field(default=90, ge=30, le=900)
+    run_max_attempts: int = Field(default=3, ge=1, le=10)
+    run_sse_heartbeat_seconds: float = Field(default=15.0, gt=0, le=120)
+    legacy_sync_messages_enabled: bool = False
+    model_credentials_key: SecretStr = SecretStr("")
+    model_credentials_previous_keys: str = ""
+    llm_request_timeout_seconds: float = Field(default=60.0, gt=0, le=300)
+    llm_verify_timeout_seconds: float = Field(default=15.0, gt=0, le=60)
+    llm_max_tokens: int = Field(default=2048, ge=1, le=32768)
+    llm_context_message_limit: int = Field(default=20, ge=1, le=100)
+    llm_verify_rate_limit_per_minute: int = Field(default=10, ge=1, le=60)
     jwt_secret: SecretStr
     jwt_issuer: str = "zai-wp-chat-api"
     jwt_audience: str = "zai-wp-chat-mini-program"

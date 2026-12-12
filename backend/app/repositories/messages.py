@@ -164,6 +164,32 @@ async def update_assistant_message(
     return message
 
 
+async def list_conversation_history(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    conversation_id: UUID,
+    limit: int,
+    exclude_message_id: UUID | None = None,
+) -> list[Message]:
+    statement = (
+        select(Message)
+        .where(
+            Message.user_id == user_id,
+            Message.conversation_id == conversation_id,
+            Message.role.in_(("user", "assistant")),
+            Message.status == "completed",
+        )
+        .order_by(Message.created_at.desc(), Message.id.desc())
+        .limit(limit)
+    )
+    if exclude_message_id is not None:
+        statement = statement.where(Message.id != exclude_message_id)
+    rows = list((await session.scalars(statement)).all())
+    rows.reverse()
+    return rows
+
+
 async def list_user_messages(
     session: AsyncSession,
     *,

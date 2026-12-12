@@ -42,6 +42,21 @@ export function useChatMessageList({
         }
       })()
     },
+    handleSpeak: () => {
+      void Taro.showToast({ title: CHAT_MESSAGE_LIST_COPY.speakUnavailable, icon: 'none' })
+    },
+    handleShare: () => {
+      void (async () => {
+        try {
+          await Taro.showShareMenu({
+            withShareTicket: true,
+          })
+          await Taro.showToast({ title: CHAT_MESSAGE_LIST_COPY.shareHint, icon: 'none' })
+        } catch {
+          await Taro.showToast({ title: CHAT_MESSAGE_LIST_COPY.shareHint, icon: 'none' })
+        }
+      })()
+    },
     handleSelectSuggestion: (prompt) => {
       onSelectSuggestion(prompt)
     },

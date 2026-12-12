@@ -1,4 +1,4 @@
-import type { ChatDetailModel } from '@/features/chat/public'
+import type { ChatDetailModel, ChatSkillId } from '@/features/chat/public'
 
 interface ChatDetailPageModel extends ChatDetailModel {
   initialPrompt: string
@@ -16,7 +16,7 @@ export interface ChatDetailScrollEvent {
 interface ChatDetailPageActions {
   reloadMessages: () => void
   retryGeneration: () => void
-  sendText: (text: string) => Promise<boolean>
+  sendText: (text: string, skillId?: ChatSkillId | null) => Promise<boolean>
   sendSuggestedText: (text: string) => void
   stopGeneration: () => void
   handleScroll: (event: ChatDetailScrollEvent) => void
