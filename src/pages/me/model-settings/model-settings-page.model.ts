@@ -39,7 +39,7 @@ export const MODEL_SETTINGS_PAGE_COPY = {
   modelLabel: '模型名称',
   modelPlaceholder: '例如 deepseek-chat',
   apiBaseLabel: '服务地址',
-  apiBasePlaceholder: 'https://api.example.com/v1',
+  apiBasePlaceholder: 'https://your-llm-endpoint.com/v1',
   apiKeyLabel: 'API Key',
   apiKeyPlaceholder: '输入 API Key',
   apiKeyConfiguredHint: (hint: string) => `已配置（${hint}），留空则保持不变`,
