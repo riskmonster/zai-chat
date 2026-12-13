@@ -18,6 +18,7 @@ RUN pip install --no-cache-dir --index-url "${PIP_INDEX_URL}" -r requirements.lo
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
+COPY config ./config
 RUN pip install --no-cache-dir --no-deps --index-url "${PIP_INDEX_URL}" . \
     && useradd --create-home --uid 10001 appuser
 
