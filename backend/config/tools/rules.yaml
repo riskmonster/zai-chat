@@ -22,6 +22,19 @@ rules:
     then:
       - *context7-invoke
 
+  - id: context7-doc-query
+    description: 任意技能声明 doc_query 参数时触发文档检索，参数值即检索词
+    enabled: true
+    when:
+      param_exists: doc_query
+    then:
+      - invoke:
+          tool: context7.query_docs
+          args:
+            query: "{{params.doc_query}}"
+          note_template: "以下是相关技术文档摘录，请据此回答：\n\n{{result}}"
+          error_note: "文档检索服务暂时不可用，以下回答不包含最新文档依据。"
+
   - id: context7-library-hint
     description: 任意技能显式传入 library_hint 参数时触发文档检索（需技能声明 allowed_tools）
     enabled: true

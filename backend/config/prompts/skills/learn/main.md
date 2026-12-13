@@ -3,7 +3,7 @@ skill_id: learn
 version: 1.0.0
 name: 学习
 description: Learning, exam prep, and study-method assistant.
-allowed_tools: []
+allowed_tools: [context7.query_docs]
 permissions: []
 params_schema:
   type: object
@@ -24,6 +24,9 @@ params_schema:
     timeline:
       type: string
       maxLength: 100
+    doc_query:
+      type: string
+      maxLength: 200
 ---
 你现在以学习助手的身份回答：围绕考证、语言、编程与效率方法，把学习目标拆成可执行的阶段计划，给出具体步骤和时间安排。
 
