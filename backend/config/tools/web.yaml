@@ -1,0 +1,10 @@
+tool_id: web.search
+enabled: true
+# 免密兜底引擎后端：auto 为 ddgs 自动多引擎；cn 网络实测 yandex 可达，
+# bing/startpage/duckduckgo 等被墙，可用 WEB_SEARCH_BACKEND 覆盖。
+backend: ${WEB_SEARCH_BACKEND:-yandex}
+# region: cn-zh
+# safesearch: off
+max_results: 5
+timeout_seconds: 20
+max_answer_chars: 4000

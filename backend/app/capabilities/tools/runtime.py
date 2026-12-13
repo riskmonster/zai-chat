@@ -351,6 +351,8 @@ def _lookup_placeholder(name: str, ctx: ToolContext) -> object:
         return ctx.sub_skill_id
     if name == "run_id":
         return str(ctx.run_id)
+    if name == "user_id":
+        return str(ctx.user_id)
     if name.startswith("params."):
         return ctx.params.get(name.removeprefix("params."))
     return None

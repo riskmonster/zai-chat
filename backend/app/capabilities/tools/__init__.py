@@ -16,6 +16,8 @@ from app.capabilities.tools.runtime import (
     resolve_template,
     tool_allowed,
 )
+from app.capabilities.tools.tavily import TavilySearchTool
+from app.capabilities.tools.web import WebSearchTool
 
 __all__ = [
     "Context7Tool",
@@ -23,6 +25,7 @@ __all__ = [
     "RouteConfigError",
     "RouteTableCache",
     "RouteTableSnapshot",
+    "TavilySearchTool",
     "Tool",
     "ToolConfig",
     "ToolConfigError",
@@ -31,6 +34,7 @@ __all__ = [
     "ToolProbeResult",
     "ToolRegistry",
     "ToolResult",
+    "WebSearchTool",
     "compile_route_table",
     "dispatch_run_tools",
     "get_route_table",

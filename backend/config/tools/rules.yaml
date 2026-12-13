@@ -43,6 +43,34 @@ rules:
     then:
       - *context7-invoke
 
+  - id: web-search-query
+    description: 任意技能声明 web_query 参数时触发默认联网搜索（keyed 优先，免密兜底）
+    enabled: true
+    when:
+      param_exists: web_query
+    then:
+      - invoke:
+          tool: web.search
+          args:
+            query: "{{params.web_query}}"
+          note_template: "以下是相关网络搜索结果，请据此回答：\n\n{{result}}"
+          error_note: "网络搜索服务暂时不可用，以下回答不包含最新网络信息。"
+
+  - id: chat-web-search
+    description: 日常会话中时效性问题触发默认联网搜索（仅 chat 技能）
+    enabled: true
+    when:
+      all:
+        - skill_in: [chat]
+        - keyword_any: ["最新", "最近", "今天", "明天", "新闻", "天气", "股价", "汇率", "热点", "实时"]
+    then:
+      - invoke:
+          tool: web.search
+          args:
+            query: "{{question}}"
+          note_template: "以下是相关网络搜索结果，请据此回答：\n\n{{result}}"
+          error_note: "网络搜索服务暂时不可用，以下回答不包含最新网络信息。"
+
   - id: design-reference
     description: 设计/UI 相关问题触发设计参考检索（需技能声明 allowed_tools）
     enabled: true
@@ -59,3 +87,15 @@ rules:
             topic: "{{params.design_topic}}"
           note_template: "以下是相关 UI/设计参考，请据此回答：\n\n{{result}}"
           error_note: "设计参考服务暂时不可用，以下回答不包含外部设计依据。"
+
+  - id: profile-lookup
+    description: 用户询问个人资料时查询用户档案（需技能声明 allowed_tools）
+    enabled: true
+    when:
+      keyword_any: ["我的资料", "个人资料", "我的昵称", "我的头像"]
+    then:
+      - invoke:
+          tool: profile.get_user_profile
+          args: {}
+          note_template: "以下是用户的个人资料，请据此回答：\n\n{{result}}"
+          error_note: "用户资料服务暂时不可用，以下回答不包含用户档案信息。"

@@ -1,0 +1,12 @@
+tool_id: tavily.search_web
+enabled: true
+endpoint: ${TAVILY_API_URL:-https://api.tavily.com}
+api_key: ${TAVILY_API_KEY:-}
+search_depth: basic
+max_results: 5
+include_answer: true
+max_answer_chars: 4000
+connect_timeout: 10
+read_timeout: 20
+max_retries: 1
+retry_base_delay: 0.2

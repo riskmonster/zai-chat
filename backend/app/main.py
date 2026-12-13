@@ -1,6 +1,6 @@
 import logging
 from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from uuid import UUID
 
 from fastapi import FastAPI, Request
@@ -10,6 +10,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
 from app.api.v1.router import router as v1_router
+from app.capabilities.mcp_modules import build_mcp_apps
 from app.capabilities.tools import ToolHost
 from app.core.config import get_settings
 from app.core.errors import ApiError
@@ -44,14 +45,18 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
     application.state.tool_host = tool_host
     application.state.run_event_broker = broker
     application.state.run_dispatcher = dispatcher
-    try:
-        yield
-    finally:
-        await broker.stop()
-        await tool_host.aclose()
-        if settings.run_execution_mode == "queue":
-            await task_app.close_async()
-        await engine.dispose()
+    mcp_apps = getattr(application.state, "mcp_apps", {})
+    async with AsyncExitStack() as mcp_stack:
+        for sub_app in mcp_apps.values():
+            await mcp_stack.enter_async_context(sub_app.router.lifespan_context(sub_app))
+        try:
+            yield
+        finally:
+            await broker.stop()
+            await tool_host.aclose()
+            if settings.run_execution_mode == "queue":
+                await task_app.close_async()
+            await engine.dispose()
 
 
 def create_app() -> FastAPI:
@@ -114,6 +119,10 @@ def create_app() -> FastAPI:
             content=payload.model_dump(mode="json", by_alias=True),
         )
 
+    mcp_apps = build_mcp_apps()
+    for module_name, sub_app in mcp_apps.items():
+        application.mount(f"/mcp/{module_name}", sub_app)
+    application.state.mcp_apps = mcp_apps
     application.include_router(v1_router)
     return application
 

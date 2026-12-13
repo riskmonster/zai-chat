@@ -16,7 +16,12 @@ from app.capabilities.tools.context7 import Context7Tool
 from app.capabilities.tools.context7.factory import create_context7_client
 from app.capabilities.tools.design import DesignReferenceTool
 from app.capabilities.tools.design.factory import create_design_client
+from app.capabilities.tools.remote_mcp import REMOTE_MCP_KIND, create_remote_mcp_tool
 from app.capabilities.tools.runtime import ToolRegistry
+from app.capabilities.tools.tavily import TavilySearchTool
+from app.capabilities.tools.tavily.factory import create_tavily_client
+from app.capabilities.tools.web import WebSearchTool
+from app.capabilities.tools.web.factory import create_web_search_client
 from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -33,6 +38,12 @@ class ToolProbeResult:
     duration_ms: int | None = None
 
 
+def _remote_mcp_tool_factory(_settings: Settings, config: ToolConfig | None) -> Tool:
+    if config is None:
+        raise ValueError("remote_mcp tool requires a tool config")
+    return create_remote_mcp_tool(config)
+
+
 def default_tool_factories() -> dict[str, ToolFactory]:
     return {
         "context7.query_docs": lambda settings, config: Context7Tool(
@@ -41,6 +52,10 @@ def default_tool_factories() -> dict[str, ToolFactory]:
         "design.search_reference": lambda _settings, config: DesignReferenceTool(
             create_design_client(config)
         ),
+        "tavily.search_web": lambda _settings, config: TavilySearchTool(
+            create_tavily_client(config)
+        ),
+        "web.search": lambda _settings, config: WebSearchTool(create_web_search_client(config)),
     }
 
 
@@ -65,6 +80,9 @@ class ToolHost:
             return tool
         factory = self._factories.get(tool_id)
         config = self._enabled_configs().get(tool_id)
+        if factory is None and config is not None and config.values.get("kind") == REMOTE_MCP_KIND:
+            factory = _remote_mcp_tool_factory
+
         if factory is None or config is None:
             return None
         try:
@@ -76,8 +94,12 @@ class ToolHost:
         return tool
 
     def registry(self) -> ToolRegistry:
+        tool_ids = set(self._factories)
+        for config in self._enabled_configs().values():
+            if config.values.get("kind") == REMOTE_MCP_KIND:
+                tool_ids.add(config.tool_id)
         tools: list[Tool] = []
-        for tool_id in self._factories:
+        for tool_id in tool_ids:
             if tool_id not in self._enabled_configs():
                 continue
             tool = self._ensure_tool(tool_id)

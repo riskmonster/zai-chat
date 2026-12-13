@@ -1,0 +1,19 @@
+tool_id: profile.get_user_profile
+enabled: true
+kind: remote_mcp
+# 试点模块挂在 api 进程 /mcp/profile；本地默认回环，生产经 PROFILE_MCP_URL 指向 compose 内网。
+endpoint: ${PROFILE_MCP_URL:-http://127.0.0.1:8000/mcp/profile/}
+remote_tool: get_user_profile
+transport_security: private_only
+auth:
+  type: none
+args_map:
+  user_id: "{{user_id}}"
+result:
+  mode: auto
+  max_chars: 2000
+timeout_seconds: 15
+connect_timeout: 5
+read_timeout: 15
+max_retries: 1
+retry_base_delay: 0.2

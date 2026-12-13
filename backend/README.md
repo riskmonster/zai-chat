@@ -12,6 +12,8 @@
 
 外部工具通过 `app/capabilities/tools/` 子域接入：Context7 使用官方 MCP 主机的
 `resolve-library-id → query-docs` 工具链，设计参考工具调用远端只读 MCP `find` 接口；
+`web.search` 是默认联网搜索能力，由 provider 链驱动（Tavily keyed 优先、ddgs 免密
+兜底），路由规则只感知 `web.search` 不感知具体提供方；
 所有下游客户端由进程级 `ToolHost` 统一装配与复用，模型供应商密钥只存在于后端环境变量。
 
 ## 技能提示词
