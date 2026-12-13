@@ -618,8 +618,14 @@ async function main() {
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((error) => {
-    console.error(error instanceof Error ? error.message : error)
-    process.exitCode = 1
-  })
+  main()
+    .catch((error) => {
+      console.error(error instanceof Error ? error.message : error)
+      process.exitCode = 1
+    })
+    .finally(() => {
+      // miniprogram-ci keeps handles (http agents/child processes) open after
+      // upload resolves; the CLI result is already printed, so exit explicitly.
+      process.exit(process.exitCode ?? 0)
+    })
 }
