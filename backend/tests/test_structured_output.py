@@ -4,6 +4,7 @@ from uuid import uuid4
 import httpx
 from conftest import LAST_LLM_MESSAGES, LAST_RESPONSE_FORMAT
 
+from app.schemas.message import message_content_to_text
 from app.services.llm.structured import (
     envelope_output_instruction,
     markdown_message_content,
@@ -75,6 +76,86 @@ def test_parse_envelope_content_rejects_prose_and_bad_schema() -> None:
     assert parse_envelope_content("") is None
 
 
+def test_parse_envelope_content_accepts_blocks_with_source() -> None:
+    raw = json.dumps(
+        {
+            "type": "blocks",
+            "result": {
+                "blocks": [
+                    {"type": "markdown", "text": "早上好呀"},
+                    {
+                        "type": "source",
+                        "title": "天气预报",
+                        "url": "https://example.com/weather",
+                        "snippet": "明天晴",
+                    },
+                    {"type": "list", "items": ["带伞", "防晒"]},
+                ]
+            },
+        },
+        ensure_ascii=False,
+    )
+    content = parse_envelope_content(raw)
+    assert content is not None
+    assert content["type"] == "blocks"
+    blocks = content["result"]["blocks"]
+    assert [block["type"] for block in blocks] == ["markdown", "source", "list"]
+    assert blocks[1]["url"] == "https://example.com/weather"
+
+
+def test_parse_envelope_content_rejects_empty_blocks() -> None:
+    raw = json.dumps({"type": "blocks", "result": {"blocks": []}})
+    assert parse_envelope_content(raw) is None
+
+
+def test_envelope_output_instruction_filters_output_types() -> None:
+    chat_instruction = envelope_output_instruction(["markdown", "blocks"])
+    assert '"type":"markdown"' in chat_instruction
+    assert '"type":"blocks"' in chat_instruction
+    assert '"type":"table","result"' not in chat_instruction
+    assert '"type":"form"' not in chat_instruction
+
+    full_instruction = envelope_output_instruction()
+    for name in ("markdown", "table", "form", "blocks"):
+        assert f'"{name}"' in full_instruction
+
+
+def test_message_content_to_text_projects_blocks() -> None:
+    content = parse_envelope_content(
+        json.dumps(
+            {
+                "type": "blocks",
+                "result": {
+                    "blocks": [
+                        {"type": "markdown", "text": "开场"},
+                        {
+                            "type": "source",
+                            "title": "来源标题",
+                            "url": "https://example.com/a",
+                            "snippet": "摘要",
+                        },
+                    ]
+                },
+            },
+            ensure_ascii=False,
+        )
+    )
+    assert content is not None
+    text = message_content_to_text(content)
+    assert "开场" in text
+    assert "[来源标题](https://example.com/a)" in text
+    assert "摘要" in text
+
+
+def test_envelope_output_instruction_rejects_unknown_type() -> None:
+    try:
+        envelope_output_instruction(["bogus"])
+    except ValueError as error:
+        assert "bogus" in str(error)
+    else:
+        raise AssertionError("expected ValueError")
+
+
 def test_markdown_message_content_wraps_raw_text() -> None:
     content = markdown_message_content("raw answer")
     assert content == {"type": "markdown", "result": {"text": "raw answer"}}
@@ -86,6 +167,7 @@ def test_envelope_output_instruction_contains_schema() -> None:
     assert '"markdown"' in instruction
     assert '"table"' in instruction
     assert '"form"' in instruction
+    assert '"blocks"' in instruction
 
 
 async def test_envelope_skill_persists_structured_content(

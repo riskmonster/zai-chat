@@ -37,6 +37,8 @@ from typing import cast
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.schemas.message import OUTPUT_TYPES
+
 logger = logging.getLogger(__name__)
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "config" / "prompts"
@@ -97,6 +99,7 @@ class SkillManifest:
     manifest_digest: str
     allowed_tools: tuple[str, ...]
     permissions: tuple[str, ...]
+    output_types: tuple[str, ...]
     params_schema: Mapping[str, object]
     sub_skills: Mapping[str, SkillSubSkill]
     prompt_body: str = field(repr=False)
@@ -117,6 +120,7 @@ class SkillFrontMatter(BaseModel):
     description: str = Field(default="", max_length=500)
     allowed_tools: list[str] = Field(default_factory=list)
     permissions: list[str] = Field(default_factory=list)
+    output_types: list[str] = Field(default_factory=list)
     params_schema: dict[str, object] = Field(default_factory=dict)
 
 
@@ -195,6 +199,14 @@ def _load_skill_dir(skill_dir: Path, global_raw: str) -> SkillManifest:
     if len(sub_skills) > MAX_SUB_SKILLS:
         raise PromptFileError(f"{skill_dir}: too many sub_skills")
 
+    allowed_output_types = set(OUTPUT_TYPES)
+    unknown_types = [name for name in meta.output_types if name not in allowed_output_types]
+    if unknown_types:
+        raise PromptFileError(
+            f"{main_path}: unknown output_types {unknown_types}; "
+            f"allowed: {sorted(allowed_output_types)}"
+        )
+
     digest = hashlib.sha256("\n\x00\n".join(digest_parts).encode()).hexdigest()
     return SkillManifest(
         skill_id=meta.skill_id,
@@ -204,6 +216,7 @@ def _load_skill_dir(skill_dir: Path, global_raw: str) -> SkillManifest:
         manifest_digest=digest,
         allowed_tools=tuple(meta.allowed_tools),
         permissions=tuple(meta.permissions),
+        output_types=tuple(meta.output_types),
         params_schema=meta.params_schema,
         sub_skills=sub_skills,
         prompt_body=body,

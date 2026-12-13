@@ -90,6 +90,9 @@ def test_real_catalog_loads_all_skills() -> None:
     context7 = get_skill_manifest("context7-docs")
     assert context7 is not None
     assert "context7.query_docs" in context7.allowed_tools
+    chat = get_skill_manifest("chat")
+    assert chat is not None
+    assert chat.output_types == ("markdown", "blocks")
 
 
 def test_get_skill_manifest_defaults_and_unknown(tmp_path: Path) -> None:
@@ -122,6 +125,19 @@ def test_skill_id_must_match_directory(tmp_path: Path) -> None:
     write_prompt(root, "skills/other/main.md", SKILL_MD)
     write_prompt(root, "skills/chat/main.md", SKILL_MD.replace("demo", "chat"))
     with pytest.raises(PromptFileError):
+        load_prompt_catalog(root)
+
+
+def test_unknown_output_types_rejected(tmp_path: Path) -> None:
+    root = tmp_path / "prompts"
+    write_prompt(tmp_path / "rules", "global.md", GLOBAL_MD)
+    bad = SKILL_MD.replace("skill_id: demo", "skill_id: chat").replace(
+        "permissions: [demo.read]",
+        "permissions: [demo.read]\noutput_types: [bogus]",
+    )
+    write_prompt(root, "skills/chat/main.md", bad)
+    write_prompt(root, "skills/demo/main.md", SKILL_MD)
+    with pytest.raises(PromptFileError, match="output_types"):
         load_prompt_catalog(root)
 
 

@@ -463,7 +463,9 @@ def _build_messages(
                 sub_skill=find_sub_skill(manifest, prepared.sub_skill_id),
             )
         )
-    system_parts.append(envelope_output_instruction())
+    system_parts.append(
+        envelope_output_instruction(manifest.output_types if manifest is not None else None)
+    )
     system_content = "\n\n".join(part for part in system_parts if part)
     for note in context_notes:
         system_content += f"\n\n{note}"

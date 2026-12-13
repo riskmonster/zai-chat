@@ -47,8 +47,15 @@ class TableBlock(CamelModel):
     rows: list[list[str]]
 
 
+class SourceBlock(CamelModel):
+    type: Literal["source"] = "source"
+    title: str = Field(min_length=1, max_length=200)
+    url: str = Field(min_length=1, max_length=2000)
+    snippet: str = Field(default="", max_length=500)
+
+
 ChatBlock = Annotated[
-    MarkdownBlock | CardBlock | ListBlock | TableBlock,
+    MarkdownBlock | CardBlock | ListBlock | TableBlock | SourceBlock,
     Field(discriminator="type"),
 ]
 
@@ -101,13 +108,30 @@ class FormMessageContent(CamelModel):
     result: FormResult
 
 
+class BlocksResult(CamelModel):
+    blocks: list[ChatBlock] = Field(min_length=1, max_length=12)
+
+
+class BlocksMessageContent(CamelModel):
+    type: Literal["blocks"] = "blocks"
+    result: BlocksResult
+
+
+EnvelopeOutputType = Literal["markdown", "table", "form", "blocks"]
+OUTPUT_TYPES: tuple[str, ...] = ("markdown", "table", "form", "blocks")
+
 EnvelopeContent = Annotated[
-    MarkdownMessageContent | TableMessageContent | FormMessageContent,
+    MarkdownMessageContent | TableMessageContent | FormMessageContent | BlocksMessageContent,
     Field(discriminator="type"),
 ]
 
 MessageContent = Annotated[
-    TextContent | MarkdownMessageContent | TableMessageContent | FormMessageContent | DocContent,
+    TextContent
+    | MarkdownMessageContent
+    | TableMessageContent
+    | FormMessageContent
+    | BlocksMessageContent
+    | DocContent,
     Field(discriminator="type"),
 ]
 
@@ -121,6 +145,11 @@ def _doc_blocks_to_text(blocks: list[ChatBlock]) -> str:
             parts.append(f"## {block.title}\n{block.body}")
         elif isinstance(block, ListBlock):
             parts.append("\n".join(f"- {item}" for item in block.items))
+        elif isinstance(block, SourceBlock):
+            line = f"- [{block.title}]({block.url})"
+            if block.snippet:
+                line += f"：{block.snippet}"
+            parts.append(line)
         else:
             header = "| " + " | ".join(block.columns) + " |"
             divider = "|" + "---|" * len(block.columns)
@@ -170,6 +199,12 @@ def message_content_to_text(content: Mapping[str, object]) -> str:
             return _form_result_to_text(FormResult.model_validate(content.get("result")))
         except ValidationError:
             return ""
+    if content_type == "blocks":
+        try:
+            blocks_content = BlocksMessageContent.model_validate(content)
+        except ValidationError:
+            return ""
+        return _doc_blocks_to_text(blocks_content.result.blocks)
     if content_type == "doc":
         try:
             doc = DocContent.model_validate(content)
