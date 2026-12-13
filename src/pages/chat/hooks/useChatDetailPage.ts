@@ -1,10 +1,11 @@
 import Taro, { useDidShow } from '@tarojs/taro'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
 import { useRequireAuth } from '@/shared/auth/auth-hooks'
-import { CHAT_SKILLS, resolveChatSkillPreset } from '@/shared/config/chat-skills'
+import { resolveChatSkillPreset } from '@/shared/config/chat-skills'
+import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
 import type { ChatPanelMessage } from '@/shared/ui/chat-panel/models/chat-panel.model'
 
 import {
@@ -34,16 +35,18 @@ const COPY_ACTION_ID: string = ChatMessageActionId.COPY
 const SPEAK_ACTION_ID: string = ChatMessageActionId.SPEAK
 const SHARE_ACTION_ID: string = ChatMessageActionId.SHARE
 
-const CHAT_SKILL_IDS: readonly string[] = CHAT_SKILLS.map((skill) => skill.id)
-
 export function useChatDetailPage(): ChatDetailPageController {
   const user = useRequireAuth()
   const chatController = useChatController()
   const [entryContext] = useState<ChatPanelEntryContext>(() =>
-    parseChatPanelEntry(Router.getParams(), CHAT_SKILL_IDS),
+    parseChatPanelEntry(Router.getParams()),
   )
   const { entry } = entryContext
-  const presetSkill = resolveChatSkillPreset(CHAT_SKILLS, entry.skillId, entry.subSkillId)
+  const catalogSkills = useStore(useSkillCatalogStore, (state) => state.skills)
+  useEffect(() => {
+    void useSkillCatalogStore.getState().load()
+  }, [])
+  const presetSkill = resolveChatSkillPreset(catalogSkills, entry.skillId, entry.subSkillId)
   const baseConversationId = resolveEntryConversationId(entry)
   const [pageStore] = useState(() => createChatDetailPageStore())
   const sessionConversationId = useStore(pageStore, (state) => state.sessionConversationId)
@@ -97,7 +100,7 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
     const scopeId =
       entry.kind === 'new' ? pageStore.getState().sessionConversationId : conversationId
-    const result = await chatController.sendText(scopeId, text, presetSkill?.id ?? null, {
+    const result = await chatController.sendText(scopeId, text, entry.skillId, {
       subSkillId: entry.subSkillId,
     })
     if (

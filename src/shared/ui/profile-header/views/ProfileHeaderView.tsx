@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { Avatar, Qr, Text, View } from '@/shared/ui/shell'
+import { Avatar, Text, View } from '@/shared/ui/shell'
 
 import '@/styles/shared/ui/profile-header/index.scss'
 
@@ -69,23 +69,10 @@ export default function ProfileHeaderView({
             {model.idLabel}
           </Text>
         ) : null}
+        {model.metaLabel.length > 0 ? (
+          <Text className='profile-header__id'>{model.metaLabel}</Text>
+        ) : null}
       </View>
-
-      {model.showQrEntry ? (
-        <View
-          className='profile-header__qr'
-          hoverClass='profile-header__pressable--active'
-          onClick={(event) => {
-            event.stopPropagation()
-            actions.handleQrPress()
-          }}
-        >
-          <Qr
-            className='profile-header__qr-icon'
-            size={40}
-          />
-        </View>
-      ) : null}
     </View>
   )
 }

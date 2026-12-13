@@ -86,3 +86,33 @@
 .skill-detail__cascader {
   width: 100%;
 }
+
+.skill-detail__sub-picker {
+  padding: 24px 0 8px;
+}
+
+.skill-detail__sub-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px 16px;
+}
+
+.skill-detail__sub-picker-title {
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.skill-detail__sub-picker-close {
+  font-size: 36px;
+  color: var(--app-muted);
+}
+
+.skill-detail__sub-item {
+  border-bottom: 1px solid var(--app-border);
+}
+
+.skill-detail__sub-item:last-child {
+  border-bottom: none;
+}

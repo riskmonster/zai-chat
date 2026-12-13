@@ -24,6 +24,7 @@ interface MePageModel {
   avatarUrl: string | undefined
   avatarFallback: string
   idLabel: string
+  metaLabel: string
   groups: readonly MeMenuGroup[]
   isLogoutDialogOpen: boolean
   isLoggingOut: boolean
@@ -32,7 +33,6 @@ interface MePageModel {
 interface MePageActions {
   copyUserId: () => void
   openProfileSoon: () => void
-  openQrSoon: () => void
   openLogoutDialog: () => void
   closeLogoutDialog: () => void
   confirmLogout: () => void
@@ -46,9 +46,9 @@ export interface MePageController {
 export const ME_PROFILE_COPY = {
   defaultName: '微信用户',
   idPrefix: 'ID: ',
+  joinDatePrefix: '注册于 ',
   idCopied: 'ID 已复制',
   profileComingSoon: '个人信息页即将上线',
-  qrComingSoon: '我的二维码即将上线',
 } as const
 
 const ME_MENU_COPY = {
@@ -68,6 +68,17 @@ export const ME_LOGOUT_COPY = {
 export const ME_FOOTER_COPY = {
   versionNote: 'Taro React 技术基线 · 4.3.2',
 } as const
+
+export function formatJoinDate(createdAt: string): string {
+  const date = new Date(createdAt)
+  if (Number.isNaN(date.getTime())) {
+    return ''
+  }
+  const year = String(date.getFullYear())
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 
 export function buildMeMenuGroups(): readonly MeMenuGroup[] {
   return [

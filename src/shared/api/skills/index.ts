@@ -1,1 +1,1 @@
-export { listSkillCategories } from './skills-api'
+export { skillsApi } from './skills-api'

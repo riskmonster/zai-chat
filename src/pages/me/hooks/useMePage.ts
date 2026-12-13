@@ -1,4 +1,4 @@
-import Taro from '@tarojs/taro'
+import Taro, { useDidShow } from '@tarojs/taro'
 import { useState } from 'react'
 import { NavigateType, Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
@@ -8,6 +8,7 @@ import { useRequireAuth } from '@/shared/auth/auth-hooks'
 
 import {
   buildMeMenuGroups,
+  formatJoinDate,
   ME_LOGOUT_COPY,
   ME_PROFILE_COPY,
   type MePageController,
@@ -21,10 +22,16 @@ export function useMePage(): MePageController {
   const [pageStore] = useState(() => createMePageStore())
   const isLogoutDialogOpen = useStore(pageStore, (state) => state.isLogoutDialogOpen)
   const isLoggingOut = useStore(pageStore, (state) => state.isLoggingOut)
+
+  useDidShow(() => {
+    void authController.refreshUser().catch(() => undefined)
+  })
   const normalizedName = user?.nickname.trim() ?? ''
   const displayName = normalizedName.length > 0 ? normalizedName : ME_PROFILE_COPY.defaultName
   const idLabel =
     user === null ? '' : `${ME_PROFILE_COPY.idPrefix}${user.id.slice(0, USER_ID_LABEL_LENGTH)}`
+  const joinDate = user === null ? '' : formatJoinDate(user.createdAt)
+  const metaLabel = joinDate.length > 0 ? `${ME_PROFILE_COPY.joinDatePrefix}${joinDate}` : ''
 
   const copyUserId = () => {
     if (user === null) {
@@ -37,10 +44,6 @@ export function useMePage(): MePageController {
 
   const openProfileSoon = () => {
     void Taro.showToast({ title: ME_PROFILE_COPY.profileComingSoon, icon: 'none' })
-  }
-
-  const openQrSoon = () => {
-    void Taro.showToast({ title: ME_PROFILE_COPY.qrComingSoon, icon: 'none' })
   }
 
   const openLogoutDialog = () => {
@@ -79,6 +82,7 @@ export function useMePage(): MePageController {
       avatarUrl: user?.avatarUrl,
       avatarFallback: Array.from(displayName)[0] ?? 'AI',
       idLabel,
+      metaLabel,
       groups: buildMeMenuGroups(),
       isLogoutDialogOpen,
       isLoggingOut,
@@ -86,7 +90,6 @@ export function useMePage(): MePageController {
     actions: {
       copyUserId,
       openProfileSoon,
-      openQrSoon,
       openLogoutDialog,
       closeLogoutDialog,
       confirmLogout,

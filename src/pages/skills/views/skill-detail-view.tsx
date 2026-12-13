@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 
-import { ArrowRight, Cascader, DetailLayout, Popup, Text, View } from '@/shared/ui/shell'
+import { ArrowRight, Close, DetailLayout, List, Popup, Text, View } from '@/shared/ui/shell'
+import { ListItem } from '@/shared/ui/list-item/ListItem'
 
 import { SKILL_DETAIL_PAGE_COPY } from '../models/skill-detail.model'
 import type { SkillDetailViewProps } from './skill-detail-view.model'
@@ -75,20 +76,33 @@ export default function SkillDetailView({ model, actions }: SkillDetailViewProps
           closeOnClickBackdrop
           onClose={actions.closeSubPicker}
         >
-          <Cascader
-            className='skill-detail__cascader'
-            title={SKILL_DETAIL_PAGE_COPY.subPickerTitle}
-            showHeader
-            placeholder={skill.name}
-            options={skill.subSkills.map((item) => ({ value: item.id, label: item.name }))}
-            value={selectedSubSkill === null ? [] : [selectedSubSkill.id]}
-            onChange={(values) => {
-              const subSkillId = values[0]
-              if (typeof subSkillId === 'string' && subSkillId.length > 0) {
-                actions.selectSubSkill(subSkillId)
-              }
-            }}
-          />
+          <View className='skill-detail__sub-picker'>
+            <View className='skill-detail__sub-picker-header'>
+              <Text className='skill-detail__sub-picker-title'>
+                {SKILL_DETAIL_PAGE_COPY.subPickerTitle}
+              </Text>
+              <Close
+                className='skill-detail__sub-picker-close'
+                onClick={actions.closeSubPicker}
+              />
+            </View>
+            <List>
+              {skill.subSkills.map((item) => (
+                <ListItem
+                  key={item.id}
+                  className='skill-detail__sub-item'
+                  mark={item.name.slice(0, 1)}
+                  tone={skill.coverTone}
+                  title={item.name}
+                  description={item.description}
+                  onPress={() => {
+                    actions.selectSubSkill(item.id)
+                    actions.closeSubPicker()
+                  }}
+                />
+              ))}
+            </List>
+          </View>
         </Popup>
       </View>
     </DetailLayout>

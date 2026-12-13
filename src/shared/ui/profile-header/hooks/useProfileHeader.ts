@@ -8,11 +8,10 @@ export function useProfileHeader(props: ProfileHeaderProps): ProfileHeaderContro
     avatarFallback,
     name,
     idLabel = '',
-    showQrEntry: isQrEntryShown = false,
+    metaLabel = '',
     onAvatarPress,
     onNamePress,
     onIdPress,
-    onQrPress,
     onHeaderPress,
     className = '',
   } = props
@@ -24,11 +23,10 @@ export function useProfileHeader(props: ProfileHeaderProps): ProfileHeaderContro
         avatarFallback,
         name,
         idLabel,
-        showQrEntry: isQrEntryShown,
+        metaLabel,
         hasAvatarPress: onAvatarPress !== undefined,
         hasNamePress: onNamePress !== undefined,
         hasIdPress: onIdPress !== undefined,
-        hasQrPress: onQrPress !== undefined,
         hasHeaderPress: onHeaderPress !== undefined,
         className,
       },
@@ -42,9 +40,6 @@ export function useProfileHeader(props: ProfileHeaderProps): ProfileHeaderContro
         handleIdPress: () => {
           onIdPress?.()
         },
-        handleQrPress: () => {
-          onQrPress?.()
-        },
         handleHeaderPress: () => {
           onHeaderPress?.()
         },
@@ -55,11 +50,10 @@ export function useProfileHeader(props: ProfileHeaderProps): ProfileHeaderContro
       avatarFallback,
       name,
       idLabel,
-      isQrEntryShown,
+      metaLabel,
       onAvatarPress,
       onNamePress,
       onIdPress,
-      onQrPress,
       onHeaderPress,
       className,
     ],

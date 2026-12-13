@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useChatDetailPage } from '@/pages/chat/hooks/useChatDetailPage'
+import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
 
 const USER_ID = '11111111-1111-4111-8111-111111111111'
 
@@ -91,31 +92,34 @@ vi.mock('@/pages/chat/hooks/useChatDetailModel', () => ({
   useChatDetailModel: () => detailModel,
 }))
 
-vi.mock('@/shared/config/chat-skills', () => {
-  const chatSkillsMock: Record<string, unknown> = {}
-  Object.defineProperty(chatSkillsMock, 'CHAT_SKILLS', {
-    enumerable: true,
-    value: [
+vi.mock('@/shared/skills/skill-catalog.service', () => ({
+  fetchSkillCatalog: vi.fn(() =>
+    Promise.resolve([
       {
         id: 'wear',
         shortLabel: '衣',
         name: '穿搭',
+        description: '按场合、天气和风格，给你能直接照着穿的搭配方案。',
         placeholder: '描述场合、天气，或上传想搭配的单品',
         suggestions: ['今天通勤怎么穿'],
+        subSkills: [
+          {
+            id: 'wear-commute',
+            name: '通勤穿搭',
+            description: '写字楼、通勤路上与差旅场合的得体搭配。',
+            placeholder: '说说通勤场景、公司着装要求和天气',
+            suggestions: ['通勤一周穿搭计划'],
+          },
+        ],
       },
-    ],
-  })
-  Object.defineProperty(chatSkillsMock, 'resolveChatSkillPreset', {
-    enumerable: true,
-    value: (skills: readonly { id: string; placeholder: string }[], skillId: string | null) =>
-      skillId === null ? undefined : skills.find((skill) => skill.id === skillId),
-  })
-  return chatSkillsMock
-})
+    ]),
+  ),
+}))
 
 describe('useChatDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    useSkillCatalogStore.setState({ status: 'idle', skills: [] })
     for (const key of Object.keys(routerParams)) {
       routerParams[key] = undefined
     }
@@ -199,7 +203,9 @@ describe('useChatDetailPage', () => {
     })
     expect(controllerMock.openConversation).not.toHaveBeenCalled()
     expect(result.current.model.sessionKey).toBe('new:skill:wear')
-    expect(result.current.model.composerPlaceholder).toBe('描述场合、天气，或上传想搭配的单品')
+    await waitFor(() => {
+      expect(result.current.model.composerPlaceholder).toBe('描述场合、天气，或上传想搭配的单品')
+    })
 
     await act(async () => {
       await result.current.actions.sendText('通勤穿搭')

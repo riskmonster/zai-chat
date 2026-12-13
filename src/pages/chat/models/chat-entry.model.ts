@@ -38,7 +38,6 @@ function normalizeParam(value: string | undefined): string {
 
 export function parseChatPanelEntry(
   params: Record<string, string | undefined>,
-  validSkillIds: readonly string[],
 ): ChatPanelEntryContext {
   const kindParam = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.entry])
   const conversationId = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.conversationId])
@@ -50,8 +49,10 @@ export function parseChatPanelEntry(
   if (kindParam === 'history' && conversationId.length > 0) {
     entry = { kind: 'history', conversationId, skillId: null, subSkillId: null, prompt }
   } else {
-    // new 入口允许携带合法 skill 与可选二级分类：全新会话 + 技能预设上下文
-    const resolvedSkillId = validSkillIds.includes(skillId) ? skillId : null
+    // new 入口允许携带 skill 与可选二级分类：全新会话 + 技能预设上下文。
+    // skillId/subSkillId 原样透传，合法性由后端 GET /skills 目录与
+    // 发送时的 SKILL_UNKNOWN/SKILL_SUB_UNKNOWN 校验兜底。
+    const resolvedSkillId = skillId.length > 0 ? skillId : null
     entry = {
       kind: 'new',
       conversationId: null,

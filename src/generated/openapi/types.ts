@@ -798,7 +798,14 @@ export type SendMessageResponse =
 export type Skill = {
   id: string;
   name: string;
+  /** UI-facing copy declared in the skill's `ui` block (falls back to the manifest description) */
   description: string;
+  /** Compact label for skill cards and pickers */
+  shortLabel: string;
+  /** Default composer placeholder for this skill */
+  placeholder: string;
+  /** Suggested prompts shown on the skill entry */
+  suggestions: string[];
   /** JSON Schema validating the `params` field of SendMessageRequest */
   paramsSchema: Record<string, unknown>;
   subSkills: SkillSubSkill[];
@@ -818,6 +825,10 @@ export type SkillSubSkill = {
   id: string;
   name: string;
   description: string;
+  /** Composer placeholder override when this sub-skill is active */
+  placeholder: string;
+  /** Suggested prompts shown for this sub-skill */
+  suggestions: string[];
 };
 
 export type SkillsUsingGetResponses = {

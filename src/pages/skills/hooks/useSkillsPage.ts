@@ -4,7 +4,7 @@ import { Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
 import { useRequireAuth } from '@/shared/auth/auth-hooks'
-import type { ChatSkill } from '@/shared/config/chat-skills'
+import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
 
 import {
   filterSkillCards,
@@ -12,26 +12,19 @@ import {
   type SkillCardData,
   type SkillsPageController,
 } from '../models/skills-page.model'
-import { skillsService } from '../services/skills.service'
 import { createSkillsPageStore } from '../store/skills-page.store'
 
 export function useSkillsPage(): SkillsPageController {
   useRequireAuth()
   const [pageStore] = useState(() => createSkillsPageStore())
-  const [categories, setCategories] = useState<readonly ChatSkill[] | null>(null)
+  const categories = useStore(useSkillCatalogStore, (state) =>
+    state.status === 'ready' ? state.skills : null,
+  )
   const query = useStore(pageStore, (state) => state.query)
   const expandedSkillId = useStore(pageStore, (state) => state.expandedSkillId)
 
   useEffect(() => {
-    let isMounted = true
-    void skillsService.listCategories().then((items) => {
-      if (isMounted) {
-        setCategories(items)
-      }
-    })
-    return () => {
-      isMounted = false
-    }
+    void useSkillCatalogStore.getState().load()
   }, [])
 
   const cards: readonly SkillCardData[] = (categories ?? []).map((skill, index) => ({

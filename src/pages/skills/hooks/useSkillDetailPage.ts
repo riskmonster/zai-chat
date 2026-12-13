@@ -3,7 +3,7 @@ import { Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
 import { useRequireAuth } from '@/shared/auth/auth-hooks'
-import type { ChatSkill } from '@/shared/config/chat-skills'
+import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
 
 import type {
   SkillDetailData,
@@ -11,28 +11,21 @@ import type {
   SkillSubSkillData,
 } from '../models/skill-detail.model'
 import { SKILL_COVER_TONES } from '../models/skills-page.model'
-import { skillsService } from '../services/skills.service'
 import { createSkillDetailPageStore } from '../store/skill-detail-page.store'
 
 export function useSkillDetailPage(): SkillDetailPageController {
   const routeParams = Router.getParams<{ id?: string }>()
   useRequireAuth()
   const routeSkillId = routeParams.id ?? ''
-  const [categories, setCategories] = useState<readonly ChatSkill[] | null>(null)
+  const categories = useStore(useSkillCatalogStore, (state) =>
+    state.status === 'ready' ? state.skills : null,
+  )
   const [pageStore] = useState(() => createSkillDetailPageStore())
   const selectedSubSkillId = useStore(pageStore, (state) => state.selectedSubSkillId)
   const isSubPickerOpen = useStore(pageStore, (state) => state.isSubPickerOpen)
 
   useEffect(() => {
-    let isMounted = true
-    void skillsService.listCategories().then((items) => {
-      if (isMounted) {
-        setCategories(items)
-      }
-    })
-    return () => {
-      isMounted = false
-    }
+    void useSkillCatalogStore.getState().load()
   }, [])
 
   const skillIndex = (categories ?? []).findIndex((skill) => skill.id === routeSkillId)

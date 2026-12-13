@@ -62,4 +62,35 @@ describe('authController', () => {
     expect(logoutRequest).toHaveBeenCalledOnce()
     expect(useAuthStore.getState().session).toBeNull()
   })
+
+  it('refreshes the session user from the profile endpoint', async () => {
+    useAuthStore.setState({ session })
+    const refreshedUser = {
+      id: session.user.id,
+      nickname: '新昵称',
+      avatarUrl: 'https://example.com/avatar.png',
+      status: 'active' as const,
+      createdAt: session.user.createdAt,
+    }
+    const getMe = vi.fn().mockResolvedValue(refreshedUser)
+    const controller = createAuthController({
+      api: { login: vi.fn(), logout: vi.fn() },
+      users: { getMe },
+    })
+
+    await expect(controller.refreshUser()).resolves.toEqual(refreshedUser)
+    expect(getMe).toHaveBeenCalledOnce()
+    expect(useAuthStore.getState().session?.user).toEqual(refreshedUser)
+  })
+
+  it('returns null from refreshUser without a session', async () => {
+    const getMe = vi.fn()
+    const controller = createAuthController({
+      api: { login: vi.fn(), logout: vi.fn() },
+      users: { getMe },
+    })
+
+    await expect(controller.refreshUser()).resolves.toBeNull()
+    expect(getMe).not.toHaveBeenCalled()
+  })
 })

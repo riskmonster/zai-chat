@@ -59,6 +59,7 @@ vi.mock('@tarojs/taro', () => ({
 vi.mock('@/shared/auth/auth-controller', () => ({
   authController: {
     logout: logoutMock,
+    refreshUser: vi.fn().mockResolvedValue(null),
   },
 }))
 
@@ -81,6 +82,7 @@ describe('useMePage', () => {
     expect(result.current.model.avatarFallback).toBe('微')
     expect(result.current.model.isLogoutDialogOpen).toBe(false)
     expect(result.current.model.idLabel).toBe('ID: 11111111')
+    expect(result.current.model.metaLabel).toMatch(/^注册于 \d{4}-\d{2}-\d{2}$/)
     expect(result.current.model.groups).toHaveLength(1)
     const items = result.current.model.groups[0]?.items ?? []
     expect(items).toHaveLength(2)
@@ -96,7 +98,6 @@ describe('useMePage', () => {
     act(() => {
       result.current.actions.copyUserId()
       result.current.actions.openProfileSoon()
-      result.current.actions.openQrSoon()
     })
 
     await waitFor(() => {
@@ -109,10 +110,6 @@ describe('useMePage', () => {
     })
     expect(showToastMock).toHaveBeenCalledWith({
       title: '个人信息页即将上线',
-      icon: 'none',
-    })
-    expect(showToastMock).toHaveBeenCalledWith({
-      title: '我的二维码即将上线',
       icon: 'none',
     })
   })

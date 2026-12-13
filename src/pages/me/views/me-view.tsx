@@ -27,14 +27,13 @@ export default function MeView({ model, actions }: MeViewProps): ReactElement {
         avatarFallback={model.avatarFallback}
         className='me-profile'
         idLabel={model.idLabel}
+        metaLabel={model.metaLabel}
         name={model.displayName}
-        showQrEntry
         {...(model.avatarUrl !== undefined ? { avatarUrl: model.avatarUrl } : {})}
         onAvatarPress={actions.openProfileSoon}
         onHeaderPress={actions.openProfileSoon}
         onIdPress={actions.copyUserId}
         onNamePress={actions.openProfileSoon}
-        onQrPress={actions.openQrSoon}
       />
 
       {model.groups.map((group) => (
