@@ -3,22 +3,21 @@ import { useState } from 'react'
 import { NavigateType, Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
-import { useRequireAuth } from '@/features/auth/public'
-import {
-  chatController,
-  useConversationListModel,
-  type ConversationView,
-} from '@/features/chat/public'
+import { useRequireAuth } from '@/shared/auth/auth-hooks'
 
+import type { ConversationView } from '../models/chat-view-model'
 import {
   CHAT_LIST_PAGE_COPY,
   filterConversations,
   type ChatListPageController,
 } from '../models/chat-list-page.model'
 import { createChatListPageStore } from '../store/chat-list-page.store'
+import { useChatController } from './useChatController'
+import { useConversationListModel } from './useConversationListModel'
 
 export function useChatListPage(): ChatListPageController {
   const user = useRequireAuth()
+  const chatController = useChatController()
   const listModel = useConversationListModel()
   const [pageStore] = useState(() => createChatListPageStore())
   const searchQuery = useStore(pageStore, (state) => state.searchQuery)
@@ -37,7 +36,7 @@ export function useChatListPage(): ChatListPageController {
       return
     }
     void Router.navigate(
-      { url: '/pages/chat/detail' },
+      { url: '/package-chat/pages/chat/detail' },
       {
         params: {
           entry: 'new',
@@ -54,7 +53,7 @@ export function useChatListPage(): ChatListPageController {
     }
     void chatController.loadMessages(conversationId)
     void Router.navigate(
-      { url: '/pages/chat/detail' },
+      { url: '/package-chat/pages/chat/detail' },
       { params: { entry: 'history', conversationId } },
     )
   }

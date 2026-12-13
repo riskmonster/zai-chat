@@ -2,6 +2,10 @@
 // @ts-ignore
 import * as API from './types';
 
+export function displayKeySourceEnum(field: API.KeySourceEnum) {
+  return { user: 'user', platform: 'platform' }[field];
+}
+
 export function displayRoleEnum(field: API.RoleEnum) {
   return {
     user: 'user',

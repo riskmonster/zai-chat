@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url'
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const eslintCli = path.join(rootDir, 'node_modules', 'eslint', 'bin', 'eslint.js')
 const sourceDir = path.join(rootDir, 'src')
-const filename = 'src/features/chat/model/__architecture_probe__.ts'
-const source = "import { chatApi } from '@/features/chat/api/chat-api'\nexport { chatApi }\n"
+const filename = 'src/pages/chat/models/__architecture_probe__.ts'
+const source = "import { chatApi } from '@/shared/api/chat'\nexport { chatApi }\n"
 const result = spawnSync(
   process.execPath,
   [eslintCli, '--stdin', '--stdin-filename', filename, '--format', 'json'],
@@ -51,21 +51,6 @@ if (
 }
 
 const allowedShellFiles = new Set(['src/shared/ui/shell.ts', 'src/app.ts'])
-const requiredViewPairs = new Map([
-  ['src/features/chat/ui/chat-composer/ChatComposer.tsx', 'src/features/chat/ui/chat-composer'],
-  [
-    'src/features/chat/ui/chat-message-list/ChatMessageList.tsx',
-    'src/features/chat/ui/chat-message-list',
-  ],
-  [
-    'src/features/chat/ui/conversation-list/ConversationList.tsx',
-    'src/features/chat/ui/conversation-list',
-  ],
-  [
-    'src/features/chat/ui/chat-empty-state/ChatEmptyState.tsx',
-    'src/features/chat/ui/chat-empty-state',
-  ],
-])
 const forbiddenTsxReactHooks = new Set([
   'useState',
   'useEffect',
@@ -78,7 +63,8 @@ const forbiddenTsxReactHooks = new Set([
 ])
 const forbiddenTsxImports = [
   /from\s+['"]@tarojs\/taro['"]/,
-  /from\s+['"]@\/features\/[^'"]+\/(?:api|application|store)\//,
+  /from\s+['"]@\/shared\/api\//,
+  /from\s+['"]@\/generated\//,
 ]
 const violations = []
 
@@ -106,16 +92,15 @@ for (const file of listSourceFiles(sourceDir)) {
     }
 
     if (forbiddenTsxImports.some((pattern) => pattern.test(content))) {
-      violations.push(`${relative}: View must not import Taro APIs or feature internals`)
+      violations.push(`${relative}: View must not import Taro APIs or transports`)
     }
 
-    const componentDirectory = requiredViewPairs.get(relative)
-    if (componentDirectory) {
-      const componentName = path.basename(relative, '.tsx')
-      for (const requiredFile of [`use${componentName}.ts`, `${componentName}.model.ts`]) {
-        if (!existsSync(path.join(rootDir, componentDirectory, requiredFile))) {
-          violations.push(`${relative}: missing ${requiredFile}`)
-        }
+    const viewModelMatch = relative.match(/^(src\/pages\/.+\/views)\/([^/]+)\.tsx$/)
+    if (viewModelMatch) {
+      const [, viewDirectory, viewName] = viewModelMatch
+      const modelFile = path.join(rootDir, viewDirectory, `${viewName}.model.ts`)
+      if (!existsSync(modelFile)) {
+        violations.push(`${relative}: missing ${viewName}.model.ts`)
       }
     }
   }

@@ -1,9 +1,9 @@
-export type ListItemOpenState = 'left' | 'right' | 'cell'
+type ListItemOpenState = 'left' | 'right' | 'cell'
 export type ListItemSwipePosition = ListItemOpenState | 'outside'
-export type ListItemMarkTone = 'primary' | 'secondary' | 'accent' | 'neutral'
+type ListItemMarkTone = 'primary' | 'secondary' | 'accent' | 'neutral'
 export type ListItemActionTone = 'primary' | 'accent' | 'neutral'
 
-export interface ListItemAction {
+interface ListItemAction {
   id: string
   label: string
   tone: ListItemActionTone

@@ -18,6 +18,7 @@ tags:
   - name: Messages
   - name: Runs
   - name: ModelConfig
+  - name: Skills
 security:
   - bearerAuth: []
 paths:
@@ -339,6 +340,26 @@ paths:
           $ref: "#/components/responses/Conflict"
         "429":
           $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/v1/skills:
+    get:
+      tags: [Skills]
+      operationId: listSkills
+      summary: List the backend-owned skill catalog
+      description: |
+        Read-only catalog of conversation skills. Each skill may declare a
+        JSON Schema for `params` and named sub-skill presets; the catalog is
+        owned by the backend so prompt changes ship without a client release.
+      responses:
+        "200":
+          description: Skill catalog
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkillListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/ServerError"
   /api/v1/llm/providers:
@@ -879,6 +900,12 @@ components:
             data:
               $ref: "#/components/schemas/ConversationPage"
     MessageContent:
+      oneOf:
+        - $ref: "#/components/schemas/TextMessageContent"
+        - $ref: "#/components/schemas/DocMessageContent"
+      discriminator:
+        propertyName: type
+    TextMessageContent:
       type: object
       additionalProperties: false
       required: [type, text]
@@ -891,6 +918,80 @@ components:
           description:
             Message text. Responses are not length-capped because assistant output may exceed the
             user input limit.
+    DocMessageContent:
+      type: object
+      additionalProperties: false
+      required: [type, blocks]
+      properties:
+        type:
+          type: string
+          enum: [doc]
+        blocks:
+          type: array
+          description: Ordered structured blocks rendered by the client.
+          items:
+            $ref: "#/components/schemas/ChatBlock"
+    ChatBlock:
+      oneOf:
+        - $ref: "#/components/schemas/MarkdownBlock"
+        - $ref: "#/components/schemas/CardBlock"
+        - $ref: "#/components/schemas/ListBlock"
+        - $ref: "#/components/schemas/TableBlock"
+      discriminator:
+        propertyName: type
+    MarkdownBlock:
+      type: object
+      additionalProperties: false
+      required: [type, text]
+      properties:
+        type:
+          type: string
+          enum: [markdown]
+        text:
+          type: string
+    CardBlock:
+      type: object
+      additionalProperties: false
+      required: [type, title, body]
+      properties:
+        type:
+          type: string
+          enum: [card]
+        title:
+          type: string
+        body:
+          type: string
+          description: Markdown body rendered inside the card.
+    ListBlock:
+      type: object
+      additionalProperties: false
+      required: [type, items]
+      properties:
+        type:
+          type: string
+          enum: [list]
+        items:
+          type: array
+          items:
+            type: string
+    TableBlock:
+      type: object
+      additionalProperties: false
+      required: [type, columns, rows]
+      properties:
+        type:
+          type: string
+          enum: [table]
+        columns:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
     UserMessageContent:
       type: object
       additionalProperties: false
@@ -1060,6 +1161,20 @@ components:
           minLength: 1
           maxLength: 64
           description: Optional capability/skill identifier routed by the backend
+        subSkillId:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: |
+            Optional sub-skill preset id declared by the skill. The preset's
+            params are merged with `params` (explicit params win) before the
+            prompt is rendered.
+        params:
+          type: object
+          additionalProperties: true
+          description: |
+            Optional skill parameters validated against the skill's declared
+            paramsSchema. Scalar values only in the MVP contract.
     SendMessageAccepted:
       type: object
       additionalProperties: false
@@ -1143,6 +1258,7 @@ components:
         - provider
         - name
         - requiresBaseUrl
+        - managedKeyAvailable
         - docsUrl
       properties:
         provider:
@@ -1164,9 +1280,72 @@ components:
           description: Suggested model name; clients should allow free-text override
         requiresBaseUrl:
           type: boolean
+        managedKeyAvailable:
+          type: boolean
+          description: |
+            Whether the backend can serve this provider with a platform-managed
+            credential (useManagedKey). False when no managed key is configured.
         docsUrl:
           type: string
           format: uri
+    SkillSubSkill:
+      type: object
+      additionalProperties: false
+      required: [id, name, description]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        description:
+          type: string
+          maxLength: 500
+    Skill:
+      type: object
+      additionalProperties: false
+      required: [id, name, description, paramsSchema, subSkills]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        description:
+          type: string
+          maxLength: 500
+        paramsSchema:
+          type: object
+          additionalProperties: true
+          description: JSON Schema validating the `params` field of SendMessageRequest
+        subSkills:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillSubSkill"
+    SkillList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Skill"
+    SkillListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/SkillList"
     LlmProviderList:
       type: object
       additionalProperties: false
@@ -1192,6 +1371,7 @@ components:
         - provider
         - model
         - keyHint
+        - keySource
         - hasApiKey
         - isEnabled
       properties:
@@ -1207,6 +1387,13 @@ components:
         keyHint:
           type: string
           description: Masked suffix of the stored API key for display only
+        keySource:
+          type: string
+          enum: [user, platform]
+          description: |
+            `user` = caller-provided API key (BYOK); `platform` = backend-managed
+            credential selected via `useManagedKey`. Platform rows never store
+            a user key.
         hasApiKey:
           type: boolean
         isEnabled:
@@ -1247,6 +1434,13 @@ components:
           maxLength: 512
           writeOnly: true
           description: Write-only credential; never echoed back by any endpoint
+        useManagedKey:
+          type: boolean
+          default: false
+          description: |
+            When true, the backend-managed platform credential is used and no
+            user API key is required or stored. Mutually exclusive with
+            `apiKey`; only valid for providers reporting managedKeyAvailable.
     VerifyModelConfigResult:
       type: object
       additionalProperties: false

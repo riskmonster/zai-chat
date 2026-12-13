@@ -1,7 +1,9 @@
 import type { PropsWithChildren, ReactNode } from 'react'
 
-import { clearAuthSession, getAuthAccessToken, registerAuthGuard } from '@/features/auth/public'
+import { registerAuthGuard } from '@/shared/auth/auth-guard'
+import { clearAuthSession, getAuthAccessToken } from '@/shared/auth/auth-store'
 import { configureApiClient } from '@/shared/api/openapi-request'
+import { NavigateType, Router } from 'tarojs-router-next'
 
 import '@taroify/core/action-sheet/style/index.js'
 import '@taroify/core/avatar/style/index.js'
@@ -22,7 +24,10 @@ import '@/styles/app.scss'
 
 configureApiClient({
   getAccessToken: getAuthAccessToken,
-  onUnauthorized: clearAuthSession,
+  onUnauthorized: () => {
+    clearAuthSession()
+    void Router.toLogin({ type: NavigateType.reLaunch })
+  },
 })
 
 registerAuthGuard()

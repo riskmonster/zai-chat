@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -29,6 +29,8 @@ class SendMessageRequest(CamelModel):
     content: UserMessageContent
     stream: bool = True
     skill_id: str | None = Field(default=None, min_length=1, max_length=64)
+    sub_skill_id: str | None = Field(default=None, min_length=1, max_length=64)
+    params: dict[str, Any] | None = None
 
 
 class SendMessageAcceptedOut(CamelModel):

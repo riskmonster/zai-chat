@@ -10,6 +10,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
 from app.api.v1.router import router as v1_router
+from app.capabilities.tools import Context7Tool, ToolRegistry
 from app.core.config import get_settings
 from app.core.errors import ApiError
 from app.core.logging import configure_logging
@@ -38,7 +39,8 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
     else:
 
         async def _execute(run_id: UUID) -> None:
-            await execute_run(run_id, context7_client, publisher)
+            registry = ToolRegistry([Context7Tool(context7_client)])
+            await execute_run(run_id, registry, publisher)
 
         dispatcher = InlineRunDispatcher(_execute)
     application.state.context7_client = context7_client

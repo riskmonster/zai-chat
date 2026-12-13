@@ -63,6 +63,7 @@
   "author": "riskmonster",
   "dependencies": {
     "@babel/runtime": "^7.24.4",
+    "@fluxdown/taro": "0.1.5",
     "@taroify/core": "1.0.6",
     "@taroify/icons": "1.0.6",
     "@tarojs/components": "4.3.2",
@@ -74,10 +75,12 @@
     "@tarojs/runtime": "4.3.2",
     "@tarojs/shared": "4.3.2",
     "@tarojs/taro": "4.3.2",
+    "dayjs": "^1.11.23",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "taro-hooks": "2.2.0",
     "tarojs-router-next": "3.4.7",
+    "valibot": "^1.6.0",
     "zustand": "5.1.0"
   },
   "devDependencies": {
@@ -112,14 +115,12 @@
     "knip": "6.44.2",
     "lint-staged": "16.4.0",
     "miniprogram-ci": "2.1.31",
-    "nanoid": "3.3.20",
     "openapi-ts-request": "1.10.0",
-    "picocolors": "1.1.1",
     "postcss": "8.5.32",
     "prettier": "3.9.10",
     "react-refresh": "0.14.2",
+    "rollup-plugin-visualizer": "^5.12.0",
     "sass": "1.108.1",
-    "source-map-js": "1.2.2",
     "stylelint": "17.16.0",
     "stylelint-config-standard-scss": "17.0.0",
     "tarojs-router-next-plugin": "3.4.7",
@@ -146,7 +147,8 @@
       "esbuild"
     ],
     "patchedDependencies": {
-      "@babel/helper-compilation-targets@7.22.10": "patches/@babel__helper-compilation-targets@7.22.10.patch"
+      "@babel/helper-compilation-targets@7.22.10": "patches/@babel__helper-compilation-targets@7.22.10.patch",
+      "vfile@6.0.3": "patches/vfile@6.0.3.patch"
     }
   }
 }

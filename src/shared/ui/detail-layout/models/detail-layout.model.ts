@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-export type DetailMarkTone = 'primary' | 'secondary' | 'accent' | 'neutral'
+type DetailMarkTone = 'primary' | 'secondary' | 'accent' | 'neutral'
 
 export interface DetailLayoutProps {
   /** 左侧标记文字（如技能短标）；与 icon 二选一，icon 优先 */

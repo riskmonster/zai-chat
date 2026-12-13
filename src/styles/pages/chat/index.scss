@@ -99,3 +99,15 @@
   font-size: 24px;
   color: var(--app-muted);
 }
+
+.conversation-list {
+  background: var(--app-surface);
+}
+
+.conversation-list__item {
+  border-bottom: 1px solid var(--app-border);
+}
+
+.conversation-list__item:last-child {
+  border-bottom: none;
+}

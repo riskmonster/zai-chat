@@ -6,13 +6,17 @@ from app.services.llm.client import (
     verify_credential,
 )
 from app.services.llm.credentials import (
+    KEY_SOURCE_PLATFORM,
+    KEY_SOURCE_USER,
+    KEY_SOURCES,
+    PLATFORM_KEY_HINT,
     ModelCredentialError,
     UserLlmCredential,
     credential_from_config,
+    platform_credential_available,
     resolve_user_llm_credential,
 )
 from app.services.llm.providers import (
-    PROVIDER_CATALOG,
     LlmProviderSpec,
     get_provider_spec,
     list_provider_specs,
@@ -21,7 +25,10 @@ from app.services.llm.providers import (
 )
 
 __all__ = [
-    "PROVIDER_CATALOG",
+    "KEY_SOURCES",
+    "KEY_SOURCE_PLATFORM",
+    "KEY_SOURCE_USER",
+    "PLATFORM_KEY_HINT",
     "LlmChatMessage",
     "LlmError",
     "LlmProviderSpec",
@@ -31,6 +38,7 @@ __all__ = [
     "credential_from_config",
     "get_provider_spec",
     "list_provider_specs",
+    "platform_credential_available",
     "resolve_api_base",
     "resolve_model",
     "resolve_user_llm_credential",

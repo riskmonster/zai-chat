@@ -12,6 +12,8 @@
         "src/custom-tab-bar/index.tsx",
         "src/pages/**/*.tsx",
         "src/pages/**/*.config.ts",
+        "src/package-*/**/*.tsx",
+        "src/package-*/**/*.config.ts",
         "config/**/*.ts",
         "scripts/**/*.mjs"
       ],
@@ -29,9 +31,9 @@
         "@tarojs/vite-runner",
         "@types/minimatch",
         "@vitejs/plugin-react",
-        "react-dom",
-        "terser",
-        "vite"
+        "@taro-hooks/plugin-react",
+        "tarojs-router-next-plugin",
+        "react-dom"
       ]
     },
     "tests": {

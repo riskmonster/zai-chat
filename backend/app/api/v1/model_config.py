@@ -1,3 +1,5 @@
+from typing import Literal, cast
+
 from fastapi import APIRouter, Request, Response, status
 
 from app.api.deps import CurrentUserDep, SessionDep
@@ -12,7 +14,7 @@ from app.schemas.model_config import (
     UpsertModelConfigRequest,
     VerifyModelConfigOut,
 )
-from app.services.llm import list_provider_specs
+from app.services.llm import list_provider_specs, platform_credential_available
 from app.services.llm.providers import LlmProviderSpec
 from app.services.model_config import (
     check_verify_rate_limit,
@@ -31,6 +33,7 @@ def _to_provider_out(spec: LlmProviderSpec) -> LlmProviderOut:
         default_base_url=spec.default_base_url,
         default_model=spec.default_model,
         requires_base_url=spec.requires_base_url,
+        managed_key_available=spec.managed_key and platform_credential_available(),
         docs_url=spec.docs_url,
     )
 
@@ -41,7 +44,8 @@ def _to_config_out(config: UserModelConfig) -> ModelConfigOut:
         model=config.model,
         api_base=config.api_base,
         key_hint=config.key_hint,
-        has_api_key=True,
+        key_source=cast("Literal['user', 'platform']", config.key_source),
+        has_api_key=config.key_source == "user",
         is_enabled=config.is_enabled,
     )
 
@@ -87,6 +91,7 @@ async def put_my_model_config(
         model=payload.model,
         api_base=payload.api_base,
         api_key=payload.api_key,
+        use_managed_key=payload.use_managed_key,
     )
     await session.commit()
     return ApiEnvelope(

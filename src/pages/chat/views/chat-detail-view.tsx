@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { Button, Chat, Description, Photograph, Text, View } from '@/shared/ui/shell'
 import { ChatPanel } from '@/shared/ui/chat-panel/ChatPanel'
 
-import { CHAT_STARTERS } from '@/features/chat/public'
+import { CHAT_STARTERS } from '../models/chat-starters'
 
 import { CHAT_DETAIL_PAGE_COPY } from '../models/chat-detail-page.model'
 import type { ChatDetailViewProps } from './chat-detail-view.model'

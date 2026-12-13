@@ -7,11 +7,17 @@ from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.capabilities.context7 import (
-    CONTEXT7_SKILL,
+from app.capabilities.prompts import (
     DEFAULT_SKILL_ID,
+    SkillParamsError,
+    find_sub_skill,
+    get_global_prompt,
     get_skill_manifest,
+    merge_skill_params,
+    render_skill_prompt,
+    validate_skill_params,
 )
+from app.capabilities.tools import ToolContext, ToolRegistry, dispatch_run_tools
 from app.core.config import Settings, get_settings
 from app.core.errors import ApiError
 from app.db.models.generation_run import GenerationRun
@@ -22,8 +28,10 @@ from app.repositories.messages import (
     list_conversation_history,
     update_assistant_message,
 )
+from app.repositories.model_configs import get_model_config
 from app.repositories.runs import (
     claim_run_for_execution,
+    count_user_runs_since,
     create_run,
     get_latest_run_for_user_message,
     get_run_by_id,
@@ -31,13 +39,9 @@ from app.repositories.runs import (
     mark_run_terminal,
     request_run_cancel,
 )
-from app.repositories.tool_invocations import (
-    finish_tool_invocation,
-    start_tool_invocation,
-)
 from app.services.content_security import check_message_content
-from app.services.context7 import Context7Client, Context7UnavailableError
 from app.services.llm import (
+    KEY_SOURCE_PLATFORM,
     LlmChatMessage,
     LlmError,
     ModelCredentialError,
@@ -57,7 +61,6 @@ logger = logging.getLogger(__name__)
 CANCEL_CHECK_INTERVAL_SECONDS = 1.0
 DELTA_FLUSH_INTERVAL_SECONDS = 0.15
 DELTA_FLUSH_CHARS = 80
-SYSTEM_PROMPT = "你是一个乐于助人的 AI 助手，用简洁、准确的中文回答用户问题。"
 
 
 async def create_generation_run(
@@ -69,12 +72,34 @@ async def create_generation_run(
     client_message_id: UUID,
     text: str,
     skill_id: str | None,
+    sub_skill_id: str | None = None,
+    params: dict[str, object] | None = None,
     request_id: str,
 ) -> tuple[GenerationRun, Message, UUID, bool]:
     await require_conversation(session, conversation_id=conversation_id, user_id=user_id)
     manifest = get_skill_manifest(skill_id)
     if manifest is None:
         raise ApiError(400, "SKILL_UNKNOWN", "未知的技能")
+
+    sub_skill = find_sub_skill(manifest, sub_skill_id)
+    if sub_skill_id is not None and sub_skill is None:
+        raise ApiError(400, "SKILL_SUB_UNKNOWN", "未知的技能子类")
+
+    effective_params = merge_skill_params(manifest, sub_skill=sub_skill, params=params)
+    try:
+        validate_skill_params(manifest, effective_params)
+    except SkillParamsError as error:
+        raise ApiError(400, "SKILL_PARAMS_INVALID", "技能参数不合法") from error
+
+    model_config = await get_model_config(session, user_id=user_id)
+    credential_source = (
+        model_config.key_source if model_config is not None and model_config.is_enabled else None
+    )
+    await _check_platform_quota(
+        session,
+        user_id=user_id,
+        credential_source=credential_source,
+    )
 
     await check_message_content(openid=openid, content=text)
 
@@ -117,8 +142,35 @@ async def create_generation_run(
     run.skill_id = manifest.skill_id
     run.skill_version = manifest.version
     run.manifest_digest = manifest.manifest_digest
+    run.sub_skill_id = sub_skill.sub_skill_id if sub_skill is not None else None
+    run.skill_params = effective_params or None
+    run.credential_source = credential_source
     await session.flush()
     return run, user_message, assistant_message.id, True
+
+
+async def _check_platform_quota(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    credential_source: str | None,
+) -> None:
+    if credential_source != KEY_SOURCE_PLATFORM:
+        return
+    settings = get_settings()
+    day_start = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    used = await count_user_runs_since(
+        session,
+        user_id=user_id,
+        since=day_start,
+        credential_source=KEY_SOURCE_PLATFORM,
+    )
+    if used >= settings.platform_llm_daily_message_limit:
+        raise ApiError(
+            429,
+            "MODEL_QUOTA_EXCEEDED",
+            "今日平台模型额度已用完，请配置自己的 API Key 或明天再试",
+        )
 
 
 async def create_retry_run(
@@ -161,6 +213,11 @@ async def create_retry_run(
     run.skill_id = source_run.skill_id
     run.skill_version = source_run.skill_version
     run.manifest_digest = source_run.manifest_digest
+    run.sub_skill_id = source_run.sub_skill_id
+    run.skill_params = (
+        dict(source_run.skill_params) if source_run.skill_params is not None else None
+    )
+    run.credential_source = source_run.credential_source
     await session.flush()
     return run, assistant_message.id
 
@@ -199,6 +256,8 @@ class PreparedRun:
     assistant_message_id: UUID
     request_id: str
     skill_id: str
+    sub_skill_id: str | None
+    skill_params: dict[str, object] | None
 
 
 async def prepare_run(run_id: UUID) -> PreparedRun:
@@ -251,6 +310,8 @@ async def prepare_run(run_id: UUID) -> PreparedRun:
             assistant_message_id=run.assistant_message_id,
             request_id=run.request_id,
             skill_id=run.skill_id or DEFAULT_SKILL_ID,
+            sub_skill_id=run.sub_skill_id,
+            skill_params=(dict(run.skill_params) if run.skill_params is not None else None),
         )
 
 
@@ -272,7 +333,7 @@ async def _finalize_cancelled(session: AsyncSession, run: GenerationRun) -> None
 
 async def execute_run(
     run_id: UUID,
-    context7_client: Context7Client,
+    tools: ToolRegistry,
     publisher: RunEventPublisher,
 ) -> None:
     settings = get_settings()
@@ -334,21 +395,27 @@ async def execute_run(
         },
     )
 
-    context_note: str | None = None
-    if prepared.skill_id == CONTEXT7_SKILL.skill_id:
-        context_note = await _run_context7_tool(
-            run_id=run_id,
-            prepared=prepared,
-            question=prepared.question,
-            request_id=prepared.request_id,
-            context7_client=context7_client,
-            publisher=publisher,
-        )
-        if await _is_cancel_requested(run_id):
-            await _finalize_stream_cancelled(run_id, prepared, publisher)
-            return
+    tool_ctx = ToolContext(
+        run_id=run_id,
+        assistant_message_id=prepared.assistant_message_id,
+        user_id=prepared.user_id,
+        question=prepared.question,
+        skill_id=prepared.skill_id,
+        sub_skill_id=prepared.sub_skill_id,
+        params=prepared.skill_params or {},
+        request_id=prepared.request_id,
+    )
+    context_notes = await dispatch_run_tools(
+        tool_ctx,
+        registry=tools,
+        publisher=publisher,
+    )
+    if await _is_cancel_requested(run_id):
+        await _finalize_stream_cancelled(run_id, prepared, publisher)
+        return
 
-    messages = _build_messages(prepared, context_note)
+    messages = _build_messages(prepared, context_notes)
+
     await _stream_llm_answer(
         run_id=run_id,
         prepared=prepared,
@@ -373,94 +440,23 @@ async def _is_cancel_requested(run_id: UUID) -> bool:
         return run is not None and run.cancel_requested
 
 
-async def _run_context7_tool(
-    *,
-    run_id: UUID,
-    prepared: PreparedRun,
-    question: str,
-    request_id: str,
-    context7_client: Context7Client,
-    publisher: RunEventPublisher,
-) -> str | None:
-    started = time.monotonic()
-    async with async_session_factory() as session, session.begin():
-        invocation = await start_tool_invocation(
-            session,
-            run_id=run_id,
-            tool_name="context7.query_docs",
-            arguments={"query": question},
-        )
-    try:
-        answer = await context7_client.answer(question, request_id)
-    except Context7UnavailableError as error:
-        duration_ms = max(0, round((time.monotonic() - started) * 1000))
-        async with async_session_factory() as session, session.begin():
-            await finish_tool_invocation(
-                invocation,
-                status="failed",
-                result_summary={},
-                duration_ms=duration_ms,
-                error_code=error.code,
-            )
-        await publisher.publish(
-            run_id=run_id,
-            event_type="tool",
-            message_id=prepared.assistant_message_id,
-            data={
-                "tool": CONTEXT7_SKILL.skill_id,
-                "status": "failed",
-                "code": error.code,
-            },
-        )
-        return "文档检索服务暂时不可用，以下回答不包含最新文档依据。"
-    except Exception:
-        logger.exception("context7 tool failed run_id=%s", run_id)
-        duration_ms = max(0, round((time.monotonic() - started) * 1000))
-        async with async_session_factory() as session, session.begin():
-            await finish_tool_invocation(
-                invocation,
-                status="failed",
-                result_summary={},
-                duration_ms=duration_ms,
-                error_code="CONTEXT7_INTERNAL_ERROR",
-            )
-        await publisher.publish(
-            run_id=run_id,
-            event_type="tool",
-            message_id=prepared.assistant_message_id,
-            data={"tool": CONTEXT7_SKILL.skill_id, "status": "failed"},
-        )
-        return "文档检索失败，以下回答不包含最新文档依据。"
-
-    duration_ms = max(0, round((time.monotonic() - started) * 1000))
-    async with async_session_factory() as session, session.begin():
-        await finish_tool_invocation(
-            invocation,
-            status="succeeded",
-            result_summary={"chars": len(answer)},
-            duration_ms=duration_ms,
-        )
-    await publisher.publish(
-        run_id=run_id,
-        event_type="tool",
-        message_id=prepared.assistant_message_id,
-        data={"tool": CONTEXT7_SKILL.skill_id, "status": "succeeded"},
-    )
-    return f"以下是相关技术文档摘录，请据此回答：\n\n{answer}"
-
-
 def _build_messages(
     prepared: PreparedRun,
-    context_note: str | None,
+    context_notes: list[str],
 ) -> list[LlmChatMessage]:
     manifest = get_skill_manifest(prepared.skill_id)
-    system_content = SYSTEM_PROMPT
-    if manifest is not None and manifest.prompt_directive:
-        system_content += f" {manifest.prompt_directive}"
-    if prepared.skill_id == CONTEXT7_SKILL.skill_id:
-        system_content += " 回答应优先依据提供的文档摘录，并注明来源。"
-    if context_note:
-        system_content += f"\n\n{context_note}"
+    system_parts = [get_global_prompt()]
+    if manifest is not None:
+        system_parts.append(
+            render_skill_prompt(
+                manifest,
+                prepared.skill_params or {},
+                sub_skill=find_sub_skill(manifest, prepared.sub_skill_id),
+            )
+        )
+    system_content = "\n\n".join(part for part in system_parts if part)
+    for note in context_notes:
+        system_content += f"\n\n{note}"
     messages = [LlmChatMessage(role="system", content=system_content)]
     for history in prepared.history:
         role = "assistant" if history.role == "assistant" else "user"

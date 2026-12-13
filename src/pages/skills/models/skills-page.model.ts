@@ -1,6 +1,6 @@
-export type SkillAccessStatus = 'open' | 'locked'
+type SkillAccessStatus = 'open' | 'locked'
 
-export interface SkillAccess {
+interface SkillAccess {
   status: SkillAccessStatus
   /** 解锁条件说明（如价格、观看广告等），status 为 locked 时展示 */
   hint?: string
@@ -30,7 +30,7 @@ export enum SkillSwipeActionId {
   UNLOCK = 'unlock',
 }
 
-export type SkillActionTone = 'primary' | 'accent'
+type SkillActionTone = 'primary' | 'accent'
 
 export interface SkillSwipeAction {
   id: SkillSwipeActionId
@@ -47,6 +47,8 @@ interface SkillsPageModel {
   query: string
   /** 已按 query 过滤的技能卡片 */
   skills: readonly SkillCardData[]
+  /** 分类数据是否已加载完成；未完成时视图不渲染列表与空态 */
+  isReady: boolean
   isEmpty: boolean
   /** 当前展开操作区的卡片 id；同一时刻至多一张 */
   expandedSkillId: string | null
@@ -74,7 +76,7 @@ export const SKILLS_PAGE_COPY = {
   emptyHint: '换个关键词试试',
 } as const
 
-export function matchesSkillQuery(card: SkillCardData, query: string): boolean {
+function matchesSkillQuery(card: SkillCardData, query: string): boolean {
   const keyword = query.trim().toLowerCase()
   if (keyword === '') {
     return true

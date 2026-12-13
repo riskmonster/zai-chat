@@ -98,9 +98,7 @@ class HttpContentSecurityClient:
         token_provider: WechatAccessTokenProvider | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        self._token_provider = token_provider or WechatAccessTokenProvider(
-            transport=transport
-        )
+        self._token_provider = token_provider or WechatAccessTokenProvider(transport=transport)
         self._transport = transport
 
     async def check_text(self, *, openid: str, content: str) -> str:
@@ -114,10 +112,7 @@ class HttpContentSecurityClient:
         }
         for attempt in range(2):
             token = await self._token_provider.get_token(force_refresh=attempt > 0)
-            url = (
-                f"{settings.wx_api_base_url.rstrip('/')}/wxa/msg_sec_check"
-                f"?access_token={token}"
-            )
+            url = f"{settings.wx_api_base_url.rstrip('/')}/wxa/msg_sec_check?access_token={token}"
             try:
                 async with httpx.AsyncClient(
                     timeout=settings.request_timeout_seconds,
@@ -127,9 +122,7 @@ class HttpContentSecurityClient:
                     response.raise_for_status()
                     raw_payload = response.json()
             except (httpx.HTTPError, ValueError) as error:
-                raise ContentSecurityUnavailableError(
-                    "msg_sec_check request failed"
-                ) from error
+                raise ContentSecurityUnavailableError("msg_sec_check request failed") from error
 
             if not isinstance(raw_payload, dict):
                 raise ContentSecurityUnavailableError("msg_sec_check response invalid")

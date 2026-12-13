@@ -17,10 +17,14 @@ from app.repositories.model_configs import (
     upsert_model_config,
 )
 from app.services.llm import (
+    KEY_SOURCE_PLATFORM,
+    KEY_SOURCE_USER,
+    PLATFORM_KEY_HINT,
     LlmError,
     ModelCredentialError,
     credential_from_config,
     get_provider_spec,
+    platform_credential_available,
     resolve_model,
     verify_credential,
 )
@@ -83,26 +87,63 @@ async def save_model_config(
     model: str,
     api_base: str | None,
     api_key: str | None,
+    use_managed_key: bool = False,
 ) -> UserModelConfig:
     provider, resolved_model, normalized_base = validate_provider_fields(
         provider=provider,
         model=model,
         api_base=api_base,
     )
+    spec = get_provider_spec(provider)
+    assert spec is not None
     existing = await get_model_config(session, user_id=user_id)
     key = (api_key or "").strip() or None
-    if key is None and existing is None:
-        raise ApiError(400, "MODEL_API_KEY_REQUIRED", "首次配置需要填写 API Key")
+    if use_managed_key and key is not None:
+        raise ApiError(
+            400,
+            "MODEL_CONFIG_CONFLICT",
+            "平台托管与自有密钥只能选择一种",
+        )
     if key is not None and len(key) > 512:
         raise ApiError(400, "MODEL_API_KEY_INVALID", "API Key 长度无效")
+
+    if use_managed_key:
+        if not spec.managed_key or not platform_credential_available():
+            raise ApiError(
+                503,
+                "MODEL_MANAGED_KEY_UNAVAILABLE",
+                "该供应商暂不支持平台托管模型，请配置自己的 API Key",
+            )
+        return await upsert_model_config(
+            session,
+            user_id=user_id,
+            provider=provider,
+            model=resolved_model,
+            api_base=normalized_base,
+            encrypted_key="",
+            key_hint=PLATFORM_KEY_HINT,
+            key_source=KEY_SOURCE_PLATFORM,
+            is_enabled=True,
+        )
+
+    if key is None and existing is not None and existing.key_source == KEY_SOURCE_PLATFORM:
+        raise ApiError(
+            400,
+            "MODEL_API_KEY_REQUIRED",
+            "切换为自有密钥需要填写 API Key",
+        )
+    if key is None and existing is None:
+        raise ApiError(400, "MODEL_API_KEY_REQUIRED", "首次配置需要填写 API Key")
 
     if key is not None:
         encrypted_key = encrypt_secret(key)
         key_hint = key[-4:]
+        key_source = KEY_SOURCE_USER
     else:
         assert existing is not None
         encrypted_key = existing.encrypted_key
         key_hint = existing.key_hint
+        key_source = existing.key_source
 
     return await upsert_model_config(
         session,
@@ -112,6 +153,7 @@ async def save_model_config(
         api_base=normalized_base,
         encrypted_key=encrypted_key,
         key_hint=key_hint,
+        key_source=key_source,
         is_enabled=True,
     )
 

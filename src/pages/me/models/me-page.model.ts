@@ -4,9 +4,9 @@ export enum MeMenuItemId {
 }
 
 export type MeMenuIconKey = 'info' | 'settings'
-export type MeMenuTone = 'primary' | 'info' | 'warning' | 'neutral'
+type MeMenuTone = 'primary' | 'info' | 'warning' | 'neutral'
 
-export interface MeMenuItem {
+interface MeMenuItem {
   id: MeMenuItemId
   iconKey: MeMenuIconKey
   tone: MeMenuTone
@@ -51,7 +51,7 @@ export const ME_PROFILE_COPY = {
   qrComingSoon: '我的二维码即将上线',
 } as const
 
-export const ME_MENU_COPY = {
+const ME_MENU_COPY = {
   modelSettings: '模型配置',
   about: '关于小翟',
 } as const
@@ -79,14 +79,14 @@ export function buildMeMenuGroups(): readonly MeMenuGroup[] {
           iconKey: 'settings',
           tone: 'info',
           label: ME_MENU_COPY.modelSettings,
-          url: '/pages/me/about/model-settings/index',
+          url: '/package-mine/pages/me/about/model-settings/index',
         },
         {
           id: MeMenuItemId.ABOUT,
           iconKey: 'info',
           tone: 'neutral',
           label: ME_MENU_COPY.about,
-          url: '/pages/me/about/index',
+          url: '/package-mine/pages/me/about/index',
         },
       ],
     },

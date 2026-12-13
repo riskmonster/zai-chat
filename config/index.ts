@@ -30,6 +30,9 @@ export default defineConfig<'vite'>((merge) => {
     framework: 'react',
     compiler: 'vite',
     mini: {
+      optimizeMainPackage: {
+        enable: true,
+      },
       imageUrlLoaderOption: {
         limit: 100 * 1024,
       },

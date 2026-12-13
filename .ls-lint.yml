@@ -3,6 +3,7 @@ ls:
     .dir: kebab-case
     .config.ts: camelCase
     .model.ts: kebab-case
+    .service.ts: kebab-case
     .test.ts: kebab-case | camelCase
     .test.tsx: PascalCase
     .ts: kebab-case | camelCase
@@ -12,6 +13,12 @@ ls:
     .html: kebab-case
 
   src/pages:
+    .tsx: kebab-case
+
+  src/package-chat:
+    .tsx: kebab-case
+
+  src/package-mine:
     .tsx: kebab-case
 
   src/custom-tab-bar:

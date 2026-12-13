@@ -1,9 +1,8 @@
 import type { ReactElement } from 'react'
 
 import { Add, Button, Skeleton, Text, View } from '@/shared/ui/shell'
+import { ListItem } from '@/shared/ui/list-item/ListItem'
 import { SearchBar } from '@/shared/ui/search-bar/SearchBar'
-
-import { ConversationList } from '@/features/chat/public'
 
 import { CHAT_LIST_PAGE_COPY, CHAT_LIST_SKELETON_ROWS } from '../models/chat-list-page.model'
 import type { ChatListViewProps } from './chat-list-view.model'
@@ -53,11 +52,25 @@ export default function ChatListView({ model, actions }: ChatListViewProps): Rea
       ) : null}
 
       {model.conversations.length > 0 ? (
-        <ConversationList
-          conversations={model.conversations}
-          onOpen={actions.openHistoryConversation}
-          onManage={actions.manageConversation}
-        />
+        <View className='conversation-list'>
+          {model.conversations.map((conversation) => (
+            <ListItem
+              key={conversation.id}
+              className='conversation-list__item'
+              description={conversation.preview}
+              mark='AI'
+              title={conversation.title}
+              tone='primary'
+              trailing={conversation.timeLabel}
+              onLongPress={() => {
+                actions.manageConversation(conversation)
+              }}
+              onPress={() => {
+                actions.openHistoryConversation(conversation.id)
+              }}
+            />
+          ))}
+        </View>
       ) : null}
 
       {model.isSearchEmpty ? (

@@ -17,7 +17,7 @@ export interface ChatPanelMessage {
   isErrorState?: boolean | undefined
 }
 
-export interface ChatPanelToolAction {
+interface ChatPanelToolAction {
   id: string
   label: string
   subname?: string | undefined
@@ -44,7 +44,7 @@ export interface ChatPanelAttachment {
   thumbUrl?: string | undefined
 }
 
-export interface ChatPanelTouchPoint {
+interface ChatPanelTouchPoint {
   clientY: number
 }
 

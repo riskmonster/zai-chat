@@ -1,4 +1,4 @@
-export interface SearchBarInputEvent {
+interface SearchBarInputEvent {
   detail: {
     value: string
   }

@@ -54,11 +54,7 @@ class RunEvent:
         }
 
     def to_sse(self) -> str:
-        return (
-            f"id: {self.sequence}\n"
-            f"event: {self.type}\n"
-            f"data: {self.to_sse_data()}\n\n"
-        )
+        return f"id: {self.sequence}\nevent: {self.type}\ndata: {self.to_sse_data()}\n\n"
 
     def to_sse_data(self) -> str:
         return json.dumps(self.to_wire_payload(), separators=(",", ":"), ensure_ascii=False)

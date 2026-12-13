@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { NavigateType, Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
-import { authController, useRequireAuth } from '@/features/auth/public'
+import { authController } from '@/shared/auth/auth-controller'
+import { useRequireAuth } from '@/shared/auth/auth-hooks'
 
 import {
   buildMeMenuGroups,

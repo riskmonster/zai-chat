@@ -4,10 +4,17 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.crypto import CredentialCipherError, decrypt_secret
 from app.db.models.user_model_config import UserModelConfig
 from app.repositories.model_configs import get_model_config
 from app.services.llm.providers import get_provider_spec, resolve_api_base, resolve_model
+
+KEY_SOURCE_USER = "user"
+KEY_SOURCE_PLATFORM = "platform"
+KEY_SOURCES = (KEY_SOURCE_USER, KEY_SOURCE_PLATFORM)
+
+PLATFORM_KEY_HINT = "平台托管"
 
 
 class ModelCredentialError(Exception):
@@ -24,6 +31,7 @@ class UserLlmCredential:
     api_base: str
     api_key: str
     key_hint: str
+    key_source: str = KEY_SOURCE_USER
 
     @property
     def model_alias(self) -> str:
@@ -33,6 +41,13 @@ class UserLlmCredential:
     @property
     def litellm_model(self) -> str:
         return f"openai/{self.model}"
+
+
+def platform_credential_available() -> bool:
+    settings = get_settings()
+    return settings.platform_llm_enabled and bool(
+        settings.platform_llm_api_key.get_secret_value().strip()
+    )
 
 
 async def resolve_user_llm_credential(
@@ -59,6 +74,10 @@ def credential_from_config(config: UserModelConfig) -> UserLlmCredential:
     model = resolve_model(spec, config.model)
     if not model:
         raise ModelCredentialError("MODEL_NAME_MISSING", "缺少模型名称")
+
+    if config.key_source == KEY_SOURCE_PLATFORM:
+        return _platform_credential(config, api_base=api_base, model=model)
+
     try:
         api_key = decrypt_secret(config.encrypted_key)
     except CredentialCipherError as error:
@@ -69,4 +88,30 @@ def credential_from_config(config: UserModelConfig) -> UserLlmCredential:
         api_base=api_base,
         api_key=api_key,
         key_hint=config.key_hint,
+        key_source=KEY_SOURCE_USER,
+    )
+
+
+def _platform_credential(
+    config: UserModelConfig,
+    *,
+    api_base: str,
+    model: str,
+) -> UserLlmCredential:
+    settings = get_settings()
+    api_key = settings.platform_llm_api_key.get_secret_value()
+    if not settings.platform_llm_enabled or not api_key.strip():
+        raise ModelCredentialError(
+            "MODEL_MANAGED_KEY_UNAVAILABLE",
+            "平台模型暂不可用，请配置自己的 API Key",
+        )
+    platform_base = settings.platform_llm_base_url.strip()
+    platform_model = settings.platform_llm_model.strip()
+    return UserLlmCredential(
+        provider=config.provider,
+        model=platform_model or model,
+        api_base=platform_base or api_base,
+        api_key=api_key,
+        key_hint=config.key_hint,
+        key_source=KEY_SOURCE_PLATFORM,
     )

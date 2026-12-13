@@ -25,14 +25,15 @@ export default function SkillsView({ model, actions }: SkillsViewProps): ReactEl
         />
       </View>
 
-      {model.isEmpty ? (
+      {model.isReady && model.isEmpty ? (
         <Empty className='skills-page__empty'>
           <Empty.Description>
             <Text className='skills-page__empty-title'>{SKILLS_PAGE_COPY.emptyTitle}</Text>
             <Text className='skills-page__empty-hint'>{SKILLS_PAGE_COPY.emptyHint}</Text>
           </Empty.Description>
         </Empty>
-      ) : (
+      ) : null}
+      {model.isReady && !model.isEmpty ? (
         <View className='skills-list'>
           {model.skills.map((skill) => (
             <ListItem
@@ -63,7 +64,7 @@ export default function SkillsView({ model, actions }: SkillsViewProps): ReactEl
             />
           ))}
         </View>
-      )}
+      ) : null}
     </View>
   )
 }

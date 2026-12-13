@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
-import { useRequireAuth } from '@/features/auth/public'
-import { CHAT_SKILLS, chatController, useChatDetailModel } from '@/features/chat/public'
+import { useRequireAuth } from '@/shared/auth/auth-hooks'
+import { CHAT_SKILLS, resolveChatSkillPreset } from '@/shared/config/chat-skills'
 import type { ChatPanelMessage } from '@/shared/ui/chat-panel/models/chat-panel.model'
 
 import {
@@ -26,6 +26,8 @@ import {
   type ChatDetailPageController,
 } from '../models/chat-detail-page.model'
 import { createChatDetailPageStore } from '../store/chat-detail-page.store'
+import { useChatController } from './useChatController'
+import { useChatDetailModel } from './useChatDetailModel'
 
 const RETRY_ACTION_ID: string = ChatMessageActionId.RETRY
 const COPY_ACTION_ID: string = ChatMessageActionId.COPY
@@ -36,12 +38,12 @@ const CHAT_SKILL_IDS: readonly string[] = CHAT_SKILLS.map((skill) => skill.id)
 
 export function useChatDetailPage(): ChatDetailPageController {
   const user = useRequireAuth()
+  const chatController = useChatController()
   const [entryContext] = useState<ChatPanelEntryContext>(() =>
     parseChatPanelEntry(Router.getParams(), CHAT_SKILL_IDS),
   )
   const { entry } = entryContext
-  const presetSkill =
-    entry.skillId === null ? undefined : CHAT_SKILLS.find((skill) => skill.id === entry.skillId)
+  const presetSkill = resolveChatSkillPreset(CHAT_SKILLS, entry.skillId, entry.subSkillId)
   const baseConversationId = resolveEntryConversationId(entry)
   const [pageStore] = useState(() => createChatDetailPageStore())
   const sessionConversationId = useStore(pageStore, (state) => state.sessionConversationId)
@@ -95,7 +97,9 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
     const scopeId =
       entry.kind === 'new' ? pageStore.getState().sessionConversationId : conversationId
-    const result = await chatController.sendText(scopeId, text, presetSkill?.id ?? null)
+    const result = await chatController.sendText(scopeId, text, presetSkill?.id ?? null, {
+      subSkillId: entry.subSkillId,
+    })
     if (
       entry.kind === 'new' &&
       result.conversationId !== null &&

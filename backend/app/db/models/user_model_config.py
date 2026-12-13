@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, func, text
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, String, Text, func, text
 from sqlalchemy.dialects.postgresql import UUID as PostgresUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -10,6 +10,12 @@ from app.db.base import Base
 
 class UserModelConfig(Base):
     __tablename__ = "user_model_configs"
+    __table_args__ = (
+        CheckConstraint(
+            "key_source IN ('user', 'platform')",
+            name="key_source_allowed",
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(
         PostgresUUID(as_uuid=True),
@@ -27,6 +33,12 @@ class UserModelConfig(Base):
     api_base: Mapped[str | None] = mapped_column(String(512), nullable=True)
     encrypted_key: Mapped[str] = mapped_column(Text, nullable=False)
     key_hint: Mapped[str] = mapped_column(String(16), nullable=False)
+    key_source: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="user",
+        server_default=text("'user'"),
+    )
     is_enabled: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,

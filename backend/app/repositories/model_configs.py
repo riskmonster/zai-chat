@@ -27,6 +27,7 @@ async def upsert_model_config(
     api_base: str | None,
     encrypted_key: str,
     key_hint: str,
+    key_source: str = "user",
     is_enabled: bool = True,
     now: datetime | None = None,
 ) -> UserModelConfig:
@@ -40,6 +41,7 @@ async def upsert_model_config(
             api_base=api_base,
             encrypted_key=encrypted_key,
             key_hint=key_hint,
+            key_source=key_source,
             is_enabled=is_enabled,
             created_at=timestamp,
             updated_at=timestamp,
@@ -52,6 +54,7 @@ async def upsert_model_config(
                 "api_base": api_base,
                 "encrypted_key": encrypted_key,
                 "key_hint": key_hint,
+                "key_source": key_source,
                 "is_enabled": is_enabled,
                 "updated_at": timestamp,
             },
@@ -59,7 +62,9 @@ async def upsert_model_config(
         .returning(UserModelConfig)
     )
     result = await session.execute(statement)
-    return result.scalar_one()
+    config = result.scalar_one()
+    await session.refresh(config)
+    return config
 
 
 async def update_model_config_fields(
@@ -72,6 +77,7 @@ async def update_model_config_fields(
     clear_api_base: bool = False,
     encrypted_key: str | None = None,
     key_hint: str | None = None,
+    key_source: str | None = None,
     is_enabled: bool | None = None,
     now: datetime | None = None,
 ) -> UserModelConfig:
@@ -88,6 +94,8 @@ async def update_model_config_fields(
         config.encrypted_key = encrypted_key
     if key_hint is not None:
         config.key_hint = key_hint
+    if key_source is not None:
+        config.key_source = key_source
     if is_enabled is not None:
         config.is_enabled = is_enabled
     config.updated_at = timestamp

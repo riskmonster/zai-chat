@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PostgresUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -87,6 +88,9 @@ class GenerationRun(Base):
         default="context7-docs-v1",
         server_default=text("'context7-docs-v1'"),
     )
+    sub_skill_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    skill_params: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    credential_source: Mapped[str | None] = mapped_column(String(16), nullable=True)
     last_event_sequence: Mapped[int] = mapped_column(
         BigInteger,
         nullable=False,

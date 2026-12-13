@@ -22,7 +22,10 @@
     "typeRoots": ["node_modules/@types"],
     "paths": {
       // TS5090 leading './'
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // moduleResolution=node 不支持 package.json exports 子路径类型解析；
+      // 运行时由 Vite/Node 按 exports 解析到 dist/esm/lite.*
+      "@fluxdown/taro/lite": ["./node_modules/@fluxdown/taro/dist/esm/packs/lite/index.d.ts"]
     }
   },
   "include": ["./src", "./types", "./config", "./openapi-ts-request.config.ts"],

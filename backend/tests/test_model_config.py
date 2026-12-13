@@ -1,11 +1,16 @@
+from collections.abc import Iterator
 from typing import Any
 from uuid import uuid4
 
 import httpx
+import pytest
 from sqlalchemy import delete
 
+from app.core.config import get_settings
 from app.db.models.user import User
+from app.db.models.user_model_config import UserModelConfig
 from app.db.session import async_session_factory
+from app.services.llm import ModelCredentialError, credential_from_config
 
 
 async def cleanup_user(openid: str) -> None:
@@ -31,7 +36,7 @@ async def test_provider_catalog_and_model_config_crud(client: httpx.AsyncClient)
         providers = await client.get("/api/v1/llm/providers", headers=headers)
         assert providers.status_code == 200, providers.text
         provider_ids = {item["provider"] for item in providers.json()["data"]["items"]}
-        assert {"deepseek", "qwen", "openai", "fastgpt", "custom"} <= provider_ids
+        assert {"deepseek", "qwen", "zhipu", "moonshot"} <= provider_ids
 
         empty = await client.get("/api/v1/me/model-config", headers=headers)
         assert empty.status_code == 200
@@ -78,8 +83,8 @@ async def test_provider_catalog_and_model_config_crud(client: httpx.AsyncClient)
             "/api/v1/me/model-config",
             headers=headers,
             json={
-                "provider": "fastgpt",
-                "model": "fastgpt",
+                "provider": "deepseek",
+                "model": "deepseek-chat",
                 "apiBase": "http://insecure.example.com",
                 "apiKey": "sk-x",
             },
@@ -166,3 +171,166 @@ async def test_conversation_crud_and_message_scoping(client: httpx.AsyncClient) 
         assert gone.status_code == 404
     finally:
         await cleanup_user(openid)
+
+
+@pytest.fixture
+def platform_llm_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    monkeypatch.setenv("PLATFORM_LLM_API_KEY", "sk-platform-test-key")
+    monkeypatch.setenv("PLATFORM_LLM_ENABLED", "true")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+async def test_managed_key_flow(client: httpx.AsyncClient, platform_llm_env: None) -> None:
+    _ = platform_llm_env
+    openid = f"test-{uuid4().hex}"
+    try:
+        auth = await login(client, openid)
+        headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+
+        providers = await client.get("/api/v1/llm/providers", headers=headers)
+        assert providers.status_code == 200
+        by_id = {item["provider"]: item for item in providers.json()["data"]["items"]}
+        assert by_id["deepseek"]["managedKeyAvailable"] is True
+        assert by_id["qwen"]["managedKeyAvailable"] is False
+
+        conflict = await client.put(
+            "/api/v1/me/model-config",
+            headers=headers,
+            json={
+                "provider": "deepseek",
+                "model": "deepseek-chat",
+                "apiKey": "sk-user-key-12345",
+                "useManagedKey": True,
+            },
+        )
+        assert conflict.status_code == 400
+        assert conflict.json()["code"] == "MODEL_CONFIG_CONFLICT"
+
+        unsupported = await client.put(
+            "/api/v1/me/model-config",
+            headers=headers,
+            json={"provider": "qwen", "model": "qwen-plus", "useManagedKey": True},
+        )
+        assert unsupported.status_code == 503
+        assert unsupported.json()["code"] == "MODEL_MANAGED_KEY_UNAVAILABLE"
+
+        saved = await client.put(
+            "/api/v1/me/model-config",
+            headers=headers,
+            json={
+                "provider": "deepseek",
+                "model": "deepseek-chat",
+                "useManagedKey": True,
+            },
+        )
+        assert saved.status_code == 200, saved.text
+        config = saved.json()["data"]
+        assert config["keySource"] == "platform"
+        assert config["hasApiKey"] is False
+        assert config["keyHint"] == "平台托管"
+        assert config["isEnabled"] is True
+
+        fetched = await client.get("/api/v1/me/model-config", headers=headers)
+        assert fetched.json()["data"]["keySource"] == "platform"
+
+        switch_to_byok_without_key = await client.put(
+            "/api/v1/me/model-config",
+            headers=headers,
+            json={"provider": "deepseek", "model": "deepseek-chat"},
+        )
+        assert switch_to_byok_without_key.status_code == 400
+        assert switch_to_byok_without_key.json()["code"] == "MODEL_API_KEY_REQUIRED"
+
+        byok = await client.put(
+            "/api/v1/me/model-config",
+            headers=headers,
+            json={
+                "provider": "deepseek",
+                "model": "deepseek-chat",
+                "apiKey": "sk-user-key-12345",
+            },
+        )
+        assert byok.status_code == 200
+        assert byok.json()["data"]["keySource"] == "user"
+        assert byok.json()["data"]["hasApiKey"] is True
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_managed_key_unavailable_without_platform_key(
+    client: httpx.AsyncClient,
+) -> None:
+    openid = f"test-{uuid4().hex}"
+    try:
+        auth = await login(client, openid)
+        headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+
+        providers = await client.get("/api/v1/llm/providers", headers=headers)
+        by_id = {item["provider"]: item for item in providers.json()["data"]["items"]}
+        assert by_id["deepseek"]["managedKeyAvailable"] is False
+
+        saved = await client.put(
+            "/api/v1/me/model-config",
+            headers=headers,
+            json={
+                "provider": "deepseek",
+                "model": "deepseek-chat",
+                "useManagedKey": True,
+            },
+        )
+        assert saved.status_code == 503
+        assert saved.json()["code"] == "MODEL_MANAGED_KEY_UNAVAILABLE"
+    finally:
+        await cleanup_user(openid)
+
+
+def test_credential_from_config_platform_source(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("PLATFORM_LLM_API_KEY", "sk-platform-test-key")
+    monkeypatch.setenv("PLATFORM_LLM_ENABLED", "true")
+    get_settings.cache_clear()
+    try:
+        config = UserModelConfig(
+            user_id=uuid4(),
+            provider="deepseek",
+            model="deepseek-chat",
+            api_base=None,
+            encrypted_key="",
+            key_hint="平台托管",
+            key_source="platform",
+            is_enabled=True,
+        )
+        credential = credential_from_config(config)
+        assert credential.key_source == "platform"
+        assert credential.provider == "deepseek"
+        assert credential.model == "deepseek-chat"
+        assert credential.api_base == "https://api.deepseek.com/v1"
+        assert credential.api_key == "sk-platform-test-key"
+    finally:
+        get_settings.cache_clear()
+
+
+def test_credential_from_config_platform_disabled() -> None:
+    config = UserModelConfig(
+        user_id=uuid4(),
+        provider="deepseek",
+        model="deepseek-chat",
+        api_base=None,
+        encrypted_key="",
+        key_hint="平台托管",
+        key_source="platform",
+        is_enabled=True,
+    )
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.setenv("PLATFORM_LLM_ENABLED", "false")
+        monkeypatch.setenv("PLATFORM_LLM_API_KEY", "")
+        get_settings.cache_clear()
+        try:
+            with pytest.raises(ModelCredentialError) as error:
+                credential_from_config(config)
+            assert error.value.code == "MODEL_MANAGED_KEY_UNAVAILABLE"
+        finally:
+            get_settings.cache_clear()

@@ -18,6 +18,7 @@ describe('parseChatPanelEntry', () => {
       kind: 'history',
       conversationId: 'conv-1',
       skillId: null,
+      subSkillId: null,
       prompt: '继续',
     })
     expect(context.sessionKey).toBe('history:conv-1')
@@ -31,9 +32,37 @@ describe('parseChatPanelEntry', () => {
       kind: 'new',
       conversationId: null,
       skillId: 'wear',
+      subSkillId: null,
       prompt: '',
     })
     expect(context.sessionKey).toBe('new:skill:wear')
+  })
+
+  it('keeps sub skill param on new entry and extends session key', () => {
+    const context = parseChatPanelEntry(
+      { entry: 'new', skill: 'wear', sub: 'wear-commute' },
+      SKILL_IDS,
+    )
+
+    expect(context.entry).toEqual({
+      kind: 'new',
+      conversationId: null,
+      skillId: 'wear',
+      subSkillId: 'wear-commute',
+      prompt: '',
+    })
+    expect(context.sessionKey).toBe('new:skill:wear:wear-commute')
+  })
+
+  it('drops sub param when skill param is invalid', () => {
+    const context = parseChatPanelEntry(
+      { entry: 'new', skill: 'unknown', sub: 'wear-commute' },
+      SKILL_IDS,
+    )
+
+    expect(context.entry.skillId).toBeNull()
+    expect(context.entry.subSkillId).toBeNull()
+    expect(context.sessionKey).toBe('new')
   })
 
   it('drops invalid skill param on new entry', () => {
@@ -51,6 +80,7 @@ describe('parseChatPanelEntry', () => {
       kind: 'new',
       conversationId: null,
       skillId: 'wear',
+      subSkillId: null,
       prompt: '',
     })
     expect(context.sessionKey).toBe('new:skill:wear')
@@ -81,6 +111,7 @@ describe('resolveEntryConversationId', () => {
         kind: 'history',
         conversationId: 'conv-9',
         skillId: null,
+        subSkillId: null,
         prompt: '',
       }),
     ).toBe('conv-9')
@@ -89,6 +120,7 @@ describe('resolveEntryConversationId', () => {
         kind: 'new',
         conversationId: null,
         skillId: 'wear',
+        subSkillId: null,
         prompt: '',
       }),
     ).toBeNull()

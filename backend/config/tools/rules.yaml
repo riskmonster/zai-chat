@@ -1,0 +1,31 @@
+version: 1
+
+# 路由规则：模型提示词输入后、LLM 调用前的确定性工具分发。
+# when 为条件 AST（all/any/not/skill_in/sub_skill_is/param_exists/param_eq/keyword_any），
+# then 为有序 invoke 动作；{{question}}、{{params.<key>}} 等占位符在执行时解析。
+# 工具可用性还受技能 front-matter allowed_tools 白名单约束。
+
+x-context7-invoke: &context7-invoke
+  invoke:
+    tool: context7.query_docs
+    args:
+      query: "{{question}}"
+    note_template: "以下是相关技术文档摘录，请据此回答：\n\n{{result}}"
+    error_note: "文档检索服务暂时不可用，以下回答不包含最新文档依据。"
+
+rules:
+  - id: context7-docs
+    description: 文档检索技能触发 Context7 文档查询
+    enabled: true
+    when:
+      skill_in: [context7-docs]
+    then:
+      - *context7-invoke
+
+  - id: context7-library-hint
+    description: 任意技能显式传入 library_hint 参数时触发文档检索（需技能声明 allowed_tools）
+    enabled: true
+    when:
+      param_exists: library_hint
+    then:
+      - *context7-invoke

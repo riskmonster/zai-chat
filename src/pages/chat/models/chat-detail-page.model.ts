@@ -1,10 +1,11 @@
-import type { ChatDetailModel, ChatMessageView } from '@/features/chat/public'
+import { formatChatDayLabel } from '@/shared/lib/datetime'
 import type {
   ChatPanelAttachment,
   ChatPanelMessage,
   ChatPanelMessageAction,
   ChatPanelRunState,
 } from '@/shared/ui/chat-panel/models/chat-panel.model'
+import type { ChatDetailModel, ChatMessageView } from './chat-view-model'
 
 export enum ChatMessageActionId {
   COPY = 'copy',
@@ -13,7 +14,7 @@ export enum ChatMessageActionId {
   RETRY = 'retry',
 }
 
-export interface ChatDetailPageModel extends ChatDetailModel {
+interface ChatDetailPageModel extends ChatDetailModel {
   panelMessages: readonly ChatPanelMessage[]
   panelRunState: ChatPanelRunState
   /** 入口会话标识：history/skill/new，由路由参数解析 */
@@ -202,28 +203,4 @@ export function resolveChatMessageActions(
     })
   }
   return actions
-}
-
-const WEEKDAY_LABELS = [
-  '星期日',
-  '星期一',
-  '星期二',
-  '星期三',
-  '星期四',
-  '星期五',
-  '星期六',
-] as const
-
-function formatChatDayLabel(date: Date): string {
-  const now = new Date()
-  if (date.toDateString() === now.toDateString()) {
-    return '今天'
-  }
-  const monthDay = `${String(date.getMonth() + 1)}月${String(date.getDate())}日`
-  const weekday = WEEKDAY_LABELS[date.getDay()] ?? ''
-  const base = `${monthDay} ${weekday}`
-  if (date.getFullYear() === now.getFullYear()) {
-    return base
-  }
-  return `${String(date.getFullYear())}年${base}`
 }

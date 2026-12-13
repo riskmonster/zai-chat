@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     llm_max_tokens: int = Field(default=2048, ge=1, le=32768)
     llm_context_message_limit: int = Field(default=20, ge=1, le=100)
     llm_verify_rate_limit_per_minute: int = Field(default=10, ge=1, le=60)
+    platform_llm_api_key: SecretStr = SecretStr("")
+    platform_llm_base_url: str = ""
+    platform_llm_model: str = ""
+    platform_llm_enabled: bool = True
+    platform_llm_daily_message_limit: int = Field(default=100, ge=1, le=100000)
     jwt_secret: SecretStr
     jwt_issuer: str = "zai-wp-chat-api"
     jwt_audience: str = "zai-wp-chat-mini-program"

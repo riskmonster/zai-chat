@@ -7,6 +7,7 @@ import pytest
 import pytest_asyncio
 
 from app.api.deps import get_context7_client
+from app.capabilities.tools import Context7Tool, ToolRegistry
 from app.main import app
 from app.services import generation
 from app.services.generation import execute_run
@@ -47,6 +48,8 @@ FAKE_CREDENTIAL = UserLlmCredential(
     key_hint="akey",
 )
 
+LAST_LLM_MESSAGES: list[LlmChatMessage] = []
+
 
 async def fake_check_message_content(
     *,
@@ -75,6 +78,8 @@ async def fake_stream_chat_completion(
     _ = credential
     _ = max_tokens
     _ = timeout_seconds
+    LAST_LLM_MESSAGES.clear()
+    LAST_LLM_MESSAGES.extend(messages)
     question = next(
         (m.content for m in reversed(messages) if m.role == "user"),
         "",
@@ -92,7 +97,8 @@ def _build_dispatcher() -> InlineRunDispatcher:
     publisher = RunEventPublisher()
 
     async def _execute(run_id: UUID) -> None:
-        await execute_run(run_id, app.state.context7_client, publisher)
+        registry = ToolRegistry([Context7Tool(app.state.context7_client)])
+        await execute_run(run_id, registry, publisher)
 
     return InlineRunDispatcher(_execute)
 

@@ -196,6 +196,8 @@ async def submit_message(
         client_message_id=payload.client_message_id,
         text=payload.content.text,
         skill_id=payload.skill_id,
+        sub_skill_id=payload.sub_skill_id,
+        params=payload.params,
         request_id=request_id,
     )
     await session.commit()

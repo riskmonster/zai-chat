@@ -1,4 +1,14 @@
+import logging
+import threading
 from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+logger = logging.getLogger(__name__)
+
+CATALOG_PATH = Path(__file__).resolve().parents[3] / "config" / "llm_providers.yaml"
 
 
 @dataclass(frozen=True, slots=True)
@@ -8,77 +18,116 @@ class LlmProviderSpec:
     default_base_url: str | None
     default_model: str | None
     requires_base_url: bool
+    managed_key: bool
     docs_url: str
 
 
-PROVIDER_CATALOG: tuple[LlmProviderSpec, ...] = (
-    LlmProviderSpec(
-        provider_id="deepseek",
-        name="DeepSeek",
-        default_base_url="https://api.deepseek.com/v1",
-        default_model="deepseek-chat",
-        requires_base_url=False,
-        docs_url="https://api-docs.deepseek.com",
-    ),
-    LlmProviderSpec(
-        provider_id="qwen",
-        name="通义千问",
-        default_base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
-        default_model="qwen-plus",
-        requires_base_url=False,
-        docs_url="https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope",
-    ),
-    LlmProviderSpec(
-        provider_id="openai",
-        name="OpenAI",
-        default_base_url="https://api.openai.com/v1",
-        default_model="gpt-4o-mini",
-        requires_base_url=False,
-        docs_url="https://platform.openai.com/docs",
-    ),
-    LlmProviderSpec(
-        provider_id="zhipu",
-        name="智谱 GLM",
-        default_base_url="https://open.bigmodel.cn/api/paas/v4",
-        default_model="glm-4-flash",
-        requires_base_url=False,
-        docs_url="https://docs.bigmodel.cn",
-    ),
-    LlmProviderSpec(
-        provider_id="moonshot",
-        name="Kimi",
-        default_base_url="https://api.moonshot.cn/v1",
-        default_model="moonshot-v1-8k",
-        requires_base_url=False,
-        docs_url="https://platform.moonshot.cn/docs",
-    ),
-    LlmProviderSpec(
-        provider_id="fastgpt",
-        name="FastGPT",
-        default_base_url=None,
-        default_model="fastgpt",
-        requires_base_url=True,
-        docs_url="https://doc.fastgpt.io",
-    ),
-    LlmProviderSpec(
-        provider_id="custom",
-        name="自定义",
-        default_base_url=None,
-        default_model=None,
-        requires_base_url=True,
-        docs_url="",
-    ),
-)
+class ProviderEntry(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
-_PROVIDER_INDEX = {spec.provider_id: spec for spec in PROVIDER_CATALOG}
+    id: str = Field(min_length=1, max_length=64, pattern=r"^[a-z0-9][a-z0-9-]*$")
+    name: str = Field(min_length=1, max_length=64)
+    default_base_url: str | None = None
+    default_model: str | None = None
+    requires_base_url: bool = False
+    managed_key: bool = False
+    docs_url: str = ""
+
+    @field_validator("default_base_url")
+    @classmethod
+    def validate_base_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = value.strip().rstrip("/") or None
+        if normalized is not None and not normalized.startswith("https://"):
+            raise ValueError("default_base_url must be an https URL")
+        return normalized
+
+
+class ProviderCatalogFile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    providers: list[ProviderEntry] = Field(min_length=1)
+
+
+def load_provider_catalog(path: Path) -> tuple[LlmProviderSpec, ...]:
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    catalog = ProviderCatalogFile.model_validate(raw)
+    seen: set[str] = set()
+    specs: list[LlmProviderSpec] = []
+    for entry in catalog.providers:
+        if entry.id in seen:
+            raise ValueError(f"duplicate provider id: {entry.id}")
+        seen.add(entry.id)
+        specs.append(
+            LlmProviderSpec(
+                provider_id=entry.id,
+                name=entry.name,
+                default_base_url=entry.default_base_url,
+                default_model=entry.default_model,
+                requires_base_url=entry.requires_base_url,
+                managed_key=entry.managed_key,
+                docs_url=entry.docs_url,
+            )
+        )
+    return tuple(specs)
+
+
+class ProviderCatalogCache:
+    """Catalog cache with mtime hot reload; keeps the last good catalog on failure."""
+
+    def __init__(self, path: Path) -> None:
+        self._path = path
+        self._lock = threading.Lock()
+        self._stamp: tuple[int, int] | None = None
+        self._specs: tuple[LlmProviderSpec, ...] | None = None
+        self._index: dict[str, LlmProviderSpec] = {}
+
+    def specs(self) -> tuple[LlmProviderSpec, ...]:
+        with self._lock:
+            try:
+                stat = self._path.stat()
+            except OSError:
+                if self._specs is None:
+                    raise
+                logger.exception(
+                    "llm provider catalog unreadable, keeping previous: %s", self._path
+                )
+                return self._specs
+            stamp = (stat.st_mtime_ns, stat.st_size)
+            if self._specs is not None and self._stamp == stamp:
+                return self._specs
+            try:
+                specs = load_provider_catalog(self._path)
+            except Exception:
+                if self._specs is None:
+                    raise
+                logger.exception(
+                    "llm provider catalog reload failed, keeping previous catalog: %s",
+                    self._path,
+                )
+                return self._specs
+            self._specs = specs
+            self._stamp = stamp
+            self._index = {spec.provider_id: spec for spec in specs}
+            logger.info("llm provider catalog loaded: %d providers", len(specs))
+            return specs
+
+    def get(self, provider_id: str) -> LlmProviderSpec | None:
+        self.specs()
+        with self._lock:
+            return self._index.get(provider_id)
+
+
+_catalog = ProviderCatalogCache(CATALOG_PATH)
 
 
 def get_provider_spec(provider_id: str) -> LlmProviderSpec | None:
-    return _PROVIDER_INDEX.get(provider_id)
+    return _catalog.get(provider_id)
 
 
 def list_provider_specs() -> tuple[LlmProviderSpec, ...]:
-    return PROVIDER_CATALOG
+    return _catalog.specs()
 
 
 def resolve_api_base(spec: LlmProviderSpec, api_base: str | None) -> str:

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { ChatMessageView } from '@/features/chat/public'
+import type { ChatMessageView } from '@/pages/chat/models/chat-view-model'
 import type { ChatPanelMessage } from '@/shared/ui/chat-panel/models/chat-panel.model'
 
 import {

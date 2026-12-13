@@ -1,4 +1,4 @@
-import type { ConversationListModel, ConversationView } from '@/features/chat/public'
+import type { ConversationListModel, ConversationView } from './chat-view-model'
 
 interface ChatListPageModel extends ConversationListModel {
   query: string
@@ -21,7 +21,7 @@ export interface ChatListPageController {
   actions: ChatListPageActions
 }
 
-export function matchesConversationQuery(conversation: ConversationView, query: string): boolean {
+function matchesConversationQuery(conversation: ConversationView, query: string): boolean {
   const keyword = query.trim().toLowerCase()
   if (keyword === '') {
     return true

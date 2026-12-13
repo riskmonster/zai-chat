@@ -16,6 +16,7 @@ import {
   Textarea,
   View,
 } from '@/shared/ui/shell'
+import { Markdown } from '@/shared/ui/markdown/Markdown'
 
 import '@/styles/shared/ui/chat-panel/index.scss'
 
@@ -36,6 +37,19 @@ function renderBubbleContent(message: ChatPanelMessage): ReactElement {
         <Text className='chat-panel__dot chat-panel__dot--2'>.</Text>
         <Text className='chat-panel__dot chat-panel__dot--3'>.</Text>
       </Text>
+    )
+  }
+  if (message.role === 'assistant') {
+    return (
+      <>
+        <Markdown
+          isStreaming={message.isStreaming}
+          text={message.text}
+        />
+        {message.isStreaming === true ? (
+          <Text className='chat-panel__cursor'>{CHAT_PANEL_COPY.streamingCursor}</Text>
+        ) : null}
+      </>
     )
   }
   return (

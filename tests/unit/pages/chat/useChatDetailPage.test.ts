@@ -72,7 +72,7 @@ vi.mock('@tarojs/taro', () => ({
   },
 }))
 
-vi.mock('@/features/auth/public', () => ({
+vi.mock('@/shared/auth/auth-hooks', () => ({
   useRequireAuth: () => ({
     id: USER_ID,
     nickname: '微信用户',
@@ -81,12 +81,17 @@ vi.mock('@/features/auth/public', () => ({
   }),
 }))
 
-vi.mock('@/features/chat/public', () => {
-  const chatPublicMock: Record<string, unknown> = {
-    chatController: controllerMock,
-    useChatDetailModel: () => detailModel,
-  }
-  Object.defineProperty(chatPublicMock, 'CHAT_SKILLS', {
+vi.mock('@/pages/chat/hooks/useChatController', () => ({
+  useChatController: () => controllerMock,
+}))
+
+vi.mock('@/pages/chat/hooks/useChatDetailModel', () => ({
+  useChatDetailModel: () => detailModel,
+}))
+
+vi.mock('@/shared/config/chat-skills', () => {
+  const chatSkillsMock: Record<string, unknown> = {}
+  Object.defineProperty(chatSkillsMock, 'CHAT_SKILLS', {
     enumerable: true,
     value: [
       {
@@ -98,7 +103,12 @@ vi.mock('@/features/chat/public', () => {
       },
     ],
   })
-  return chatPublicMock
+  Object.defineProperty(chatSkillsMock, 'resolveChatSkillPreset', {
+    enumerable: true,
+    value: (skills: readonly { id: string; placeholder: string }[], skillId: string | null) =>
+      skillId === null ? undefined : skills.find((skill) => skill.id === skillId),
+  })
+  return chatSkillsMock
 })
 
 describe('useChatDetailPage', () => {
@@ -137,7 +147,9 @@ describe('useChatDetailPage', () => {
     await act(async () => {
       await result.current.actions.sendText('继续')
     })
-    expect(controllerMock.sendText).toHaveBeenCalledWith('conv-1', '继续', null)
+    expect(controllerMock.sendText).toHaveBeenCalledWith('conv-1', '继续', null, {
+      subSkillId: null,
+    })
   })
 
   it('new entry resets scope and lazily adopts the created conversation', async () => {
@@ -158,12 +170,16 @@ describe('useChatDetailPage', () => {
     await act(async () => {
       await result.current.actions.sendText('第一条')
     })
-    expect(controllerMock.sendText).toHaveBeenNthCalledWith(1, null, '第一条', null)
+    expect(controllerMock.sendText).toHaveBeenNthCalledWith(1, null, '第一条', null, {
+      subSkillId: null,
+    })
 
     await act(async () => {
       await result.current.actions.sendText('第二条')
     })
-    expect(controllerMock.sendText).toHaveBeenNthCalledWith(2, 'conv-created', '第二条', null)
+    expect(controllerMock.sendText).toHaveBeenNthCalledWith(2, 'conv-created', '第二条', null, {
+      subSkillId: null,
+    })
   })
 
   it('new entry with skill resets scope and presets skillId lazily', async () => {
@@ -186,7 +202,33 @@ describe('useChatDetailPage', () => {
     await act(async () => {
       await result.current.actions.sendText('通勤穿搭')
     })
-    expect(controllerMock.sendText).toHaveBeenCalledWith(null, '通勤穿搭', 'wear')
+    expect(controllerMock.sendText).toHaveBeenCalledWith(null, '通勤穿搭', 'wear', {
+      subSkillId: null,
+    })
+  })
+
+  it('new entry with sub skill extends session key and keeps level-1 skillId', async () => {
+    routerParams.entry = 'new'
+    routerParams.skill = 'wear'
+    routerParams.sub = 'wear-commute'
+
+    const { result } = renderHook(() => useChatDetailPage())
+
+    act(() => {
+      didShowCallbackRef.current?.()
+    })
+
+    await waitFor(() => {
+      expect(controllerMock.startNewConversation).toHaveBeenCalled()
+    })
+    expect(result.current.model.sessionKey).toBe('new:skill:wear:wear-commute')
+
+    await act(async () => {
+      await result.current.actions.sendText('通勤怎么穿')
+    })
+    expect(controllerMock.sendText).toHaveBeenCalledWith(null, '通勤怎么穿', 'wear', {
+      subSkillId: 'wear-commute',
+    })
   })
 
   it('reloadMessages and lifecycle commands use the scoped conversation', async () => {

@@ -1,14 +1,21 @@
 export default defineAppConfig({
-  pages: [
-    'pages/login/index',
-    'pages/chat/index',
-    'pages/chat/detail',
-    'pages/skills/index',
-    'pages/skills/detail',
-    'pages/me/index',
-    'pages/me/about/index',
-    'pages/me/about/model-settings/index',
+  pages: ['pages/login/index', 'pages/chat/index', 'pages/skills/index', 'pages/me/index'],
+  subPackages: [
+    {
+      root: 'package-chat',
+      pages: ['pages/chat/detail'],
+    },
+    {
+      root: 'package-mine',
+      pages: ['pages/skills/detail', 'pages/me/about/index', 'pages/me/about/model-settings/index'],
+    },
   ],
+  preloadRule: {
+    'pages/chat/index': {
+      network: 'all',
+      packages: ['package-chat'],
+    },
+  },
   lazyCodeLoading: 'requiredComponents',
   window: {
     backgroundTextStyle: 'light',

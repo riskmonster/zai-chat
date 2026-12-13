@@ -12,7 +12,7 @@ module.exports = {
   parser: '@typescript-eslint/parser',
   parserOptions: {
     projectService: {
-      allowDefaultProject: ['src/features/*/model/__architecture_probe__.ts'],
+      allowDefaultProject: ['src/pages/chat/models/__architecture_probe__.ts'],
     },
     tsconfigRootDir: __dirname,
   },
@@ -132,83 +132,7 @@ module.exports = {
         zones: [
           {
             target: './src/shared',
-            from: './src/features',
-          },
-          {
-            target: './src/shared',
             from: './src/pages',
-          },
-          {
-            target: './src/features/chat/model',
-            from: './src/generated',
-          },
-          {
-            target: './src/features/chat/model',
-            from: './src/shared/api',
-          },
-          {
-            target: './src/features/chat/model',
-            from: './src/features/chat/api',
-          },
-          {
-            target: './src/features/chat/model',
-            from: './src/features/chat/application',
-          },
-          {
-            target: './src/features/chat/model',
-            from: './src/features/chat/store',
-          },
-          {
-            target: './src/features/chat/model',
-            from: './src/features/chat/ui',
-          },
-          {
-            target: './src/features/chat/api',
-            from: './src/features/chat/store',
-          },
-          {
-            target: './src/features/chat/api',
-            from: './src/features/chat/application',
-          },
-          {
-            target: './src/features/chat/api',
-            from: './src/features/chat/ui',
-          },
-          {
-            target: './src/features/chat/store',
-            from: './src/features/chat/api',
-          },
-          {
-            target: './src/features/chat/store',
-            from: './src/features/chat/application',
-          },
-          {
-            target: './src/features/chat/store',
-            from: './src/features/chat/ui',
-          },
-          {
-            target: './src/features/chat/application',
-            from: './src/features/chat/ui',
-          },
-          {
-            target: './src/features/chat/ui',
-            from: './src/features/chat/api',
-          },
-          {
-            target: './src/features/chat/ui',
-            from: './src/features/chat/application',
-          },
-          {
-            target: './src/features/chat/ui',
-            from: './src/features/chat/store',
-          },
-          {
-            target: './src/features/chat',
-            from: './src/features/auth',
-          },
-          {
-            target: './src/features/auth',
-            from: './src/features/chat',
           },
         ],
       },
@@ -222,7 +146,7 @@ module.exports = {
       },
     },
     {
-      files: ['src/pages/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}'],
+      files: ['src/pages/**/*.{ts,tsx}'],
       rules: {
         'check-file/folder-match-with-fex': [
           'error',
@@ -233,7 +157,7 @@ module.exports = {
       },
     },
     {
-      files: ['src/features/*/model/**/*.{ts,tsx}'],
+      files: ['src/pages/**/models/**/*.{ts,tsx}'],
       rules: {
         '@typescript-eslint/no-restricted-imports': [
           'error',
@@ -242,12 +166,9 @@ module.exports = {
               {
                 group: [
                   '@/generated/**',
-                  '@/service/**',
-                  '@/services/**',
                   '@/shared/api/**',
-                  '@/store/**',
+                  '@/shared/config/**',
                   '@/pages/**',
-                  '@/features/**',
                   'react',
                   'react/*',
                   'zustand',
@@ -255,7 +176,7 @@ module.exports = {
                   '@tarojs/*',
                   '@taroify/*',
                 ],
-                message: 'Feature model must stay framework-free and transport-free.',
+                message: 'Page models must stay framework-free and transport-free.',
               },
             ],
           },
@@ -263,30 +184,7 @@ module.exports = {
       },
     },
     {
-      files: ['src/features/*/api/**/*.{ts,tsx}'],
-      rules: {
-        '@typescript-eslint/no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                group: [
-                  '@/features/*/store/**',
-                  '@/features/*/application/**',
-                  '@/features/*/ui/**',
-                  '@/pages/**',
-                  'react',
-                  'react/*',
-                ],
-                message: 'Feature API may depend on transport and its own model only.',
-              },
-            ],
-          },
-        ],
-      },
-    },
-    {
-      files: ['src/features/*/store/**/*.{ts,tsx}'],
+      files: ['src/pages/**/store/**/*.{ts,tsx}'],
       rules: {
         '@typescript-eslint/no-restricted-imports': [
           'error',
@@ -295,18 +193,14 @@ module.exports = {
               {
                 group: [
                   '@/generated/**',
-                  '@/service/**',
-                  '@/services/**',
                   '@/shared/api/**',
-                  '@/features/*/api/**',
-                  '@/features/*/application/**',
-                  '@/features/*/ui/**',
+                  '@/shared/config/**',
                   '@/pages/**',
                   'react',
                   'react/*',
                   '@tarojs/*',
                 ],
-                message: 'Feature store must contain synchronous state only.',
+                message: 'Page stores must contain synchronous state only.',
               },
             ],
           },
@@ -314,15 +208,15 @@ module.exports = {
       },
     },
     {
-      files: ['src/features/*/application/**/*.{ts,tsx}'],
+      files: ['src/pages/**/hooks/**/*.{ts,tsx}'],
       rules: {
         '@typescript-eslint/no-restricted-imports': [
           'error',
           {
             patterns: [
               {
-                group: ['@/generated/**', '@/features/*/ui/**', '@/pages/**'],
-                message: 'Feature application may orchestrate its API, model and store only.',
+                group: ['@/generated/**', '@/shared/api/**'],
+                message: 'Page hooks must go through page services, not transports.',
               },
             ],
           },
@@ -330,7 +224,7 @@ module.exports = {
       },
     },
     {
-      files: ['src/features/*/ui/**/*.{ts,tsx}'],
+      files: ['src/pages/**/views/**/*.{ts,tsx}'],
       rules: {
         '@typescript-eslint/no-restricted-imports': [
           'error',
@@ -339,15 +233,14 @@ module.exports = {
               {
                 group: [
                   '@/generated/**',
-                  '@/service/**',
-                  '@/services/**',
                   '@/shared/api/**',
-                  '@/features/*/api/**',
-                  '@/features/*/application/**',
-                  '@/features/*/store/**',
-                  '@/pages/**',
+                  '@/shared/config/**',
+                  'zustand',
+                  'zustand/*',
+                  '@tarojs/*',
+                  '@taroify/*',
                 ],
-                message: 'Feature UI must render ViewModels and use shared UI only.',
+                message: 'Page views must render view models and shared UI only.',
               },
             ],
           },
@@ -362,8 +255,8 @@ module.exports = {
           {
             patterns: [
               {
-                group: ['@/features/**', '@/pages/**'],
-                message: 'Shared code cannot depend on application or feature code.',
+                group: ['@/pages/**'],
+                message: 'Shared code cannot depend on application code.',
               },
             ],
           },
@@ -371,7 +264,23 @@ module.exports = {
       },
     },
     {
-      files: ['src/pages/**/*.{ts,tsx}'],
+      files: ['src/pages/**/index.tsx', 'src/pages/**/detail.tsx'],
+      rules: {
+        '@typescript-eslint/no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['@/generated/**', '@/shared/api/**', '@/shared/config/**'],
+                message: 'Page entries must compose hooks, views and models only.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ['src/pages/**/services/**/*.{ts,tsx}'],
       rules: {
         '@typescript-eslint/no-restricted-imports': [
           'error',
@@ -382,14 +291,11 @@ module.exports = {
                   '@/generated/**',
                   '@/service/**',
                   '@/services/**',
-                  '@/shared/api/**',
-                  '@/features/*/api/**',
-                  '@/features/*/application/**',
-                  '@/features/*/model/**',
-                  '@/features/*/store/**',
-                  '@/features/*/ui/**',
+                  '@/pages/**',
+                  'react',
+                  'react/*',
                 ],
-                message: 'Pages must compose feature public APIs and shared UI only.',
+                message: 'Page services may call shared API transports and page models only.',
               },
             ],
           },

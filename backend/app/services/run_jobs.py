@@ -3,6 +3,7 @@ from uuid import UUID
 
 from procrastinate.exceptions import AlreadyEnqueued
 
+from app.capabilities.tools import create_tool_registry
 from app.core.config import get_settings
 from app.db.session import async_session_factory
 from app.repositories.run_outbox import (
@@ -10,7 +11,6 @@ from app.repositories.run_outbox import (
     mark_outbox_dispatched,
     mark_outbox_retry,
 )
-from app.services.context7_factory import create_context7_client
 from app.services.generation import execute_run
 from app.services.run_events import RunEventPublisher
 from app.services.run_recovery import recover_stalled_runs
@@ -22,12 +22,12 @@ from app.task_queue import task_app
     queue="generation",
 )
 async def execute_generation_run_job(run_id: str) -> None:
-    client = create_context7_client(get_settings())
+    registry = create_tool_registry(get_settings())
     publisher = RunEventPublisher()
     try:
-        await execute_run(UUID(run_id), client, publisher)
+        await execute_run(UUID(run_id), registry, publisher)
     finally:
-        await client.close()
+        await registry.aclose()
 
 
 async def enqueue_generation_run(run_id: UUID) -> None:

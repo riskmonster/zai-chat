@@ -1,10 +1,10 @@
 import Taro from '@tarojs/taro'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
-import { useRequireAuth } from '@/features/auth/public'
-import { CHAT_SKILLS } from '@/features/chat/public'
+import { useRequireAuth } from '@/shared/auth/auth-hooks'
+import type { ChatSkill } from '@/shared/config/chat-skills'
 
 import {
   filterSkillCards,
@@ -12,19 +12,33 @@ import {
   type SkillCardData,
   type SkillsPageController,
 } from '../models/skills-page.model'
+import { skillsService } from '../services/skills.service'
 import { createSkillsPageStore } from '../store/skills-page.store'
 
 export function useSkillsPage(): SkillsPageController {
   useRequireAuth()
   const [pageStore] = useState(() => createSkillsPageStore())
+  const [categories, setCategories] = useState<readonly ChatSkill[] | null>(null)
   const query = useStore(pageStore, (state) => state.query)
   const expandedSkillId = useStore(pageStore, (state) => state.expandedSkillId)
 
-  const cards: readonly SkillCardData[] = CHAT_SKILLS.map((skill, index) => ({
+  useEffect(() => {
+    let isMounted = true
+    void skillsService.listCategories().then((items) => {
+      if (isMounted) {
+        setCategories(items)
+      }
+    })
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  const cards: readonly SkillCardData[] = (categories ?? []).map((skill, index) => ({
     id: skill.id,
     mark: skill.shortLabel,
     name: skill.name,
-    description: skill.placeholder,
+    description: skill.description,
     coverTone: SKILL_COVER_TONES[index % SKILL_COVER_TONES.length] ?? 'neutral',
     access: { status: 'open' },
   }))
@@ -44,12 +58,12 @@ export function useSkillsPage(): SkillsPageController {
   }
 
   const openSkillDetail = (skillId: string) => {
-    void Router.navigate({ url: '/pages/skills/detail' }, { params: { id: skillId } })
+    void Router.navigate({ url: '/package-mine/pages/skills/detail' }, { params: { id: skillId } })
   }
 
   const openChat = (skillId: string) => {
     void Router.navigate(
-      { url: '/pages/chat/detail' },
+      { url: '/package-chat/pages/chat/detail' },
       { params: { entry: 'new', skill: skillId } },
     )
   }
@@ -66,7 +80,8 @@ export function useSkillsPage(): SkillsPageController {
     model: {
       query,
       skills,
-      isEmpty: skills.length === 0,
+      isEmpty: categories !== null && skills.length === 0,
+      isReady: categories !== null,
       expandedSkillId,
     },
     actions: {

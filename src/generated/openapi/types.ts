@@ -335,6 +335,13 @@ export type HealthContext7UsingGetResponses = {
   500: ErrorResponse;
 };
 
+export enum KeySourceEnum {
+  user = 'user',
+  platform = 'platform',
+}
+
+export type IKeySourceEnum = keyof typeof KeySourceEnum;
+
 export type LlmProvider = {
   /** Stable provider identifier used in model-config writes */
   provider: string;
@@ -345,6 +352,8 @@ export type LlmProvider = {
   /** Suggested model name; clients should allow free-text override */
   defaultModel?: string | null;
   requiresBaseUrl: boolean;
+  /** Whether the backend can serve this provider with a platform-managedcredential (useManagedKey). False when no managed key is configured. */
+  managedKeyAvailable: boolean;
   docsUrl: string;
 };
 
@@ -536,6 +545,8 @@ export type ModelConfig = {
   apiBase?: string | null;
   /** Masked suffix of the stored API key for display only */
   keyHint: string;
+  /** `user` = caller-provided API key (BYOK); `platform` = backend-managedcredential selected via `useManagedKey`. Platform rows never storea user key. */
+  keySource: 'user' | 'platform';
   hasApiKey: boolean;
   isEnabled: boolean;
 };
@@ -721,6 +732,10 @@ export type SendMessageRequest = {
   stream: boolean;
   /** Optional capability/skill identifier routed by the backend */
   skillId?: string;
+  /** Optional sub-skill preset id declared by the skill. The preset'sparams are merged with `params` (explicit params win) before theprompt is rendered. */
+  subSkillId?: string;
+  /** Optional skill parameters validated against the skill's declaredparamsSchema. Scalar values only in the MVP contract. */
+  params?: Record<string, unknown>;
 };
 
 export type SendMessageResponse =
@@ -728,6 +743,46 @@ export type SendMessageResponse =
   ApiResponseBase & {
     data: SendMessageAccepted;
   };
+
+export type Skill = {
+  id: string;
+  name: string;
+  description: string;
+  /** JSON Schema validating the `params` field of SendMessageRequest */
+  paramsSchema: Record<string, unknown>;
+  subSkills: SkillSubSkill[];
+};
+
+export type SkillList = {
+  items: Skill[];
+};
+
+export type SkillListResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: SkillList;
+  };
+
+export type SkillSubSkill = {
+  id: string;
+  name: string;
+  description: string;
+};
+
+export type SkillsUsingGetResponses = {
+  /**
+   * Skill catalog
+   */
+  200: SkillListResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
 
 export enum StatusEnum {
   active = 'active',
@@ -795,6 +850,8 @@ export type UpsertModelConfigRequest = {
   apiBase?: string | null;
   /** Write-only credential; never echoed back by any endpoint */
   apiKey?: string;
+  /** When true, the backend-managed platform credential is used and nouser API key is required or stored. Mutually exclusive with`apiKey`; only valid for providers reporting managedKeyAvailable. */
+  useManagedKey?: boolean;
 };
 
 export type User = {

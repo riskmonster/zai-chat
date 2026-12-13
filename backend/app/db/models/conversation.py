@@ -10,9 +10,7 @@ from app.db.base import Base
 
 class Conversation(Base):
     __tablename__ = "conversations"
-    __table_args__ = (
-        Index("ix_conversations_owner_updated", "user_id", text("updated_at DESC")),
-    )
+    __table_args__ = (Index("ix_conversations_owner_updated", "user_id", text("updated_at DESC")),)
 
     id: Mapped[UUID] = mapped_column(
         PostgresUUID(as_uuid=True),

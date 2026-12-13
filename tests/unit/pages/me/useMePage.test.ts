@@ -56,10 +56,13 @@ vi.mock('@tarojs/taro', () => ({
   },
 }))
 
-vi.mock('@/features/auth/public', () => ({
+vi.mock('@/shared/auth/auth-controller', () => ({
   authController: {
     logout: logoutMock,
   },
+}))
+
+vi.mock('@/shared/auth/auth-hooks', () => ({
   useRequireAuth: () => user,
 }))
 
@@ -83,8 +86,8 @@ describe('useMePage', () => {
     expect(items).toHaveLength(2)
     const modelSettings = items.find((item) => item.id === MeMenuItemId.MODEL_SETTINGS)
     const about = items.find((item) => item.id === MeMenuItemId.ABOUT)
-    expect(modelSettings?.url).toBe('/pages/me/about/model-settings/index')
-    expect(about?.url).toBe('/pages/me/about/index')
+    expect(modelSettings?.url).toBe('/package-mine/pages/me/about/model-settings/index')
+    expect(about?.url).toBe('/package-mine/pages/me/about/index')
   })
 
   it('copies the derived user id and toasts reserved entries', async () => {

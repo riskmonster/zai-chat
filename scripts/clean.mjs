@@ -1,4 +1,4 @@
-import { existsSync, rmSync } from 'node:fs'
+import { existsSync, readdirSync, rmSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -18,6 +18,7 @@ const allowedTargets = new Set([
   'node_modules/.vite',
   'tests/node_modules/.vite-temp',
 ])
+const isDirectory = (target) => statSync(target).isDirectory()
 const requestedTargets = process.argv.slice(2)
 
 if (requestedTargets.length === 0) {
@@ -39,7 +40,17 @@ for (const target of requestedTargets) {
   }
 
   if (existsSync(absoluteTarget)) {
-    rmSync(absoluteTarget, { recursive: true, force: true })
+    try {
+      rmSync(absoluteTarget, { recursive: true, force: true })
+    } catch (error) {
+      // 微信开发者工具打开项目时会锁定 dist 目录本身；退化为清空内容、保留目录。
+      if ((error?.code !== 'EPERM' && error?.code !== 'EBUSY') || !isDirectory(absoluteTarget)) {
+        throw error
+      }
+      for (const entry of readdirSync(absoluteTarget)) {
+        rmSync(path.join(absoluteTarget, entry), { recursive: true, force: true })
+      }
+    }
     console.log(`Removed ${normalized}`)
   }
 }

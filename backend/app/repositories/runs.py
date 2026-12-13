@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from typing import cast
 from uuid import UUID
 
-from sqlalchemy import or_, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -74,6 +74,27 @@ async def get_latest_run_for_user_message(
         .order_by(GenerationRun.created_at.desc())
         .limit(1),
     )
+
+
+async def count_user_runs_since(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    since: datetime,
+    credential_source: str | None = None,
+) -> int:
+    statement = (
+        select(func.count())
+        .select_from(GenerationRun)
+        .where(
+            GenerationRun.user_id == user_id,
+            GenerationRun.created_at >= since,
+        )
+    )
+    if credential_source is not None:
+        statement = statement.where(GenerationRun.credential_source == credential_source)
+    result = await session.scalar(statement)
+    return int(result or 0)
 
 
 async def mark_run_streaming(

@@ -1,9 +1,11 @@
-export type ChatPanelEntryKind = 'history' | 'new'
+type ChatPanelEntryKind = 'history' | 'new'
 
 export interface ChatPanelEntry {
   kind: ChatPanelEntryKind
   conversationId: string | null
   skillId: string | null
+  /** 二级分类 id；仅 new 入口且 skillId 合法时生效 */
+  subSkillId: string | null
   prompt: string
 }
 
@@ -15,10 +17,11 @@ export interface ChatPanelEntryContext {
   initialPrompt: string
 }
 
-export const CHAT_PANEL_ENTRY_PARAMS = {
+const CHAT_PANEL_ENTRY_PARAMS = {
   entry: 'entry',
   conversationId: 'conversationId',
   skill: 'skill',
+  sub: 'sub',
   prompt: 'prompt',
 } as const
 
@@ -40,17 +43,20 @@ export function parseChatPanelEntry(
   const kindParam = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.entry])
   const conversationId = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.conversationId])
   const skillId = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.skill])
+  const subSkillId = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.sub])
   const prompt = normalizeParam(params[CHAT_PANEL_ENTRY_PARAMS.prompt])
 
   let entry: ChatPanelEntry
   if (kindParam === 'history' && conversationId.length > 0) {
-    entry = { kind: 'history', conversationId, skillId: null, prompt }
+    entry = { kind: 'history', conversationId, skillId: null, subSkillId: null, prompt }
   } else {
-    // new 入口允许携带合法 skill：全新会话 + 技能预设上下文
+    // new 入口允许携带合法 skill 与可选二级分类：全新会话 + 技能预设上下文
+    const resolvedSkillId = validSkillIds.includes(skillId) ? skillId : null
     entry = {
       kind: 'new',
       conversationId: null,
-      skillId: validSkillIds.includes(skillId) ? skillId : null,
+      skillId: resolvedSkillId,
+      subSkillId: resolvedSkillId !== null && subSkillId.length > 0 ? subSkillId : null,
       prompt,
     }
   }
@@ -58,6 +64,9 @@ export function parseChatPanelEntry(
   let sessionKey = 'new'
   if (entry.kind === 'new' && entry.skillId !== null) {
     sessionKey = `new:skill:${entry.skillId}`
+    if (entry.subSkillId !== null) {
+      sessionKey += `:${entry.subSkillId}`
+    }
   } else if (entry.kind === 'history') {
     sessionKey = `history:${entry.conversationId ?? ''}`
   }

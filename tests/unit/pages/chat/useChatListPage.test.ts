@@ -51,7 +51,7 @@ vi.mock('@tarojs/taro', () => ({
   },
 }))
 
-vi.mock('@/features/auth/public', () => ({
+vi.mock('@/shared/auth/auth-hooks', () => ({
   useRequireAuth: () => ({
     id: '11111111-1111-4111-8111-111111111111',
     nickname: '微信用户',
@@ -60,8 +60,11 @@ vi.mock('@/features/auth/public', () => ({
   }),
 }))
 
-vi.mock('@/features/chat/public', () => ({
-  chatController: controllerMock,
+vi.mock('@/pages/chat/hooks/useChatController', () => ({
+  useChatController: () => controllerMock,
+}))
+
+vi.mock('@/pages/chat/hooks/useConversationListModel', () => ({
   useConversationListModel: () => model,
 }))
 
@@ -83,7 +86,7 @@ describe('useChatListPage', () => {
       result.current.actions.startNewConversation('帮我整理计划')
     })
     expect(routerNavigateMock).toHaveBeenCalledWith(
-      { url: '/pages/chat/detail' },
+      { url: '/package-chat/pages/chat/detail' },
       {
         params: {
           entry: 'new',
@@ -97,7 +100,7 @@ describe('useChatListPage', () => {
     })
     expect(controllerMock.loadMessages).toHaveBeenCalledWith('conversation-1')
     expect(routerNavigateMock).toHaveBeenLastCalledWith(
-      { url: '/pages/chat/detail' },
+      { url: '/package-chat/pages/chat/detail' },
       { params: { entry: 'history', conversationId: 'conversation-1' } },
     )
 

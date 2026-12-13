@@ -14,6 +14,7 @@ dependencies = [
   "mcp>=2.3,<3",
   "procrastinate[alembic]>=3.12,<4",
   "pydantic-settings>=2.10,<3",
+  "PyYAML>=6.0,<7",
   "PyJWT>=2.10,<3",
   "sse-starlette>=3.7,<4",
   "sqlalchemy[asyncio]>=2.0.43,<3",
