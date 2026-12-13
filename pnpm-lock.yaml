@@ -177,6 +177,9 @@ importers:
       openapi-ts-request:
         specifier: 1.10.0
         version: 1.10.0(@types/node@24.19.2)(chokidar@3.6.0)(typescript@5.9.3)
+      picocolors:
+        specifier: 1.1.1
+        version: 1.1.1
       postcss:
         specifier: 8.5.32
         version: 8.5.32
