@@ -32,6 +32,9 @@ services:
       # 容器以 nobody 运行且 HOME=/nonexistent；DHOLE_HOME 指向持久卷，
       # 承载 cache.db / sessions / 重排模型（models/，避免每次重建重下 ~120MB）。
       DHOLE_HOME: /data
+      # 服务器在国内：HF 官方端点不可达，镜像端点优先（模型已预置，
+      # 仅影响未来重下/补文件时的端点选择）。
+      HF_ENDPOINT: https://hf-mirror.com
     volumes:
       - zai-chat-search-mcp:/data
     expose:
