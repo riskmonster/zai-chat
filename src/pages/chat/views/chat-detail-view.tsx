@@ -57,7 +57,7 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
       </View>
     ) : null
 
-  const listFooter = model.canRetry ? (
+  const listFooter = model.shouldShowRunRetry ? (
     <View className='chat-detail-retry'>
       <Text className='chat-detail-retry__copy'>
         {model.runError ?? CHAT_DETAIL_PAGE_COPY.retryFallback}

@@ -45,6 +45,7 @@ export interface ChatDetailModel {
   runError: string | null
   messageError: string | null
   canRetry: boolean
+  shouldShowRunRetry: boolean
 }
 
 export function toConversationViews(conversations: Conversation[]): ConversationView[] {

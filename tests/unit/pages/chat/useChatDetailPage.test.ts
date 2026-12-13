@@ -14,6 +14,7 @@ const { controllerMock, detailModel, routerParams, didShowCallbackRef } = vi.hoi
     messageError: null
     messagePhase: 'empty'
     canRetry: boolean
+    shouldShowRunRetry: boolean
   } = {
     conversationId: 'conv-1',
     messages: [],
@@ -22,6 +23,7 @@ const { controllerMock, detailModel, routerParams, didShowCallbackRef } = vi.hoi
     messageError: null,
     messagePhase: 'empty',
     canRetry: false,
+    shouldShowRunRetry: false,
   }
   const routerParams: Record<string, string | undefined> = {}
   return {

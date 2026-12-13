@@ -24,5 +24,6 @@ export function useChatDetailModel(routeConversationId: string | null): ChatDeta
     runError: run?.error?.message ?? null,
     messageError: messageError?.message ?? null,
     canRetry: runPhase === 'completed' || runPhase === 'failed' || runPhase === 'cancelled',
+    shouldShowRunRetry: runPhase === 'failed' || runPhase === 'cancelled',
   }
 }
