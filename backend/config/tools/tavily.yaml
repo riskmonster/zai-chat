@@ -1,5 +1,5 @@
 tool_id: tavily.search_web
-enabled: true
+enabled: ${TAVILY_ENABLED:-true}
 endpoint: ${TAVILY_API_URL:-https://api.tavily.com}
 api_key: ${TAVILY_API_KEY:-}
 search_depth: basic

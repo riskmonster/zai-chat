@@ -151,12 +151,15 @@ def _load_tool_configs(directory: Path) -> tuple[ToolConfig, ...]:
 
 
 def _parse_tool_config(raw: Mapping[str, Any], path: Path) -> ToolConfig:
+    interpolated = {key: _interpolate(value) for key, value in raw.items()}
     try:
-        meta = ToolFileConfig.model_validate(raw)
+        meta = ToolFileConfig.model_validate(interpolated)
     except ValidationError as error:
         raise ToolConfigError(f"{path}: invalid tool config: {error}") from error
     values = {
-        key: _interpolate(value) for key, value in raw.items() if key not in {"tool_id", "enabled"}
+        key: value
+        for key, value in interpolated.items()
+        if key not in {"tool_id", "enabled"}
     }
     return ToolConfig(
         tool_id=meta.tool_id,

@@ -42,6 +42,20 @@ def test_snapshot_merges_local_override(tmp_path: Path) -> None:
     assert values["nested"] == {"x": 1, "y": 3}
 
 
+def test_snapshot_interpolates_enabled_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write(
+        tmp_path / "demo.yaml",
+        "tool_id: demo.tool\nenabled: ${DEMO_TOOL_ENABLED:-true}\n",
+    )
+    monkeypatch.setenv("DEMO_TOOL_ENABLED", "false")
+    configs = ToolConfigCache(tmp_path).snapshot()
+    assert configs[0].enabled is False
+    monkeypatch.delenv("DEMO_TOOL_ENABLED")
+    assert ToolConfigCache(tmp_path).snapshot()[0].enabled is True
+
+
 def test_snapshot_skips_reserved_rules_file(tmp_path: Path) -> None:
     _write(tmp_path / "rules.yaml", "version: 1\nrules: []\n")
     _write(tmp_path / "rules.local.yaml", "api_key: nope\n")
