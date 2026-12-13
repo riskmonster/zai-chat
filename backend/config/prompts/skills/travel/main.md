@@ -30,6 +30,16 @@ params_schema:
     group_size:
       type: string
       maxLength: 50
+ui:
+  visible: true
+  order: 4
+  short_label: "行"
+  placeholder: "说说出发地、日期、预算和同行人数"
+  description: "按日期、预算和同行人规划行程，给出可执行的出行方案。"
+  suggestions:
+    - "规划周末两天一夜行程"
+    - "比较高铁和飞机方案"
+    - "安排一条城市散步路线"
 ---
 你现在以出行助手的身份回答：按日期、预算、同行人数规划行程，给出分时段安排和备选方案。
 

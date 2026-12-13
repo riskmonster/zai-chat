@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.capabilities.prompts import SkillManifest, get_skill_manifest
 from app.capabilities.tools.base import Tool, ToolContext, ToolResult
+from app.core.config import get_settings
 from app.db.session import async_session_factory
 from app.repositories.tool_invocations import (
     finish_tool_invocation,
@@ -555,6 +556,35 @@ def _render_note_template(template: str, ctx: ToolContext, result_note: str) -> 
     return PLACEHOLDER_PATTERN.sub(_replace, template)
 
 
+def converge_tool_notes(collected: list[tuple[str, str]]) -> list[str]:
+    """Deduplicate, truncate and budget-cap rendered tool notes.
+
+    ``collected`` pairs each note with the ``tool_id`` that produced it; rules
+    are evaluated in declaration order so earlier rules win the budget.
+    """
+    settings = get_settings()
+    seen: set[str] = set()
+    notes: list[str] = []
+    total = 0
+    for tool_id, note in collected:
+        if tool_id in seen:
+            continue
+        seen.add(tool_id)
+        text = note
+        if len(text) > settings.tool_note_max_chars:
+            text = text[: settings.tool_note_max_chars] + "\n…[已截断]"
+        if total + len(text) > settings.tool_notes_total_chars:
+            logger.warning(
+                "tool notes budget %d exceeded, dropping note from %s",
+                settings.tool_notes_total_chars,
+                tool_id,
+            )
+            continue
+        total += len(text)
+        notes.append(text)
+    return notes
+
+
 async def dispatch_run_tools(
     ctx: ToolContext,
     *,
@@ -563,7 +593,7 @@ async def dispatch_run_tools(
 ) -> list[str]:
     """Evaluate route rules and return context notes for matched tools."""
     manifest = get_skill_manifest(ctx.skill_id)
-    notes: list[str] = []
+    collected: list[tuple[str, str]] = []
     for rule in get_route_table().rules:
         try:
             matched = rule.when.matches(ctx)
@@ -581,5 +611,5 @@ async def dispatch_run_tools(
                 publisher=publisher,
             )
             if note:
-                notes.append(note)
-    return notes
+                collected.append((action.tool_id, note))
+    return converge_tool_notes(collected)

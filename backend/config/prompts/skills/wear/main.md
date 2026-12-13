@@ -27,6 +27,16 @@ params_schema:
     style:
       type: string
       maxLength: 200
+ui:
+  visible: true
+  order: 1
+  short_label: "穿"
+  placeholder: "描述场合、天气，或上传想搭配的单品"
+  description: "按场合、天气和风格，给你能直接照着穿的搭配方案。"
+  suggestions:
+    - "今天通勤怎么穿"
+    - "帮我整理一周穿搭"
+    - "这件衣服适合什么场合"
 ---
 你现在以穿搭顾问的身份回答：关注场合、天气、身材与预算，给出具体可执行的搭配建议，并说明搭配理由。
 

@@ -51,6 +51,7 @@ from app.services.llm import (
     resolve_user_llm_credential,
     stream_chat_completion,
 )
+from app.services.llm.answer_check import AnswerIssue, check_answer_content
 from app.services.llm.structured import (
     ENVELOPE_RESPONSE_FORMAT,
     envelope_output_instruction,
@@ -548,6 +549,13 @@ async def _stream_llm_answer(
 
     answer = "".join(answer_parts)
     content = parse_envelope_content(answer) or markdown_message_content(answer)
+    issues = _check_final_answer(prepared, content, settings)
+    if issues:
+        logger.info(
+            "answer_check run_id=%s issues=%s",
+            run_id,
+            [issue.code for issue in issues],
+        )
     await _finalize_stream_completed(
         run_id=run_id,
         prepared=prepared,
@@ -555,6 +563,37 @@ async def _stream_llm_answer(
         answer=answer,
         content=content,
     )
+
+
+def _check_final_answer(
+    prepared: PreparedRun,
+    content: dict[str, object],
+    settings: Settings,
+) -> list[AnswerIssue]:
+    """Deterministic answer checks (measurement mode; never mutates content)."""
+    issues = check_answer_content(
+        content,
+        max_list_items=settings.answer_check_max_list_items,
+        max_line_chars=settings.answer_check_max_line_chars,
+    )
+    content_type = content.get("type")
+    manifest = get_skill_manifest(prepared.skill_id)
+    if (
+        manifest is not None
+        and manifest.output_types
+        and isinstance(content_type, str)
+        and content_type not in manifest.output_types
+    ):
+        issues = [
+            *issues,
+            AnswerIssue(
+                code="type_not_allowed",
+                detail=(
+                    f"type {content_type} not in skill output_types {list(manifest.output_types)}"
+                ),
+            ),
+        ]
+    return issues
 
 
 async def _finalize_stream_completed(

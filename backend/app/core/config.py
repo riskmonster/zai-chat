@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     platform_llm_model: str = ""
     platform_llm_enabled: bool = True
     platform_llm_daily_message_limit: int = Field(default=100, ge=1, le=100000)
+    tool_notes_total_chars: int = Field(default=6000, ge=500, le=50000)
+    tool_note_max_chars: int = Field(default=3000, ge=200, le=20000)
+    answer_check_max_list_items: int = Field(default=5, ge=1, le=20)
+    answer_check_max_line_chars: int = Field(default=72, ge=20, le=500)
     jwt_secret: SecretStr
     jwt_issuer: str = "zai-wp-chat-api"
     jwt_audience: str = "zai-wp-chat-mini-program"

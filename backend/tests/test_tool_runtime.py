@@ -192,7 +192,7 @@ async def test_dispatch_skips_when_skill_not_allowed() -> None:
     publisher = _CollectingPublisher()
 
     notes = await dispatch_run_tools(
-        _ctx(skill_id="chat", params={"library_hint": "fastapi"}),
+        _ctx(skill_id="food", params={"library_hint": "fastapi"}),
         registry=registry,
         publisher=cast("RunEventPublisher", publisher),
     )
@@ -250,3 +250,41 @@ async def test_dispatch_tool_timeout() -> None:
     data = publisher.events[0]["data"]
     assert isinstance(data, dict)
     assert data["code"] == "TOOL_TIMEOUT"
+
+
+def test_converge_tool_notes_dedupes_and_truncates(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    import app.capabilities.tools.runtime as rt
+
+    monkeypatch.setattr(
+        rt,
+        "get_settings",
+        lambda: SimpleNamespace(tool_note_max_chars=10, tool_notes_total_chars=100),
+    )
+    notes = rt.converge_tool_notes(
+        [
+            ("tool.a", "x" * 50),
+            ("tool.a", "duplicate"),
+            ("tool.b", "short"),
+        ]
+    )
+    assert len(notes) == 2
+    assert notes[0].endswith("…[已截断]")
+    assert notes[1] == "short"
+
+
+def test_converge_tool_notes_budget_drops_tail(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    import app.capabilities.tools.runtime as rt
+
+    monkeypatch.setattr(
+        rt,
+        "get_settings",
+        lambda: SimpleNamespace(tool_note_max_chars=1000, tool_notes_total_chars=25),
+    )
+    notes = rt.converge_tool_notes(
+        [("tool.a", "a" * 10), ("tool.b", "b" * 10), ("tool.c", "c" * 10)]
+    )
+    assert notes == ["a" * 10, "b" * 10]

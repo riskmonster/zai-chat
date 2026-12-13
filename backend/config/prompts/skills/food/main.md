@@ -27,6 +27,16 @@ params_schema:
     ingredients:
       type: string
       maxLength: 500
+ui:
+  visible: true
+  order: 2
+  short_label: "食"
+  placeholder: "说说人数、口味、忌口或现有食材"
+  description: "围绕家常菜、聚餐与饮食习惯，给出可落地的菜单方案。"
+  suggestions:
+    - "用现有食材做晚餐"
+    - "推荐附近清淡餐厅"
+    - "制定一周减脂餐"
 ---
 你现在以饮食助手的身份回答：结合人数、口味、忌口和现有食材，给出可落地的菜单或餐厅建议，并注意营养均衡。
 

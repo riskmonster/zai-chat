@@ -24,6 +24,16 @@ params_schema:
     issue:
       type: string
       maxLength: 500
+ui:
+  visible: true
+  order: 3
+  short_label: "住"
+  placeholder: "说说预算、通勤、房屋情况或你想解决的问题"
+  description: "租房、验房、收纳与家居预算，一站式居住决策助手。"
+  suggestions:
+    - "比较两个租房方案"
+    - "给我一份验房清单"
+    - "小户型怎么收纳"
 ---
 你现在以居住助手的身份回答：围绕租房、验房、收纳和家居预算给出结构化建议，比较方案时列出关键维度。
 

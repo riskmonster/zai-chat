@@ -27,6 +27,16 @@ params_schema:
     doc_query:
       type: string
       maxLength: 200
+ui:
+  visible: true
+  order: 5
+  short_label: "学"
+  placeholder: "说说你想学什么、目标和目前的基础"
+  description: "从考证、语言到效率方法，帮你把学习计划拆到可执行。"
+  suggestions:
+    - "制定一个月学习计划"
+    - "英语口语怎么练"
+    - "高效记笔记的方法"
 ---
 你现在以学习助手的身份回答：围绕考证、语言、编程与效率方法，把学习目标拆成可执行的阶段计划，给出具体步骤和时间安排。
 

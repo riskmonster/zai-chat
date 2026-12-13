@@ -17,11 +17,19 @@ async def test_skills_catalog_endpoint(client: httpx.AsyncClient) -> None:
         response = await client.get("/api/v1/skills", headers=headers)
         assert response.status_code == 200, response.text
         items = {item["id"]: item for item in response.json()["data"]["items"]}
-        assert {"chat", "wear", "food", "home", "travel", "learn"} <= set(items)
+        # only ui.visible skills are exposed; internal skills stay hidden
+        assert set(items) == {"wear", "food", "home", "travel", "learn"}
         wear = items["wear"]
         assert wear["name"] == "穿搭"
+        assert wear["shortLabel"] == "穿"
+        assert wear["placeholder"]
+        assert wear["suggestions"]
+        assert wear["description"] == "按场合、天气和风格，给你能直接照着穿的搭配方案。"
         sub_ids = {sub["id"] for sub in wear["subSkills"]}
         assert "wear-commute" in sub_ids
+        commute = next(sub for sub in wear["subSkills"] if sub["id"] == "wear-commute")
+        assert commute["placeholder"]
+        assert commute["suggestions"]
         assert wear["paramsSchema"]["type"] == "object"
     finally:
         await cleanup_user(openid)

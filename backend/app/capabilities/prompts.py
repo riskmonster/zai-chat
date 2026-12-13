@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import cast
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from app.schemas.message import OUTPUT_TYPES
 
@@ -65,6 +65,31 @@ class PromptFileError(ValueError):
     """Raised when a prompt file is malformed."""
 
 
+class UiFrontMatter(BaseModel):
+    """UI-facing presentation metadata declared under the ``ui:`` key.
+
+    Only skills with ``visible: true`` are exposed through ``GET /skills``;
+    internal skills (default chat, tool-bound skills) simply omit the block.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    visible: bool = False
+    order: int = Field(default=0, ge=0, le=1000)
+    short_label: str = Field(default="", max_length=8)
+    placeholder: str = Field(default="", max_length=200)
+    description: str = Field(default="", max_length=500)
+    suggestions: list[str] = Field(default_factory=list, max_length=10)
+
+    @field_validator("suggestions")
+    @classmethod
+    def _limit_suggestion_length(cls, value: list[str]) -> list[str]:
+        for item in value:
+            if len(item) > 100:
+                raise ValueError("suggestion exceeds 100 chars")
+        return value
+
+
 class SkillSubSkill:
     __slots__ = (
         "description",
@@ -72,6 +97,7 @@ class SkillSubSkill:
         "params",
         "prompt_body",
         "sub_skill_id",
+        "ui",
     )
 
     def __init__(
@@ -82,12 +108,14 @@ class SkillSubSkill:
         description: str,
         params: dict[str, object],
         prompt_body: str = "",
+        ui: UiFrontMatter | None = None,
     ) -> None:
         self.sub_skill_id = sub_skill_id
         self.name = name
         self.description = description
         self.params = params
         self.prompt_body = prompt_body
+        self.ui = ui
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,6 +131,7 @@ class SkillManifest:
     params_schema: Mapping[str, object]
     sub_skills: Mapping[str, SkillSubSkill]
     prompt_body: str = field(repr=False)
+    ui: UiFrontMatter = field(default_factory=UiFrontMatter)
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,6 +151,7 @@ class SkillFrontMatter(BaseModel):
     permissions: list[str] = Field(default_factory=list)
     output_types: list[str] = Field(default_factory=list)
     params_schema: dict[str, object] = Field(default_factory=dict)
+    ui: UiFrontMatter = Field(default_factory=UiFrontMatter)
 
 
 class SubSkillFrontMatter(BaseModel):
@@ -131,6 +161,7 @@ class SubSkillFrontMatter(BaseModel):
     name: str = Field(min_length=1, max_length=64)
     description: str = Field(default="", max_length=500)
     params: dict[str, object] = Field(default_factory=dict)
+    ui: UiFrontMatter = Field(default_factory=UiFrontMatter)
 
 
 def _split_front_matter(text: str, *, source: str) -> tuple[dict[str, object], str]:
@@ -166,6 +197,7 @@ def _load_sub_skill_file(path: Path) -> tuple[str, SkillSubSkill, str]:
             description=meta.description,
             params=meta.params,
             prompt_body=body,
+            ui=meta.ui,
         ),
         text,
     )
@@ -219,6 +251,7 @@ def _load_skill_dir(skill_dir: Path, global_raw: str) -> SkillManifest:
         output_types=tuple(meta.output_types),
         params_schema=meta.params_schema,
         sub_skills=sub_skills,
+        ui=meta.ui,
         prompt_body=body,
     )
 

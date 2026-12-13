@@ -95,6 +95,25 @@ def test_real_catalog_loads_all_skills() -> None:
     assert chat.output_types == ("markdown", "blocks")
 
 
+def test_real_catalog_ui_blocks() -> None:
+    wear = get_skill_manifest("wear")
+    assert wear is not None
+    assert wear.ui.visible is True
+    assert wear.ui.order == 1
+    assert wear.ui.short_label == "穿"
+    assert wear.ui.placeholder
+    assert wear.ui.suggestions
+    sub = wear.sub_skills["wear-commute"]
+    assert sub.ui is not None
+    assert sub.ui.placeholder
+    assert sub.ui.suggestions
+    # internal skills carry no ui block and stay invisible to GET /skills
+    for skill_id in ("chat", "context7-docs", "design"):
+        manifest = get_skill_manifest(skill_id)
+        assert manifest is not None
+        assert manifest.ui.visible is False
+
+
 def test_get_skill_manifest_defaults_and_unknown(tmp_path: Path) -> None:
     root = make_catalog_dir(tmp_path)
     snapshot = load_prompt_catalog(root)

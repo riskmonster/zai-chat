@@ -1439,7 +1439,7 @@ components:
     SkillSubSkill:
       type: object
       additionalProperties: false
-      required: [id, name, description]
+      required: [id, name, description, placeholder, suggestions]
       properties:
         id:
           type: string
@@ -1452,10 +1452,29 @@ components:
         description:
           type: string
           maxLength: 500
+        placeholder:
+          type: string
+          maxLength: 200
+          description: Composer placeholder override when this sub-skill is active
+        suggestions:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 100
+          description: Suggested prompts shown for this sub-skill
     Skill:
       type: object
       additionalProperties: false
-      required: [id, name, description, paramsSchema, subSkills]
+      required:
+        - id
+        - name
+        - description
+        - shortLabel
+        - placeholder
+        - suggestions
+        - paramsSchema
+        - subSkills
       properties:
         id:
           type: string
@@ -1468,6 +1487,24 @@ components:
         description:
           type: string
           maxLength: 500
+          description:
+            UI-facing copy declared in the skill's `ui` block (falls back to the manifest
+            description)
+        shortLabel:
+          type: string
+          maxLength: 8
+          description: Compact label for skill cards and pickers
+        placeholder:
+          type: string
+          maxLength: 200
+          description: Default composer placeholder for this skill
+        suggestions:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 100
+          description: Suggested prompts shown on the skill entry
         paramsSchema:
           type: object
           additionalProperties: true
