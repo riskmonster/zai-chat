@@ -46,6 +46,19 @@ function renderBlock(block: ChatPanelBlock, index: number): ReactElement {
       </View>
     )
   }
+  if (block.type === 'source') {
+    const body =
+      block.snippet.length > 0 ? `${block.snippet}\n\n[${block.url}](${block.url})` : block.url
+    return (
+      <View
+        key={index}
+        className='chat-blocks__card'
+      >
+        <Text className='chat-blocks__card-title'>{block.title}</Text>
+        <Markdown text={body} />
+      </View>
+    )
+  }
   return (
     <View
       key={index}

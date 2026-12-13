@@ -95,25 +95,33 @@ export function displayTypeEnum5(field: API.TypeEnum5) {
 }
 
 export function displayTypeEnum6(field: API.TypeEnum6) {
-  return { doc: 'doc' }[field];
+  return { blocks: 'blocks' }[field];
 }
 
 export function displayTypeEnum7(field: API.TypeEnum7) {
-  return { markdown: 'markdown' }[field];
+  return { doc: 'doc' }[field];
 }
 
 export function displayTypeEnum8(field: API.TypeEnum8) {
-  return { card: 'card' }[field];
+  return { markdown: 'markdown' }[field];
 }
 
 export function displayTypeEnum9(field: API.TypeEnum9) {
-  return { list: 'list' }[field];
+  return { card: 'card' }[field];
 }
 
 export function displayTypeEnum10(field: API.TypeEnum10) {
-  return { table: 'table' }[field];
+  return { list: 'list' }[field];
 }
 
 export function displayTypeEnum11(field: API.TypeEnum11) {
+  return { table: 'table' }[field];
+}
+
+export function displayTypeEnum12(field: API.TypeEnum12) {
+  return { source: 'source' }[field];
+}
+
+export function displayTypeEnum13(field: API.TypeEnum13) {
   return { text: 'text' }[field];
 }

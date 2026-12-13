@@ -24,8 +24,19 @@ export interface ChatPanelTableBlock {
   rows: string[][]
 }
 
+export interface ChatPanelSourceBlock {
+  type: 'source'
+  title: string
+  url: string
+  snippet: string
+}
+
 export type ChatPanelBlock =
-  ChatPanelMarkdownBlock | ChatPanelCardBlock | ChatPanelListBlock | ChatPanelTableBlock
+  | ChatPanelMarkdownBlock
+  | ChatPanelCardBlock
+  | ChatPanelListBlock
+  | ChatPanelTableBlock
+  | ChatPanelSourceBlock
 
 export type ChatPanelFormFieldType = 'text' | 'textarea' | 'select' | 'number'
 
@@ -46,6 +57,7 @@ export type ChatPanelRender =
       submitLabel?: string
       fields: readonly ChatPanelFormField[]
     }
+  | { kind: 'blocks'; blocks: readonly ChatPanelBlock[] }
   | { kind: 'doc'; blocks: readonly ChatPanelBlock[] }
 
 export interface ChatPanelMessage {

@@ -41,7 +41,14 @@ export interface TableBlock {
   rows: string[][]
 }
 
-export type ChatContentBlock = MarkdownBlock | CardBlock | ListBlock | TableBlock
+export interface SourceBlock {
+  type: 'source'
+  title: string
+  url: string
+  snippet: string
+}
+
+export type ChatContentBlock = MarkdownBlock | CardBlock | ListBlock | TableBlock | SourceBlock
 
 export interface MarkdownMessageResult {
   text: string
@@ -68,6 +75,10 @@ export interface FormMessageResult {
   fields: FormField[]
 }
 
+export interface BlocksMessageResult {
+  blocks: ChatContentBlock[]
+}
+
 export type MessageContent =
   | {
       type: 'text'
@@ -86,6 +97,10 @@ export type MessageContent =
       result: FormMessageResult
     }
   | {
+      type: 'blocks'
+      result: BlocksMessageResult
+    }
+  | {
       /** Legacy multi-block document content from historical rows. */
       type: 'doc'
       blocks: ChatContentBlock[]
@@ -100,6 +115,7 @@ export type MessageRender =
       submitLabel?: string
       fields: FormField[]
     }
+  | { kind: 'blocks'; blocks: ChatContentBlock[] }
   | { kind: 'doc'; blocks: ChatContentBlock[] }
 
 export function toMessageRender(content: MessageContent): MessageRender {
@@ -118,10 +134,40 @@ export function toMessageRender(content: MessageContent): MessageRender {
       fields,
     }
   }
+  if (content.type === 'blocks') {
+    return { kind: 'blocks', blocks: content.result.blocks }
+  }
   if (content.type === 'doc') {
     return { kind: 'doc', blocks: content.blocks }
   }
   return { kind: 'markdown', text: content.text }
+}
+
+function chatBlockToText(block: ChatContentBlock): string {
+  if (block.type === 'markdown') {
+    return block.text
+  }
+  if (block.type === 'card') {
+    return `## ${block.title}\n${block.body}`
+  }
+  if (block.type === 'list') {
+    return block.items.map((item) => `- ${item}`).join('\n')
+  }
+  if (block.type === 'source') {
+    const snippet = block.snippet.length > 0 ? `：${block.snippet}` : ''
+    return `- [${block.title}](${block.url})${snippet}`
+  }
+  const header = `| ${block.columns.join(' | ')} |`
+  const divider = `|${block.columns.map(() => '---').join('|')}|`
+  const body = block.rows.map((row) => `| ${row.join(' | ')} |`).join('\n')
+  return [header, divider, body].join('\n')
+}
+
+function chatBlocksToText(blocks: readonly ChatContentBlock[]): string {
+  return blocks
+    .map(chatBlockToText)
+    .filter((part) => part.length > 0)
+    .join('\n\n')
 }
 
 /** Plain-text projection used for previews, copy actions and prompt history. */
@@ -149,24 +195,10 @@ export function messageContentToText(content: MessageContent): string {
     })
     return [...(title !== undefined ? [`## ${title}`] : []), ...lines].join('\n')
   }
-  return content.blocks
-    .map((block) => {
-      if (block.type === 'markdown') {
-        return block.text
-      }
-      if (block.type === 'card') {
-        return `## ${block.title}\n${block.body}`
-      }
-      if (block.type === 'list') {
-        return block.items.map((item) => `- ${item}`).join('\n')
-      }
-      const header = `| ${block.columns.join(' | ')} |`
-      const divider = `|${block.columns.map(() => '---').join('|')}|`
-      const body = block.rows.map((row) => `| ${row.join(' | ')} |`).join('\n')
-      return [header, divider, body].join('\n')
-    })
-    .filter((part) => part.length > 0)
-    .join('\n\n')
+  if (content.type === 'blocks') {
+    return chatBlocksToText(content.result.blocks)
+  }
+  return chatBlocksToText(content.blocks)
 }
 
 export interface Message {

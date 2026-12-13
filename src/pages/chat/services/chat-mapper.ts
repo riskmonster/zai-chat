@@ -46,6 +46,14 @@ function toContentBlock(raw: unknown): ChatContentBlock | undefined {
     const items = toStringList(raw.items)
     return items === undefined ? undefined : { type: 'list', items }
   }
+  if (raw.type === 'source' && typeof raw.title === 'string' && typeof raw.url === 'string') {
+    return {
+      type: 'source',
+      title: raw.title,
+      url: raw.url,
+      snippet: typeof raw.snippet === 'string' ? raw.snippet : '',
+    }
+  }
   if (raw.type === 'table') {
     const columns = toStringList(raw.columns)
     const rows = Array.isArray(raw.rows) ? raw.rows.map(toStringList) : undefined
@@ -115,6 +123,16 @@ function toMessageContent(raw: MessageDto['content']): MessageContent {
           fields,
         },
       }
+    }
+  }
+  if (raw.type === 'blocks' && isRecord(raw.result) && Array.isArray(raw.result.blocks)) {
+    return {
+      type: 'blocks',
+      result: {
+        blocks: raw.result.blocks
+          .map(toContentBlock)
+          .filter((block): block is ChatContentBlock => block !== undefined),
+      },
     }
   }
   if (raw.type === 'doc' && Array.isArray(raw.blocks)) {

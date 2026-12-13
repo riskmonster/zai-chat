@@ -85,6 +85,16 @@ export type AuthWxLoginUsingPostResponses = {
   500: ErrorResponse;
 };
 
+export type BlocksMessageContent = {
+  type: 'blocks';
+  result: BlocksResult;
+};
+
+export type BlocksResult = {
+  /** Ordered heterogeneous blocks rendered by the client. */
+  blocks: ChatBlock[];
+};
+
 export type CardBlock = {
   type: 'card';
   title: string;
@@ -825,6 +835,13 @@ export type SkillsUsingGetResponses = {
   500: ErrorResponse;
 };
 
+export type SourceBlock = {
+  type: 'source';
+  title: string;
+  url: string;
+  snippet?: string;
+};
+
 export enum StatusEnum {
   active = 'active',
   disabled = 'disabled',
@@ -943,40 +960,52 @@ export enum TypeEnum5 {
 export type ITypeEnum5 = keyof typeof TypeEnum5;
 
 export enum TypeEnum6 {
-  doc = 'doc',
+  blocks = 'blocks',
 }
 
 export type ITypeEnum6 = keyof typeof TypeEnum6;
 
 export enum TypeEnum7 {
-  markdown = 'markdown',
+  doc = 'doc',
 }
 
 export type ITypeEnum7 = keyof typeof TypeEnum7;
 
 export enum TypeEnum8 {
-  card = 'card',
+  markdown = 'markdown',
 }
 
 export type ITypeEnum8 = keyof typeof TypeEnum8;
 
 export enum TypeEnum9 {
-  list = 'list',
+  card = 'card',
 }
 
 export type ITypeEnum9 = keyof typeof TypeEnum9;
 
 export enum TypeEnum10 {
-  table = 'table',
+  list = 'list',
 }
 
 export type ITypeEnum10 = keyof typeof TypeEnum10;
 
 export enum TypeEnum11 {
-  text = 'text',
+  table = 'table',
 }
 
 export type ITypeEnum11 = keyof typeof TypeEnum11;
+
+export enum TypeEnum12 {
+  source = 'source',
+}
+
+export type ITypeEnum12 = keyof typeof TypeEnum12;
+
+export enum TypeEnum13 {
+  text = 'text',
+}
+
+export type ITypeEnum13 = keyof typeof TypeEnum13;
 
 export type UpdateConversationRequest = {
   title: string;

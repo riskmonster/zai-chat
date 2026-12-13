@@ -103,5 +103,8 @@ export default function ChatContentView({ render }: ChatContentViewProps): React
   if (render.kind === 'form') {
     return renderForm(render)
   }
+  if (render.kind === 'blocks') {
+    return <ChatBlocks blocks={render.blocks} />
+  }
   return <ChatBlocks blocks={render.blocks} />
 }
