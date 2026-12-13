@@ -21,11 +21,7 @@ depends_on: str | Sequence[str] | None = None
 def _schema_sql() -> str:
     from importlib import resources
 
-    return (
-        resources.files("procrastinate.sql")
-        .joinpath("schema.sql")
-        .read_text(encoding="utf-8")
-    )
+    return resources.files("procrastinate.sql").joinpath("schema.sql").read_text(encoding="utf-8")
 
 
 def upgrade() -> None:

@@ -1,10 +1,9 @@
 from fastapi import APIRouter, Request
 from sqlalchemy import text
 
-from app.api.deps import Context7ClientDep, SessionDep
-from app.core.config import get_settings
+from app.api.deps import SessionDep, ToolHostDep
+from app.capabilities.tools import get_tool_configs
 from app.core.request_context import get_request_id
-from app.services.context7 import Context7UnavailableError
 
 router = APIRouter(tags=["Health"])
 
@@ -15,29 +14,26 @@ async def health(session: SessionDep) -> dict[str, str]:
     return {"status": "ok"}
 
 
-@router.get("/health/context7")
-async def context7_health(
+@router.get("/health/tools")
+async def tools_health(
     request: Request,
-    context7_client: Context7ClientDep,
+    tool_host: ToolHostDep,
 ) -> dict[str, object]:
-    settings = get_settings()
-    common = {
-        "configured": bool(settings.context7_api_key.get_secret_value()),
-        "requestId": get_request_id(request),
-    }
-    try:
-        await context7_client.answer(
-            "React useEffect",
-            get_request_id(request),
-            bypass_cache=True,
-        )
-    except Context7UnavailableError as error:
-        return {
-            **common,
-            "status": "degraded",
-            "code": error.code,
-            "retryable": error.retryable,
-            "durationMs": error.duration_ms,
-            "attempts": error.attempts,
+    tools: dict[str, object] = {}
+    for config in get_tool_configs():
+        if not config.enabled:
+            tools[config.tool_id] = {"status": "disabled"}
+            continue
+        probe = await tool_host.probe(config.tool_id)
+        entry: dict[str, object] = {
+            "status": probe.status,
+            "configured": True,
         }
-    return {**common, "status": "ok"}
+        if probe.code is not None:
+            entry["code"] = probe.code
+        if probe.retryable is not None:
+            entry["retryable"] = probe.retryable
+        if probe.duration_ms is not None:
+            entry["durationMs"] = probe.duration_ms
+        tools[config.tool_id] = entry
+    return {"requestId": get_request_id(request), "tools": tools}

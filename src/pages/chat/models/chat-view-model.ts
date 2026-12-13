@@ -1,6 +1,7 @@
 import { formatConversationTime } from '@/shared/lib/datetime'
 
-import type { Conversation, Message } from './chat-types'
+import type { Conversation, Message, MessageRender } from './chat-types'
+import { messageContentToText, toMessageRender } from './chat-types'
 
 export interface ConversationView {
   id: string
@@ -13,6 +14,7 @@ export interface ChatMessageView {
   id: string
   role: 'user' | 'assistant'
   text: string
+  render: MessageRender
   createdAt: string
   timeLabel: string
   isStreaming: boolean
@@ -57,10 +59,9 @@ export function toConversationViews(conversations: Conversation[]): Conversation
 export function toChatMessageViews(messages: Message[]): ChatMessageView[] {
   return messages.map((message) => {
     const role = message.role === 'user' ? 'user' : 'assistant'
+    const text = messageContentToText(message.content)
     const isThinking =
-      role === 'assistant' &&
-      !message.content.text &&
-      (message.status === 'pending' || message.status === 'streaming')
+      role === 'assistant' && (message.status === 'pending' || message.status === 'streaming')
 
     let stateLabel: string | null = null
     if (message.status === 'cancelled') {
@@ -69,10 +70,13 @@ export function toChatMessageViews(messages: Message[]): ChatMessageView[] {
       stateLabel = '生成失败'
     }
 
+    const render = toMessageRender(message.content)
+
     return {
       id: message.id,
       role,
-      text: message.content.text,
+      text,
+      render,
       createdAt: message.createdAt,
       timeLabel: formatConversationTime(message.createdAt),
       isStreaming: role === 'assistant' && message.status === 'streaming',

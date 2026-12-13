@@ -504,13 +504,16 @@ function appendAssistantDelta(
   delta: string,
 ): Message[] {
   const message = messages.find((item) => item.id === assistantMessageId)
+  if (message !== undefined && message.content.type !== 'text') {
+    return messages
+  }
   const nextMessage: Message = message
     ? {
         ...message,
         status: 'streaming',
         content: {
           type: 'text',
-          text: `${message.content.text}${delta}`,
+          text: `${message.content.type === 'text' ? message.content.text : ''}${delta}`,
         },
       }
     : {

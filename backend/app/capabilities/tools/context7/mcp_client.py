@@ -9,9 +9,13 @@ from mcp.client.streamable_http import streamable_http_client
 from mcp.types import TextContent
 from tenacity import AsyncRetrying, RetryCallState, retry_if_exception_type, stop_after_attempt
 
-from app.capabilities.context7 import Context7DocsResult, LibraryResolution
+from app.capabilities.tools.context7.client import (
+    Context7UnavailableError,
+    no_match_answer,
+    normalize_answer,
+)
+from app.capabilities.tools.context7.types import Context7DocsResult, LibraryResolution
 from app.core.config import Settings, get_settings
-from app.services.context7 import Context7UnavailableError, no_match_answer, normalize_answer
 
 LIBRARY_ID_PATTERN = re.compile(r"Context7-compatible library ID:\s*(/\S+)")
 

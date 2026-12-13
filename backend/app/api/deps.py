@@ -4,12 +4,12 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.capabilities.tools import ToolHost
 from app.core.errors import ApiError
 from app.core.security import decode_access_token
 from app.db.models.user import User
 from app.db.session import get_session
 from app.repositories.users import get_user_by_id
-from app.services.context7 import Context7Client
 from app.services.run_dispatch import RunDispatcher
 from app.services.run_events import RunEventBroker
 
@@ -35,11 +35,11 @@ async def get_current_user(
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
 
 
-def get_context7_client(request: Request) -> Context7Client:
-    return cast("Context7Client", request.app.state.context7_client)
+def get_tool_host(request: Request) -> ToolHost:
+    return cast("ToolHost", request.app.state.tool_host)
 
 
-Context7ClientDep = Annotated[Context7Client, Depends(get_context7_client)]
+ToolHostDep = Annotated[ToolHost, Depends(get_tool_host)]
 
 
 def get_run_event_broker(request: Request) -> RunEventBroker:

@@ -70,7 +70,7 @@ async def test_run_flow_retry_and_sse_replay(client: httpx.AsyncClient) -> None:
         assert page.status_code == 200, page.text
         items = page.json()["data"]["items"]
         assert [item["role"] for item in items] == ["user", "assistant"]
-        assert items[1]["content"]["text"] == "模拟回答：测试异步生成"
+        assert items[1]["content"]["result"]["text"] == "模拟回答：测试异步生成"
 
         duplicate = await client.post(
             f"/api/v1/conversations/{user_id}/messages",
@@ -83,7 +83,7 @@ async def test_run_flow_retry_and_sse_replay(client: httpx.AsyncClient) -> None:
         async with client.stream("GET", f"/api/v1/runs/{run_id}/events", headers=headers) as stream:
             assert stream.status_code == 200
             events = parse_sse_events((await stream.aread()).decode())
-        assert [event["type"] for event in events] == ["meta", "delta", "usage", "done"]
+        assert [event["type"] for event in events] == ["meta", "usage", "done"]
         assert events[-1]["data"]["status"] == "completed"
 
         retried = await client.post(f"/api/v1/runs/{run_id}/retry", headers=headers, json={})
@@ -161,7 +161,8 @@ async def test_cancel_preserves_user_message_and_marks_assistant_cancelled(
         assert [item["role"] for item in items] == ["user", "assistant"]
         assert items[0]["content"]["text"] == "取消时保留这条用户消息"
         assert items[1]["status"] == "cancelled"
-        assert items[1]["content"]["text"] == ""
+        assert items[1]["content"]["type"] == "markdown"
+        assert items[1]["content"]["result"]["text"] == ""
     finally:
         if release is not None:
             release.set()

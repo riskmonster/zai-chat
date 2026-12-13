@@ -40,7 +40,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 logger = logging.getLogger(__name__)
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "config" / "prompts"
-RULES_DIR = PROMPTS_DIR.parent / "rules"
+RULES_DIR = PROMPTS_DIR / "rules"
 GLOBAL_RULES_FILE = "global.md"
 SKILLS_DIR_NAME = "skills"
 
@@ -64,7 +64,13 @@ class PromptFileError(ValueError):
 
 
 class SkillSubSkill:
-    __slots__ = ("description", "name", "params", "prompt_body", "sub_skill_id")
+    __slots__ = (
+        "description",
+        "name",
+        "params",
+        "prompt_body",
+        "sub_skill_id",
+    )
 
     def __init__(
         self,

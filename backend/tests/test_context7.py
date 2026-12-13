@@ -6,8 +6,11 @@ from collections.abc import Awaitable, Callable
 import httpx
 import pytest
 
+from app.capabilities.tools.context7.client import (
+    Context7UnavailableError,
+    HttpContext7Client,
+)
 from app.core.config import Settings
-from app.services.context7 import Context7UnavailableError, HttpContext7Client
 
 Sleep = Callable[[float], Awaitable[None]]
 
@@ -281,7 +284,7 @@ async def test_invalid_provider_response_and_logs_do_not_expose_secrets(
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as transport_client:
         client = HttpContext7Client(settings=settings, client=transport_client)
         with (
-            caplog.at_level(logging.WARNING, logger="app.services.context7"),
+            caplog.at_level(logging.WARNING, logger="app.capabilities.tools.context7.client"),
             pytest.raises(Context7UnavailableError) as captured,
         ):
             await client.answer(question, "req-invalid")

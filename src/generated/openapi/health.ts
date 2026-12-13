@@ -5,13 +5,13 @@ import type { CustomRequestOptions } from '@/shared/api/openapi-request';
 
 import * as API from './types';
 
-/** Probe Context7 configuration and upstream availability GET /api/v1/health/context7 */
-export function healthContext7UsingGet({
+/** Probe configured tool availability GET /api/v1/health/tools */
+export function healthToolsUsingGet({
   options,
 }: {
   options?: CustomRequestOptions;
 }) {
-  return request<API.Context7Health>('/api/v1/health/context7', {
+  return request<API.ToolsHealth>('/api/v1/health/tools', {
     method: 'GET',
     ...(options || {}),
   });

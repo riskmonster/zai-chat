@@ -24,8 +24,7 @@ def upgrade() -> None:
     )
     op.execute(
         sa.text(
-            "UPDATE messages SET error_code = content->>'errorCode' "
-            "WHERE content ? 'errorCode'"
+            "UPDATE messages SET error_code = content->>'errorCode' WHERE content ? 'errorCode'"
         )
     )
     op.execute(sa.text("UPDATE messages SET content = content - 'errorCode'"))

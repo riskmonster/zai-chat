@@ -12,7 +12,7 @@ from typing import Protocol
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.capabilities.context7 import Context7DocsResult, LibraryResolution
+from app.capabilities.tools.context7.types import Context7DocsResult, LibraryResolution
 from app.core.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)

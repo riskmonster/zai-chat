@@ -8,13 +8,125 @@ import type {
 } from '@/shared/api/chat'
 
 import type {
+  ChatContentBlock,
   Conversation,
   ConversationPage,
+  FormField,
+  FormFieldType,
   Message,
+  MessageContent,
   MessagePage,
   Run,
   SendMessageAccepted,
 } from '../models/chat-types'
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function toStringList(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) {
+    return undefined
+  }
+  const items = value.filter((item): item is string => typeof item === 'string')
+  return items.length === value.length ? items : undefined
+}
+
+function toContentBlock(raw: unknown): ChatContentBlock | undefined {
+  if (!isRecord(raw)) {
+    return undefined
+  }
+  if (raw.type === 'markdown' && typeof raw.text === 'string') {
+    return { type: 'markdown', text: raw.text }
+  }
+  if (raw.type === 'card' && typeof raw.title === 'string' && typeof raw.body === 'string') {
+    return { type: 'card', title: raw.title, body: raw.body }
+  }
+  if (raw.type === 'list') {
+    const items = toStringList(raw.items)
+    return items === undefined ? undefined : { type: 'list', items }
+  }
+  if (raw.type === 'table') {
+    const columns = toStringList(raw.columns)
+    const rows = Array.isArray(raw.rows) ? raw.rows.map(toStringList) : undefined
+    if (columns === undefined || rows === undefined || rows.some((row) => row === undefined)) {
+      return undefined
+    }
+    return {
+      type: 'table',
+      columns,
+      rows: rows.filter((row): row is string[] => row !== undefined),
+    }
+  }
+  return undefined
+}
+
+const FORM_FIELD_TYPES: readonly FormFieldType[] = ['text', 'textarea', 'select', 'number']
+
+function toFormField(raw: unknown): FormField | undefined {
+  if (!isRecord(raw)) {
+    return undefined
+  }
+  if (typeof raw.key !== 'string' || typeof raw.label !== 'string') {
+    return undefined
+  }
+  const type = FORM_FIELD_TYPES.find((item) => item === raw.type) ?? 'text'
+  const options = raw.options === undefined ? undefined : toStringList(raw.options)
+  if (raw.options !== undefined && options === undefined) {
+    return undefined
+  }
+  return {
+    key: raw.key,
+    label: raw.label,
+    type,
+    required: raw.required === true,
+    ...(options !== undefined ? { options } : {}),
+  }
+}
+
+function toMessageContent(raw: MessageDto['content']): MessageContent {
+  if (raw.type === 'text' && typeof raw.text === 'string') {
+    return { type: 'text', text: raw.text }
+  }
+  if (raw.type === 'markdown' && isRecord(raw.result) && typeof raw.result.text === 'string') {
+    return { type: 'markdown', result: { text: raw.result.text } }
+  }
+  if (raw.type === 'table' && isRecord(raw.result)) {
+    const columns = toStringList(raw.result.columns)
+    const rows = Array.isArray(raw.result.rows) ? raw.result.rows.map(toStringList) : undefined
+    if (
+      columns !== undefined &&
+      rows?.every((row): row is string[] => row !== undefined) === true
+    ) {
+      return { type: 'table', result: { columns, rows } }
+    }
+  }
+  if (raw.type === 'form' && isRecord(raw.result) && Array.isArray(raw.result.fields)) {
+    const fields = raw.result.fields.map(toFormField)
+    if (fields.every((field): field is FormField => field !== undefined)) {
+      const title = typeof raw.result.title === 'string' ? raw.result.title : undefined
+      const submitLabel =
+        typeof raw.result.submitLabel === 'string' ? raw.result.submitLabel : undefined
+      return {
+        type: 'form',
+        result: {
+          ...(title !== undefined ? { title } : {}),
+          ...(submitLabel !== undefined ? { submitLabel } : {}),
+          fields,
+        },
+      }
+    }
+  }
+  if (raw.type === 'doc' && Array.isArray(raw.blocks)) {
+    return {
+      type: 'doc',
+      blocks: raw.blocks
+        .map(toContentBlock)
+        .filter((block): block is ChatContentBlock => block !== undefined),
+    }
+  }
+  return { type: 'text', text: '' }
+}
 
 export function toConversation(dto: ConversationDto): Conversation {
   return {
@@ -39,10 +151,7 @@ export function toMessage(dto: MessageDto): Message {
     id: dto.id,
     conversationId: dto.conversationId,
     role: dto.role,
-    content: {
-      type: dto.content.type,
-      text: dto.content.text,
-    },
+    content: toMessageContent(dto.content),
     status: dto.status,
     ...(dto.errorCode !== undefined ? { errorCode: dto.errorCode } : {}),
     createdAt: dto.createdAt,

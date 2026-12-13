@@ -32,9 +32,7 @@ def build_transport(
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
         if request.url.path == "/cgi-bin/token":
-            return httpx.Response(
-                200, json={"access_token": "test-token", "expires_in": 7200}
-            )
+            return httpx.Response(200, json={"access_token": "test-token", "expires_in": 7200})
         if request.url.path == "/wxa/msg_sec_check":
             return sec_check_responses.pop(0)
         return httpx.Response(404, json={"errcode": 1, "errmsg": "not found"})
@@ -55,9 +53,7 @@ def sec_check_ok(suggest: str = "pass") -> httpx.Response:
 
 @pytest.fixture
 def patched_settings(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        content_security, "get_settings", lambda: make_settings()
-    )
+    monkeypatch.setattr(content_security, "get_settings", lambda: make_settings())
 
 
 async def test_check_text_sends_v2_payload_and_returns_suggest(
@@ -186,4 +182,3 @@ async def test_check_message_content_skips_blank() -> None:
     client = FakeSecurityClient(suggest="risky")
     await check_message_content(openid="o1", content="   ", client=client)
     assert client.calls == []
-

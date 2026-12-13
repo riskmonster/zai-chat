@@ -12,7 +12,7 @@ for (const operationId of [
   'refreshAuthSession',
   'logout',
   'getCurrentUser',
-  'getContext7Health',
+  'getToolsHealth',
   'listConversations',
   'createConversation',
   'getConversation',

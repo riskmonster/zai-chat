@@ -1,0 +1,4 @@
+tool_id: design.search_reference
+enabled: true
+endpoint: https://21st.dev/api/mcp/readonly
+api_key: ${API_KEY_21ST:-}

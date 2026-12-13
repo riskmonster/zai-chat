@@ -1,6 +1,8 @@
 from app.capabilities.tools.base import Tool, ToolContext, ToolResult
+from app.capabilities.tools.config import ToolConfig, ToolConfigError, get_tool_configs
 from app.capabilities.tools.context7 import Context7Tool
-from app.capabilities.tools.factory import create_tool_registry
+from app.capabilities.tools.design import DesignReferenceTool
+from app.capabilities.tools.host import ToolHost, ToolProbeResult
 from app.capabilities.tools.runtime import (
     RouteConfigError,
     RouteTableCache,
@@ -17,17 +19,22 @@ from app.capabilities.tools.runtime import (
 
 __all__ = [
     "Context7Tool",
+    "DesignReferenceTool",
     "RouteConfigError",
     "RouteTableCache",
     "RouteTableSnapshot",
     "Tool",
+    "ToolConfig",
+    "ToolConfigError",
     "ToolContext",
+    "ToolHost",
+    "ToolProbeResult",
     "ToolRegistry",
     "ToolResult",
     "compile_route_table",
-    "create_tool_registry",
     "dispatch_run_tools",
     "get_route_table",
+    "get_tool_configs",
     "load_route_table",
     "resolve_args",
     "resolve_template",

@@ -10,14 +10,13 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
 from app.api.v1.router import router as v1_router
-from app.capabilities.tools import Context7Tool, ToolRegistry
+from app.capabilities.tools import ToolHost
 from app.core.config import get_settings
 from app.core.errors import ApiError
 from app.core.logging import configure_logging
 from app.core.request_context import create_request_id, get_request_id
 from app.db.session import engine
 from app.schemas.common import ApiErrorResponse
-from app.services.context7_factory import create_context7_client
 from app.services.generation import execute_run
 from app.services.run_dispatch import InlineRunDispatcher, QueueRunDispatcher
 from app.services.run_events import RunEventBroker, RunEventPublisher
@@ -29,7 +28,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
     settings = get_settings()
-    context7_client = create_context7_client(settings)
+    tool_host = ToolHost(settings)
     broker = RunEventBroker()
     publisher = RunEventPublisher()
     await broker.start()
@@ -39,18 +38,17 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
     else:
 
         async def _execute(run_id: UUID) -> None:
-            registry = ToolRegistry([Context7Tool(context7_client)])
-            await execute_run(run_id, registry, publisher)
+            await execute_run(run_id, tool_host.registry(), publisher)
 
         dispatcher = InlineRunDispatcher(_execute)
-    application.state.context7_client = context7_client
+    application.state.tool_host = tool_host
     application.state.run_event_broker = broker
     application.state.run_dispatcher = dispatcher
     try:
         yield
     finally:
         await broker.stop()
-        await context7_client.close()
+        await tool_host.aclose()
         if settings.run_execution_mode == "queue":
             await task_app.close_async()
         await engine.dispose()

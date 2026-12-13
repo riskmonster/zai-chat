@@ -2,10 +2,58 @@ import type { ReactNode } from 'react'
 
 export type ChatPanelRunState = 'idle' | 'submitting' | 'running' | 'stopping'
 
+export interface ChatPanelMarkdownBlock {
+  type: 'markdown'
+  text: string
+}
+
+export interface ChatPanelCardBlock {
+  type: 'card'
+  title: string
+  body: string
+}
+
+export interface ChatPanelListBlock {
+  type: 'list'
+  items: string[]
+}
+
+export interface ChatPanelTableBlock {
+  type: 'table'
+  columns: string[]
+  rows: string[][]
+}
+
+export type ChatPanelBlock =
+  ChatPanelMarkdownBlock | ChatPanelCardBlock | ChatPanelListBlock | ChatPanelTableBlock
+
+export type ChatPanelFormFieldType = 'text' | 'textarea' | 'select' | 'number'
+
+export interface ChatPanelFormField {
+  key: string
+  label: string
+  type: ChatPanelFormFieldType
+  required: boolean
+  options?: string[]
+}
+
+export type ChatPanelRender =
+  | { kind: 'markdown'; text: string }
+  | { kind: 'table'; columns: string[]; rows: string[][] }
+  | {
+      kind: 'form'
+      title?: string
+      submitLabel?: string
+      fields: readonly ChatPanelFormField[]
+    }
+  | { kind: 'doc'; blocks: readonly ChatPanelBlock[] }
+
 export interface ChatPanelMessage {
   id: string
   role: 'user' | 'assistant'
   text: string
+  /** 结构化渲染载荷；存在时助手气泡按类型渲染，text 作为纯文本投影兜底 */
+  render?: ChatPanelRender | undefined
   /** 气泡内底部小字时间 */
   timeLabel?: string | undefined
   /** 渲染在该消息上方的日期分隔文案；仅每日首条设置 */
@@ -170,7 +218,6 @@ export const CHAT_PANEL_SKELETON_ROWS = [0, 1, 2] as const
 
 export const CHAT_PANEL_COPY = {
   thinking: '正在思考',
-  streamingCursor: '▍',
   sendAria: '发送消息',
   stopAria: '停止生成',
   toolAria: '更多功能',

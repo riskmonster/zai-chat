@@ -74,7 +74,7 @@ token 使用短期 JWT；refresh token 使用高熵随机值，数据库只保�
   `meta/delta/tool/usage/ done/error`；`/cancel` 和 `/retry` 分别处理用户停止与失败重试。
 - `/api/v1/messages` 作为兼容入口保留。
 - `/api/v1/llm/providers` 与 `/api/v1/me/model-config*` 提供 BYOK 配置面。
-- `/api/v1/health/context7` 执行绕过缓存的上游探针，供发布前置检查使用。
+- `/api/v1/health/tools` 聚合探活 `config/tools/*.yaml` 声明的全部已启用工具，供发布前置检查使用。
 
 ## 前端编排
 

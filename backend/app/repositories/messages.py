@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.message import Message
+from app.schemas.message import markdown_message_content
 
 
 async def insert_user_message(
@@ -144,6 +145,7 @@ async def update_assistant_message(
     status: str,
     error_code: str | None = None,
     now: datetime | None = None,
+    content: dict[str, object] | None = None,
 ) -> Message | None:
     message = await session.scalar(
         select(Message).where(
@@ -155,7 +157,7 @@ async def update_assistant_message(
     if message is None:
         return None
     timestamp = now or datetime.now(UTC)
-    message.content = {"type": "text", "text": text}
+    message.content = content if content is not None else markdown_message_content(text)
     message.error_code = error_code
     message.status = status
     message.completed_at = timestamp

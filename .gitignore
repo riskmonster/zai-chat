@@ -11,6 +11,7 @@ coverage/
 .DS_Store
 .swc
 *.local
+*.local.yaml
 project.private.config.json
 *.log
 *.key

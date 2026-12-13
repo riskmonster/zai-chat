@@ -104,19 +104,19 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/ServerError"
-  /api/v1/health/context7:
+  /api/v1/health/tools:
     get:
       tags: [Health]
-      operationId: getContext7Health
-      summary: Probe Context7 configuration and upstream availability
+      operationId: getToolsHealth
+      summary: Probe configured tool availability
       security: []
       responses:
         "200":
-          description: Current Context7 health state
+          description: Aggregated health state of every configured tool
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Context7Health"
+                $ref: "#/components/schemas/ToolsHealth"
         "500":
           $ref: "#/components/responses/ServerError"
   /api/v1/messages:
@@ -808,26 +808,32 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/User"
-    Context7Health:
+    ToolsHealth:
       type: object
       additionalProperties: false
-      required: [status, configured, requestId]
+      required: [requestId, tools]
+      properties:
+        requestId:
+          type: string
+        tools:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ToolHealth"
+    ToolHealth:
+      type: object
+      additionalProperties: false
+      required: [status]
       properties:
         status:
           type: string
-          enum: [ok, degraded]
+          enum: [ok, degraded, failed, disabled, unconfigured, unknown]
         configured:
           type: boolean
-        requestId:
-          type: string
         code:
           type: string
         retryable:
           type: boolean
         durationMs:
-          type: integer
-          minimum: 0
-        attempts:
           type: integer
           minimum: 0
     CreateConversationRequest:
@@ -900,8 +906,15 @@ components:
             data:
               $ref: "#/components/schemas/ConversationPage"
     MessageContent:
+      description: |
+        Assistant messages are always persisted as a render envelope
+        (`markdown`/`table`/`form` with a `result` payload). `text` and `doc`
+        variants exist only for user messages and legacy historical rows.
       oneOf:
         - $ref: "#/components/schemas/TextMessageContent"
+        - $ref: "#/components/schemas/MarkdownMessageContent"
+        - $ref: "#/components/schemas/TableMessageContent"
+        - $ref: "#/components/schemas/FormMessageContent"
         - $ref: "#/components/schemas/DocMessageContent"
       discriminator:
         propertyName: type
@@ -918,7 +931,99 @@ components:
           description:
             Message text. Responses are not length-capped because assistant output may exceed the
             user input limit.
+    MarkdownMessageContent:
+      type: object
+      additionalProperties: false
+      required: [type, result]
+      properties:
+        type:
+          type: string
+          enum: [markdown]
+        result:
+          $ref: "#/components/schemas/MarkdownResult"
+    MarkdownResult:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text:
+          type: string
+          description: Markdown source rendered by the client.
+    TableMessageContent:
+      type: object
+      additionalProperties: false
+      required: [type, result]
+      properties:
+        type:
+          type: string
+          enum: [table]
+        result:
+          $ref: "#/components/schemas/TableResult"
+    TableResult:
+      type: object
+      additionalProperties: false
+      required: [columns, rows]
+      properties:
+        columns:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+    FormMessageContent:
+      type: object
+      additionalProperties: false
+      required: [type, result]
+      properties:
+        type:
+          type: string
+          enum: [form]
+        result:
+          $ref: "#/components/schemas/FormResult"
+    FormResult:
+      type: object
+      additionalProperties: false
+      required: [fields]
+      properties:
+        title:
+          type: string
+        submitLabel:
+          type: string
+        fields:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/FormField"
+    FormField:
+      type: object
+      additionalProperties: false
+      required: [key, label]
+      properties:
+        key:
+          type: string
+          maxLength: 64
+        label:
+          type: string
+          maxLength: 80
+        type:
+          type: string
+          enum: [text, textarea, select, number]
+          default: text
+        required:
+          type: boolean
+          default: false
+        options:
+          type: array
+          description: Required when type is select.
+          items:
+            type: string
     DocMessageContent:
+      deprecated: true
+      description: Legacy multi-block document content; read-only compatibility for historical rows.
       type: object
       additionalProperties: false
       required: [type, blocks]

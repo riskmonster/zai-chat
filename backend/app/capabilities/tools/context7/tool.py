@@ -1,6 +1,6 @@
 """Context7 documentation lookup tool.
 
-Wraps the existing ``services.context7`` MCP client behind the generic
+Wraps the ``tools/context7`` MCP client behind the generic
 :class:`Tool` protocol. All persistence, SSE events, timeouts and failure
 degradation are owned by ``tools/runtime.py``.
 """
@@ -8,7 +8,7 @@ degradation are owned by ``tools/runtime.py``.
 from collections.abc import Mapping
 
 from app.capabilities.tools.base import ToolContext, ToolResult
-from app.services.context7 import Context7Client, Context7UnavailableError
+from app.capabilities.tools.context7.client import Context7Client, Context7UnavailableError
 
 CONTEXT7_QUERY_TOOL_ID = "context7.query_docs"
 
@@ -41,6 +41,17 @@ class Context7Tool:
             note=answer,
             summary={"chars": len(answer)},
         )
+
+    async def probe(self) -> dict[str, object]:
+        try:
+            await self._client.answer("React useEffect", "probe", bypass_cache=True)
+        except Context7UnavailableError as error:
+            return {
+                "status": "degraded" if error.retryable else "failed",
+                "code": error.code,
+                "retryable": error.retryable,
+            }
+        return {"status": "ok"}
 
     async def aclose(self) -> None:
         await self._client.close()

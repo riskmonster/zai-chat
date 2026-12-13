@@ -253,25 +253,33 @@ async function verifyBackendConfiguration(apiOrigin) {
     return { ready: false, reason: `Login probe returned ${login.status}.` }
   }
 
-  const context7Url = new URL('/api/v1/health/context7', apiOrigin)
-  const context7 = await fetch(context7Url, {
+  const toolsUrl = new URL('/api/v1/health/tools', apiOrigin)
+  const tools = await fetch(toolsUrl, {
     headers: { accept: 'application/json' },
     signal: AbortSignal.timeout(60_000),
   })
-  if (!context7.ok) {
-    return { ready: false, reason: `Context7 probe returned ${context7.status}.` }
+  if (!tools.ok) {
+    return { ready: false, reason: `Tools probe returned ${tools.status}.` }
   }
-  const context7Payload = await context7.json()
-  if (context7Payload.status !== 'ok') {
-    return {
-      ready: false,
-      reason: `Context7 provider is not ready: ${String(context7Payload.code ?? 'UNKNOWN')}.`,
-    }
+  const toolsPayload = await tools.json()
+  const toolEntries =
+    toolsPayload.tools !== null && typeof toolsPayload.tools === 'object'
+      ? Object.entries(toolsPayload.tools)
+      : []
+  if (toolEntries.length === 0) {
+    return { ready: false, reason: 'No tools are configured on the backend.' }
   }
-  if (context7Payload.configured !== true) {
-    return {
-      ready: false,
-      reason: 'CONTEXT7_API_KEY is missing on the backend.',
+  for (const [toolId, entry] of toolEntries) {
+    const status = entry !== null && typeof entry === 'object' ? entry.status : undefined
+    if (status !== 'ok') {
+      const code =
+        entry !== null && typeof entry === 'object' && typeof entry.code === 'string'
+          ? entry.code
+          : 'UNKNOWN'
+      return {
+        ready: false,
+        reason: `Tool ${toolId} is not ready: ${String(code)}.`,
+      }
     }
   }
   return { ready: true, reason: null }

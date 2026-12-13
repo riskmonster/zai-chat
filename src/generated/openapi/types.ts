@@ -85,15 +85,14 @@ export type AuthWxLoginUsingPostResponses = {
   500: ErrorResponse;
 };
 
-export type Context7Health = {
-  status: 'ok' | 'degraded';
-  configured: boolean;
-  requestId: string;
-  code?: string;
-  retryable?: boolean;
-  durationMs?: number;
-  attempts?: number;
+export type CardBlock = {
+  type: 'card';
+  title: string;
+  /** Markdown body rendered inside the card. */
+  body: string;
 };
+
+export type ChatBlock = Record<string, unknown>;
 
 export type Conversation = {
   id: string;
@@ -317,6 +316,12 @@ export type CreatePersistedMessageRequest = {
   content: UserMessageContent;
 };
 
+export type DocMessageContent = {
+  type: 'doc';
+  /** Ordered structured blocks rendered by the client. */
+  blocks: ChatBlock[];
+};
+
 export type ErrorResponse = {
   /** Stable machine-readable error code */
   code: string;
@@ -324,11 +329,31 @@ export type ErrorResponse = {
   requestId: string;
 };
 
-export type HealthContext7UsingGetResponses = {
+export type FormField = {
+  key: string;
+  label: string;
+  type?: 'text' | 'textarea' | 'select' | 'number';
+  required?: boolean;
+  /** Required when type is select. */
+  options?: string[];
+};
+
+export type FormMessageContent = {
+  type: 'form';
+  result: FormResult;
+};
+
+export type FormResult = {
+  title?: string;
+  submitLabel?: string;
+  fields: FormField[];
+};
+
+export type HealthToolsUsingGetResponses = {
   /**
-   * Current Context7 health state
+   * Aggregated health state of every configured tool
    */
-  200: Context7Health;
+  200: ToolsHealth;
   /**
    * Internal error without provider or secret details
    */
@@ -341,6 +366,11 @@ export enum KeySourceEnum {
 }
 
 export type IKeySourceEnum = keyof typeof KeySourceEnum;
+
+export type ListBlock = {
+  type: 'list';
+  items: string[];
+};
 
 export type LlmProvider = {
   /** Stable provider identifier used in model-config writes */
@@ -380,6 +410,21 @@ export type LlmProvidersUsingGetResponses = {
    * Internal error without provider or secret details
    */
   500: ErrorResponse;
+};
+
+export type MarkdownBlock = {
+  type: 'markdown';
+  text: string;
+};
+
+export type MarkdownMessageContent = {
+  type: 'markdown';
+  result: MarkdownResult;
+};
+
+export type MarkdownResult = {
+  /** Markdown source rendered by the client. */
+  text: string;
 };
 
 export type MeModelConfigUsingDeleteResponses = {
@@ -473,11 +518,7 @@ export type Message = {
   completedAt?: string;
 };
 
-export type MessageContent = {
-  type: 'text';
-  /** Message text. Responses are not length-capped because assistant output may exceed the user input limit. */
-  text: string;
-};
+export type MessageContent = Record<string, unknown>;
 
 export type MessagePage = {
   items: Message[];
@@ -794,6 +835,10 @@ export type IStatusEnum = keyof typeof StatusEnum;
 export enum StatusEnum2 {
   ok = 'ok',
   degraded = 'degraded',
+  failed = 'failed',
+  disabled = 'disabled',
+  unconfigured = 'unconfigured',
+  unknown = 'unknown',
 }
 
 export type IStatusEnum2 = keyof typeof StatusEnum2;
@@ -828,6 +873,42 @@ export enum StatusEnum5 {
 
 export type IStatusEnum5 = keyof typeof StatusEnum5;
 
+export type TableBlock = {
+  type: 'table';
+  columns: string[];
+  rows: string[][];
+};
+
+export type TableMessageContent = {
+  type: 'table';
+  result: TableResult;
+};
+
+export type TableResult = {
+  columns: string[];
+  rows: string[][];
+};
+
+export type TextMessageContent = {
+  type: 'text';
+  /** Message text. Responses are not length-capped because assistant output may exceed the user input limit. */
+  text: string;
+};
+
+export type ToolHealth = {
+  status:
+    'ok' | 'degraded' | 'failed' | 'disabled' | 'unconfigured' | 'unknown';
+  configured?: boolean;
+  code?: string;
+  retryable?: boolean;
+  durationMs?: number;
+};
+
+export type ToolsHealth = {
+  requestId: string;
+  tools: Record<string, ToolHealth>;
+};
+
 export enum TypeEnum {
   text = 'text',
 }
@@ -835,10 +916,67 @@ export enum TypeEnum {
 export type ITypeEnum = keyof typeof TypeEnum;
 
 export enum TypeEnum2 {
-  text = 'text',
+  markdown = 'markdown',
 }
 
 export type ITypeEnum2 = keyof typeof TypeEnum2;
+
+export enum TypeEnum3 {
+  table = 'table',
+}
+
+export type ITypeEnum3 = keyof typeof TypeEnum3;
+
+export enum TypeEnum4 {
+  form = 'form',
+}
+
+export type ITypeEnum4 = keyof typeof TypeEnum4;
+
+export enum TypeEnum5 {
+  text = 'text',
+  textarea = 'textarea',
+  select = 'select',
+  number = 'number',
+}
+
+export type ITypeEnum5 = keyof typeof TypeEnum5;
+
+export enum TypeEnum6 {
+  doc = 'doc',
+}
+
+export type ITypeEnum6 = keyof typeof TypeEnum6;
+
+export enum TypeEnum7 {
+  markdown = 'markdown',
+}
+
+export type ITypeEnum7 = keyof typeof TypeEnum7;
+
+export enum TypeEnum8 {
+  card = 'card',
+}
+
+export type ITypeEnum8 = keyof typeof TypeEnum8;
+
+export enum TypeEnum9 {
+  list = 'list',
+}
+
+export type ITypeEnum9 = keyof typeof TypeEnum9;
+
+export enum TypeEnum10 {
+  table = 'table',
+}
+
+export type ITypeEnum10 = keyof typeof TypeEnum10;
+
+export enum TypeEnum11 {
+  text = 'text',
+}
+
+export type ITypeEnum11 = keyof typeof TypeEnum11;
 
 export type UpdateConversationRequest = {
   title: string;

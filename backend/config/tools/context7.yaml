@@ -1,0 +1,5 @@
+tool_id: context7.query_docs
+enabled: true
+endpoint: ${CONTEXT7_MCP_URL:-https://mcp.context7.com/mcp}
+api_key: ${CONTEXT7_API_KEY:-}
+transport: mcp_sdk

@@ -6,6 +6,7 @@ import { createClientMessageId } from '@/shared/lib/id'
 import type { ChatRunEvent } from '../models/chat-events'
 import {
   createIdleRunState,
+  messageContentToText,
   type ChatRunPhase,
   type Conversation,
   type Message,
@@ -115,6 +116,15 @@ export function createChatController({
     }
   }
 
+  const refreshConversationMessages = async (conversationId: string) => {
+    try {
+      const page = await api.listMessages({ conversationId })
+      store.getState().applyDomainAction({ type: 'messages_loaded', conversationId, page })
+    } catch {
+      // 结构化消息的 done 后补拉失败不阻断；下次进入页面会重新加载
+    }
+  }
+
   const startRunStream = (conversationId: string, runId: string) => {
     try {
       const connection = api.streamRun({
@@ -123,6 +133,7 @@ export function createChatController({
           store.getState().applyDomainAction({ type: 'run_event', conversationId, event })
           if (event.type === 'done' || event.type === 'error') {
             connections.abort(runId)
+            void refreshConversationMessages(conversationId)
           }
         },
         onError: (error: Error) => {
@@ -189,7 +200,7 @@ export function createChatController({
         const conversation: Conversation = {
           id: userId,
           title: '默认会话',
-          lastMessagePreview: latest.content.text.slice(0, 160),
+          lastMessagePreview: messageContentToText(latest.content).slice(0, 160),
           lastMessageAt: latest.createdAt,
           createdAt: updatedAt,
           updatedAt,

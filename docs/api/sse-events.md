@@ -37,6 +37,12 @@ data: {"sequence":12,"type":"delta","runId":"run_x","messageId":"msg_a","data":{
 
 内容增量。客户端只追加 `data.text`，不得根据 delta 修改持久化事实。
 
+注意：当前实现所有助手回复均为结构化信封（`output_format` 全量启用），服务端不发送
+`delta`；模型输出的 JSON 载荷在流结束后校验并落库为
+`{"type":"markdown|table|form","result":{...}}`，校验失败降级为
+`{"type":"markdown","result":{"text":...}}`。客户端应在 `done` 后拉取最终消息（`GET /messages`）按
+`content.type` 渲染。
+
 ### usage
 
 服务端内部 token 统计。客户端可忽略，不展示供应商计费细节。

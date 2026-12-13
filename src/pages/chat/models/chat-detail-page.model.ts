@@ -144,6 +144,7 @@ export function toChatPanelMessages(messages: readonly ChatMessageView[]): ChatP
       id: message.id,
       role: message.role,
       text: message.text,
+      render: message.render,
       timeLabel: message.timeLabel,
       dayLabel,
       isThinking: message.isThinking,

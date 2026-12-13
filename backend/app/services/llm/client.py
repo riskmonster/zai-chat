@@ -144,6 +144,7 @@ def _completion_kwargs(
     max_tokens: int,
     timeout: float,
     stream: bool,
+    response_format: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     kwargs: dict[str, Any] = {
         "model": credential.litellm_model,
@@ -154,6 +155,8 @@ def _completion_kwargs(
         "timeout": timeout,
         "num_retries": 0,
     }
+    if response_format is not None:
+        kwargs["response_format"] = response_format
     if stream:
         kwargs["stream"] = True
         kwargs["stream_options"] = {"include_usage": True}
@@ -166,6 +169,7 @@ async def stream_chat_completion(
     *,
     max_tokens: int,
     timeout_seconds: float,
+    response_format: dict[str, Any] | None = None,
 ) -> AsyncIterator[LlmStreamChunk]:
     import litellm
 
@@ -177,6 +181,7 @@ async def stream_chat_completion(
                 max_tokens=max_tokens,
                 timeout=timeout_seconds,
                 stream=True,
+                response_format=response_format,
             )
         )
         async for chunk in cast("AsyncIterator[Any]", response):

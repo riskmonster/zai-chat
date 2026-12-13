@@ -16,7 +16,7 @@ import {
   Textarea,
   View,
 } from '@/shared/ui/shell'
-import { Markdown } from '@/shared/ui/markdown/Markdown'
+import { ChatContent } from '@/shared/ui/chat-content/ChatContent'
 
 import '@/styles/shared/ui/chat-panel/index.scss'
 
@@ -28,7 +28,7 @@ import {
 } from '../models/chat-panel.model'
 import type { ChatPanelViewProps } from './chat-panel-view.model'
 
-function renderBubbleContent(message: ChatPanelMessage): ReactElement {
+function renderBubbleContent(message: ChatPanelMessage): ReactElement | null {
   if (message.isThinking === true) {
     return (
       <Text className='chat-panel__thinking'>
@@ -40,26 +40,12 @@ function renderBubbleContent(message: ChatPanelMessage): ReactElement {
     )
   }
   if (message.role === 'assistant') {
-    return (
-      <>
-        <Markdown
-          isStreaming={message.isStreaming}
-          text={message.text}
-        />
-        {message.isStreaming === true ? (
-          <Text className='chat-panel__cursor'>{CHAT_PANEL_COPY.streamingCursor}</Text>
-        ) : null}
-      </>
-    )
+    if (message.render !== undefined) {
+      return <ChatContent render={message.render} />
+    }
+    return null
   }
-  return (
-    <Text className='chat-panel__text'>
-      {message.text}
-      {message.isStreaming === true ? (
-        <Text className='chat-panel__cursor'>{CHAT_PANEL_COPY.streamingCursor}</Text>
-      ) : null}
-    </Text>
-  )
+  return <Text className='chat-panel__text'>{message.text}</Text>
 }
 
 export default function ChatPanelView({ model, actions }: ChatPanelViewProps): ReactElement {

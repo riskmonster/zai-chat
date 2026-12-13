@@ -22,6 +22,7 @@ from app.repositories.messages import (
     insert_user_message,
     list_user_messages,
 )
+from app.schemas.message import markdown_message_content
 
 
 def encode_message_cursor(message: Message) -> str:
@@ -182,7 +183,7 @@ async def persist_assistant_message(
         NAMESPACE_URL,
         f"assistant:{user_message_id}",
     )
-    content = {"type": "text", "text": text}
+    content = markdown_message_content(text)
     message, _ = await insert_assistant_message(
         session,
         user_id=user_id,

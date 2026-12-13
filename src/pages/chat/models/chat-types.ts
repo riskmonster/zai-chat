@@ -19,9 +19,154 @@ export interface ConversationPage {
   nextCursor?: string
 }
 
-interface MessageContent {
-  type: 'text'
+export interface MarkdownBlock {
+  type: 'markdown'
   text: string
+}
+
+export interface CardBlock {
+  type: 'card'
+  title: string
+  body: string
+}
+
+export interface ListBlock {
+  type: 'list'
+  items: string[]
+}
+
+export interface TableBlock {
+  type: 'table'
+  columns: string[]
+  rows: string[][]
+}
+
+export type ChatContentBlock = MarkdownBlock | CardBlock | ListBlock | TableBlock
+
+export interface MarkdownMessageResult {
+  text: string
+}
+
+export interface TableMessageResult {
+  columns: string[]
+  rows: string[][]
+}
+
+export type FormFieldType = 'text' | 'textarea' | 'select' | 'number'
+
+export interface FormField {
+  key: string
+  label: string
+  type: FormFieldType
+  required: boolean
+  options?: string[]
+}
+
+export interface FormMessageResult {
+  title?: string
+  submitLabel?: string
+  fields: FormField[]
+}
+
+export type MessageContent =
+  | {
+      type: 'text'
+      text: string
+    }
+  | {
+      type: 'markdown'
+      result: MarkdownMessageResult
+    }
+  | {
+      type: 'table'
+      result: TableMessageResult
+    }
+  | {
+      type: 'form'
+      result: FormMessageResult
+    }
+  | {
+      /** Legacy multi-block document content from historical rows. */
+      type: 'doc'
+      blocks: ChatContentBlock[]
+    }
+
+export type MessageRender =
+  | { kind: 'markdown'; text: string }
+  | { kind: 'table'; columns: string[]; rows: string[][] }
+  | {
+      kind: 'form'
+      title?: string
+      submitLabel?: string
+      fields: FormField[]
+    }
+  | { kind: 'doc'; blocks: ChatContentBlock[] }
+
+export function toMessageRender(content: MessageContent): MessageRender {
+  if (content.type === 'markdown') {
+    return { kind: 'markdown', text: content.result.text }
+  }
+  if (content.type === 'table') {
+    return { kind: 'table', columns: content.result.columns, rows: content.result.rows }
+  }
+  if (content.type === 'form') {
+    const { title, submitLabel, fields } = content.result
+    return {
+      kind: 'form',
+      ...(title !== undefined ? { title } : {}),
+      ...(submitLabel !== undefined ? { submitLabel } : {}),
+      fields,
+    }
+  }
+  if (content.type === 'doc') {
+    return { kind: 'doc', blocks: content.blocks }
+  }
+  return { kind: 'markdown', text: content.text }
+}
+
+/** Plain-text projection used for previews, copy actions and prompt history. */
+export function messageContentToText(content: MessageContent): string {
+  if (content.type === 'text') {
+    return content.text
+  }
+  if (content.type === 'markdown') {
+    return content.result.text
+  }
+  if (content.type === 'table') {
+    const { columns, rows } = content.result
+    const header = `| ${columns.join(' | ')} |`
+    const divider = `|${columns.map(() => '---').join('|')}|`
+    const body = rows.map((row) => `| ${row.join(' | ')} |`).join('\n')
+    return [header, divider, body].join('\n')
+  }
+  if (content.type === 'form') {
+    const { title, fields } = content.result
+    const lines = fields.map((field) => {
+      const required = field.required ? '（必填）' : ''
+      const options = field.options !== undefined ? `（选项：${field.options.join(' / ')}）` : ''
+      const hint = field.type !== 'text' ? field.type : ''
+      return `- ${field.label}${required}${options}${hint}`
+    })
+    return [...(title !== undefined ? [`## ${title}`] : []), ...lines].join('\n')
+  }
+  return content.blocks
+    .map((block) => {
+      if (block.type === 'markdown') {
+        return block.text
+      }
+      if (block.type === 'card') {
+        return `## ${block.title}\n${block.body}`
+      }
+      if (block.type === 'list') {
+        return block.items.map((item) => `- ${item}`).join('\n')
+      }
+      const header = `| ${block.columns.join(' | ')} |`
+      const divider = `|${block.columns.map(() => '---').join('|')}|`
+      const body = block.rows.map((row) => `| ${row.join(' | ')} |`).join('\n')
+      return [header, divider, body].join('\n')
+    })
+    .filter((part) => part.length > 0)
+    .join('\n\n')
 }
 
 export interface Message {

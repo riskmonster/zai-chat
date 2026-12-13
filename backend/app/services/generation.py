@@ -39,6 +39,7 @@ from app.repositories.runs import (
     mark_run_terminal,
     request_run_cancel,
 )
+from app.schemas.message import message_content_to_text
 from app.services.content_security import check_message_content
 from app.services.llm import (
     KEY_SOURCE_PLATFORM,
@@ -48,6 +49,12 @@ from app.services.llm import (
     UserLlmCredential,
     resolve_user_llm_credential,
     stream_chat_completion,
+)
+from app.services.llm.structured import (
+    ENVELOPE_RESPONSE_FORMAT,
+    envelope_output_instruction,
+    markdown_message_content,
+    parse_envelope_content,
 )
 from app.services.message import (
     persist_assistant_message,
@@ -59,8 +66,6 @@ from app.services.run_events import RunEventPublisher
 logger = logging.getLogger(__name__)
 
 CANCEL_CHECK_INTERVAL_SECONDS = 1.0
-DELTA_FLUSH_INTERVAL_SECONDS = 0.15
-DELTA_FLUSH_CHARS = 80
 
 
 async def create_generation_run(
@@ -303,7 +308,7 @@ async def prepare_run(run_id: UUID) -> PreparedRun:
         )
         return PreparedRun(
             run=run,
-            question=user_message.content.get("text", ""),
+            question=message_content_to_text(user_message.content),
             history=history,
             user_id=run.user_id,
             conversation_id=run.conversation_id,
@@ -454,13 +459,14 @@ def _build_messages(
                 sub_skill=find_sub_skill(manifest, prepared.sub_skill_id),
             )
         )
+    system_parts.append(envelope_output_instruction())
     system_content = "\n\n".join(part for part in system_parts if part)
     for note in context_notes:
         system_content += f"\n\n{note}"
     messages = [LlmChatMessage(role="system", content=system_content)]
     for history in prepared.history:
         role = "assistant" if history.role == "assistant" else "user"
-        text = history.content.get("text", "")
+        text = message_content_to_text(history.content)
         if text:
             messages.append(LlmChatMessage(role=role, content=text))
     messages.append(LlmChatMessage(role="user", content=prepared.question))
@@ -477,8 +483,6 @@ async def _stream_llm_answer(
     settings: Settings,
 ) -> None:
     answer_parts: list[str] = []
-    pending_delta = ""
-    last_flush = time.monotonic()
     last_cancel_check = time.monotonic()
     cancelled = False
     stream_error: LlmError | None = None
@@ -489,6 +493,7 @@ async def _stream_llm_answer(
             messages,
             max_tokens=settings.llm_max_tokens,
             timeout_seconds=settings.llm_request_timeout_seconds,
+            response_format=ENVELOPE_RESPONSE_FORMAT,
         )
         async for chunk in stream:
             now = time.monotonic()
@@ -498,30 +503,10 @@ async def _stream_llm_answer(
                     cancelled = True
                     break
             if chunk.text:
+                # Structured payloads are validated only after the stream
+                # completes; raw JSON deltas are never forwarded.
                 answer_parts.append(chunk.text)
-                pending_delta += chunk.text
-                if (
-                    len(pending_delta) >= DELTA_FLUSH_CHARS
-                    or now - last_flush >= DELTA_FLUSH_INTERVAL_SECONDS
-                ):
-                    await _flush_delta(
-                        publisher,
-                        run_id,
-                        prepared.assistant_message_id,
-                        pending_delta,
-                    )
-                    pending_delta = ""
-                    last_flush = now
             if chunk.usage:
-                if pending_delta:
-                    await _flush_delta(
-                        publisher,
-                        run_id,
-                        prepared.assistant_message_id,
-                        pending_delta,
-                    )
-                    pending_delta = ""
-                    last_flush = now
                 await publisher.publish(
                     run_id=run_id,
                     event_type="usage",
@@ -541,14 +526,6 @@ async def _stream_llm_answer(
             retryable=True,
         )
 
-    if pending_delta:
-        await _flush_delta(
-            publisher,
-            run_id,
-            prepared.assistant_message_id,
-            pending_delta,
-        )
-
     if cancelled:
         await _finalize_stream_cancelled(run_id, prepared, publisher)
         return
@@ -563,25 +540,14 @@ async def _stream_llm_answer(
         )
         return
 
+    answer = "".join(answer_parts)
+    content = parse_envelope_content(answer) or markdown_message_content(answer)
     await _finalize_stream_completed(
         run_id=run_id,
         prepared=prepared,
         publisher=publisher,
-        answer="".join(answer_parts),
-    )
-
-
-async def _flush_delta(
-    publisher: RunEventPublisher,
-    run_id: UUID,
-    assistant_message_id: UUID,
-    text: str,
-) -> None:
-    await publisher.publish(
-        run_id=run_id,
-        event_type="delta",
-        message_id=assistant_message_id,
-        data={"text": text},
+        answer=answer,
+        content=content,
     )
 
 
@@ -591,6 +557,7 @@ async def _finalize_stream_completed(
     prepared: PreparedRun,
     publisher: RunEventPublisher,
     answer: str,
+    content: dict[str, object] | None = None,
 ) -> None:
     completed_at = datetime.now(UTC)
     async with async_session_factory() as session, session.begin():
@@ -608,6 +575,7 @@ async def _finalize_stream_completed(
                 text=answer,
                 status="completed",
                 now=completed_at,
+                content=content,
             )
             current_run.status = "completed"
             current_run.error_code = None

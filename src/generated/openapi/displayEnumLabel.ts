@@ -29,7 +29,14 @@ export function displayStatusEnum(field: API.StatusEnum) {
 }
 
 export function displayStatusEnum2(field: API.StatusEnum2) {
-  return { ok: 'ok', degraded: 'degraded' }[field];
+  return {
+    ok: 'ok',
+    degraded: 'degraded',
+    failed: 'failed',
+    disabled: 'disabled',
+    unconfigured: 'unconfigured',
+    unknown: 'unknown',
+  }[field];
 }
 
 export function displayStatusEnum3(field: API.StatusEnum3) {
@@ -67,5 +74,46 @@ export function displayTypeEnum(field: API.TypeEnum) {
 }
 
 export function displayTypeEnum2(field: API.TypeEnum2) {
+  return { markdown: 'markdown' }[field];
+}
+
+export function displayTypeEnum3(field: API.TypeEnum3) {
+  return { table: 'table' }[field];
+}
+
+export function displayTypeEnum4(field: API.TypeEnum4) {
+  return { form: 'form' }[field];
+}
+
+export function displayTypeEnum5(field: API.TypeEnum5) {
+  return {
+    text: 'text',
+    textarea: 'textarea',
+    select: 'select',
+    number: 'number',
+  }[field];
+}
+
+export function displayTypeEnum6(field: API.TypeEnum6) {
+  return { doc: 'doc' }[field];
+}
+
+export function displayTypeEnum7(field: API.TypeEnum7) {
+  return { markdown: 'markdown' }[field];
+}
+
+export function displayTypeEnum8(field: API.TypeEnum8) {
+  return { card: 'card' }[field];
+}
+
+export function displayTypeEnum9(field: API.TypeEnum9) {
+  return { list: 'list' }[field];
+}
+
+export function displayTypeEnum10(field: API.TypeEnum10) {
+  return { table: 'table' }[field];
+}
+
+export function displayTypeEnum11(field: API.TypeEnum11) {
   return { text: 'text' }[field];
 }

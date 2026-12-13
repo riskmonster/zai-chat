@@ -38,6 +38,170 @@ describe('chat mappers', () => {
     expect(message.completedAt).toBe('2026-11-07T10:00:01.000Z')
   })
 
+  it('maps doc message content into structured blocks', () => {
+    const message = toMessage({
+      id: 'message-doc',
+      conversationId: 'conversation-1',
+      role: 'assistant',
+      content: {
+        type: 'doc',
+        blocks: [
+          { type: 'markdown', text: '你好' },
+          { type: 'card', title: '卡片', body: '正文' },
+          { type: 'list', items: ['a', 'b'] },
+          { type: 'table', columns: ['列1', '列2'], rows: [['x', 'y']] },
+        ],
+      },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+
+    expect(message.content).toEqual({
+      type: 'doc',
+      blocks: [
+        { type: 'markdown', text: '你好' },
+        { type: 'card', title: '卡片', body: '正文' },
+        { type: 'list', items: ['a', 'b'] },
+        { type: 'table', columns: ['列1', '列2'], rows: [['x', 'y']] },
+      ],
+    })
+  })
+
+  it('drops invalid doc blocks and falls back for unknown content', () => {
+    const message = toMessage({
+      id: 'message-bad',
+      conversationId: 'conversation-1',
+      role: 'assistant',
+      content: {
+        type: 'doc',
+        blocks: [
+          { type: 'markdown', text: '保留' },
+          { type: 'unknown', text: '丢弃' },
+          { type: 'list', items: [1, 2] },
+        ],
+      },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+
+    expect(message.content).toEqual({
+      type: 'doc',
+      blocks: [{ type: 'markdown', text: '保留' }],
+    })
+
+    const fallback = toMessage({
+      id: 'message-fallback',
+      conversationId: 'conversation-1',
+      role: 'assistant',
+      content: { type: 'mystery' },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+    expect(fallback.content).toEqual({ type: 'text', text: '' })
+  })
+
+  it('maps markdown envelope content', () => {
+    const message = toMessage({
+      id: 'message-md',
+      conversationId: 'conversation-1',
+      role: 'assistant',
+      content: { type: 'markdown', result: { text: '你好' } },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+
+    expect(message.content).toEqual({
+      type: 'markdown',
+      result: { text: '你好' },
+    })
+  })
+
+  it('maps table envelope content', () => {
+    const message = toMessage({
+      id: 'message-table',
+      conversationId: 'conversation-1',
+      role: 'assistant',
+      content: {
+        type: 'table',
+        result: { columns: ['列1'], rows: [['x'], ['y']] },
+      },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+
+    expect(message.content).toEqual({
+      type: 'table',
+      result: { columns: ['列1'], rows: [['x'], ['y']] },
+    })
+  })
+
+  it('maps form envelope content and drops invalid fields', () => {
+    const message = toMessage({
+      id: 'message-form',
+      conversationId: 'conversation-1',
+      role: 'assistant',
+      content: {
+        type: 'form',
+        result: {
+          title: '偏好',
+          submitLabel: '提交',
+          fields: [
+            { key: 'level', label: '水平', type: 'select', required: true, options: ['初级'] },
+            { key: 'bad', label: 1 },
+          ],
+        },
+      },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+
+    expect(message.content).toEqual({ type: 'text', text: '' })
+
+    const valid = toMessage({
+      id: 'message-form-ok',
+      conversationId: 'conversation-1',
+      role: 'assistant',
+      content: {
+        type: 'form',
+        result: {
+          title: '偏好',
+          fields: [{ key: 'level', label: '水平', type: 'select', options: ['初级', '高级'] }],
+        },
+      },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+
+    expect(valid.content).toEqual({
+      type: 'form',
+      result: {
+        title: '偏好',
+        fields: [
+          {
+            key: 'level',
+            label: '水平',
+            type: 'select',
+            required: false,
+            options: ['初级', '高级'],
+          },
+        ],
+      },
+    })
+  })
+
+  it('drops invalid table payloads and falls back', () => {
+    const message = toMessage({
+      id: 'message-bad-table',
+      conversationId: 'conversation-1',
+      role: 'assistant',
+      content: { type: 'table', result: { columns: 'oops' } },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+
+    expect(message.content).toEqual({ type: 'text', text: '' })
+  })
+
   it('maps run snapshots used for stream reconciliation', () => {
     const run = toRun({
       id: 'run-1',

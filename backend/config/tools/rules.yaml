@@ -29,3 +29,20 @@ rules:
       param_exists: library_hint
     then:
       - *context7-invoke
+
+  - id: design-reference
+    description: 设计/UI 相关问题触发设计参考检索（需技能声明 allowed_tools）
+    enabled: true
+    when:
+      any:
+        - skill_in: [design]
+        - param_exists: design_topic
+        - keyword_any: ["设计", "UI", "界面", "页面布局", "视觉", "配色", "组件库"]
+    then:
+      - invoke:
+          tool: design.search_reference
+          args:
+            query: "{{question}}"
+            topic: "{{params.design_topic}}"
+          note_template: "以下是相关 UI/设计参考，请据此回答：\n\n{{result}}"
+          error_note: "设计参考服务暂时不可用，以下回答不包含外部设计依据。"

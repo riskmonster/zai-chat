@@ -3,7 +3,7 @@ from uuid import UUID
 
 from procrastinate.exceptions import AlreadyEnqueued
 
-from app.capabilities.tools import create_tool_registry
+from app.capabilities.tools import ToolHost
 from app.core.config import get_settings
 from app.db.session import async_session_factory
 from app.repositories.run_outbox import (
@@ -16,18 +16,23 @@ from app.services.run_events import RunEventPublisher
 from app.services.run_recovery import recover_stalled_runs
 from app.task_queue import task_app
 
+_tool_host: ToolHost | None = None
+
+
+def _host() -> ToolHost:
+    global _tool_host
+    if _tool_host is None:
+        _tool_host = ToolHost(get_settings())
+    return _tool_host
+
 
 @task_app.task(
     name="execute_generation_run",
     queue="generation",
 )
 async def execute_generation_run_job(run_id: str) -> None:
-    registry = create_tool_registry(get_settings())
     publisher = RunEventPublisher()
-    try:
-        await execute_run(UUID(run_id), registry, publisher)
-    finally:
-        await registry.aclose()
+    await execute_run(UUID(run_id), _host().registry(), publisher)
 
 
 async def enqueue_generation_run(run_id: UUID) -> None:
