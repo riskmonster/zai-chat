@@ -125,6 +125,92 @@ pnpm release:all -- --dry-run # 本地演练，不联网上传
 [微信小程序发布闭环](./docs/release/wechat-release.md) 与
 [开发模式全流程 SOP](./docs/release/wechat-development-mode-sop.md)。
 
+## 后端生产发版（阿里云）
+
+目标环境：阿里云 ECS `8.133.255.47`（Ubuntu 22.04），代码与编排在 `/opt/zai-chat`，由
+`deploy/docker-compose.production.yml` 拉起 `postgres` + `api`（绑定 `127.0.0.1:8000`）+ `worker`
+三个服务；Nginx 站点 `flumenflow.net` 将 `/api/` 反代到 API，公网健康检查地址
+`https://flumenflow.net/api/v1/health`。非敏感目标参数的事实源是 `deploy/production.json`。
+
+### 认证
+
+- SSH 使用部署私钥 `C:\Users\User\.ssh\zai_chat_deploy_ed25519` （`production.json` 的
+  `ssh.identityFile`），root 密码不写入仓库，仅作应急通道保管在 Windows 凭据管理器
+  `zai-chat-prod-ssh`。
+- 服务器环境文件 `/opt/zai-chat/deploy/backend.env.production`
+  不随代码同步，密钥永不进 Git 与聊天记录。
+
+### 标准发版
+
+```powershell
+pnpm deploy:backend
+```
+
+等价于 `node scripts/deploy-backend.mjs`，流程：
+
+1. 本地 `tar` 打包 `backend/` + `deploy/`（排除 `.env`、`.venv`、缓存、
+   `backend.env.production`、`*.local.yaml` 等敏感/本地产物）；
+2. `scp`/`ssh` 管道解包到服务器 `/opt/zai-chat`；
+3. 服务器执行
+   `docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml up -d --build`；
+4. 轮询公网健康检查，30 次 × 10s 超时判失败。
+
+可选参数：`--sync-only` 只同步代码不重建容器；`--skip-health` 跳过健康检查（仅排障用）。
+
+### 数据库迁移
+
+`api` 容器启动命令内置 `alembic upgrade heads`，发版重建时自动执行向前迁移； `worker` 依赖 `api`
+healthy 后启动，不重复迁移。迁移只做向前兼容：含破坏性变更（删列/改类型）前必须先备份 Postgres
+volume，在服务器上执行：
+
+```bash
+cd /opt/zai-chat
+docker run --rm -v zai-chat_zai-chat-postgres:/data -v "$PWD:/backup" alpine \
+  tar czf "/backup/pg-$(date +%Y%m%d-%H%M).tgz" -C /data .
+```
+
+### 环境变量变更
+
+`deploy/backend.env.production.example`
+是变量清单模板，但**服务器上的 env 文件不会自动同步**。新增后端配置项时：
+
+1. 先在 example 中登记；
+2. 发版后登录服务器手工把新变量追加到 `/opt/zai-chat/deploy/backend.env.production`；
+3. `docker compose ... up -d api worker` 重建对应服务使其生效。
+
+密钥类变量走安全通道更新，不经命令行参数或聊天明文：
+
+```powershell
+# 微信 AppSecret（交互式隐藏输入，自动重启 api 并做凭据探测）
+.\deploy\set-wechat-secret.ps1
+
+# Context7 API key（stdin 传入，服务器端脚本改写 env）
+$secret | ssh -i C:\Users\User\.ssh\zai_chat_deploy_ed25519 root@8.133.255.47 `
+  "python3 /opt/zai-chat/deploy/update-context7-secret.py /opt/zai-chat/deploy/backend.env.production"
+```
+
+其他密钥（`JWT_SECRET`、`MODEL_CREDENTIALS_KEY`、`API_KEY_21ST`、 `PLATFORM_LLM_*`
+等）直接编辑服务器 env 文件后重建服务；轮换 `MODEL_CREDENTIALS_KEY` 时用
+`MODEL_CREDENTIALS_PREVIOUS_KEYS` 保留旧钥一代。
+
+### 验证与排障
+
+```powershell
+curl.exe -fsS https://flumenflow.net/api/v1/health
+ssh -i C:\Users\User\.ssh\zai_chat_deploy_ed25519 root@8.133.255.47 `
+  "cd /opt/zai-chat && docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml ps"
+ssh -i C:\Users\User\.ssh\zai_chat_deploy_ed25519 root@8.133.255.47 `
+  "docker logs --tail 200 zai-chat-api-1"
+```
+
+### 回滚
+
+- 代码回滚：本地 `git checkout <上一个稳定 commit>` 后重新执行
+  `pnpm deploy:backend`（构建自包含该 commit 的 `backend/` 内容）；
+- Nginx 配置变更前必须先备份到 `/root/zai-chat-deploy-backups/`， `nginx -t` 通过后才
+  `systemctl reload nginx`；
+- 数据库迁移不可回退，回滚代码前确认新迁移对旧代码兼容。
+
 ## 文档
 
 - [文档索引](./docs/README.md)
