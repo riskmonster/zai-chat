@@ -29,6 +29,11 @@ services:
       DHOLE_HTTP_TOKEN: ${DHOLE_HTTP_TOKEN:?DHOLE_HTTP_TOKEN is required}
       DHOLE_TOOLS: web_search
       DHOLE_DEFAULT_ENGINES: ${DHOLE_DEFAULT_ENGINES:-baidu,bing,sogou,so360,shenma,yandex}
+      # 容器以 nobody 运行且 HOME=/nonexistent；DHOLE_HOME 指向持久卷，
+      # 承载 cache.db / sessions / 重排模型（models/，避免每次重建重下 ~120MB）。
+      DHOLE_HOME: /data
+    volumes:
+      - zai-chat-search-mcp:/data
     expose:
       - "8765"
     networks:
@@ -94,6 +99,7 @@ services:
 
 volumes:
   zai-chat-postgres:
+  zai-chat-search-mcp:
 
 networks:
   zai-chat:
