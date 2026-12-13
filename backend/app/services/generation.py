@@ -47,6 +47,7 @@ from app.services.llm import (
     LlmError,
     ModelCredentialError,
     UserLlmCredential,
+    platform_default_credential,
     resolve_user_llm_credential,
     stream_chat_completion,
 )
@@ -97,9 +98,12 @@ async def create_generation_run(
         raise ApiError(400, "SKILL_PARAMS_INVALID", "技能参数不合法") from error
 
     model_config = await get_model_config(session, user_id=user_id)
-    credential_source = (
-        model_config.key_source if model_config is not None and model_config.is_enabled else None
-    )
+    if model_config is not None and model_config.is_enabled:
+        credential_source = model_config.key_source
+    else:
+        credential_source = (
+            KEY_SOURCE_PLATFORM if platform_default_credential() is not None else None
+        )
     await _check_platform_quota(
         session,
         user_id=user_id,

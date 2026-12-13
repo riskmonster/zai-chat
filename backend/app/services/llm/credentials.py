@@ -50,6 +50,23 @@ def platform_credential_available() -> bool:
     )
 
 
+def platform_default_credential() -> UserLlmCredential | None:
+    settings = get_settings()
+    api_key = settings.platform_llm_api_key.get_secret_value().strip()
+    api_base = settings.platform_llm_base_url.strip()
+    model = settings.platform_llm_model.strip()
+    if not (settings.platform_llm_enabled and api_key and api_base and model):
+        return None
+    return UserLlmCredential(
+        provider=KEY_SOURCE_PLATFORM,
+        model=model,
+        api_base=api_base,
+        api_key=api_key,
+        key_hint=PLATFORM_KEY_HINT,
+        key_source=KEY_SOURCE_PLATFORM,
+    )
+
+
 async def resolve_user_llm_credential(
     session: AsyncSession,
     *,
@@ -57,7 +74,7 @@ async def resolve_user_llm_credential(
 ) -> UserLlmCredential | None:
     config = await get_model_config(session, user_id=user_id)
     if config is None or not config.is_enabled:
-        return None
+        return platform_default_credential()
     return credential_from_config(config)
 
 

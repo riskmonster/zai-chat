@@ -10,7 +10,11 @@ from app.core.config import get_settings
 from app.db.models.user import User
 from app.db.models.user_model_config import UserModelConfig
 from app.db.session import async_session_factory
-from app.services.llm import ModelCredentialError, credential_from_config
+from app.services.llm import (
+    ModelCredentialError,
+    credential_from_config,
+    resolve_user_llm_credential,
+)
 
 
 async def cleanup_user(openid: str) -> None:
@@ -334,3 +338,45 @@ def test_credential_from_config_platform_disabled() -> None:
             assert error.value.code == "MODEL_MANAGED_KEY_UNAVAILABLE"
         finally:
             get_settings.cache_clear()
+
+
+def _platform_default_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PLATFORM_LLM_API_KEY", "sk-platform-test-key")
+    monkeypatch.setenv("PLATFORM_LLM_BASE_URL", "https://llm.example.com/v1")
+    monkeypatch.setenv("PLATFORM_LLM_MODEL", "platform-chat")
+    monkeypatch.setenv("PLATFORM_LLM_ENABLED", "true")
+    get_settings.cache_clear()
+
+
+async def test_resolve_credential_falls_back_to_platform_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _platform_default_env(monkeypatch)
+    try:
+        async with async_session_factory() as session:
+            credential = await resolve_user_llm_credential(session, user_id=uuid4())
+        assert credential is not None
+        assert credential.key_source == "platform"
+        assert credential.provider == "platform"
+        assert credential.model == "platform-chat"
+        assert credential.api_base == "https://llm.example.com/v1"
+        assert credential.api_key == "sk-platform-test-key"
+        assert credential.key_hint == "平台托管"
+    finally:
+        get_settings.cache_clear()
+
+
+async def test_resolve_credential_none_without_user_config_or_platform(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("PLATFORM_LLM_ENABLED", "false")
+    monkeypatch.setenv("PLATFORM_LLM_API_KEY", "")
+    monkeypatch.setenv("PLATFORM_LLM_BASE_URL", "")
+    monkeypatch.setenv("PLATFORM_LLM_MODEL", "")
+    get_settings.cache_clear()
+    try:
+        async with async_session_factory() as session:
+            credential = await resolve_user_llm_credential(session, user_id=uuid4())
+        assert credential is None
+    finally:
+        get_settings.cache_clear()
