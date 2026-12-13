@@ -18,6 +18,22 @@ services:
     networks:
       - zai-chat
 
+  search-mcp:
+    build:
+      context: ./docker
+      dockerfile: search-mcp.Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    restart: unless-stopped
+    environment:
+      DHOLE_HTTP_TOKEN: ${DHOLE_HTTP_TOKEN:?DHOLE_HTTP_TOKEN is required}
+      DHOLE_TOOLS: web_search
+      DHOLE_DEFAULT_ENGINES: ${DHOLE_DEFAULT_ENGINES:-baidu,bing,sogou,so360,shenma,yandex}
+    expose:
+      - "8765"
+    networks:
+      - zai-chat
+
   api:
     build:
       context: ../backend
@@ -33,6 +49,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      search-mcp:
+        condition: service_started
     ports:
       - 127.0.0.1:8000:8000
     healthcheck:
@@ -68,6 +86,8 @@ services:
         condition: service_healthy
       api:
         condition: service_healthy
+      search-mcp:
+        condition: service_started
     command: ["python", "-m", "app.worker"]
     networks:
       - zai-chat

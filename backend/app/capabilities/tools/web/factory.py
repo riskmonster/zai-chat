@@ -1,10 +1,10 @@
 """Default web search client factory.
 
-Builds the provider chain for ``web.search``: keyed providers (currently
-Tavily) are tried first when configured, the keyless ``ddgs`` backend is
-the always-available fallback. ``web.yaml`` tunes the keyless leg; the
-Tavily leg reuses ``config/tools/tavily.yaml`` so credentials stay in one
-place.
+Builds the provider chain for ``web.search``: keyed providers (Tavily)
+first when configured, the dhole-mcp sidecar (Chinese-engine pool) next,
+and the keyless ``ddgs`` backend as the final fallback. ``web.yaml``
+tunes the keyless leg; provider credentials stay in their own tool
+declarations (``tavily.yaml`` / ``dhole.yaml``).
 """
 
 from collections.abc import Mapping
@@ -13,6 +13,10 @@ from typing import Any
 from app.capabilities.tools.config import ToolConfig, get_tool_config
 from app.capabilities.tools.tavily.factory import create_tavily_client
 from app.capabilities.tools.web.client import ChainSearchClient, SearchClient
+from app.capabilities.tools.web.dhole_client import (
+    DHOLE_TOOL_ID,
+    create_dhole_search_client,
+)
 from app.capabilities.tools.web.keyless_client import DdgsSearchClient
 
 TAVILY_TOOL_ID = "tavily.search_web"
@@ -27,6 +31,10 @@ def create_web_search_client(config: ToolConfig | None = None) -> SearchClient:
         api_key = tavily_config.values.get("api_key")
         if isinstance(api_key, str) and api_key:
             providers.append(("tavily", create_tavily_client(tavily_config)))
+
+    dhole_config = get_tool_config(DHOLE_TOOL_ID)
+    if dhole_config is not None and dhole_config.enabled:
+        providers.append(("dhole", create_dhole_search_client(dhole_config)))
 
     backend = values.get("backend")
     providers.append(

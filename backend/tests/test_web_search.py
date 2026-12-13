@@ -199,8 +199,12 @@ def test_factory_builds_tavily_then_keyless(monkeypatch: pytest.MonkeyPatch) -> 
     )
     web_cfg = ToolConfig(tool_id="web.search", enabled=True, values={"max_results": 7})
 
-    def fake_get_config(tool_id: str) -> ToolConfig:
-        return tavily_cfg if tool_id == "tavily.search_web" else web_cfg
+    def fake_get_config(tool_id: str) -> ToolConfig | None:
+        if tool_id == "tavily.search_web":
+            return tavily_cfg
+        if tool_id == "web.search":
+            return web_cfg
+        return None
 
     monkeypatch.setattr(factory_module, "get_tool_config", fake_get_config)
     client = factory_module.create_web_search_client(web_cfg)
@@ -216,11 +220,125 @@ def test_factory_skips_tavily_without_key(monkeypatch: pytest.MonkeyPatch) -> No
     import app.capabilities.tools.web.factory as factory_module
     from app.capabilities.tools.config import ToolConfig
 
-    def fake_get_config(tool_id: str) -> ToolConfig:
-        return ToolConfig(tool_id=tool_id, enabled=True, values={"api_key": ""})
+    def fake_get_config(tool_id: str) -> ToolConfig | None:
+        if tool_id == "web.search":
+            return ToolConfig(tool_id=tool_id, enabled=True, values={})
+        return None
 
     monkeypatch.setattr(factory_module, "get_tool_config", fake_get_config)
     client = factory_module.create_web_search_client(None)
     assert isinstance(client, ChainSearchClient)
     names = [name for name, _client in client.providers]
     assert names == ["keyless"]
+
+
+def test_factory_orders_tavily_dhole_keyless(monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.capabilities.tools.web.factory as factory_module
+    from app.capabilities.tools.config import ToolConfig
+    from app.capabilities.tools.web.dhole_client import DholeMcpSearchClient
+
+    tavily_cfg = ToolConfig(
+        tool_id="tavily.search_web",
+        enabled=True,
+        values={"api_key": "tvly-x"},
+    )
+    dhole_cfg = ToolConfig(
+        tool_id="dhole.web_search",
+        enabled=True,
+        values={
+            "kind": "remote_mcp",
+            "endpoint": "http://search-mcp:8765/mcp",
+            "remote_tool": "web_search",
+        },
+    )
+
+    def fake_get_config(tool_id: str) -> ToolConfig | None:
+        return {
+            "tavily.search_web": tavily_cfg,
+            "dhole.web_search": dhole_cfg,
+        }.get(tool_id)
+
+    monkeypatch.setattr(factory_module, "get_tool_config", fake_get_config)
+    def fake_tavily(_config: object) -> _FakeProvider:
+        return _FakeProvider("tavily", note="t")
+
+    monkeypatch.setattr(factory_module, "create_tavily_client", fake_tavily)
+    client = factory_module.create_web_search_client(None)
+    assert isinstance(client, ChainSearchClient)
+    names = [name for name, _client in client.providers]
+    assert names == ["tavily", "dhole", "keyless"]
+    assert isinstance(client.providers[1][1], DholeMcpSearchClient)
+
+
+class _FakeRemoteMcpClient:
+    def __init__(
+        self,
+        payload: Any = None,
+        error: Exception | None = None,
+    ) -> None:
+        self._payload = payload
+        self._error = error
+        self.calls: list[tuple[str, dict[str, object]]] = []
+        self.closed = False
+
+    async def call_tool(self, name: str, arguments: dict[str, object]) -> Any:
+        self.calls.append((name, arguments))
+        if self._error is not None:
+            raise self._error
+        return self._payload
+
+    async def close(self) -> None:
+        self.closed = True
+
+
+def _dhole_settings() -> Any:
+    from app.capabilities.tools.remote_mcp.config_schema import parse_remote_mcp_settings
+
+    return parse_remote_mcp_settings(
+        {
+            "kind": "remote_mcp",
+            "endpoint": "http://search-mcp:8765/mcp",
+            "remote_tool": "web_search",
+        },
+        source="dhole.web_search",
+    )
+
+
+@pytest.mark.asyncio
+async def test_dhole_client_returns_note() -> None:
+    from app.capabilities.tools.remote_mcp.client import RemoteMcpPayload
+    from app.capabilities.tools.web.dhole_client import DholeMcpSearchClient
+
+    remote = _FakeRemoteMcpClient(payload=RemoteMcpPayload(text="搜索结果正文", structured=None))
+    client = DholeMcpSearchClient(client=remote, settings=_dhole_settings())  # type: ignore[arg-type]
+    note = await client.search("q")
+    assert note == "搜索结果正文"
+    assert remote.calls == [("web_search", {"query": "q"})]
+
+
+@pytest.mark.asyncio
+async def test_dhole_client_maps_remote_error() -> None:
+    from app.capabilities.tools.remote_mcp.client import RemoteMcpError
+    from app.capabilities.tools.web.dhole_client import DholeMcpSearchClient
+
+    remote = _FakeRemoteMcpClient(
+        error=RemoteMcpError(code="MCP_TIMEOUT", message="超时", retryable=True)
+    )
+    client = DholeMcpSearchClient(client=remote, settings=_dhole_settings())  # type: ignore[arg-type]
+    with pytest.raises(TavilyUnavailableError) as exc_info:
+        await client.search("q")
+    assert exc_info.value.code == "MCP_TIMEOUT"
+    assert exc_info.value.retryable is True
+
+
+@pytest.mark.asyncio
+async def test_dhole_client_empty_payload_is_retryable() -> None:
+    from app.capabilities.tools.remote_mcp.client import RemoteMcpPayload
+    from app.capabilities.tools.web.dhole_client import DholeMcpSearchClient
+
+    remote = _FakeRemoteMcpClient(payload=RemoteMcpPayload(text="  ", structured=None))
+    client = DholeMcpSearchClient(client=remote, settings=_dhole_settings())  # type: ignore[arg-type]
+    with pytest.raises(TavilyUnavailableError) as exc_info:
+        await client.search("q")
+    assert exc_info.value.code == "SEARCH_EMPTY"
+    assert exc_info.value.retryable is True

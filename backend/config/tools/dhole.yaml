@@ -1,0 +1,20 @@
+tool_id: dhole.web_search
+enabled: true
+kind: remote_mcp
+# dhole-mcp sidecar（deploy/docker/search-mcp.Dockerfile），compose 内网直连。
+endpoint: ${DHOLE_MCP_URL:-http://search-mcp:8765/mcp}
+remote_tool: web_search
+transport_security: private_only
+auth:
+  type: bearer
+  token: ${DHOLE_HTTP_TOKEN:-}
+args_map:
+  query: "query"
+result:
+  mode: auto
+  max_chars: 6000
+timeout_seconds: 60
+connect_timeout: 5
+read_timeout: 50
+max_retries: 1
+retry_base_delay: 0.3
