@@ -70,7 +70,7 @@ export function useModelConfig({
       patchStore({
         error: new AppError({
           code: 'MODEL_CONFIG_INCOMPLETE',
-          message: '璇峰畬鏁村～鍐欎緵搴斿晢銆佹ā鍨嬪拰蹇呰鐨勬湇鍔″湴鍧€',
+          message: '请完整填写供应商、模型和必要的服务地址',
         }),
       })
       return false
@@ -99,7 +99,7 @@ export function useModelConfig({
         patchStore({
           error: new AppError({
             code: result.code ?? 'MODEL_VERIFY_FAILED',
-            message: '楠岃瘉澶辫触锛岃妫€鏌ュ瘑閽ュ拰鏈嶅姟鍦板潃',
+            message: '验证失败，请检查密钥和服务地址',
           }),
         })
       }
