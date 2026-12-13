@@ -102,3 +102,14 @@ export function draftFromConfig(config: ModelConfigView | null): ModelConfigDraf
     useManagedKey: config.keySource === 'platform',
   }
 }
+
+export function isDraftDirty(draft: ModelConfigDraft, config: ModelConfigView | null): boolean {
+  const baseline = draftFromConfig(config)
+  return (
+    draft.provider !== baseline.provider ||
+    draft.model !== baseline.model ||
+    draft.apiBase !== baseline.apiBase ||
+    draft.apiKey.length > 0 ||
+    draft.useManagedKey !== baseline.useManagedKey
+  )
+}

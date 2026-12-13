@@ -5,7 +5,7 @@ import { useStore } from 'zustand'
 import { useRequireAuth } from '@/shared/auth/auth-hooks'
 
 import { useModelConfig } from '@/pages/me/hooks/useModelConfig'
-import { findProvider, isDraftComplete } from '@/pages/me/models/model-config.model'
+import { findProvider, isDraftComplete, isDraftDirty } from '@/pages/me/models/model-config.model'
 import {
   MODEL_SETTINGS_PAGE_COPY,
   type ModelSettingsBusyAction,
@@ -119,7 +119,7 @@ export function useModelSettingsPage(): ModelSettingsPageController {
       errorMessage: error?.message ?? null,
       isBusy,
       busyAction,
-      canTest: hasConfig && !isBusy,
+      canTest: hasConfig && !isBusy && !isDraftDirty(draft, config),
       canConnect: isDraftComplete(draft, selectedProvider) && !isBusy,
       isProviderSheetOpen,
       isLinked: isVerified && hasConfig,
