@@ -864,11 +864,27 @@ components:
         title:
           type: string
         lastMessagePreview:
-          type: string
-          maxLength: 160
+          anyOf:
+            - type: string
+              maxLength: 160
+            - type: "null"
+        skillId:
+          anyOf:
+            - type: string
+              maxLength: 64
+            - type: "null"
+          description: Skill bound to the conversation by its latest run; null for default chat.
+        subSkillId:
+          anyOf:
+            - type: string
+              maxLength: 64
+            - type: "null"
+          description: Second-level skill bound to the conversation, if any.
         lastMessageAt:
-          type: string
-          format: date-time
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
         createdAt:
           type: string
           format: date-time
@@ -894,7 +910,9 @@ components:
           items:
             $ref: "#/components/schemas/Conversation"
         nextCursor:
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
           description: Omitted or null when there are no more items
     ConversationPageResponse:
       allOf:
@@ -991,9 +1009,13 @@ components:
       required: [fields]
       properties:
         title:
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         submitLabel:
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         fields:
           type: array
           minItems: 1
@@ -1018,10 +1040,12 @@ components:
           type: boolean
           default: false
         options:
-          type: array
+          anyOf:
+            - type: array
+              items:
+                type: string
+            - type: "null"
           description: Required when type is select.
-          items:
-            type: string
     BlocksMessageContent:
       type: object
       additionalProperties: false
@@ -1226,7 +1250,9 @@ components:
           items:
             $ref: "#/components/schemas/PersistedMessage"
         nextCursor:
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
           description: Omitted or null when there are no more items
     PersistedMessagePageResponse:
       allOf:
@@ -1263,7 +1289,9 @@ components:
           type: string
           enum: [pending, streaming, completed, cancelled, failed]
         errorCode:
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         createdAt:
           type: string
           format: date-time
@@ -1280,7 +1308,9 @@ components:
           items:
             $ref: "#/components/schemas/Message"
         nextCursor:
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
           description: Omitted or null when there are no more items
     MessagePageResponse:
       allOf:
@@ -1375,13 +1405,17 @@ components:
         modelAlias:
           type: string
         errorCode:
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         createdAt:
           type: string
           format: date-time
         completedAt:
-          type: string
-          format: date-time
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
     RunResponse:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"

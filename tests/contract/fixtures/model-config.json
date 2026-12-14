@@ -1,0 +1,14 @@
+{
+  "code": 0,
+  "message": "ok",
+  "requestId": "req_fixture_model_config",
+  "data": {
+    "provider": "deepseek",
+    "model": "deepseek-chat",
+    "apiBase": "https://api.deepseek.com",
+    "keyHint": "****1234",
+    "keySource": "user",
+    "hasApiKey": true,
+    "isEnabled": true
+  }
+}

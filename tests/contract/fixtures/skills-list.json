@@ -1,0 +1,40 @@
+{
+  "code": 0,
+  "message": "ok",
+  "requestId": "req_fixture_skills",
+  "data": {
+    "items": [
+      {
+        "id": "wear",
+        "name": "穿搭",
+        "description": "穿搭搭配与风格建议",
+        "shortLabel": "穿搭",
+        "placeholder": "描述你的穿搭需求",
+        "suggestions": ["通勤穿搭", "约会穿搭"],
+        "paramsSchema": {
+          "type": "object",
+          "properties": { "occasion": { "type": "string" } }
+        },
+        "subSkills": [
+          {
+            "id": "wear-commute",
+            "name": "通勤",
+            "description": "工作日通勤场景",
+            "placeholder": "描述你的通勤穿搭需求",
+            "suggestions": ["帮我搭一套通勤装"]
+          }
+        ]
+      },
+      {
+        "id": "chat",
+        "name": "聊天",
+        "description": "通用对话",
+        "shortLabel": "聊天",
+        "placeholder": "有啥想聊的？",
+        "suggestions": [],
+        "paramsSchema": { "type": "object" },
+        "subSkills": []
+      }
+    ]
+  }
+}

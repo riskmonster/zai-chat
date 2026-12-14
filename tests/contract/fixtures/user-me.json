@@ -1,0 +1,11 @@
+{
+  "code": 0,
+  "message": "ok",
+  "requestId": "req_fixture_user_me",
+  "data": {
+    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae6",
+    "nickname": "契约测试用户",
+    "status": "active",
+    "createdAt": "2026-01-05T08:30:00.000Z"
+  }
+}

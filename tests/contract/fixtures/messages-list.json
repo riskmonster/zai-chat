@@ -1,0 +1,131 @@
+{
+  "code": 0,
+  "message": "ok",
+  "requestId": "req_fixture_messages",
+  "data": {
+    "items": [
+      {
+        "id": "3d4e5f60-7182-4c9d-8e0f-2a3b4c5d6e7f",
+        "conversationId": "1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d",
+        "role": "user",
+        "content": {
+          "type": "text",
+          "text": "通勤穿搭怎么搭？"
+        },
+        "status": "completed",
+        "createdAt": "2026-01-05T09:10:00.000Z",
+        "completedAt": "2026-01-05T09:10:01.000Z",
+        "errorCode": null
+      },
+      {
+        "id": "4e5f6071-8293-4d0e-9f1a-3b4c5d6e7f80",
+        "conversationId": "1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d",
+        "role": "assistant",
+        "content": {
+          "type": "markdown",
+          "result": {
+            "text": "**通勤公式**：基础款 + 一件亮点单品。\n\n- 上装：白衬衫或针织衫\n- 下装：直筒西裤"
+          }
+        },
+        "status": "completed",
+        "createdAt": "2026-01-05T09:10:02.000Z",
+        "completedAt": "2026-01-05T09:10:20.000Z",
+        "errorCode": null
+      },
+      {
+        "id": "5f607182-93a4-4e1f-8a2b-4c5d6e7f8091",
+        "conversationId": "1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d",
+        "role": "assistant",
+        "content": {
+          "type": "table",
+          "result": {
+            "columns": ["单品", "预算", "场合"],
+            "rows": [
+              ["风衣", "¥800", "通勤"],
+              ["乐福鞋", "¥500", "通勤"]
+            ]
+          }
+        },
+        "status": "completed",
+        "createdAt": "2026-01-05T09:11:00.000Z",
+        "completedAt": "2026-01-05T09:11:15.000Z",
+        "errorCode": null
+      },
+      {
+        "id": "60718293-a4b5-4f2a-9b3c-5d6e7f8091a2",
+        "conversationId": "1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d",
+        "role": "assistant",
+        "content": {
+          "type": "form",
+          "result": {
+            "title": "补充信息",
+            "submitLabel": "提交",
+            "fields": [
+              {
+                "key": "budget",
+                "label": "预算",
+                "type": "number",
+                "required": true,
+                "options": null
+              },
+              {
+                "key": "style",
+                "label": "风格",
+                "type": "select",
+                "options": ["简约", "通勤"]
+              }
+            ]
+          }
+        },
+        "status": "completed",
+        "createdAt": "2026-01-05T09:11:30.000Z",
+        "completedAt": "2026-01-05T09:11:40.000Z",
+        "errorCode": null
+      },
+      {
+        "id": "718293a4-b5c6-4a3b-8c4d-6e7f8091a2b3",
+        "conversationId": "1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d",
+        "role": "assistant",
+        "content": {
+          "type": "blocks",
+          "result": {
+            "blocks": [
+              {
+                "type": "markdown",
+                "text": "推荐搭配如下："
+              },
+              {
+                "type": "card",
+                "title": "风衣方案",
+                "body": "卡其色风衣 + 白T + 直筒裤"
+              },
+              {
+                "type": "list",
+                "items": ["内搭贴身", "外套修身"]
+              },
+              {
+                "type": "table",
+                "columns": ["层", "单品"],
+                "rows": [
+                  ["内", "白T"],
+                  ["外", "风衣"]
+                ]
+              },
+              {
+                "type": "source",
+                "title": "穿搭参考",
+                "url": "https://example.com/style",
+                "snippet": "通勤灵感"
+              }
+            ]
+          }
+        },
+        "status": "completed",
+        "createdAt": "2026-01-05T09:12:00.000Z",
+        "completedAt": "2026-01-05T09:12:30.000Z",
+        "errorCode": null
+      }
+    ],
+    "nextCursor": null
+  }
+}

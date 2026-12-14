@@ -107,8 +107,12 @@ export type ChatBlock = Record<string, unknown>;
 export type Conversation = {
   id: string;
   title: string;
-  lastMessagePreview?: string;
-  lastMessageAt?: string;
+  lastMessagePreview?: string | null;
+  /** Skill bound to the conversation by its latest run; null for default chat. */
+  skillId?: string | null;
+  /** Second-level skill bound to the conversation, if any. */
+  subSkillId?: string | null;
+  lastMessageAt?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -116,7 +120,7 @@ export type Conversation = {
 export type ConversationPage = {
   items: Conversation[];
   /** Omitted or null when there are no more items */
-  nextCursor?: string;
+  nextCursor?: string | null;
 };
 
 export type ConversationPageResponse =
@@ -345,7 +349,7 @@ export type FormField = {
   type?: 'text' | 'textarea' | 'select' | 'number';
   required?: boolean;
   /** Required when type is select. */
-  options?: string[];
+  options?: string[] | null;
 };
 
 export type FormMessageContent = {
@@ -354,8 +358,8 @@ export type FormMessageContent = {
 };
 
 export type FormResult = {
-  title?: string;
-  submitLabel?: string;
+  title?: string | null;
+  submitLabel?: string | null;
   fields: FormField[];
 };
 
@@ -523,7 +527,7 @@ export type Message = {
   role: 'user' | 'assistant' | 'system' | 'tool';
   content: MessageContent;
   status: 'pending' | 'streaming' | 'completed' | 'cancelled' | 'failed';
-  errorCode?: string;
+  errorCode?: string | null;
   createdAt: string;
   completedAt?: string;
 };
@@ -533,7 +537,7 @@ export type MessageContent = Record<string, unknown>;
 export type MessagePage = {
   items: Message[];
   /** Omitted or null when there are no more items */
-  nextCursor?: string;
+  nextCursor?: string | null;
 };
 
 export type MessagePageResponse =
@@ -627,7 +631,7 @@ export type PersistedMessageData = {
 export type PersistedMessagePage = {
   items: PersistedMessage[];
   /** Omitted or null when there are no more items */
-  nextCursor?: string;
+  nextCursor?: string | null;
 };
 
 export type PersistedMessagePageResponse =
@@ -675,9 +679,9 @@ export type Run = {
   assistantMessageId: string;
   status: 'queued' | 'streaming' | 'completed' | 'cancelled' | 'failed';
   modelAlias: string;
-  errorCode?: string;
+  errorCode?: string | null;
   createdAt: string;
-  completedAt?: string;
+  completedAt?: string | null;
 };
 
 export type RunResponse =

@@ -54,7 +54,8 @@
     "build:h5": "pnpm clean:cache && pnpm clean:h5 && taro build --type h5",
     "dev:h5": "pnpm build:h5 -- --watch",
     "toolchain:check": "node ./scripts/check-toolchain.mjs",
-    "check": "pnpm format:check && pnpm contract:check && pnpm typecheck && pnpm test:typecheck && pnpm lint && pnpm test:run && pnpm toolchain:check && pnpm build:weapp && pnpm build:h5"
+    "check": "pnpm format:check && pnpm contract:check && pnpm typecheck && pnpm test:typecheck && pnpm lint && pnpm test:run && pnpm toolchain:check && pnpm build:weapp && pnpm build:h5",
+    "test:contract": "pnpm --dir tests test:contract"
   },
   "browserslist": [
     "defaults and fully supports es6-module",
