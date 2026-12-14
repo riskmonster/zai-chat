@@ -23,21 +23,31 @@ export interface CustomRequestOptions {
   header?: Record<string, string>
   data?: unknown
   timeout?: number
+  /** 跳过 access token 主动续期（如刷新令牌请求自身，避免递归） */
+  skipAuthRefresh?: boolean
 }
 
 export interface ApiClientConfiguration {
   baseUrl?: string
   getAccessToken?: () => string | null
+  /**
+   * 请求前异步获取 access token：实现方可在此完成到期续期。
+   * 返回 null 表示无有效会话；未配置时回退 getAccessToken。
+   */
+  ensureAccessToken?: () => Promise<string | null>
   onUnauthorized?: () => void
 }
 
-const defaultConfiguration: Required<ApiClientConfiguration> = {
+type ResolvedApiClientConfiguration = Required<Omit<ApiClientConfiguration, 'ensureAccessToken'>> &
+  Pick<ApiClientConfiguration, 'ensureAccessToken'>
+
+const defaultConfiguration: ResolvedApiClientConfiguration = {
   baseUrl: API_BASE_URL,
   getAccessToken: () => null,
   onUnauthorized: () => undefined,
 }
 
-let configuration = { ...defaultConfiguration }
+let configuration: ResolvedApiClientConfiguration = { ...defaultConfiguration }
 
 export function configureApiClient(next: ApiClientConfiguration): void {
   configuration = {
@@ -80,7 +90,10 @@ export default async function request<T>(
   const method = options.method ?? 'GET'
   const params = options.params
   const requestUrl = appendQuery(`${configuration.baseUrl}${url}`, params)
-  const token = configuration.getAccessToken()
+  const token =
+    options.skipAuthRefresh === true
+      ? configuration.getAccessToken()
+      : ((await configuration.ensureAccessToken?.()) ?? configuration.getAccessToken())
 
   let response
   try {

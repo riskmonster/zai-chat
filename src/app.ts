@@ -1,6 +1,7 @@
 import type { PropsWithChildren, ReactNode } from 'react'
 
 import { registerAuthGuard } from '@/shared/auth/auth-guard'
+import { authController } from '@/shared/auth/auth-controller'
 import { clearAuthSession, getAuthAccessToken } from '@/shared/auth/auth-store'
 import { configureApiClient } from '@/shared/api/openapi-request'
 import { NavigateType, Router } from 'tarojs-router-next'
@@ -24,6 +25,7 @@ import '@/styles/app.scss'
 
 configureApiClient({
   getAccessToken: getAuthAccessToken,
+  ensureAccessToken: () => authController.ensureAccessToken(),
   onUnauthorized: () => {
     clearAuthSession()
     void Router.toLogin({ type: NavigateType.reLaunch })
