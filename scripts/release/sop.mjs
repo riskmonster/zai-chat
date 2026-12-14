@@ -271,6 +271,10 @@ async function verifyBackendConfiguration(apiOrigin) {
   }
   for (const [toolId, entry] of toolEntries) {
     const status = entry !== null && typeof entry === 'object' ? entry.status : undefined
+    // env-driven enable flag: disabled tools are intentionally off, not a blocker
+    if (status === 'disabled') {
+      continue
+    }
     if (status !== 'ok') {
       const code =
         entry !== null && typeof entry === 'object' && typeof entry.code === 'string'
