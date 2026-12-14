@@ -1,12 +1,13 @@
 import { useState } from 'react'
 
+import Taro from '@tarojs/taro'
+
 import { AppError, toAppError } from '@/shared/lib/errors'
 import { createClientMessageId } from '@/shared/lib/id'
 
 import type { ChatRunEvent } from '../models/chat-events'
 import {
   createIdleRunState,
-  messageContentToText,
   type ChatRunPhase,
   type Conversation,
   type Message,
@@ -19,6 +20,9 @@ import { useChatStore } from '../store/chat.store'
 const terminalPhases = new Set<ChatRunPhase>(['completed', 'failed', 'cancelled'])
 const busyPhases = new Set<ChatRunPhase>(['submitting', 'queued', 'streaming', 'stopping'])
 const MAX_MESSAGE_TEXT_LENGTH = 2000
+// 覆盖后端 llm_request_timeout_seconds(60s) + 队列等待的最坏情况
+const RECONCILE_MAX_ATTEMPTS = 80
+const RECONCILE_INTERVAL_MS = 1500
 
 class RunConnectionRegistry {
   private readonly connections = new Map<string, StreamConnection>()
@@ -65,7 +69,7 @@ interface ChatSendOptions {
 
 export interface ChatController {
   loadConversations: () => Promise<void>
-  loadDefaultConversation: (userId: string) => Promise<void>
+  loadMoreConversations: () => Promise<boolean>
   createConversation: (title?: string) => Promise<Conversation | null>
   startNewConversation: () => void
   openConversation: (conversationId: string) => Promise<void>
@@ -95,7 +99,7 @@ export function createChatController({
     if (terminalPhases.has(phase)) {
       return
     }
-    for (let attempt = 0; attempt < 5; attempt += 1) {
+    for (let attempt = 0; attempt < RECONCILE_MAX_ATTEMPTS; attempt += 1) {
       try {
         const run = await api.getRun(runId)
         store.getState().applyDomainAction({ type: 'run_snapshot', conversationId, run })
@@ -111,9 +115,19 @@ export function createChatController({
         return
       }
       await new Promise((resolve) => {
-        setTimeout(resolve, 1200)
+        setTimeout(resolve, RECONCILE_INTERVAL_MS)
       })
     }
+    // 超过最长生成窗口仍未终态：按可重试错误收口，避免 phase 永久卡 busy
+    store.getState().applyDomainAction({
+      type: 'run_stream_error',
+      conversationId,
+      error: new AppError({
+        code: 'RUN_RECONCILE_TIMEOUT',
+        message: '生成超时，请重试',
+        retryable: true,
+      }),
+    })
   }
 
   const refreshConversationMessages = async (conversationId: string) => {
@@ -180,44 +194,17 @@ export function createChatController({
       }
     },
 
-    async loadDefaultConversation(userId) {
-      store.getState().applyDomainAction({ type: 'conversations_loading' })
+    async loadMoreConversations() {
+      const cursor = store.getState().conversationCursor
+      if (cursor === undefined || store.getState().conversationPhase === 'loading') {
+        return false
+      }
       try {
-        const page = await api.listMessages({ conversationId: userId })
-        const latest = page.items[page.items.length - 1]
-        if (latest === undefined) {
-          store.getState().applyDomainAction({
-            type: 'conversations_loaded',
-            page: { items: [] },
-          })
-          store.getState().applyDomainAction({
-            type: 'active_conversation_changed',
-            conversationId: userId,
-          })
-          return
-        }
-        const updatedAt = latest.createdAt
-        const conversation: Conversation = {
-          id: userId,
-          title: '默认会话',
-          lastMessagePreview: messageContentToText(latest.content).slice(0, 160),
-          lastMessageAt: latest.createdAt,
-          createdAt: updatedAt,
-          updatedAt,
-        }
-        store.getState().applyDomainAction({
-          type: 'conversations_loaded',
-          page: { items: [conversation] },
-        })
-        store.getState().applyDomainAction({
-          type: 'active_conversation_changed',
-          conversationId: userId,
-        })
-      } catch (error) {
-        store.getState().applyDomainAction({
-          type: 'conversations_failed',
-          error: toAppError(error, 'REQUEST_FAILED'),
-        })
+        const page = await api.listConversations({ cursor })
+        store.getState().applyDomainAction({ type: 'conversations_loaded', page })
+        return true
+      } catch {
+        return false
       }
     },
 
@@ -284,6 +271,7 @@ export function createChatController({
       if (targetConversationId !== null) {
         const currentRun = store.getState().runsByConversation[targetConversationId]
         if (currentRun && busyPhases.has(currentRun.phase)) {
+          void Taro.showToast({ title: '正在生成中，请稍后', icon: 'none' })
           return { accepted: false, conversationId: targetConversationId }
         }
       }

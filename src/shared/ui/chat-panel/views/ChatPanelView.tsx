@@ -9,6 +9,7 @@ import {
   Chat,
   Close,
   Image,
+  Progress,
   SafeArea,
   ScrollView,
   Skeleton,
@@ -28,22 +29,37 @@ import {
 } from '../models/chat-panel.model'
 import type { ChatPanelViewProps } from './chat-panel-view.model'
 
-function renderBubbleContent(message: ChatPanelMessage): ReactElement | null {
+function renderBubbleContent(
+  message: ChatPanelMessage,
+  thinkingPercent: number,
+): ReactElement | null {
   if (message.isThinking === true) {
     return (
-      <Text className='chat-panel__thinking'>
-        {CHAT_PANEL_COPY.thinking}
-        <Text className='chat-panel__dot'>.</Text>
-        <Text className='chat-panel__dot chat-panel__dot--2'>.</Text>
-        <Text className='chat-panel__dot chat-panel__dot--3'>.</Text>
-      </Text>
+      <View className='chat-panel__thinking'>
+        <Text className='chat-panel__thinking-text'>
+          {message.activityLabel ?? CHAT_PANEL_COPY.thinking}
+        </Text>
+        <Progress
+          animated
+          className='chat-panel__thinking-progress'
+          label={false}
+          percent={thinkingPercent}
+          striped
+        />
+      </View>
     )
   }
   if (message.role === 'assistant') {
-    if (message.render !== undefined) {
-      return <ChatContent render={message.render} />
+    const content = message.render !== undefined ? <ChatContent render={message.render} /> : null
+    if (message.isStreaming === true) {
+      return (
+        <>
+          {content}
+          <Text className='chat-panel__cursor'>|</Text>
+        </>
+      )
     }
-    return null
+    return content
   }
   return <Text className='chat-panel__text'>{message.text}</Text>
 }
@@ -192,7 +208,7 @@ export default function ChatPanelView({ model, actions }: ChatPanelViewProps): R
                             message.isErrorState === true ? ' chat-panel__bubble--error' : ''
                           }`}
                         >
-                          {renderBubbleContent(message)}
+                          {renderBubbleContent(message, model.thinkingPercent)}
                           {message.timeLabel !== undefined && message.timeLabel.length > 0 ? (
                             <Text className='chat-panel__bubble-time'>{message.timeLabel}</Text>
                           ) : null}

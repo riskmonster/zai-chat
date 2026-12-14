@@ -112,6 +112,20 @@
   font-weight: 550;
 }
 
+.chat-detail-empty-error__title {
+  display: block;
+  color: var(--app-text);
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.chat-detail-empty-error__hint {
+  display: block;
+  margin-top: 10px;
+  color: var(--app-muted);
+  font-size: 24px;
+}
+
 .chat-detail-tools {
   display: flex;
   flex-wrap: wrap;

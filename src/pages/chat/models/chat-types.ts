@@ -9,6 +9,10 @@ export interface Conversation {
   id: string
   title: string
   lastMessagePreview?: string
+  /** 会话绑定的技能 id；缺省表示默认通用助手 */
+  skillId?: string
+  /** 会话绑定的二级技能 id */
+  subSkillId?: string
   lastMessageAt?: string
   createdAt: string
   updatedAt: string
@@ -235,6 +239,12 @@ export interface SendMessageAccepted {
   runId: string
 }
 
+export interface RunToolActivity {
+  tool: string
+  status: 'started' | 'succeeded' | 'failed'
+  code?: string | undefined
+}
+
 export interface ConversationRunState {
   phase: ChatRunPhase
   runId?: string
@@ -242,6 +252,8 @@ export interface ConversationRunState {
   assistantMessageId?: string
   lastSequence: number
   error: AppError | null
+  /** 最近一次工具调用活动；仅 started 状态用于「正在检索」提示 */
+  toolActivity?: RunToolActivity | undefined
 }
 
 export interface ChatDomainState {

@@ -32,3 +32,4 @@ backend/*.egg-info/
 
 # 本地备份目录
 backups/
+.tmp/

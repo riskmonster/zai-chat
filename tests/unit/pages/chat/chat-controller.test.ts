@@ -28,6 +28,12 @@ vi.mock('@/pages/chat/services/chat.service', () => ({
   chatService: apiMock,
 }))
 
+vi.mock('@tarojs/taro', () => ({
+  default: {
+    showToast: vi.fn(),
+  },
+}))
+
 const conversation: Conversation = {
   id: 'conversation-1',
   title: '你好',
@@ -106,11 +112,58 @@ describe('chatController', () => {
       },
     })
 
-    expect(useChatStore.getState().messagesByConversation[conversation.id]?.[1]?.content.text).toBe(
+    const persisted = useChatStore.getState().messagesByConversation[conversation.id]?.[1]
+    expect(persisted?.content.type === 'text' ? persisted.content.text : undefined).toBe(
       '你好，很高兴见到你。',
     )
     expect(useChatStore.getState().runsByConversation[conversation.id]?.phase).toBe('completed')
     expect(connection.abort).toHaveBeenCalled()
+  })
+
+  it('loads the next conversation page and merges it into the list', async () => {
+    const olderConversation: Conversation = {
+      ...conversation,
+      id: 'conversation-2',
+      title: '更早的会话',
+      updatedAt: '2026-11-07T09:00:00.000Z',
+    }
+    useChatStore.setState({
+      conversations: [conversation],
+      conversationCursor: 'cursor-1',
+      conversationPhase: 'ready',
+    })
+    apiMock.listConversations.mockResolvedValue({
+      items: [olderConversation],
+      nextCursor: 'cursor-2',
+    })
+
+    const controller = createChatController({ api: apiMock as unknown as ChatService })
+    const didLoad = await controller.loadMoreConversations()
+
+    expect(didLoad).toBe(true)
+    expect(apiMock.listConversations).toHaveBeenCalledWith({ cursor: 'cursor-1' })
+    expect(useChatStore.getState().conversationCursor).toBe('cursor-2')
+    expect(useChatStore.getState().conversations.map((item) => item.id)).toEqual([
+      'conversation-1',
+      'conversation-2',
+    ])
+  })
+
+  it('skips load-more without a cursor and reports request failure', async () => {
+    const controller = createChatController({ api: apiMock as unknown as ChatService })
+
+    await expect(controller.loadMoreConversations()).resolves.toBe(false)
+    expect(apiMock.listConversations).not.toHaveBeenCalled()
+
+    useChatStore.setState({
+      conversations: [conversation],
+      conversationCursor: 'cursor-1',
+      conversationPhase: 'ready',
+    })
+    apiMock.listConversations.mockRejectedValue(new Error('网络错误'))
+
+    await expect(controller.loadMoreConversations()).resolves.toBe(false)
+    expect(useChatStore.getState().conversationCursor).toBe('cursor-1')
   })
 
   it('keeps the composer eligible for retry when sending fails', async () => {

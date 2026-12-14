@@ -10,9 +10,11 @@ const {
   pageScrollToMock,
   routerNavigateMock,
   routerToLoginMock,
+  showToastMock,
 } = vi.hoisted(() => ({
   controllerMock: {
-    loadDefaultConversation: vi.fn(),
+    loadConversations: vi.fn(),
+    loadMoreConversations: vi.fn(),
     loadMessages: vi.fn(),
     openConversation: vi.fn(),
   },
@@ -21,10 +23,12 @@ const {
     conversations: [],
     conversationPhase: 'empty' as const,
     conversationError: null,
+    hasMoreConversations: false,
   },
   pageScrollToMock: vi.fn(),
   routerNavigateMock: vi.fn(),
   routerToLoginMock: vi.fn(),
+  showToastMock: vi.fn(),
 }))
 
 vi.mock('tarojs-router-next', () => ({
@@ -45,6 +49,9 @@ vi.mock('tarojs-router-next', () => ({
 vi.mock('@tarojs/taro', () => ({
   default: {
     pageScrollTo: pageScrollToMock,
+    getStorageSync: vi.fn(() => ({})),
+    setStorageSync: vi.fn(),
+    showToast: showToastMock,
   },
   useDidShow: (callback: () => void) => {
     didShowCallbackRef.current = callback
@@ -72,15 +79,14 @@ describe('useChatListPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     didShowCallbackRef.current = undefined
+    controllerMock.loadMoreConversations.mockResolvedValue(true)
   })
 
   it('owns page show loading, navigation and retry interactions', () => {
     const { result } = renderHook(() => useChatListPage())
 
     act(() => didShowCallbackRef.current?.())
-    expect(controllerMock.loadDefaultConversation).toHaveBeenCalledWith(
-      '11111111-1111-4111-8111-111111111111',
-    )
+    expect(controllerMock.loadConversations).toHaveBeenCalledTimes(1)
 
     act(() => {
       result.current.actions.startNewConversation('帮我整理计划')
@@ -107,6 +113,37 @@ describe('useChatListPage', () => {
     act(() => {
       result.current.actions.reloadConversations()
     })
-    expect(controllerMock.loadDefaultConversation).toHaveBeenCalledTimes(2)
+    expect(controllerMock.loadConversations).toHaveBeenCalledTimes(2)
+  })
+
+  it('delegates load-more to the controller and resets the loading flag', async () => {
+    const { result } = renderHook(() => useChatListPage())
+
+    act(() => {
+      result.current.actions.loadMoreConversations()
+    })
+
+    await vi.waitFor(() => {
+      expect(result.current.model.isLoadingMoreConversations).toBe(false)
+    })
+    expect(controllerMock.loadMoreConversations).toHaveBeenCalledTimes(1)
+    expect(showToastMock).not.toHaveBeenCalled()
+  })
+
+  it('shows a toast when load-more fails', async () => {
+    controllerMock.loadMoreConversations.mockResolvedValue(false)
+    const { result } = renderHook(() => useChatListPage())
+
+    act(() => {
+      result.current.actions.loadMoreConversations()
+    })
+
+    await vi.waitFor(() => {
+      expect(showToastMock).toHaveBeenCalledWith({
+        title: '加载失败，请重试',
+        icon: 'none',
+      })
+    })
+    expect(result.current.model.isLoadingMoreConversations).toBe(false)
   })
 })

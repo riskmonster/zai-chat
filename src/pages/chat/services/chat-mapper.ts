@@ -24,6 +24,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+/** Contract: backend serializes absent optionals as explicit JSON null. */
+function orUndefined<T>(value: T | null | undefined): T | undefined {
+  return value ?? undefined
+}
+
 function toStringList(value: unknown): string[] | undefined {
   if (!Array.isArray(value)) {
     return undefined
@@ -79,8 +84,9 @@ function toFormField(raw: unknown): FormField | undefined {
     return undefined
   }
   const type = FORM_FIELD_TYPES.find((item) => item === raw.type) ?? 'text'
-  const options = raw.options === undefined ? undefined : toStringList(raw.options)
-  if (raw.options !== undefined && options === undefined) {
+  const rawOptions = orUndefined(raw.options)
+  const options = rawOptions === undefined ? undefined : toStringList(rawOptions)
+  if (rawOptions !== undefined && options === undefined) {
     return undefined
   }
   return {
@@ -147,44 +153,55 @@ function toMessageContent(raw: MessageDto['content']): MessageContent {
 }
 
 export function toConversation(dto: ConversationDto): Conversation {
+  const skillId = orUndefined(dto.skillId)
+  const subSkillId = orUndefined(dto.subSkillId)
+  const lastMessagePreview = orUndefined(dto.lastMessagePreview)
+  const lastMessageAt = orUndefined(dto.lastMessageAt)
   return {
     id: dto.id,
     title: dto.title,
-    ...(dto.lastMessagePreview !== undefined ? { lastMessagePreview: dto.lastMessagePreview } : {}),
-    ...(dto.lastMessageAt !== undefined ? { lastMessageAt: dto.lastMessageAt } : {}),
+    ...(lastMessagePreview !== undefined ? { lastMessagePreview } : {}),
+    ...(skillId !== undefined && skillId.length > 0 ? { skillId } : {}),
+    ...(subSkillId !== undefined && subSkillId.length > 0 ? { subSkillId } : {}),
+    ...(lastMessageAt !== undefined ? { lastMessageAt } : {}),
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
   }
 }
 
 export function toConversationPage(dto: ConversationPageDto): ConversationPage {
+  const nextCursor = orUndefined(dto.nextCursor)
   return {
     items: dto.items.map(toConversation),
-    ...(dto.nextCursor !== undefined ? { nextCursor: dto.nextCursor } : {}),
+    ...(nextCursor !== undefined ? { nextCursor } : {}),
   }
 }
 
 export function toMessage(dto: MessageDto): Message {
+  const errorCode = orUndefined(dto.errorCode)
   return {
     id: dto.id,
     conversationId: dto.conversationId,
     role: dto.role,
     content: toMessageContent(dto.content),
     status: dto.status,
-    ...(dto.errorCode !== undefined ? { errorCode: dto.errorCode } : {}),
+    ...(errorCode !== undefined ? { errorCode } : {}),
     createdAt: dto.createdAt,
     ...(dto.completedAt !== undefined ? { completedAt: dto.completedAt } : {}),
   }
 }
 
 export function toMessagePage(dto: MessagePageDto): MessagePage {
+  const nextCursor = orUndefined(dto.nextCursor)
   return {
     items: dto.items.map(toMessage),
-    ...(dto.nextCursor !== undefined ? { nextCursor: dto.nextCursor } : {}),
+    ...(nextCursor !== undefined ? { nextCursor } : {}),
   }
 }
 
 export function toRun(dto: RunDto): Run {
+  const errorCode = orUndefined(dto.errorCode)
+  const completedAt = orUndefined(dto.completedAt)
   return {
     id: dto.id,
     conversationId: dto.conversationId,
@@ -192,9 +209,9 @@ export function toRun(dto: RunDto): Run {
     assistantMessageId: dto.assistantMessageId,
     status: dto.status,
     modelAlias: dto.modelAlias,
-    ...(dto.errorCode !== undefined ? { errorCode: dto.errorCode } : {}),
+    ...(errorCode !== undefined ? { errorCode } : {}),
     createdAt: dto.createdAt,
-    ...(dto.completedAt !== undefined ? { completedAt: dto.completedAt } : {}),
+    ...(completedAt !== undefined ? { completedAt } : {}),
   }
 }
 

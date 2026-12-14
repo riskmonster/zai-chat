@@ -72,6 +72,8 @@ export interface ChatPanelMessage {
   dayLabel?: string | undefined
   isThinking?: boolean | undefined
   isStreaming?: boolean | undefined
+  /** 思考态阶段文案；缺省回退 CHAT_PANEL_COPY.thinking */
+  activityLabel?: string | undefined
   /** 气泡下方状态文案，如「已停止」「生成失败」 */
   stateLabel?: string | null | undefined
   isErrorState?: boolean | undefined
@@ -199,6 +201,8 @@ interface ChatPanelModel {
   isVoiceRecording: boolean
   isVoiceCancelHint: boolean
   voiceElapsedSeconds: number
+  /** 思考态进度条百分比（0-90 封顶的缓动假进度） */
+  thinkingPercent: number
   className: string
 }
 
@@ -258,3 +262,22 @@ export const CHAT_PANEL_VOICE = {
   minDurationMs: 600,
   tickMs: 250,
 } as const
+
+export const CHAT_PANEL_THINKING = {
+  initialPercent: 10,
+  maxPercent: 90,
+  tickMs: 600,
+  /** 缓动时间常数：percent = max - (max-initial) * e^(-elapsed/tau) */
+  tauMs: 4000,
+} as const
+
+/** 思考态假进度：随耗时指数缓动逼近 maxPercent，封顶避免展示假完成感 */
+export function thinkingPercentForElapsed(elapsedMs: number): number {
+  if (elapsedMs <= 0) {
+    return CHAT_PANEL_THINKING.initialPercent
+  }
+  const span = CHAT_PANEL_THINKING.maxPercent - CHAT_PANEL_THINKING.initialPercent
+  const percent =
+    CHAT_PANEL_THINKING.maxPercent - span * Math.exp(-elapsedMs / CHAT_PANEL_THINKING.tauMs)
+  return percent >= CHAT_PANEL_THINKING.maxPercent - 0.5 ? CHAT_PANEL_THINKING.maxPercent : percent
+}

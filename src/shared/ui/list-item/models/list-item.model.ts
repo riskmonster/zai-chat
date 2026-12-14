@@ -1,7 +1,7 @@
 type ListItemOpenState = 'left' | 'right' | 'cell'
 export type ListItemSwipePosition = ListItemOpenState | 'outside'
 type ListItemMarkTone = 'primary' | 'secondary' | 'accent' | 'neutral'
-export type ListItemActionTone = 'primary' | 'accent' | 'neutral'
+export type ListItemActionTone = 'primary' | 'accent' | 'neutral' | 'danger'
 
 interface ListItemAction {
   id: string
@@ -18,6 +18,10 @@ export interface ListItemProps {
   description?: string
   /** 标题行右侧的辅助文本（如时间），不传则不渲染 */
   trailing?: string
+  /** 未读标记：在 trailing 右上角显示红点；trailing 为空时不渲染 */
+  unread?: boolean
+  /** 选中态：整行高亮，用于单选列表（如技能二级分类） */
+  selected?: boolean
   /** 右侧滑动揭示的操作项 */
   actions?: readonly ListItemAction[]
   /** 滑动展开态（受控），默认 cell（收起） */
@@ -41,6 +45,8 @@ interface ListItemModel {
   title: string
   description: string
   trailing: string
+  unread: boolean
+  selected: boolean
   actions: readonly ListItemAction[]
   open: ListItemOpenState
   className: string

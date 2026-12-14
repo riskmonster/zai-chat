@@ -1,6 +1,6 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
-import { Button, SwipeCell, Text, View } from '@/shared/ui/shell'
+import { Badge, Button, SwipeCell, Text, View } from '@/shared/ui/shell'
 
 import '@/styles/shared/ui/list-item/index.scss'
 
@@ -11,9 +11,21 @@ const ACTION_BUTTON_COLORS: Record<ListItemActionTone, string> = {
   primary: 'primary',
   accent: 'warning',
   neutral: 'default',
+  danger: 'danger',
 }
 
 export default function ListItemView({ model, actions }: ListItemViewProps): ReactElement {
+  let trailing: ReactNode = null
+  if (model.trailing.length > 0) {
+    trailing = model.unread ? (
+      <Badge dot>
+        <Text className='list-item__trailing'>{model.trailing}</Text>
+      </Badge>
+    ) : (
+      <Text className='list-item__trailing'>{model.trailing}</Text>
+    )
+  }
+
   return (
     <SwipeCell
       className={model.className}
@@ -43,7 +55,7 @@ export default function ListItemView({ model, actions }: ListItemViewProps): Rea
       ) : null}
 
       <View
-        className='list-item'
+        className={`list-item${model.selected ? ' list-item--selected' : ''}`}
         onClick={actions.handlePress}
         onLongPress={actions.handleLongPress}
       >
@@ -53,9 +65,7 @@ export default function ListItemView({ model, actions }: ListItemViewProps): Rea
         <View className='list-item__copy'>
           <View className='list-item__headline'>
             <Text className='list-item__title'>{model.title}</Text>
-            {model.trailing.length > 0 ? (
-              <Text className='list-item__trailing'>{model.trailing}</Text>
-            ) : null}
+            {trailing}
           </View>
           {model.description.length > 0 ? (
             <Text className='list-item__desc'>{model.description}</Text>

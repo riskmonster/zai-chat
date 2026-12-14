@@ -70,34 +70,11 @@
   font-weight: 600;
 }
 
-.chat-list-search-empty {
-  display: flex;
-  justify-content: center;
-  padding: 120px 32px;
-}
-
-.chat-list-search-empty__text {
-  color: var(--app-muted);
-  font-size: 26px;
-}
-
 .chat-list-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 200px 48px 0;
-}
-
-.chat-list-empty__title {
-  font-size: 30px;
-  font-weight: 600;
-  color: var(--app-text);
-}
-
-.chat-list-empty__hint {
-  margin-top: 12px;
-  font-size: 24px;
-  color: var(--app-muted);
 }
 
 .conversation-list {
@@ -106,8 +83,4 @@
 
 .conversation-list__item {
   border-bottom: 1px solid var(--app-border);
-}
-
-.conversation-list__item:last-child {
-  border-bottom: none;
 }

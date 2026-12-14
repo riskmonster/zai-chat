@@ -272,6 +272,7 @@ export function chatDomainReducer(
           ...run,
           phase: 'submitting',
           error: null,
+          toolActivity: undefined,
         }),
         (messages) =>
           updateAssistantMessage(messages, state, action.conversationId, {
@@ -312,9 +313,13 @@ export function chatDomainReducer(
           ...run,
           phase,
           runId: action.run.id,
+          // retry 产生新 run：事件序号重新从 1 开始，必须重置游标，
+          // 否则旧 run 的 lastSequence 会丢弃新 run 的全部事件导致卡死。
+          lastSequence: action.run.id === run.runId ? run.lastSequence : -1,
           userMessageId: action.run.userMessageId,
           assistantMessageId,
           error,
+          toolActivity: undefined,
         }),
         (messages) =>
           upsertAssistantMessage(
@@ -341,6 +346,9 @@ function applyRunEvent(
   event: ChatRunEvent,
 ): ChatDomainState {
   const currentRun = state.runsByConversation[conversationId] ?? createIdleRunState()
+  if (currentRun.runId !== undefined && event.runId !== currentRun.runId) {
+    return state
+  }
   if (event.sequence <= currentRun.lastSequence) {
     return state
   }
@@ -354,6 +362,7 @@ function applyRunEvent(
     case 'meta':
       nextRun.assistantMessageId = event.messageId ?? event.data.messageId
       nextRun.error = null
+      nextRun.toolActivity = undefined
       return updateRun(state, conversationId, () => nextRun)
     case 'delta': {
       const assistantMessageId = event.messageId ?? nextRun.assistantMessageId
@@ -363,6 +372,7 @@ function applyRunEvent(
       nextRun.phase = 'streaming'
       nextRun.assistantMessageId = assistantMessageId
       nextRun.error = null
+      nextRun.toolActivity = undefined
       return updateRun(
         state,
         conversationId,
@@ -374,6 +384,7 @@ function applyRunEvent(
     case 'done':
       nextRun.phase = event.data.status
       nextRun.error = event.data.status === 'failed' ? nextRun.error : null
+      nextRun.toolActivity = undefined
       return updateRun(
         state,
         conversationId,
@@ -391,6 +402,7 @@ function applyRunEvent(
         message: event.data.message,
         retryable: event.data.retryable,
       })
+      nextRun.toolActivity = undefined
       return updateRun(
         state,
         conversationId,
@@ -402,8 +414,14 @@ function applyRunEvent(
           }),
       )
     }
-    case 'usage':
     case 'tool':
+      nextRun.toolActivity = {
+        tool: event.data.tool,
+        status: event.data.status,
+        code: event.data.code,
+      }
+      return updateRun(state, conversationId, () => nextRun)
+    case 'usage':
     case 'heartbeat':
       return updateRun(state, conversationId, () => nextRun)
   }

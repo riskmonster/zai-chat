@@ -36,6 +36,7 @@ interface StreamRunInput extends Omit<StreamRunEventsOptions, 'runId'> {
 export interface ChatService {
   listConversations(input?: { cursor?: string; limit?: number }): Promise<ConversationPage>
   createConversation(title?: string): Promise<Conversation>
+  getConversation(conversationId: string): Promise<Conversation>
   listMessages(input: {
     conversationId: string
     cursor?: string
@@ -59,6 +60,9 @@ export const chatService: ChatService = {
   },
   async createConversation(title) {
     return toConversation(await transport.createConversation(title))
+  },
+  async getConversation(conversationId) {
+    return toConversation(await transport.getConversation(conversationId))
   },
   async listMessages(input) {
     return toMessagePage(await transport.listMessages(input))

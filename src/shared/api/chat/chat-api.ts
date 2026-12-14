@@ -2,6 +2,7 @@ import {
   conversationsConversationIdMessagesUsingGet,
   conversationsConversationIdMessagesUsingPost,
   conversationsConversationIdUsingDelete,
+  conversationsConversationIdUsingGet,
   conversationsConversationIdUsingPut,
   conversationsUsingGet,
   conversationsUsingPost,
@@ -29,6 +30,11 @@ export const chatApi = {
   createConversation(title?: string): ReturnType<typeof conversationsUsingPost> {
     return conversationsUsingPost({
       body: title !== undefined && title.length > 0 ? { title } : {},
+    })
+  },
+  getConversation(conversationId: string): ReturnType<typeof conversationsConversationIdUsingGet> {
+    return conversationsConversationIdUsingGet({
+      params: { conversationId },
     })
   },
   listMessages(input: {

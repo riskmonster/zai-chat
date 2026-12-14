@@ -145,32 +145,15 @@
 }
 
 .chat-panel__thinking {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   color: inherit;
   font-size: inherit;
 }
 
-.chat-panel__dot {
-  animation: chat-panel-dot 1.4s ease-in-out infinite;
-}
-
-.chat-panel__dot--2 {
-  animation-delay: 0.2s;
-}
-
-.chat-panel__dot--3 {
-  animation-delay: 0.4s;
-}
-
-@keyframes chat-panel-dot {
-  0%,
-  60%,
-  100% {
-    opacity: 0.25;
-  }
-
-  30% {
-    opacity: 1;
-  }
+.chat-panel__thinking-progress {
+  height: 8px;
 }
 
 .chat-panel__cursor {

@@ -1,0 +1,21 @@
+.list-page__empty-title {
+  display: block;
+  color: var(--app-text);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.list-page__empty-hint {
+  display: block;
+  margin-top: 8px;
+  color: var(--app-muted);
+  font-size: 24px;
+}
+
+.list-page__no-more {
+  display: block;
+  padding: 24px 0;
+  color: var(--app-muted);
+  font-size: 24px;
+  text-align: center;
+}

@@ -19,24 +19,6 @@
   border-bottom: 1px solid var(--app-border);
 }
 
-.skills-swipe-cell:last-child {
-  border-bottom: none;
-}
-
 .skills-page__empty {
   padding-top: 160px;
-}
-
-.skills-page__empty-title {
-  display: block;
-  color: var(--app-text);
-  font-size: 28px;
-  font-weight: 600;
-}
-
-.skills-page__empty-hint {
-  display: block;
-  margin-top: 8px;
-  color: var(--app-muted);
-  font-size: 24px;
 }

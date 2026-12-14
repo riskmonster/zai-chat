@@ -13,6 +13,7 @@ import {
   resolveEntryConversationId,
   type ChatPanelEntryContext,
 } from '../models/chat-entry.model'
+import { chatService } from '../services/chat.service'
 import {
   CHAT_DETAIL_PAGE_COPY,
   ChatMessageActionId,
@@ -22,6 +23,7 @@ import {
   isChatRunBusy,
   pickMockVoiceTranscript,
   resolveChatMessageActions,
+  resolvePanelActivityLabel,
   toChatPanelMessages,
   toChatPanelRunState,
   type ChatDetailPageController,
@@ -46,7 +48,6 @@ export function useChatDetailPage(): ChatDetailPageController {
   useEffect(() => {
     void useSkillCatalogStore.getState().load()
   }, [])
-  const presetSkill = resolveChatSkillPreset(catalogSkills, entry.skillId, entry.subSkillId)
   const baseConversationId = resolveEntryConversationId(entry)
   const [pageStore] = useState(() => createChatDetailPageStore())
   const sessionConversationId = useStore(pageStore, (state) => state.sessionConversationId)
@@ -54,6 +55,26 @@ export function useChatDetailPage(): ChatDetailPageController {
   const mediaAttachments = useStore(pageStore, (state) => state.mediaAttachments)
   const conversationId = entry.kind === 'new' ? sessionConversationId : baseConversationId
   const detailModel = useChatDetailModel(conversationId)
+  // history 入口的技能上下文由会话记录解析（会话维度持久化 skillId/subSkillId）；
+  // 加载完成前按 null 处理，发送时由后端按会话绑定兜底。
+  const [historySkill, setHistorySkill] = useState<{
+    conversationId: string
+    skillId: string | null
+    subSkillId: string | null
+  } | null>(null)
+  let effectiveSkill: { skillId: string | null; subSkillId: string | null }
+  if (entry.kind === 'new') {
+    effectiveSkill = { skillId: entry.skillId, subSkillId: entry.subSkillId }
+  } else if (historySkill !== null && historySkill.conversationId === entry.conversationId) {
+    effectiveSkill = { skillId: historySkill.skillId, subSkillId: historySkill.subSkillId }
+  } else {
+    effectiveSkill = { skillId: null, subSkillId: null }
+  }
+  const presetSkill = resolveChatSkillPreset(
+    catalogSkills,
+    effectiveSkill.skillId,
+    effectiveSkill.subSkillId,
+  )
 
   useDidShow(() => {
     if (user === null) {
@@ -62,6 +83,18 @@ export function useChatDetailPage(): ChatDetailPageController {
     void Taro.setNavigationBarTitle({ title: CHAT_DETAIL_PAGE_COPY.navigationTitle })
     if (entry.kind === 'history' && entry.conversationId !== null) {
       void chatController.openConversation(entry.conversationId)
+      void chatService
+        .getConversation(entry.conversationId)
+        .then((conversation) => {
+          setHistorySkill({
+            conversationId: entry.conversationId ?? '',
+            skillId: conversation.skillId ?? null,
+            subSkillId: conversation.subSkillId ?? null,
+          })
+        })
+        .catch(() => {
+          // 会话技能解析失败不阻断聊天；发送时后端仍按会话绑定兜底
+        })
       return
     }
     chatController.startNewConversation()
@@ -100,8 +133,8 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
     const scopeId =
       entry.kind === 'new' ? pageStore.getState().sessionConversationId : conversationId
-    const result = await chatController.sendText(scopeId, text, entry.skillId, {
-      subSkillId: entry.subSkillId,
+    const result = await chatController.sendText(scopeId, text, effectiveSkill.skillId, {
+      subSkillId: effectiveSkill.subSkillId,
     })
     if (
       entry.kind === 'new' &&
@@ -298,7 +331,10 @@ export function useChatDetailPage(): ChatDetailPageController {
   return {
     model: {
       ...detailModel,
-      panelMessages: toChatPanelMessages(detailModel.messages),
+      panelMessages: toChatPanelMessages(
+        detailModel.messages,
+        resolvePanelActivityLabel(detailModel.runPhase, detailModel.isRunToolActive),
+      ),
       panelRunState: toChatPanelRunState(detailModel.runPhase),
       sessionKey: entryContext.sessionKey,
       initialPrompt: entryContext.initialPrompt,
@@ -306,6 +342,7 @@ export function useChatDetailPage(): ChatDetailPageController {
       panelAttachments,
       composerNotice:
         detailModel.messages.length === 0 &&
+        detailModel.runPhase !== 'failed' &&
         detailModel.runError !== null &&
         detailModel.runError.length > 0
           ? detailModel.runError

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { Button, Chat, Description, Photograph, Text, View } from '@/shared/ui/shell'
+import { Button, Chat, Description, Empty, Photograph, Text, View } from '@/shared/ui/shell'
 import { ChatPanel } from '@/shared/ui/chat-panel/ChatPanel'
 
 import { CHAT_STARTERS } from '../models/chat-starters'
@@ -73,7 +73,19 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
     </View>
   ) : null
 
-  const emptyContent = (
+  const isSendErrorEmpty = model.messages.length === 0 && model.runPhase === 'failed'
+
+  const emptyContent = isSendErrorEmpty ? (
+    <Empty className='chat-detail-empty-error'>
+      <Empty.Image src='error' />
+      <Empty.Description>
+        <Text className='chat-detail-empty-error__title'>
+          {model.runError ?? CHAT_DETAIL_PAGE_COPY.sendErrorFallback}
+        </Text>
+        <Text className='chat-detail-empty-error__hint'>{CHAT_DETAIL_PAGE_COPY.sendErrorHint}</Text>
+      </Empty.Description>
+    </Empty>
+  ) : (
     <View className='chat-detail-welcome'>
       <View className='chat-detail-welcome__mark'>
         <Chat

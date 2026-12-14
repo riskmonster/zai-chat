@@ -1,13 +1,13 @@
 import type { ReactElement } from 'react'
 
-import { ArrowRight, Close, DetailLayout, List, Popup, Text, View } from '@/shared/ui/shell'
+import { DetailLayout, Text, View } from '@/shared/ui/shell'
 import { ListItem } from '@/shared/ui/list-item/ListItem'
 
 import { SKILL_DETAIL_PAGE_COPY } from '../models/skill-detail.model'
 import type { SkillDetailViewProps } from './skill-detail-view.model'
 
 export default function SkillDetailView({ model, actions }: SkillDetailViewProps): ReactElement {
-  const { skill, selectedSubSkill, isSubPickerOpen, isActionDisabled, isReady } = model
+  const { skill, selectedSubSkill, isActionDisabled, isReady } = model
 
   if (!isReady) {
     return <View className='skill-detail-page' />
@@ -28,10 +28,6 @@ export default function SkillDetailView({ model, actions }: SkillDetailViewProps
   if (selectedSubSkill !== null) {
     actionParams.sub = selectedSubSkill.id
   }
-  const pickerValueClass =
-    selectedSubSkill === null
-      ? 'skill-detail__picker-value skill-detail__picker-value--placeholder'
-      : 'skill-detail__picker-value'
 
   return (
     <DetailLayout
@@ -49,61 +45,23 @@ export default function SkillDetailView({ model, actions }: SkillDetailViewProps
           <Text className='skill-detail__desc'>{skill.description}</Text>
         </View>
         {skill.subSkills.length > 0 ? (
-          <View className='skill-detail__card skill-detail__card--picker'>
-            <View
-              className='skill-detail__picker'
-              onClick={actions.openSubPicker}
-            >
-              <View className='skill-detail__picker-text'>
-                <Text className='skill-detail__picker-label'>
-                  {SKILL_DETAIL_PAGE_COPY.subPickerLabel}
-                </Text>
-                <Text className={pickerValueClass}>
-                  {selectedSubSkill?.name ?? SKILL_DETAIL_PAGE_COPY.subPickerPlaceholder}
-                </Text>
-              </View>
-              <ArrowRight />
-            </View>
-            {selectedSubSkill !== null ? (
-              <Text className='skill-detail__picker-hint'>{selectedSubSkill.description}</Text>
-            ) : null}
+          <View className='skill-detail__subs'>
+            {skill.subSkills.map((item) => (
+              <ListItem
+                key={item.id}
+                className='skill-detail__sub-item'
+                mark={item.name.slice(0, 1)}
+                tone={skill.coverTone}
+                title={item.name}
+                description={item.description}
+                selected={selectedSubSkill?.id === item.id}
+                onPress={() => {
+                  actions.selectSubSkill(item.id)
+                }}
+              />
+            ))}
           </View>
         ) : null}
-        <Popup
-          open={isSubPickerOpen}
-          placement='bottom'
-          rounded
-          closeOnClickBackdrop
-          onClose={actions.closeSubPicker}
-        >
-          <View className='skill-detail__sub-picker'>
-            <View className='skill-detail__sub-picker-header'>
-              <Text className='skill-detail__sub-picker-title'>
-                {SKILL_DETAIL_PAGE_COPY.subPickerTitle}
-              </Text>
-              <Close
-                className='skill-detail__sub-picker-close'
-                onClick={actions.closeSubPicker}
-              />
-            </View>
-            <List>
-              {skill.subSkills.map((item) => (
-                <ListItem
-                  key={item.id}
-                  className='skill-detail__sub-item'
-                  mark={item.name.slice(0, 1)}
-                  tone={skill.coverTone}
-                  title={item.name}
-                  description={item.description}
-                  onPress={() => {
-                    actions.selectSubSkill(item.id)
-                    actions.closeSubPicker()
-                  }}
-                />
-              ))}
-            </List>
-          </View>
-        </Popup>
       </View>
     </DetailLayout>
   )

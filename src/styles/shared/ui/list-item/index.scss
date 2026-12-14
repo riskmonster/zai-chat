@@ -18,6 +18,10 @@
   padding: 20px 32px;
 }
 
+.list-item--selected {
+  background: rgba(8, 127, 104, 0.08);
+}
+
 .list-item__mark {
   display: flex;
   width: 88px;

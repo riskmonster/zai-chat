@@ -2,6 +2,7 @@ import { formatConversationTime } from '@/shared/lib/datetime'
 
 import type { Conversation, Message, MessageRender } from './chat-types'
 import { messageContentToText, toMessageRender } from './chat-types'
+import { describeRunErrorCode } from './chat-error-messages'
 
 export interface ConversationView {
   id: string
@@ -27,6 +28,8 @@ export interface ConversationListModel {
   conversations: ConversationView[]
   conversationPhase: 'idle' | 'loading' | 'ready' | 'empty' | 'error'
   conversationError: string | null
+  /** 是否存在下一页游标（由后端 nextCursor 决定） */
+  hasMoreConversations: boolean
 }
 
 export interface ChatDetailModel {
@@ -46,6 +49,8 @@ export interface ChatDetailModel {
   messageError: string | null
   canRetry: boolean
   shouldShowRunRetry: boolean
+  /** 最近一次工具调用仍在执行（SSE tool.started 未结束） */
+  isRunToolActive: boolean
 }
 
 export function toConversationViews(conversations: Conversation[]): ConversationView[] {
@@ -61,14 +66,17 @@ export function toChatMessageViews(messages: Message[]): ChatMessageView[] {
   return messages.map((message) => {
     const role = message.role === 'user' ? 'user' : 'assistant'
     const text = messageContentToText(message.content)
+    // pending 覆盖 queued/submitting 等待期；streaming 仅在尚无文本时算思考，
+    // 有增量文本后进入正常渲染 + 光标，保证 SSE 流式预览即时可见。
     const isThinking =
-      role === 'assistant' && (message.status === 'pending' || message.status === 'streaming')
+      role === 'assistant' &&
+      (message.status === 'pending' || (message.status === 'streaming' && text.length === 0))
 
     let stateLabel: string | null = null
     if (message.status === 'cancelled') {
       stateLabel = '已停止'
     } else if (message.status === 'failed') {
-      stateLabel = '生成失败'
+      stateLabel = describeRunErrorCode(message.errorCode)
     }
 
     const render = toMessageRender(message.content)

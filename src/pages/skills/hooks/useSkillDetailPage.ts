@@ -22,7 +22,6 @@ export function useSkillDetailPage(): SkillDetailPageController {
   )
   const [pageStore] = useState(() => createSkillDetailPageStore())
   const selectedSubSkillId = useStore(pageStore, (state) => state.selectedSubSkillId)
-  const isSubPickerOpen = useStore(pageStore, (state) => state.isSubPickerOpen)
 
   useEffect(() => {
     void useSkillCatalogStore.getState().load()
@@ -59,16 +58,9 @@ export function useSkillDetailPage(): SkillDetailPageController {
       isReady: categories !== null,
       skill,
       selectedSubSkill,
-      isSubPickerOpen,
       isActionDisabled,
     },
     actions: {
-      openSubPicker: () => {
-        pageStore.getState().openSubPicker()
-      },
-      closeSubPicker: () => {
-        pageStore.getState().closeSubPicker()
-      },
       selectSubSkill: (subSkillId) => {
         pageStore.getState().selectSubSkill(subSkillId)
       },

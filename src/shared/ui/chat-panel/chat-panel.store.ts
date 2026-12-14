@@ -1,6 +1,11 @@
 import { createStore, type StoreApi } from 'zustand'
 
-import type { ChatPanelComposerMode, ChatPanelMessage } from './models/chat-panel.model'
+import {
+  CHAT_PANEL_THINKING,
+  thinkingPercentForElapsed,
+  type ChatPanelComposerMode,
+  type ChatPanelMessage,
+} from './models/chat-panel.model'
 
 interface ChatPanelState {
   draft: string
@@ -15,6 +20,8 @@ interface ChatPanelState {
   isVoiceRecording: boolean
   isVoiceCancelHint: boolean
   voiceElapsedSeconds: number
+  thinkingAnchorAt: number
+  thinkingPercent: number
   setDraft: (draft: string) => void
   startSubmit: () => void
   finishSubmit: () => void
@@ -30,6 +37,8 @@ interface ChatPanelState {
   setVoiceCancelHint: (hint: boolean) => void
   setVoiceElapsedSeconds: (seconds: number) => void
   resetVoice: () => void
+  startThinkingProgress: () => void
+  tickThinkingProgress: () => void
 }
 
 export function createChatPanelStore(initialDraft: string): StoreApi<ChatPanelState> {
@@ -46,6 +55,8 @@ export function createChatPanelStore(initialDraft: string): StoreApi<ChatPanelSt
     isVoiceRecording: false,
     isVoiceCancelHint: false,
     voiceElapsedSeconds: 0,
+    thinkingAnchorAt: 0,
+    thinkingPercent: CHAT_PANEL_THINKING.initialPercent,
     setDraft: (draft) => {
       set({ draft })
     },
@@ -99,6 +110,17 @@ export function createChatPanelStore(initialDraft: string): StoreApi<ChatPanelSt
         isVoiceCancelHint: false,
         voiceElapsedSeconds: 0,
       })
+    },
+    startThinkingProgress: () => {
+      set({
+        thinkingAnchorAt: Date.now(),
+        thinkingPercent: CHAT_PANEL_THINKING.initialPercent,
+      })
+    },
+    tickThinkingProgress: () => {
+      set((state) => ({
+        thinkingPercent: thinkingPercentForElapsed(Date.now() - state.thinkingAnchorAt),
+      }))
     },
   }))
 }

@@ -67,6 +67,10 @@ export const CHAT_DETAIL_PAGE_COPY = {
   chatRecordEmpty: '所选文件内容为空',
   albumPickFailed: '打开相册失败，请重试',
   generating: '当前正在生成，请先停止',
+  retrievingActivity: '正在检索资料',
+  stoppingActivity: '正在停止',
+  sendErrorFallback: '发送失败',
+  sendErrorHint: '请检查网络后重试',
 } as const
 
 export const CHAT_RECORD_MAX_CHARS = 8000
@@ -132,7 +136,10 @@ const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {
   [ChatMessageActionId.RETRY]: '重新生成',
 }
 
-export function toChatPanelMessages(messages: readonly ChatMessageView[]): ChatPanelMessage[] {
+export function toChatPanelMessages(
+  messages: readonly ChatMessageView[],
+  activityLabel?: string,
+): ChatPanelMessage[] {
   let previousDayKey = ''
   return messages.map((message) => {
     const date = new Date(message.createdAt)
@@ -151,8 +158,23 @@ export function toChatPanelMessages(messages: readonly ChatMessageView[]): ChatP
       isStreaming: message.isStreaming,
       stateLabel: message.stateLabel,
       isErrorState: message.isErrorState,
+      activityLabel: message.isThinking ? activityLabel : undefined,
     }
   })
+}
+
+/** 思考态阶段文案：停止中 > 工具调用中 > undefined（面板默认「正在思考」） */
+export function resolvePanelActivityLabel(
+  runPhase: ChatDetailModel['runPhase'],
+  isRunToolActive: boolean,
+): string | undefined {
+  if (runPhase === 'stopping') {
+    return CHAT_DETAIL_PAGE_COPY.stoppingActivity
+  }
+  if (isRunToolActive) {
+    return CHAT_DETAIL_PAGE_COPY.retrievingActivity
+  }
+  return undefined
 }
 
 export function isChatRunBusy(runPhase: ChatDetailModel['runPhase']): boolean {

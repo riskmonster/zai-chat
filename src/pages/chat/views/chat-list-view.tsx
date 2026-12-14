@@ -2,12 +2,31 @@ import type { ReactElement } from 'react'
 
 import { Add, Button, Skeleton, Text, View } from '@/shared/ui/shell'
 import { ListItem } from '@/shared/ui/list-item/ListItem'
+import { ListPage } from '@/shared/ui/list-page/ListPage'
+import type { ListPageEmptyContent } from '@/shared/ui/list-page/models/list-page.model'
 import { SearchBar } from '@/shared/ui/search-bar/SearchBar'
 
-import { CHAT_LIST_PAGE_COPY, CHAT_LIST_SKELETON_ROWS } from '../models/chat-list-page.model'
+import {
+  buildConversationSwipeActions,
+  CHAT_LIST_PAGE_COPY,
+  CHAT_LIST_SKELETON_ROWS,
+  CONVERSATION_SWIPE_ACTION_ID,
+} from '../models/chat-list-page.model'
 import type { ChatListViewProps } from './chat-list-view.model'
 
 export default function ChatListView({ model, actions }: ChatListViewProps): ReactElement {
+  let empty: ListPageEmptyContent | null = null
+  if (model.isSearchEmpty) {
+    empty = { title: CHAT_LIST_PAGE_COPY.searchEmptyText, image: 'search' }
+  } else if (model.isListEmpty) {
+    empty = { title: CHAT_LIST_PAGE_COPY.emptyTitle, hint: CHAT_LIST_PAGE_COPY.emptyHint }
+  }
+
+  const shouldShowSkeleton =
+    model.conversationPhase === 'loading' &&
+    model.conversations.length === 0 &&
+    model.hiddenConversations.length === 0
+
   return (
     <View className='chat-list-page'>
       <View className='chat-list-page__search'>
@@ -18,7 +37,7 @@ export default function ChatListView({ model, actions }: ChatListViewProps): Rea
         />
       </View>
 
-      {model.conversationPhase === 'loading' ? (
+      {shouldShowSkeleton ? (
         <View className='chat-list-loading'>
           <Text className='chat-list-status'>{CHAT_LIST_PAGE_COPY.loading}</Text>
           {CHAT_LIST_SKELETON_ROWS.map((row) => (
@@ -51,42 +70,69 @@ export default function ChatListView({ model, actions }: ChatListViewProps): Rea
         </View>
       ) : null}
 
-      {model.conversations.length > 0 ? (
-        <View className='conversation-list'>
-          {model.conversations.map((conversation) => (
+      {shouldShowSkeleton ? null : (
+        <ListPage
+          className='conversation-list'
+          emptyClassName='chat-list-empty'
+          hasMore={model.hasMoreConversations}
+          isLoadingMore={model.isLoadingMoreConversations}
+          empty={empty}
+          onLoadMore={actions.loadMoreConversations}
+        >
+          {model.conversations.map((conversation) => {
+            const isPinned = model.pinnedConversationIds.includes(conversation.id)
+            const isUnread = model.unreadConversationIds.includes(conversation.id)
+            return (
+              <ListItem
+                key={conversation.id}
+                className='conversation-list__item'
+                actions={buildConversationSwipeActions({ isPinned, isUnread })}
+                description={conversation.preview}
+                mark='AI'
+                open={model.expandedConversationId === conversation.id ? 'right' : 'cell'}
+                onSwipeOpen={(side) => {
+                  if (side === 'right') {
+                    actions.toggleConversationSwipe(conversation.id)
+                  }
+                }}
+                onSwipeClose={actions.collapseConversationSwipe}
+                onAction={(actionId) => {
+                  if (actionId === CONVERSATION_SWIPE_ACTION_ID.togglePin) {
+                    actions.togglePinnedConversation(conversation.id)
+                  } else if (actionId === CONVERSATION_SWIPE_ACTION_ID.toggleUnread) {
+                    actions.setConversationUnread(conversation.id, !isUnread)
+                  } else if (actionId === CONVERSATION_SWIPE_ACTION_ID.hide) {
+                    actions.hideConversation(conversation)
+                  } else {
+                    actions.deleteConversation(conversation)
+                  }
+                }}
+                title={conversation.title}
+                tone='primary'
+                trailing={conversation.timeLabel}
+                unread={isUnread}
+                onLongPress={() => {
+                  actions.manageConversation(conversation)
+                }}
+                onPress={() => {
+                  actions.openHistoryConversation(conversation.id)
+                }}
+              />
+            )
+          })}
+          {model.hiddenConversations.length > 0 ? (
             <ListItem
-              key={conversation.id}
               className='conversation-list__item'
-              description={conversation.preview}
-              mark='AI'
-              title={conversation.title}
-              tone='primary'
-              trailing={conversation.timeLabel}
-              onLongPress={() => {
-                actions.manageConversation(conversation)
-              }}
-              onPress={() => {
-                actions.openHistoryConversation(conversation.id)
-              }}
+              description={CHAT_LIST_PAGE_COPY.hiddenEntryHint}
+              mark='隐'
+              title={CHAT_LIST_PAGE_COPY.hiddenEntryTitle}
+              tone='neutral'
+              trailing={String(model.hiddenConversations.length)}
+              onPress={actions.openHiddenConversations}
             />
-          ))}
-        </View>
-      ) : null}
-
-      {model.isSearchEmpty ? (
-        <View className='chat-list-search-empty'>
-          <Text className='chat-list-search-empty__text'>
-            {CHAT_LIST_PAGE_COPY.searchEmptyText}
-          </Text>
-        </View>
-      ) : null}
-
-      {model.isListEmpty ? (
-        <View className='chat-list-empty'>
-          <Text className='chat-list-empty__title'>{CHAT_LIST_PAGE_COPY.emptyTitle}</Text>
-          <Text className='chat-list-empty__hint'>{CHAT_LIST_PAGE_COPY.emptyHint}</Text>
-        </View>
-      ) : null}
+          ) : null}
+        </ListPage>
+      )}
 
       <Button
         className='chat-list-fab'

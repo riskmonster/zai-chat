@@ -11,6 +11,7 @@ import {
   isChatRunBusy,
   pickMockVoiceTranscript,
   resolveChatMessageActions,
+  resolvePanelActivityLabel,
   toChatPanelMessages,
   toChatPanelRunState,
   type ChatRecordAttachment,
@@ -22,6 +23,7 @@ function messageView(overrides: Partial<ChatMessageView>): ChatMessageView {
     id: 'm-1',
     role: 'assistant',
     text: '你好',
+    render: { kind: 'markdown', text: '你好' },
     createdAt: new Date().toISOString(),
     timeLabel: '10:00',
     isStreaming: false,
@@ -51,6 +53,28 @@ describe('toChatPanelMessages', () => {
 
   it('returns empty array for empty input', () => {
     expect(toChatPanelMessages([])).toEqual([])
+  })
+
+  it('attaches activity label only to thinking messages', () => {
+    const panelMessages = toChatPanelMessages(
+      [
+        messageView({ id: 't-1', isThinking: true, text: '' }),
+        messageView({ id: 'n-1', isThinking: false }),
+      ],
+      '正在检索资料',
+    )
+
+    expect(panelMessages[0]?.activityLabel).toBe('正在检索资料')
+    expect(panelMessages[1]?.activityLabel).toBeUndefined()
+  })
+})
+
+describe('resolvePanelActivityLabel', () => {
+  it('prefers stopping, then tool activity, then default', () => {
+    expect(resolvePanelActivityLabel('stopping', true)).toBe('正在停止')
+    expect(resolvePanelActivityLabel('streaming', true)).toBe('正在检索资料')
+    expect(resolvePanelActivityLabel('queued', false)).toBeUndefined()
+    expect(resolvePanelActivityLabel('idle', false)).toBeUndefined()
   })
 })
 

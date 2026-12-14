@@ -6,6 +6,7 @@ import Taro from '@tarojs/taro'
 import { createChatPanelStore } from '../chat-panel.store'
 import {
   CHAT_PANEL_COPY,
+  CHAT_PANEL_THINKING,
   CHAT_PANEL_VOICE,
   type ChatPanelActionSheetAction,
   type ChatPanelComposerMode,
@@ -58,6 +59,7 @@ export function useChatPanel(props: ChatPanelProps): ChatPanelController {
   const isVoiceRecording = useStore(panelStore, (state) => state.isVoiceRecording)
   const isVoiceCancelHint = useStore(panelStore, (state) => state.isVoiceCancelHint)
   const voiceElapsedSeconds = useStore(panelStore, (state) => state.voiceElapsedSeconds)
+  const thinkingPercent = useStore(panelStore, (state) => state.thinkingPercent)
   const lastScrollTopRef = useRef(0)
   const voiceStartRef = useRef<{ startY: number; startedAt: number } | null>(null)
   const voiceCancelRef = useRef(false)
@@ -68,6 +70,22 @@ export function useChatPanel(props: ChatPanelProps): ChatPanelController {
   const isSubmitting = isWaitingForSubmit || runState === 'submitting'
   const canUseTools = runState === 'idle'
   const canSubmit = canUseTools && (draft.trim().length > 0 || attachments.length > 0)
+
+  const isEmpty = messages.length === 0
+  const hasThinkingMessage = messages.some((message) => message.isThinking === true)
+
+  useEffect(() => {
+    if (!hasThinkingMessage) {
+      return
+    }
+    panelStore.getState().startThinkingProgress()
+    const timer = setInterval(() => {
+      panelStore.getState().tickThinkingProgress()
+    }, CHAT_PANEL_THINKING.tickMs)
+    return () => {
+      clearInterval(timer)
+    }
+  }, [hasThinkingMessage, panelStore])
 
   const messageViews: ChatPanelMessageView[] = messages.map((message, index) => {
     const previous = messages[index - 1]
@@ -273,7 +291,7 @@ export function useChatPanel(props: ChatPanelProps): ChatPanelController {
     model: {
       messages: messageViews,
       isLoading,
-      isEmpty: messages.length === 0,
+      isEmpty,
       notice,
       listFooter,
       emptyContent,
@@ -313,6 +331,7 @@ export function useChatPanel(props: ChatPanelProps): ChatPanelController {
       isVoiceRecording,
       isVoiceCancelHint,
       voiceElapsedSeconds,
+      thinkingPercent,
       className,
     },
     actions: {

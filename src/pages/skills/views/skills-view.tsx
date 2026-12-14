@@ -1,7 +1,9 @@
 import type { ReactElement } from 'react'
 
-import { Empty, Text, View } from '@/shared/ui/shell'
+import { View } from '@/shared/ui/shell'
 import { ListItem } from '@/shared/ui/list-item/ListItem'
+import { ListPage } from '@/shared/ui/list-page/ListPage'
+import type { ListPageEmptyContent } from '@/shared/ui/list-page/models/list-page.model'
 import { SearchBar } from '@/shared/ui/search-bar/SearchBar'
 
 import {
@@ -14,6 +16,10 @@ import type { SkillsViewProps } from './skills-view.model'
 const chatActionId: string = SkillSwipeActionId.CHAT
 
 export default function SkillsView({ model, actions }: SkillsViewProps): ReactElement {
+  const empty: ListPageEmptyContent | null = model.isEmpty
+    ? { title: SKILLS_PAGE_COPY.emptyTitle, hint: SKILLS_PAGE_COPY.emptyHint }
+    : null
+
   return (
     <View className='skills-page'>
       <View className='skills-page__search'>
@@ -25,16 +31,14 @@ export default function SkillsView({ model, actions }: SkillsViewProps): ReactEl
         />
       </View>
 
-      {model.isReady && model.isEmpty ? (
-        <Empty className='skills-page__empty'>
-          <Empty.Description>
-            <Text className='skills-page__empty-title'>{SKILLS_PAGE_COPY.emptyTitle}</Text>
-            <Text className='skills-page__empty-hint'>{SKILLS_PAGE_COPY.emptyHint}</Text>
-          </Empty.Description>
-        </Empty>
-      ) : null}
-      {model.isReady && !model.isEmpty ? (
-        <View className='skills-list'>
+      {model.isReady ? (
+        <ListPage
+          className='skills-list'
+          emptyClassName='skills-page__empty'
+          hasMore={false}
+          isLoadingMore={false}
+          empty={empty}
+        >
           {model.skills.map((skill) => (
             <ListItem
               key={skill.id}
@@ -63,7 +67,7 @@ export default function SkillsView({ model, actions }: SkillsViewProps): ReactEl
               }}
             />
           ))}
-        </View>
+        </ListPage>
       ) : null}
     </View>
   )
