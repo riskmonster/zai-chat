@@ -1,13 +1,10 @@
 from collections.abc import Iterator
-from typing import Any
 from uuid import uuid4
 
 import httpx
 import pytest
-from sqlalchemy import delete
 
 from app.core.config import get_settings
-from app.db.models.user import User
 from app.db.models.user_model_config import UserModelConfig
 from app.db.session import async_session_factory
 from app.services.llm import (
@@ -15,20 +12,7 @@ from app.services.llm import (
     credential_from_config,
     resolve_user_llm_credential,
 )
-
-
-async def cleanup_user(openid: str) -> None:
-    async with async_session_factory() as session, session.begin():
-        await session.execute(delete(User).where(User.openid == openid))
-
-
-async def login(client: httpx.AsyncClient, openid: str) -> dict[str, Any]:
-    response = await client.post(
-        "/api/v1/auth/wx-login",
-        json={"code": f"code:{openid}", "privacyVersion": "2026-11"},
-    )
-    assert response.status_code == 200, response.text
-    return response.json()["data"]
+from tests.helpers import cleanup_user, login
 
 
 async def test_provider_catalog_and_model_config_crud(client: httpx.AsyncClient) -> None:

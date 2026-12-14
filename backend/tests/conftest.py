@@ -1,117 +1,73 @@
+"""Root pytest configuration for backend tests.
+
+DATABASE_URL is redirected to a dedicated ``*_test`` database BEFORE any
+``app`` module is imported, so the module-level engine/session factory in
+``app.db.session`` binds to the test database for the whole session.
+"""
+
 import contextlib
-import json
+import os
+import re
 from collections.abc import AsyncIterator
+from pathlib import Path
 from uuid import UUID
 
 import httpx
 import pytest
 import pytest_asyncio
+from sqlalchemy.engine import make_url
 
-from app.capabilities.tools import Context7Tool, DesignReferenceTool, ToolHost
-from app.core.config import get_settings
-from app.main import app
-from app.services import generation
-from app.services.generation import execute_run
-from app.services.llm import LlmChatMessage, LlmStreamChunk, UserLlmCredential
-from app.services.run_dispatch import InlineRunDispatcher
-from app.services.run_events import RunEventBroker, RunEventPublisher
-from app.services.wechat import WechatSession, get_wechat_client
+_BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
-class FakeWechatSessionClient:
-    async def exchange_code(self, code: str) -> WechatSession:
-        if not code.startswith("code:"):
-            raise RuntimeError("unexpected test code")
-        return WechatSession(openid=code.removeprefix("code:"), unionid=None)
-
-
-class FakeContext7Client:
-    async def answer(
-        self,
-        question: str,
-        request_id: str | None = None,
-        *,
-        bypass_cache: bool = False,
-    ) -> str:
-        _ = request_id
-        _ = bypass_cache
-        return f"Context7 answer for: {question}"
-
-    async def close(self) -> None:
-        return
-
-
-class FakeDesignClient:
-    async def search(self, query: str, request_id: str | None = None) -> str:
-        _ = request_id
-        return f"Design references for: {query}"
-
-    async def close(self) -> None:
-        return
-
-
-FAKE_CREDENTIAL = UserLlmCredential(
-    provider="custom",
-    model="fake-model",
-    api_base="https://fake-llm.test/v1",
-    api_key="fake-key",
-    key_hint="akey",
-)
-
-LAST_LLM_MESSAGES: list[LlmChatMessage] = []
-
-
-async def fake_check_message_content(
-    *,
-    openid: str,
-    content: str,
-    client: object = None,
-) -> None:
-    _ = openid
-    _ = content
-    _ = client
-
-
-async def fake_resolve_credential(session: object, *, user_id: object) -> UserLlmCredential:
-    _ = session
-    _ = user_id
-    return FAKE_CREDENTIAL
-
-
-LAST_RESPONSE_FORMAT: list[dict[str, object] | None] = []
-
-
-async def fake_stream_chat_completion(
-    credential: UserLlmCredential,
-    messages: list[LlmChatMessage],
-    *,
-    max_tokens: int,
-    timeout_seconds: float,
-    response_format: dict[str, object] | None = None,
-) -> AsyncIterator[LlmStreamChunk]:
-    _ = credential
-    _ = max_tokens
-    _ = timeout_seconds
-    LAST_RESPONSE_FORMAT.append(response_format)
-    LAST_LLM_MESSAGES.clear()
-    LAST_LLM_MESSAGES.extend(messages)
-    question = next(
-        (m.content for m in reversed(messages) if m.role == "user"),
-        "",
-    )
-    if response_format is not None:
-        answer = json.dumps(
-            {"type": "markdown", "result": {"text": f"模拟回答：{question}"}},
-            ensure_ascii=False,
+def _resolve_database_url() -> str:
+    explicit = os.environ.get("DATABASE_URL")
+    if explicit:
+        return explicit
+    env_file = _BACKEND_DIR / ".env"
+    if env_file.is_file():
+        match = re.search(
+            r"^DATABASE_URL\s*=\s*(.+)$",
+            env_file.read_text(encoding="utf-8"),
+            re.MULTILINE,
         )
-    else:
-        answer = f"模拟回答：{question}"
-    for index in range(0, len(answer), 4):
-        yield LlmStreamChunk(text=answer[index : index + 4])
-    yield LlmStreamChunk(
-        usage={"promptTokens": 10, "completionTokens": 5, "totalTokens": 15},
-        finish_reason="stop",
-    )
+        if match is not None:
+            return match.group(1).strip().strip('"').strip("'")
+    raise RuntimeError("DATABASE_URL is not set and backend/.env has no DATABASE_URL")
+
+
+def _test_database_url() -> str:
+    override = os.environ.get("TEST_DATABASE_URL")
+    if override:
+        return override
+    url = make_url(_resolve_database_url())
+    database = url.database or "zai_chat"
+    if not database.endswith("_test"):
+        database = f"{database}_test"
+    # str(URL) masks the password as ***; render explicitly for real connections.
+    return url.set(database=database).render_as_string(hide_password=False)
+
+
+TEST_DATABASE_URL = _test_database_url()
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+os.environ.setdefault("APP_ENV", "test")
+
+from app.capabilities.tools import Context7Tool, DesignReferenceTool, ToolHost  # noqa: E402
+from app.core.config import get_settings  # noqa: E402
+from app.main import app  # noqa: E402
+from app.services import generation  # noqa: E402
+from app.services.generation import execute_run  # noqa: E402
+from app.services.run_dispatch import InlineRunDispatcher  # noqa: E402
+from app.services.run_events import RunEventBroker, RunEventPublisher  # noqa: E402
+from app.services.wechat import get_wechat_client  # noqa: E402
+from tests.helpers import (  # noqa: E402
+    FakeContext7Client,
+    FakeDesignClient,
+    FakeWechatSessionClient,
+    fake_check_message_content,
+    fake_resolve_credential,
+    fake_stream_chat_completion,
+)
 
 
 def _build_dispatcher() -> InlineRunDispatcher:

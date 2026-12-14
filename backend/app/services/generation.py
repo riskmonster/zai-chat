@@ -52,6 +52,7 @@ from app.services.llm import (
     stream_chat_completion,
 )
 from app.services.llm.answer_check import AnswerIssue, check_answer_content
+from app.services.llm.envelope_stream import EnvelopeDeltaExtractor
 from app.services.llm.structured import (
     ENVELOPE_RESPONSE_FORMAT,
     envelope_output_instruction,
@@ -68,6 +69,9 @@ from app.services.run_events import RunEventPublisher
 logger = logging.getLogger(__name__)
 
 CANCEL_CHECK_INTERVAL_SECONDS = 1.0
+LLM_EMPTY_ANSWER_ATTEMPTS = 2
+DELTA_FLUSH_MIN_CHARS = 24
+DELTA_FLUSH_INTERVAL_SECONDS = 0.4
 
 
 async def create_generation_run(
@@ -83,13 +87,25 @@ async def create_generation_run(
     params: dict[str, object] | None = None,
     request_id: str,
 ) -> tuple[GenerationRun, Message, UUID, bool]:
-    await require_conversation(session, conversation_id=conversation_id, user_id=user_id)
-    manifest = get_skill_manifest(skill_id)
+    conversation = await require_conversation(
+        session,
+        conversation_id=conversation_id,
+        user_id=user_id,
+    )
+    # 会话维度继承技能上下文: 未显式携带 skillId 的消息沿用会话已绑定的
+    # skill/sub_skill, 避免历史会话重开后退回默认技能; 显式携带时以本次为准。
+    effective_skill_id = skill_id if skill_id is not None else conversation.skill_id
+    manifest = get_skill_manifest(effective_skill_id)
     if manifest is None:
         raise ApiError(400, "SKILL_UNKNOWN", "未知的技能")
 
-    sub_skill = find_sub_skill(manifest, sub_skill_id)
-    if sub_skill_id is not None and sub_skill is None:
+    effective_sub_skill_id = (
+        sub_skill_id
+        if sub_skill_id is not None
+        else (conversation.sub_skill_id if skill_id is None else None)
+    )
+    sub_skill = find_sub_skill(manifest, effective_sub_skill_id)
+    if effective_sub_skill_id is not None and sub_skill is None:
         raise ApiError(400, "SKILL_SUB_UNKNOWN", "未知的技能子类")
 
     effective_params = merge_skill_params(manifest, sub_skill=sub_skill, params=params)
@@ -155,6 +171,8 @@ async def create_generation_run(
     run.sub_skill_id = sub_skill.sub_skill_id if sub_skill is not None else None
     run.skill_params = effective_params or None
     run.credential_source = credential_source
+    conversation.skill_id = manifest.skill_id
+    conversation.sub_skill_id = run.sub_skill_id
     await session.flush()
     return run, user_message, assistant_message.id, True
 
@@ -474,7 +492,9 @@ def _build_messages(
     for history in prepared.history:
         role = "assistant" if history.role == "assistant" else "user"
         text = message_content_to_text(history.content)
-        if text:
+        # 历史行可能含早期落库的空白/退化内容, 注入 prompt 前必须剔除,
+        # 否则会诱导模型继续输出空响应, 形成会话级退化循环。
+        if text.strip():
             messages.append(LlmChatMessage(role=role, content=text))
     messages.append(LlmChatMessage(role="user", content=prepared.question))
     return messages
@@ -489,7 +509,84 @@ async def _stream_llm_answer(
     publisher: RunEventPublisher,
     settings: Settings,
 ) -> None:
+    answer = ""
+    for _attempt in range(LLM_EMPTY_ANSWER_ATTEMPTS):
+        outcome = await _collect_llm_stream(
+            run_id=run_id,
+            prepared=prepared,
+            credential=credential,
+            messages=messages,
+            publisher=publisher,
+            settings=settings,
+        )
+        if outcome.cancelled:
+            await _finalize_stream_cancelled(run_id, prepared, publisher)
+            return
+        if outcome.error is not None:
+            await _fail_run(
+                run_id=run_id,
+                prepared=prepared,
+                publisher=publisher,
+                code=outcome.error.code,
+                message=outcome.error.message,
+                retryable=outcome.error.retryable,
+            )
+            return
+        answer = outcome.answer
+        # 模型偶发返回纯空白补全(尤其多轮历史下); 空白绝不落库为
+        # completed, 否则会污染后续历史并诱发会话级退化, 重试一次后仍空
+        # 则按可重试错误失败。
+        if answer.strip():
+            break
+    else:
+        await _fail_run(
+            run_id=run_id,
+            prepared=prepared,
+            publisher=publisher,
+            code="MODEL_EMPTY_RESPONSE",
+            message="模型未返回有效内容，请重试",
+            retryable=True,
+        )
+        return
+
+    content = parse_envelope_content(answer) or markdown_message_content(answer)
+    issues = _check_final_answer(prepared, content, settings)
+    if issues:
+        logger.info(
+            "answer_check run_id=%s issues=%s",
+            run_id,
+            [issue.code for issue in issues],
+        )
+    await _finalize_stream_completed(
+        run_id=run_id,
+        prepared=prepared,
+        publisher=publisher,
+        answer=answer,
+        content=content,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _LlmStreamOutcome:
+    answer: str
+    cancelled: bool = False
+    error: LlmError | None = None
+
+
+async def _collect_llm_stream(
+    *,
+    run_id: UUID,
+    prepared: PreparedRun,
+    credential: UserLlmCredential,
+    messages: list[LlmChatMessage],
+    publisher: RunEventPublisher,
+    settings: Settings,
+) -> _LlmStreamOutcome:
     answer_parts: list[str] = []
+    raw_text = ""
+    extractor = EnvelopeDeltaExtractor()
+    pending_delta = ""
+    last_delta_flush = time.monotonic()
     last_cancel_check = time.monotonic()
     cancelled = False
     stream_error: LlmError | None = None
@@ -511,8 +608,23 @@ async def _stream_llm_answer(
                     break
             if chunk.text:
                 # Structured payloads are validated only after the stream
-                # completes; raw JSON deltas are never forwarded.
+                # completes; raw JSON deltas are never forwarded. Display
+                # text is extracted incrementally for markdown envelopes.
                 answer_parts.append(chunk.text)
+                raw_text += chunk.text
+                pending_delta += extractor.feed(raw_text)
+                if pending_delta and (
+                    len(pending_delta) >= DELTA_FLUSH_MIN_CHARS
+                    or now - last_delta_flush >= DELTA_FLUSH_INTERVAL_SECONDS
+                ):
+                    await _publish_delta(
+                        publisher,
+                        run_id,
+                        prepared.assistant_message_id,
+                        pending_delta,
+                    )
+                    pending_delta = ""
+                    last_delta_flush = now
             if chunk.usage:
                 await publisher.publish(
                     run_id=run_id,
@@ -534,34 +646,30 @@ async def _stream_llm_answer(
         )
 
     if cancelled:
-        await _finalize_stream_cancelled(run_id, prepared, publisher)
-        return
+        return _LlmStreamOutcome(answer="", cancelled=True)
     if stream_error is not None:
-        await _fail_run(
-            run_id=run_id,
-            prepared=prepared,
-            publisher=publisher,
-            code=stream_error.code,
-            message=stream_error.message,
-            retryable=stream_error.retryable,
-        )
-        return
-
-    answer = "".join(answer_parts)
-    content = parse_envelope_content(answer) or markdown_message_content(answer)
-    issues = _check_final_answer(prepared, content, settings)
-    if issues:
-        logger.info(
-            "answer_check run_id=%s issues=%s",
+        return _LlmStreamOutcome(answer="", error=stream_error)
+    if pending_delta:
+        await _publish_delta(
+            publisher,
             run_id,
-            [issue.code for issue in issues],
+            prepared.assistant_message_id,
+            pending_delta,
         )
-    await _finalize_stream_completed(
+    return _LlmStreamOutcome(answer="".join(answer_parts))
+
+
+async def _publish_delta(
+    publisher: RunEventPublisher,
+    run_id: UUID,
+    assistant_message_id: UUID,
+    text: str,
+) -> None:
+    await publisher.publish(
         run_id=run_id,
-        prepared=prepared,
-        publisher=publisher,
-        answer=answer,
-        content=content,
+        event_type="delta",
+        message_id=assistant_message_id,
+        data={"text": text},
     )
 
 

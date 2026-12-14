@@ -10,6 +10,8 @@ class ConversationOut(CamelModel):
     id: UUID
     title: str
     last_message_preview: str | None = None
+    skill_id: str | None = None
+    sub_skill_id: str | None = None
     last_message_at: datetime | None = None
     created_at: datetime
     updated_at: datetime

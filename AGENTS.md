@@ -101,6 +101,12 @@ src/styles/                 全部样式文件，镜像 src 目录结构
                            （src/pages/chat/index.scss → src/styles/pages/chat/index.scss；
                            分包页面 → src/styles/package-chat|package-mine/**）
 docs/api/                   API/SSE 契约
+tests/                      前端测试（独立 pnpm workspace）：
+                           unit/ 纯逻辑单测（镜像 src 结构）；
+                           contract/ 前后端契约——fixtures（规范响应夹具）↔
+                           openapi.yaml ajv 校验 + 传输链路往返 + DTO→领域映射 +
+                           SSE 事件矩阵回放（契约事实源 docs/api/*，
+                           后端侧由 backend/tests/contract 对称覆盖）
 ```
 
 ### 分包与体积治理
@@ -120,6 +126,7 @@ pnpm install
 pnpm typecheck
 pnpm lint
 pnpm test:run
+pnpm test:contract        # 仅跑 tests/contract 契约层
 pnpm contract:check
 pnpm build:weapp
 pnpm check:release-env
@@ -136,10 +143,26 @@ pnpm deploy:backend          # 同步 backend/+deploy/ 到阿里云并 docker co
 
 cd backend
 .\.venv\Scripts\alembic.exe upgrade head
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest tests/unit tests/contract -q   # 快测（默认门禁范围）
+.\.venv\Scripts\python.exe -m pytest tests -q                        # 全量（含 integration，需本地 Postgres）
+.\.venv\Scripts\python.exe -m pytest tests/e2e -q -m e2e             # 黑盒（需 RUN_E2E=1 与三进程环境）
 .\.venv\Scripts\python.exe -m ruff check app tests alembic tools
 .\.venv\Scripts\pyright.exe --pythonpath .\.venv\Scripts\python.exe
 ```
+
+### 后端测试分层（tests/）
+
+- `tests/unit/`：纯逻辑单测，零 IO，按 `app/` 域镜像分目录（services/capabilities/api/schemas）。
+- `tests/integration/`：真实 PostgreSQL（`TEST_DATABASE_URL` 或 dev 库名 + `_test` 后缀自动推导）+
+  ASGI
+  transport，外部依赖（微信/LLM/Context7）全部 fake；session 级 fixture 建库、跑 alembic、truncate。
+- `tests/contract/`：契约一致性——OpenAPI 响应 schema（`docs/api/openapi.yaml`）、SSE 事件格式（`docs/api/sse-events.md`）、prompt
+  catalog 文件完整性、`/skills` 目录与前端 `CHAT_SKILLS` 对齐。
+- `tests/e2e/`：真 HTTP 黑盒（`RUN_E2E=1` 门控，默认被 addopts `-m 'not e2e'`
+  排除），覆盖登录/多轮对话/技能链路。
+- 共享件：`tests/conftest.py`（根 fixture + DATABASE_URL 重定向，必须先于 app 导入）、
+  `tests/helpers.py`（fake 依赖与登录工具）、`tests/db_lifecycle.py`（测试库生命周期）。
+- 新增用例先判断层级：能纯函数验证的进 unit；碰 DB/ASGI 的进 integration；只验证契约文档一致性的进 contract；跨进程真实链路才进 e2e。
 
 Windows 使用 `pnpm.cmd`。
 

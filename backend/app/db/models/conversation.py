@@ -29,6 +29,8 @@ class Conversation(Base):
         server_default=text("'新会话'"),
     )
     last_message_preview: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    skill_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    sub_skill_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     last_message_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,

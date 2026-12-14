@@ -1,12 +1,11 @@
 from uuid import UUID, uuid4
 
 import httpx
-from conftest import LAST_LLM_MESSAGES
 from sqlalchemy import select
 
 from app.db.models.generation_run import GenerationRun
 from app.db.session import async_session_factory
-from tests.test_model_config import cleanup_user, login
+from tests.helpers import LAST_LLM_MESSAGES, cleanup_user, login
 
 
 async def test_skills_catalog_endpoint(client: httpx.AsyncClient) -> None:

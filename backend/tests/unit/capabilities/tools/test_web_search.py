@@ -259,6 +259,7 @@ def test_factory_orders_tavily_dhole_keyless(monkeypatch: pytest.MonkeyPatch) ->
         }.get(tool_id)
 
     monkeypatch.setattr(factory_module, "get_tool_config", fake_get_config)
+
     def fake_tavily(_config: object) -> _FakeProvider:
         return _FakeProvider("tavily", note="t")
 

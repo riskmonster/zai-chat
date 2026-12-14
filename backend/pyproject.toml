@@ -44,6 +44,13 @@ asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 pythonpath = ["."]
 testpaths = ["tests"]
+addopts = "-m 'not e2e'"
+markers = [
+  "unit: 纯逻辑单测（tests/unit，零 IO）",
+  "integration: 真实 DB + ASGI app（tests/integration）",
+  "contract: 契约一致性测试（tests/contract）",
+  "e2e: 真 HTTP 黑盒（tests/e2e，需 RUN_E2E=1）",
+]
 
 [tool.ruff]
 line-length = 100

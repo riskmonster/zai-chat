@@ -1,44 +1,13 @@
 import asyncio
-import json
-from typing import Any
 from uuid import UUID, uuid4
 
 import httpx
 from sqlalchemy import select
 
 from app.db.models.generation_run import GenerationRun
-from app.db.models.user import User
 from app.db.session import async_session_factory
 from app.main import app
-
-
-async def cleanup_user(openid: str) -> None:
-    from sqlalchemy import delete
-
-    async with async_session_factory() as session, session.begin():
-        await session.execute(delete(User).where(User.openid == openid))
-
-
-async def login(client: httpx.AsyncClient, openid: str) -> dict[str, Any]:
-    response = await client.post(
-        "/api/v1/auth/wx-login",
-        json={"code": f"code:{openid}", "privacyVersion": "2026-11"},
-    )
-    assert response.status_code == 200, response.text
-    payload = response.json()
-    return payload["data"]
-
-
-def parse_sse_events(body: str) -> list[dict[str, Any]]:
-    events: list[dict[str, Any]] = []
-    for block in body.strip().split("\n\n"):
-        data_line = next(
-            (line for line in block.splitlines() if line.startswith("data: ")),
-            None,
-        )
-        if data_line is not None:
-            events.append(json.loads(data_line.removeprefix("data: ")))
-    return events
+from tests.helpers import cleanup_user, login, parse_sse_events
 
 
 async def test_run_flow_retry_and_sse_replay(client: httpx.AsyncClient) -> None:
@@ -83,7 +52,12 @@ async def test_run_flow_retry_and_sse_replay(client: httpx.AsyncClient) -> None:
         async with client.stream("GET", f"/api/v1/runs/{run_id}/events", headers=headers) as stream:
             assert stream.status_code == 200
             events = parse_sse_events((await stream.aread()).decode())
-        assert [event["type"] for event in events] == ["meta", "usage", "done"]
+        event_types = [event["type"] for event in events]
+        assert event_types[0] == "meta"
+        assert event_types[-1] == "done"
+        assert set(event_types) <= {"meta", "delta", "usage", "done"}
+        delta_text = "".join(event["data"]["text"] for event in events if event["type"] == "delta")
+        assert "模拟回答：测试异步生成" in delta_text
         assert events[-1]["data"]["status"] == "completed"
 
         retried = await client.post(f"/api/v1/runs/{run_id}/retry", headers=headers, json={})

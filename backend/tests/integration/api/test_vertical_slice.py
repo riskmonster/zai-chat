@@ -1,31 +1,8 @@
-from typing import Any
 from uuid import UUID, uuid4
 
 import httpx
-from sqlalchemy import delete
 
-from app.db.models.user import User
-from app.db.session import async_session_factory
-
-
-async def cleanup_user(openid: str) -> None:
-    async with async_session_factory() as session, session.begin():
-        await session.execute(delete(User).where(User.openid == openid))
-
-
-async def login(client: httpx.AsyncClient, openid: str) -> dict[str, Any]:
-    response = await client.post(
-        "/api/v1/auth/wx-login",
-        json={
-            "code": f"code:{openid}",
-            "privacyVersion": "2026-11",
-        },
-    )
-    assert response.status_code == 200, response.text
-    payload = response.json()
-    assert payload["code"] == 0
-    assert payload["requestId"].startswith("req_")
-    return payload["data"]
+from tests.helpers import cleanup_user, login
 
 
 async def test_login_message_idempotency_refresh_and_logout(client: httpx.AsyncClient) -> None:
