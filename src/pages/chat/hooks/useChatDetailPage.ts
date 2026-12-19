@@ -302,7 +302,8 @@ export function useChatDetailPage(): ChatDetailPageController {
     if (Object.keys(pickedParams).length > 0) {
       pageStore.getState().mergeConfirmedParams(pickedParams)
     }
-    const content = composeFormSubmitText(detailModel.messages, messageId, values)
+    const formMessage = detailModel.messages.find((item) => item.id === messageId)
+    const content = composeFormSubmitText(formMessage?.render, values)
     if (content.length === 0) {
       return
     }

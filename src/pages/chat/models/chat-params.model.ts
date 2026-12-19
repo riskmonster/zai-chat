@@ -3,7 +3,7 @@
  * 纯函数层，不依赖 React/Taro/传输。
  */
 
-import type { Message } from './chat-types'
+import type { ChatRender } from '@/shared/ui/chat/models/chat-content.model'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -90,13 +90,11 @@ export function pickSkillParams(
  * 都比裸 key 更可读；找不到表单消息时回退 key: value 行。
  */
 export function composeFormSubmitText(
-  messages: readonly Message[],
-  messageId: string,
+  render: ChatRender | undefined,
   values: Record<string, string>,
 ): string {
-  const content = messages.find((item) => item.id === messageId)?.content
-  if (content?.type === 'form') {
-    const lines = content.result.fields
+  if (render?.kind === 'form') {
+    const lines = render.fields
       .map((field) => {
         const value = values[field.key]?.trim()
         return value !== undefined && value.length > 0 ? `${field.label}：${value}` : ''

@@ -5,7 +5,7 @@ import {
   pickSkillParams,
   skillParamKeys,
 } from '@/pages/chat/models/chat-params.model'
-import type { Message } from '@/pages/chat/models/chat-types'
+import type { ChatRender } from '@/shared/ui/chat/models/chat-content.model'
 
 const TRAVEL_SCHEMA: Record<string, unknown> = {
   type: 'object',
@@ -74,38 +74,27 @@ describe('pickSkillParams', () => {
   })
 })
 
-function formMessage(fields: { key: string; label: string }[]): Message {
+function buildFormFixture(fields: { key: string; label: string }[]): ChatRender {
   return {
-    id: 'msg-form',
-    conversationId: 'conv-1',
-    role: 'assistant',
-    content: {
-      type: 'form',
-      result: {
-        title: '出行信息',
-        fields: fields.map((field) => ({
-          ...field,
-          type: 'text' as const,
-          required: false,
-        })),
-      },
-    },
-    status: 'completed',
-    createdAt: '2026-01-01T00:00:00.000Z',
+    kind: 'form',
+    title: '出行信息',
+    fields: fields.map((field) => ({
+      ...field,
+      type: 'text' as const,
+      required: false,
+    })),
   }
 }
 
 describe('composeFormSubmitText', () => {
-  const messages = [
-    formMessage([
-      { key: 'destination', label: '想去的城市或目的地' },
-      { key: 'dates', label: '出行时间（日期或天数）' },
-      { key: 'origin', label: '出发地（可选）' },
-    ]),
-  ]
+  const view = buildFormFixture([
+    { key: 'destination', label: '想去的城市或目的地' },
+    { key: 'dates', label: '出行时间（日期或天数）' },
+    { key: 'origin', label: '出发地（可选）' },
+  ])
 
-  it('renders label-based Chinese summary for known form message', () => {
-    const text = composeFormSubmitText(messages, 'msg-form', {
+  it('renders label-based Chinese summary for form fixture', () => {
+    const text = composeFormSubmitText(view, {
       destination: '成都',
       dates: '三天两夜',
       origin: '',
@@ -113,12 +102,14 @@ describe('composeFormSubmitText', () => {
     expect(text).toBe('想去的城市或目的地：成都；出行时间（日期或天数）：三天两夜')
   })
 
-  it('falls back to key: value lines when form message is missing', () => {
-    const text = composeFormSubmitText(messages, 'other-id', { destination: '成都' })
-    expect(text).toBe('destination: 成都')
+  it('falls back to key: value lines when render is missing or not a form', () => {
+    expect(composeFormSubmitText(undefined, { destination: '成都' })).toBe('destination: 成都')
+    expect(composeFormSubmitText({ kind: 'markdown', text: 'hi' }, { destination: '成都' })).toBe(
+      'destination: 成都',
+    )
   })
 
   it('returns empty string when all values are blank', () => {
-    expect(composeFormSubmitText(messages, 'msg-form', { destination: '  ' })).toBe('')
+    expect(composeFormSubmitText(view, { destination: '  ' })).toBe('')
   })
 })
