@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import DateTime, ForeignKey, Index, String, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PostgresUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -31,6 +32,7 @@ class Conversation(Base):
     last_message_preview: Mapped[str | None] = mapped_column(String(160), nullable=True)
     skill_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     sub_skill_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    skill_params: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
     last_message_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,

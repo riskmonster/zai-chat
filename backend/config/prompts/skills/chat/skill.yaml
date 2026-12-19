@@ -1,5 +1,5 @@
 skill_id: chat
-version: 1.2.1
+version: 1.3.0
 name: 通用助手
 description: General conversational assistant powered by the user's configured model.
 output_types:
@@ -8,7 +8,10 @@ output_types:
 params_schema:
   type: object
   additionalProperties: false
-  properties: {}
+  properties:
+    sub_skill:
+      type: string
+      maxLength: 64
 prompts:
   main:
     tools:
@@ -17,3 +20,48 @@ prompts:
     - profile.get_user_profile
     - tavily.search_web
     - web.search
+  subs:
+    chat-companion:
+      name: 情感陪伴
+      description: 倾诉、闲聊与情绪陪伴。
+      params:
+        focus: 情感陪伴与倾听
+      ui:
+        placeholder: 说说今天的心情，或随便聊聊
+        suggestions:
+        - 今天有点累，想聊聊
+        - 陪我说说话
+        - 最近心情不太好
+    chat-qa:
+      name: 知识问答
+      description: 概念解释、事实问答与时效信息检索。
+      params:
+        focus: 知识问答与事实核查
+      ui:
+        placeholder: 提问任何想知道的事
+        suggestions:
+        - 量子计算是什么
+        - 今天天气怎么样
+        - 帮我解释一下这个概念
+    chat-write:
+      name: 写作助手
+      description: 写作、润色、翻译与文案生成。
+      params:
+        focus: 写作与文本加工
+      ui:
+        placeholder: 说说你想写的内容或需要的修改
+        suggestions:
+        - 帮我写一封请假邮件
+        - 润色这段文字
+        - 翻译成英文
+    chat-analyze:
+      name: 分析思考
+      description: 分析总结、头脑风暴与决策辅助。
+      params:
+        focus: 分析推理与决策辅助
+      ui:
+        placeholder: 贴一段材料或描述你的问题
+        suggestions:
+        - 帮我分析这段数据
+        - 给我几个方案做对比
+        - 总结这篇文章的要点

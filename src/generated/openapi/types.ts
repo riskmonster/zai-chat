@@ -182,6 +182,8 @@ export type Conversation = {
   skillId?: string | null;
   /** Second-level skill bound to the conversation, if any. */
   subSkillId?: string | null;
+  /** Skill params accumulated on the conversation; reset when the bound skill changes. */
+  skillParams?: Record<string, unknown> | null;
   lastMessageAt?: string | null;
   createdAt: string;
   updatedAt: string;

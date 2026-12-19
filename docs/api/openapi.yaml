@@ -937,6 +937,13 @@ components:
               maxLength: 64
             - type: "null"
           description: Second-level skill bound to the conversation, if any.
+        skillParams:
+          anyOf:
+            - type: object
+              additionalProperties: true
+            - type: "null"
+          description:
+            Skill params accumulated on the conversation; reset when the bound skill changes.
         lastMessageAt:
           anyOf:
             - type: string

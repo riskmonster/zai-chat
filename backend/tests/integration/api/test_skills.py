@@ -50,6 +50,7 @@ async def test_send_message_with_skill_and_sub_skill(client: httpx.AsyncClient) 
                 "stream": True,
                 "skillId": "wear",
                 "subSkillId": "wear-commute",
+                "params": {"occasion": "写字楼通勤", "office_dress": "商务休闲"},
             },
         )
         assert accepted.status_code == 201, accepted.text
@@ -140,6 +141,82 @@ async def test_send_message_rejects_params_on_chat(client: httpx.AsyncClient) ->
         )
         assert response.status_code == 400
         assert response.json()["code"] == "SKILL_PARAMS_INVALID"
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_conversation_skill_params_persist_and_reset_on_switch(
+    client: httpx.AsyncClient,
+) -> None:
+    openid = f"test-{uuid4().hex}"
+    try:
+        auth = await login(client, openid)
+        headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+        user_id = auth["user"]["id"]
+
+        first = await client.post(
+            f"/api/v1/conversations/{user_id}/messages",
+            headers=headers,
+            json={
+                "clientMessageId": str(uuid4()),
+                "content": {"type": "text", "text": "明天穿什么"},
+                "stream": True,
+                "skillId": "wear",
+                "subSkillId": "wear-commute",
+                "params": {"occasion": "写字楼通勤", "weather": "晴天"},
+            },
+        )
+        assert first.status_code == 201, first.text
+
+        conversation = await client.get(
+            f"/api/v1/conversations/{user_id}",
+            headers=headers,
+        )
+        assert conversation.status_code == 200, conversation.text
+        persisted = conversation.json()["data"]["skillParams"]
+        assert persisted is not None
+        assert persisted["occasion"] == "写字楼通勤"
+        assert persisted["weather"] == "晴天"
+
+        # 第二条消息不带 skillId/params: 沿用会话绑定并累积已收敛参数
+        second = await client.post(
+            f"/api/v1/conversations/{user_id}/messages",
+            headers=headers,
+            json={
+                "clientMessageId": str(uuid4()),
+                "content": {"type": "text", "text": "那换件外套呢"},
+                "stream": True,
+            },
+        )
+        assert second.status_code == 201, second.text
+        second_run_id = second.json()["data"]["runId"]
+        async with async_session_factory() as session:
+            second_run = await session.get(GenerationRun, UUID(second_run_id))
+        assert second_run is not None
+        assert second_run.skill_id == "wear"
+        assert second_run.sub_skill_id == "wear-commute"
+        assert second_run.skill_params is not None
+        assert second_run.skill_params["occasion"] == "写字楼通勤"
+        assert second_run.skill_params["weather"] == "晴天"
+
+        # 显式切换技能: 沙箱重置, 旧技能参数不得串入
+        third = await client.post(
+            f"/api/v1/conversations/{user_id}/messages",
+            headers=headers,
+            json={
+                "clientMessageId": str(uuid4()),
+                "content": {"type": "text", "text": "换个话题"},
+                "stream": True,
+                "skillId": "food",
+            },
+        )
+        assert third.status_code == 201, third.text
+        third_run_id = third.json()["data"]["runId"]
+        async with async_session_factory() as session:
+            third_run = await session.get(GenerationRun, UUID(third_run_id))
+        assert third_run is not None
+        assert third_run.skill_id == "food"
+        assert not (third_run.skill_params or {}).get("occasion")
     finally:
         await cleanup_user(openid)
 
