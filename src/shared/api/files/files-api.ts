@@ -18,7 +18,7 @@ interface ApiEnvelope {
   data?: unknown
 }
 
-const UPLOAD_TIMEOUT_MS = 120_000
+const UPLOAD_TIMEOUT_MS = 300_000
 const EXPORT_TIMEOUT_MS = 120_000
 const DEFAULT_DOCUMENT_FILENAME = 'document'
 

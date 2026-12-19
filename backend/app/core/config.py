@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     transcription_timeout_seconds: float = Field(default=120.0, gt=0, le=300)
     transcription_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
     file_parse_max_bytes: int = Field(default=20 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
+    file_parse_document_max_bytes: int = Field(
+        default=50 * 1024 * 1024, ge=1024, le=150 * 1024 * 1024
+    )
     file_parse_max_chars: int = Field(default=100_000, ge=1000, le=500_000)
     file_parse_llm_timeout_seconds: float = Field(default=180.0, gt=0, le=600)
     file_export_max_chars: int = Field(default=200_000, ge=1000, le=1_000_000)

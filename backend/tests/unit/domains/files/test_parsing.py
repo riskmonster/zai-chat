@@ -103,3 +103,25 @@ def test_extract_rejects_oversized_text(monkeypatch: pytest.MonkeyPatch) -> None
     with pytest.raises(ApiError) as error:
         extract_text(filename="big.txt", data=("x" * 100).encode())
     assert error.value.code == "FILE_TEXT_TOO_LARGE"
+
+
+def test_validate_document_limit_exceeds_image_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.core import config
+
+    settings = config.get_settings()
+    monkeypatch.setattr(settings, "file_parse_max_bytes", 2 * 1024 * 1024)
+    monkeypatch.setattr(settings, "file_parse_document_max_bytes", 8 * 1024 * 1024)
+
+    # 文档走独立的宽松上限
+    assert validate_file_upload(filename="paper.pdf", data=b"x" * (4 * 1024 * 1024)) == "paper.pdf"
+    # 图片仍受 file_parse_max_bytes 约束
+    with pytest.raises(ApiError) as error:
+        validate_file_upload(filename="photo.jpg", data=b"x" * (4 * 1024 * 1024))
+    assert error.value.code == "FILE_TOO_LARGE"
+    assert "上限 2MB" in error.value.message
+    # 文档超过自身上限同样拒绝
+    with pytest.raises(ApiError) as doc_error:
+        validate_file_upload(filename="paper.pdf", data=b"x" * (16 * 1024 * 1024))
+    assert doc_error.value.code == "FILE_TOO_LARGE"

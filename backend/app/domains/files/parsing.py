@@ -53,8 +53,6 @@ def validate_file_upload(*, filename: str, data: bytes) -> str:
     settings = get_settings()
     if len(data) == 0:
         raise ApiError(400, "FILE_EMPTY", "文件内容为空")
-    if len(data) > settings.file_parse_max_bytes:
-        raise ApiError(413, "FILE_TOO_LARGE", "文件过大，请拆分后重试")
     safe_name = Path(filename).name or "document"
     suffix = Path(safe_name).suffix.lower()
     if suffix not in ALLOWED_EXTENSIONS:
@@ -62,6 +60,17 @@ def validate_file_upload(*, filename: str, data: bytes) -> str:
             400,
             "FILE_FORMAT_UNSUPPORTED",
             "不支持的文件格式，仅支持 txt/md/docx/pdf/jpg/png/webp",
+        )
+    limit = (
+        settings.file_parse_max_bytes
+        if suffix in IMAGE_EXTENSIONS
+        else settings.file_parse_document_max_bytes
+    )
+    if len(data) > limit:
+        raise ApiError(
+            413,
+            "FILE_TOO_LARGE",
+            f"文件过大（上限 {limit // 1024 // 1024}MB），请拆分后重试",
         )
     return safe_name
 
