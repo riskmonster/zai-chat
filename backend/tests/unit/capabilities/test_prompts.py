@@ -112,8 +112,11 @@ def test_real_catalog_loads_all_skills() -> None:
 def test_real_catalog_per_prompt_tool_scope() -> None:
     learn = get_skill_manifest("learn")
     assert learn is not None
-    assert learn.tools_for_prompt(None) == frozenset({"context7.query_docs"})
-    assert learn.tools_for_prompt("learn-code") == frozenset({"context7.query_docs"})
+    assert learn.tools_for_prompt(None) == frozenset({"web.search"})
+    assert learn.tools_for_prompt("learn-code") == frozenset(
+        {"context7.query_docs", "web.search"}
+    )
+    assert learn.tools_for_prompt("learn-exam") == frozenset({"web.search"})
     about = get_skill_manifest("about")
     assert about is not None
     assert about.tools_for_prompt(None) == frozenset()

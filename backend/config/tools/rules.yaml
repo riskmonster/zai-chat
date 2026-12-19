@@ -185,3 +185,78 @@ rules:
             destination: "{{params.amap_destination}}"
           note_template: "以下是高德驾车路径规划结果，请据此回答：\n\n{{result}}"
           error_note: "路径规划服务暂时不可用。"
+
+  - id: learn-web-search
+    description: learn 技能资源/时效类提问触发联网搜索（各子域经 main tools 白名单继承 web.search）
+    enabled: true
+    when:
+      all:
+        - skill_in: [learn]
+        - keyword_any: ["最新", "政策", "报名", "书单", "推荐", "资源", "怎么学", "方法", "时间", "价格"]
+    then:
+      - invoke:
+          tool: web.search
+          args:
+            query: "{{question}}"
+          note_template: "以下是相关网络搜索结果，请据此回答：\n\n{{result}}"
+          error_note: "网络搜索服务暂时不可用，以下回答不包含最新网络信息。"
+
+  - id: lifestyle-web-search
+    description: 食品/家居/穿搭技能资源时效类提问触发联网搜索
+    enabled: true
+    when:
+      all:
+        - skill_in: [food, home, wear]
+        - keyword_any: ["推荐", "最新", "品牌", "价格", "哪里", "附近", "榜单", "店", "对比", "排行", "多少钱"]
+    then:
+      - invoke:
+          tool: web.search
+          args:
+            query: "{{question}}"
+          note_template: "以下是相关网络搜索结果，请据此回答：\n\n{{result}}"
+          error_note: "网络搜索服务暂时不可用，以下回答不包含最新网络信息。"
+
+  - id: travel-weather-city
+    description: travel 技能天气类提问触发高德天气（需 destination 参数）
+    enabled: true
+    when:
+      all:
+        - skill_in: [travel]
+        - param_exists: destination
+        - keyword_any: ["天气", "气温", "下雨", "降雨", "降雪", "穿衣"]
+    then:
+      - invoke:
+          tool: amap.weather
+          args:
+            city: "{{params.destination}}"
+          note_template: "以下是高德天气查询结果，请据此回答：\n\n{{result}}"
+          error_note: "天气查询服务暂时不可用，以下回答不包含实时天气。"
+
+  - id: travel-driving-plan
+    description: travel 技能自驾类提问触发高德驾车路径规划（需 origin/destination 参数）
+    enabled: true
+    when:
+      all:
+        - skill_in: [travel]
+        - param_exists: origin
+        - param_exists: destination
+        - keyword_any: ["自驾", "开车", "驾车", "油费", "充电", "路程", "高速"]
+    then:
+      - invoke:
+          tool: amap.driving_plan
+          args:
+            origin: "{{params.origin}}"
+            destination: "{{params.destination}}"
+          note_template: "以下是高德驾车路径规划结果，请据此回答：\n\n{{result}}"
+          error_note: "路径规划服务暂时不可用。"
+
+  - id: chat-qa-context7
+    description: chat-qa 子域技术类提问触发 Context7 文档检索
+    enabled: true
+    when:
+      all:
+        - skill_in: [chat]
+        - sub_skill_is: chat-qa
+        - keyword_any: ["编程", "代码", "框架", "api", "报错", "python", "react", "vue", "部署", "库"]
+    then:
+      - *context7-invoke

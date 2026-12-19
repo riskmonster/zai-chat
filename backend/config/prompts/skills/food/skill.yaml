@@ -64,7 +64,8 @@ ui:
   - 制定一周减脂餐
 prompts:
   main:
-    tools: []
+    tools:
+    - web.search
     sop:
     - id: collect-meal-constraints
       kind: collect

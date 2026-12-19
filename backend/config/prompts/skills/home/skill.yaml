@@ -64,7 +64,8 @@ ui:
   - 小户型怎么收纳
 prompts:
   main:
-    tools: []
+    tools:
+    - web.search
     sop:
     - id: collect-home-basics
       kind: collect

@@ -71,7 +71,7 @@ ui:
 prompts:
   main:
     tools:
-    - context7.query_docs
+    - web.search
     sop:
     - id: collect-study-basics
       kind: collect
@@ -160,6 +160,7 @@ prompts:
         - 怎么做第一个项目
       tools:
       - context7.query_docs
+      - web.search
       sop:
       - id: collect-code-plan
         kind: collect
@@ -223,7 +224,7 @@ prompts:
         - 四六级备考计划
         - 考研时间规划
       tools:
-      - context7.query_docs
+      - web.search
       sop:
       - id: collect-exam-plan
         kind: collect
@@ -266,7 +267,7 @@ prompts:
         - 番茄工作法怎么用
         - 戒手机小技巧
       tools:
-      - context7.query_docs
+      - web.search
       sop:
       - id: collect-habit-plan
         kind: collect
@@ -324,7 +325,7 @@ prompts:
         - 零基础学日语
         - 背单词怎么记牢
       tools:
-      - context7.query_docs
+      - web.search
       sop:
       - id: collect-lang-plan
         kind: collect
@@ -380,7 +381,7 @@ prompts:
         - 读书笔记怎么做
         - 书单推荐方法
       tools:
-      - context7.query_docs
+      - web.search
       sop:
       - id: collect-read-plan
         kind: collect

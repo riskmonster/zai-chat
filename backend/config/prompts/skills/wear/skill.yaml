@@ -70,7 +70,8 @@ ui:
   - 这件衣服适合什么场合
 prompts:
   main:
-    tools: []
+    tools:
+    - web.search
     sop:
     - id: collect-wear-basics
       kind: collect
