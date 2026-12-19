@@ -63,7 +63,7 @@ interface ApiEnvelope {
   data?: unknown
 }
 
-const UPLOAD_TIMEOUT_MS = 300_000
+const UPLOAD_TIMEOUT_MS = 600_000
 const DOWNLOAD_TIMEOUT_MS = 120_000
 
 function parseJsonBody(raw: string): unknown {

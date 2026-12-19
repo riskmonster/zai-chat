@@ -16,6 +16,7 @@ public functions accept the narrow protocols below instead of the raw
 """
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Protocol, cast
 
 import pymupdf
@@ -53,9 +54,11 @@ class PdfTextBlock:
     bbox: tuple[float, float, float, float]
 
 
-def open_pdf(data: bytes) -> PdfDocument:
-    """Open PDF bytes; raises ``pymupdf.FileDataError`` on invalid input."""
-    return cast(PdfDocument, pymupdf.open(stream=data, filetype="pdf"))
+def open_pdf(source: bytes | str | Path) -> PdfDocument:
+    """Open PDF bytes or a filesystem path; raises on invalid input."""
+    if isinstance(source, bytes):
+        return cast(PdfDocument, pymupdf.open(stream=source, filetype="pdf"))
+    return cast(PdfDocument, pymupdf.open(str(source)))
 
 
 def page_count(document: PdfDocument) -> int:

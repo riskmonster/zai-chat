@@ -8,6 +8,7 @@ via settings.
 """
 
 import asyncio
+import shutil
 from pathlib import Path
 from uuid import UUID
 
@@ -45,6 +46,13 @@ async def save_source_pdf(job_id: UUID | str, data: bytes) -> str:
     return relative_source_path(job_id)
 
 
+async def store_source_pdf(job_id: UUID | str, source_path: Path) -> str:
+    """Copy an uploaded temp file into the job directory."""
+    target = job_dir(job_id) / SOURCE_FILENAME
+    await asyncio.to_thread(_copy_file, target, source_path)
+    return relative_source_path(job_id)
+
+
 async def read_source_pdf(source_path: str) -> bytes:
     target = Path(source_path)
     if not target.is_absolute():
@@ -55,3 +63,8 @@ async def read_source_pdf(source_path: str) -> bytes:
 def _write_bytes(target: Path, data: bytes) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
+
+
+def _copy_file(target: Path, source: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)

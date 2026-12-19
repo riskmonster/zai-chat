@@ -58,6 +58,7 @@ class Settings(BaseSettings):
         default=150 * 1024 * 1024, ge=1024 * 1024, le=500 * 1024 * 1024
     )
     translation_max_pages: int = Field(default=500, ge=1, le=2000)
+    translation_page_concurrency: int = Field(default=4, ge=1, le=32)
     translation_storage_dir: str = "data/translations"
     translation_page_max_tokens: int = Field(default=8192, ge=1024, le=32768)
     translation_llm_timeout_seconds: float = Field(default=180.0, gt=0, le=600)

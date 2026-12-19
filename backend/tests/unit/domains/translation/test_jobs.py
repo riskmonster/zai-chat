@@ -1,5 +1,6 @@
 """Translation pipeline stage dispatch."""
 
+import asyncio
 from typing import Any, cast
 from uuid import uuid4
 
@@ -378,3 +379,35 @@ async def test_rendering_stage_includes_only_succeeded_pages(
         "failed": 1,
         "pending": 0,
     }
+
+
+def test_context_tails_skips_pages_without_source() -> None:
+    p1 = _page()
+    p1.page_no = 1
+    p2 = _page()
+    p2.page_no = 2
+    p2.source_blocks = None
+    p3 = _page()
+    p3.page_no = 3
+    p3.source_blocks = _blocks("第三页源文")
+    tails = jobs.context_tails([p1, p2, p3])
+    assert tails[1] == ""
+    # 第 2 页无源文不更新 tail: 第 3 页仍承接第 1 页末尾
+    assert tails[3].endswith("血糖控制良好")
+
+
+async def test_run_page_workers_bounds_concurrency() -> None:
+    in_flight = 0
+    max_in_flight = 0
+
+    async def work(page_id: Any, item: int) -> None:
+        nonlocal in_flight, max_in_flight
+        in_flight += 1
+        max_in_flight = max(max_in_flight, in_flight)
+        await asyncio.sleep(0.01)
+        in_flight -= 1
+
+    items = [(uuid4(), index) for index in range(12)]
+    await jobs.run_page_workers(items, work, 3)
+    assert max_in_flight <= 3
+    assert max_in_flight > 1

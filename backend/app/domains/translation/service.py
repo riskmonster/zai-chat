@@ -7,6 +7,7 @@ worker. All page-level pipeline stages run inside ``jobs.py``.
 
 import asyncio
 import hashlib
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import pymupdf
@@ -23,9 +24,9 @@ from app.domains.translation.jobs import enqueue_translation_job
 _DOC_TYPES = ("paper", "guideline", "textbook", "other")
 
 
-def inspect_pdf(data: bytes) -> tuple[int, bool]:
+def inspect_pdf(source: bytes | str | Path) -> tuple[int, bool]:
     try:
-        document = pdf_pages.open_pdf(data)
+        document = pdf_pages.open_pdf(source)
     except (pymupdf.FileDataError, ValueError) as error:
         raise ApiError(400, "INVALID_PDF", "无法解析该 PDF 文件") from error
     try:
@@ -38,24 +39,37 @@ def inspect_pdf(data: bytes) -> tuple[int, bool]:
     return count, text_layer
 
 
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 async def create_translation_job(
     session: AsyncSession,
     *,
     user_id: UUID,
     filename: str,
-    data: bytes,
+    source_path: Path,
     doc_type: str,
     request_id: str,
 ) -> TranslationJob:
+    """Ingest an uploaded PDF staged on local disk (streamed by the router)."""
     settings = get_settings()
-    if len(data) > settings.translation_upload_max_bytes:
+    file_size = (await asyncio.to_thread(source_path.stat)).st_size
+    if file_size > settings.translation_upload_max_bytes:
         raise ApiError(413, "TRANSLATION_TOO_LARGE", "文件超过大小上限，请拆分后重试")
-    if not data:
+    if file_size == 0:
         raise ApiError(400, "FILE_EMPTY", "文件内容为空")
     if doc_type not in _DOC_TYPES:
         raise ApiError(400, "INVALID_DOC_TYPE", "不支持的文档类型")
 
-    page_total, text_layer = await asyncio.to_thread(inspect_pdf, data)
+    (page_total, text_layer), file_sha256 = await asyncio.gather(
+        asyncio.to_thread(inspect_pdf, source_path),
+        asyncio.to_thread(_sha256_file, source_path),
+    )
     if page_total > settings.translation_max_pages:
         raise ApiError(
             413,
@@ -64,13 +78,13 @@ async def create_translation_job(
         )
 
     job_id = uuid4()
-    source_path = await storage.save_source_pdf(job_id, data)
+    stored_path = await storage.store_source_pdf(job_id, source_path)
     job = TranslationJob(
         id=job_id,
         user_id=user_id,
         filename=filename[:255],
-        file_sha256=hashlib.sha256(data).hexdigest(),
-        source_path=source_path,
+        file_sha256=file_sha256,
+        source_path=stored_path,
         page_count=page_total,
         doc_type=doc_type,
         has_text_layer=text_layer,

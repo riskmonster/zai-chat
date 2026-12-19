@@ -15,6 +15,9 @@ the *next* stage name once done (``translating`` after transcription,
 
 import asyncio
 import logging
+import shutil
+import tempfile
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -74,10 +77,26 @@ class PipelineContext:
     max_tokens: int
     timeout_seconds: float
     render_dpi: int
+    page_concurrency: int = 4
 
 
 class StageUnavailable(RuntimeError):
     pass
+
+
+async def run_page_workers[ItemT](
+    items: list[tuple[UUID, ItemT]],
+    work: Callable[[UUID, ItemT], Awaitable[None]],
+    concurrency: int,
+) -> None:
+    """Run per-page work concurrently; each ``work`` call owns its DB session."""
+    semaphore = asyncio.Semaphore(max(concurrency, 1))
+
+    async def _bounded(page_id: UUID, item: ItemT) -> None:
+        async with semaphore:
+            await work(page_id, item)
+
+    await asyncio.gather(*(_bounded(page_id, item) for page_id, item in items))
 
 
 async def enqueue_translation_job(job_id: UUID) -> None:
@@ -98,10 +117,13 @@ async def _load_job(session: AsyncSession, job_id: UUID) -> TranslationJob | Non
 
 
 async def _load_pages(session: AsyncSession, job_id: UUID) -> list[TranslationPage]:
+    # populate_existing: page rows are also mutated by per-page worker
+    # sessions, so the identity map must be refreshed on every stage.
     result = await session.execute(
         select(TranslationPage)
         .where(TranslationPage.job_id == job_id)
         .order_by(TranslationPage.page_no)
+        .execution_options(populate_existing=True)
     )
     return list(result.scalars().all())
 
@@ -167,61 +189,128 @@ def _require_credential(ctx: PipelineContext) -> UserLlmCredential:
     return ctx.credential
 
 
+@dataclass(frozen=True, slots=True)
+class _TranscribeInput:
+    kind: Literal["blocks", "image", "error"]
+    blocks: list[dict[str, Any]] | None = None
+    image_path: str | None = None
+    error: str | None = None
+
+
+def _prepare_transcribe_inputs(
+    data: bytes,
+    page_nos: list[int],
+    has_text_layer: bool,
+    dpi: int,
+    out_dir: Path,
+) -> dict[int, _TranscribeInput]:
+    """Serial local prep per page: text-layer extraction or PNG rasterization.
+
+    PyMuPDF documents are not thread-safe, so all document access happens
+    here on one thread; the LLM-bound work consumes the prepared inputs
+    concurrently afterwards.
+    """
+    document = pdf_pages.open_pdf(data)
+    inputs: dict[int, _TranscribeInput] = {}
+    try:
+        for page_no in page_nos:
+            index = page_no - 1
+            try:
+                if has_text_layer:
+                    raw = pdf_pages.extract_text_blocks(document, index)
+                    inputs[page_no] = _TranscribeInput(
+                        kind="blocks",
+                        blocks=[
+                            {"type": "para", "text": item.text}
+                            for item in raw
+                            if item.kind == "text" and item.text
+                        ],
+                    )
+                else:
+                    png = pdf_pages.render_page_png(document, index, dpi=dpi)
+                    image_path = out_dir / f"page-{page_no}.png"
+                    image_path.write_bytes(png)
+                    inputs[page_no] = _TranscribeInput(
+                        kind="image", image_path=str(image_path)
+                    )
+            except Exception as error:
+                inputs[page_no] = _TranscribeInput(kind="error", error=str(error))
+    finally:
+        document.close()
+    return inputs
+
+
 async def run_transcribing_stage(
     session: AsyncSession, job: TranslationJob, ctx: PipelineContext
 ) -> None:
     credential = _require_credential(ctx)
     pages = await _load_pages(session, job.id)
+    pending = [page for page in pages if not page.source_blocks]
+    if not pending:
+        return
     data = await storage.read_source_pdf(job.source_path)
-    document = await asyncio.to_thread(pdf_pages.open_pdf, data)
+    out_dir = Path(tempfile.mkdtemp(prefix=f"translation-transcribe-{job.id}-"))
     try:
-        for page in pages:
-            if page.source_blocks:
-                continue
-            page.status = "transcribing"
-            page.attempts += 1
-            await session.commit()
-            try:
-                blocks: list[dict[str, Any]]
-                if job.has_text_layer:
-                    raw = await asyncio.to_thread(
-                        pdf_pages.extract_text_blocks, document, page.page_no - 1
-                    )
-                    blocks = [
-                        {"type": "para", "text": item.text}
-                        for item in raw
-                        if item.kind == "text" and item.text
-                    ]
-                else:
-                    png = await asyncio.to_thread(
-                        pdf_pages.render_page_png,
-                        document,
-                        page.page_no - 1,
-                        dpi=ctx.render_dpi,
-                    )
-                    blocks = await transcribe_page_image(
-                        png,
-                        credential,
-                        max_tokens=ctx.max_tokens,
-                        timeout_seconds=ctx.timeout_seconds,
-                    )
-                if not blocks:
-                    raise LlmError(
-                        code="MODEL_RESPONSE_INVALID",
-                        message="页面未提取到文本内容",
-                        retryable=True,
-                    )
-                page.source_blocks = blocks
-                page.status = "translating"
-                page.error_code = None
-                page.error_message = None
-            except Exception as error:
-                await _fail_page(session, page, error)
-                continue
-            page.updated_at = datetime.now(UTC)
-            await session.commit()
+        inputs = await asyncio.to_thread(
+            _prepare_transcribe_inputs,
+            data,
+            [page.page_no for page in pending],
+            job.has_text_layer is True,
+            ctx.render_dpi,
+            out_dir,
+        )
+
+        async def _transcribe_page(page_id: UUID, item: _TranscribeInput) -> None:
+            async with async_session_factory() as page_session:
+                page = await page_session.get(TranslationPage, page_id)
+                if page is None or page.source_blocks:
+                    return
+                page.status = "transcribing"
+                page.attempts += 1
+                await page_session.commit()
+                try:
+                    if item.kind == "error":
+                        raise RuntimeError(item.error or "页面预处理失败")
+                    if item.kind == "blocks":
+                        blocks = item.blocks or []
+                    else:
+                        if item.image_path is None:
+                            raise LlmError(
+                                code="MODEL_RESPONSE_INVALID",
+                                message="页面渲染产物缺失",
+                                retryable=True,
+                            )
+                        png = await asyncio.to_thread(
+                            Path(item.image_path).read_bytes
+                        )
+                        blocks = await transcribe_page_image(
+                            png,
+                            credential,
+                            max_tokens=ctx.max_tokens,
+                            timeout_seconds=ctx.timeout_seconds,
+                        )
+                    if not blocks:
+                        raise LlmError(
+                            code="MODEL_RESPONSE_INVALID",
+                            message="页面未提取到文本内容",
+                            retryable=True,
+                        )
+                    page.source_blocks = blocks
+                    page.status = "translating"
+                    page.error_code = None
+                    page.error_message = None
+                    page.updated_at = datetime.now(UTC)
+                    await page_session.commit()
+                except Exception as error:
+                    await _fail_page(page_session, page, error)
+
+        await run_page_workers(
+            [(page.id, inputs[page.page_no]) for page in pending],
+            _transcribe_page,
+            ctx.page_concurrency,
+        )
     finally:
-        await asyncio.to_thread(document.close)
+        await asyncio.to_thread(shutil.rmtree, out_dir, True)
 
 
 def _blocks_plain_text(blocks: list[dict[str, object]] | None) -> str:
@@ -329,42 +418,63 @@ def _page_glossary(
     return [term for term in terms if str(term.get("source", "")) in page_text]
 
 
+def context_tails(pages: list[TranslationPage]) -> dict[int, str]:
+    """Context tail per page: tail of the nearest preceding page with source
+    blocks. Equivalent to the previous serial ``previous_tail`` semantics but
+    precomputed so pages can translate concurrently."""
+    tails: dict[int, str] = {}
+    last_tail = ""
+    for page in pages:
+        tails[page.page_no] = last_tail
+        if page.source_blocks:
+            last_tail = _tail_of(page.source_blocks)
+    return tails
+
+
 async def run_translating_stage(
     session: AsyncSession, job: TranslationJob, ctx: PipelineContext
 ) -> None:
     credential = _require_credential(ctx)
     pages = await _load_pages(session, job.id)
     glossary_terms = _glossary_terms(job)
-    previous_tail = ""
-    for page in pages:
-        if page.translated_blocks or not page.source_blocks:
-            if page.source_blocks:
-                previous_tail = _tail_of(page.source_blocks)
-            continue
-        page.status = "translating"
-        page.attempts += 1
-        await session.commit()
-        try:
-            page_text = _page_source_text(page)
-            relevant = _page_glossary(page_text, glossary_terms)
-            translated = await translate_page_blocks(
-                list(page.source_blocks),
-                credential,
-                glossary_terms=relevant,
-                context_tail=previous_tail,
-                max_tokens=ctx.max_tokens,
-                timeout_seconds=ctx.timeout_seconds,
-            )
-            page.translated_blocks = translated
-            page.status = "verifying"
-            page.error_code = None
-            page.error_message = None
-        except Exception as error:
-            await _fail_page(session, page, error)
-            continue
-        page.updated_at = datetime.now(UTC)
-        await session.commit()
-        previous_tail = _tail_of(page.source_blocks)
+    context_tails_map = context_tails(pages)
+    pending = [
+        page for page in pages if not page.translated_blocks and page.source_blocks
+    ]
+
+    async def _translate_page(page_id: UUID, page_no: int) -> None:
+        async with async_session_factory() as page_session:
+            page = await page_session.get(TranslationPage, page_id)
+            if page is None or page.translated_blocks or not page.source_blocks:
+                return
+            page.status = "translating"
+            page.attempts += 1
+            await page_session.commit()
+            try:
+                page_text = _page_source_text(page)
+                relevant = _page_glossary(page_text, glossary_terms)
+                translated = await translate_page_blocks(
+                    list(page.source_blocks),
+                    credential,
+                    glossary_terms=relevant,
+                    context_tail=context_tails_map.get(page_no, ""),
+                    max_tokens=ctx.max_tokens,
+                    timeout_seconds=ctx.timeout_seconds,
+                )
+                page.translated_blocks = translated
+                page.status = "verifying"
+                page.error_code = None
+                page.error_message = None
+                page.updated_at = datetime.now(UTC)
+                await page_session.commit()
+            except Exception as error:
+                await _fail_page(page_session, page, error)
+
+    await run_page_workers(
+        [(page.id, page.page_no) for page in pending],
+        _translate_page,
+        ctx.page_concurrency,
+    )
 
 
 def _tail_of(blocks: list[dict[str, object]] | None, limit: int = 400) -> str:
@@ -632,31 +742,49 @@ async def run_verifying_stage(
     credential = _require_credential(ctx)
     pages = await _load_pages(session, job.id)
     glossary_terms = _glossary_terms(job)
-    for page in pages:
-        if page.verify_report is not None or not page.translated_blocks:
-            continue
-        page.status = "verifying"
-        await session.commit()
-        try:
-            report, audit, rounds = await audit_and_proofread_page(
-                page, credential, ctx, glossary_terms, job.target_lang
-            )
-        except Exception as error:
-            await _fail_page(session, page, error)
-            continue
-        report["audit"] = audit
-        report["proofread_rounds"] = rounds
-        page.verify_report = report
-        if report["hard_fail"]:
-            page.status = "failed"
-            page.error_code = "VERIFY_FAILED"
-            page.error_message = "审计校验未通过（数字/编号缺失或译文为空）"
-        elif report["needs_review"]:
-            page.status = "needs_review"
-        else:
-            page.status = "succeeded"
-        page.updated_at = datetime.now(UTC)
-        await session.commit()
+    pending = [
+        page
+        for page in pages
+        if page.verify_report is None and page.translated_blocks
+    ]
+
+    async def _verify_page(page_id: UUID, _page_no: int) -> None:
+        async with async_session_factory() as page_session:
+            page = await page_session.get(TranslationPage, page_id)
+            if (
+                page is None
+                or page.verify_report is not None
+                or not page.translated_blocks
+            ):
+                return
+            page.status = "verifying"
+            await page_session.commit()
+            try:
+                report, audit, rounds = await audit_and_proofread_page(
+                    page, credential, ctx, glossary_terms, job.target_lang
+                )
+            except Exception as error:
+                await _fail_page(page_session, page, error)
+                return
+            report["audit"] = audit
+            report["proofread_rounds"] = rounds
+            page.verify_report = report
+            if report["hard_fail"]:
+                page.status = "failed"
+                page.error_code = "VERIFY_FAILED"
+                page.error_message = "审计校验未通过（数字/编号缺失或译文为空）"
+            elif report["needs_review"]:
+                page.status = "needs_review"
+            else:
+                page.status = "succeeded"
+            page.updated_at = datetime.now(UTC)
+            await page_session.commit()
+
+    await run_page_workers(
+        [(page.id, page.page_no) for page in pending],
+        _verify_page,
+        ctx.page_concurrency,
+    )
 
 
 async def run_rendering_stage(
@@ -739,6 +867,7 @@ async def process_translation_job(job_id: str) -> None:
         max_tokens=settings.translation_page_max_tokens,
         timeout_seconds=settings.translation_llm_timeout_seconds,
         render_dpi=settings.translation_render_dpi,
+        page_concurrency=settings.translation_page_concurrency,
     )
     async with async_session_factory() as session:
         job = await _load_job(session, UUID(job_id))

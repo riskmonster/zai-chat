@@ -1,6 +1,10 @@
 """Translation job endpoints: PDF ingest, status polling, page detail."""
 
+import asyncio
+import contextlib
 import re
+import tempfile
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
@@ -9,7 +13,6 @@ from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import SessionDep
-from app.core.config import get_settings
 from app.core.errors import ApiError
 from app.core.request_context import get_request_id
 from app.db.models.translation import TranslationJob
@@ -64,18 +67,33 @@ async def create_translation_job_endpoint(
     doc_type: Annotated[TranslationDocType, Form(alias="docType")] = "other",
     filename: Annotated[str | None, Form()] = None,
 ) -> ApiEnvelope[TranslationJobOut]:
-    settings = get_settings()
-    data = await file.read(settings.translation_upload_max_bytes + 1)
-    job = await service.create_translation_job(
-        session,
-        user_id=current_user.id,
-        filename=_safe_filename(
-            filename or file.filename or "document.pdf", "document.pdf"
-        ),
-        data=data,
-        doc_type=doc_type,
-        request_id=get_request_id(request),
-    )
+    # Stream the multipart body to a temp file so large PDFs never sit fully
+    # in memory; the service validates size/pages and copies it into storage.
+    with tempfile.NamedTemporaryFile(
+        prefix="translation-upload-", suffix=".pdf", delete=False
+    ) as tmp:
+        tmp_path = Path(tmp.name)
+        while True:
+            chunk = await file.read(1024 * 1024)
+            if not chunk:
+                break
+            tmp.write(chunk)
+    try:
+        job = await service.create_translation_job(
+            session,
+            user_id=current_user.id,
+            filename=_safe_filename(
+                filename or file.filename or "document.pdf", "document.pdf"
+            ),
+            source_path=tmp_path,
+            doc_type=doc_type,
+            request_id=get_request_id(request),
+        )
+    finally:
+        # Windows can briefly keep the file locked after a failed
+        # pymupdf.open; the OS temp cleaner reclaims it eventually.
+        with contextlib.suppress(OSError):
+            await asyncio.to_thread(tmp_path.unlink, missing_ok=True)
     return ApiEnvelope(data=_job_out(job), request_id=get_request_id(request))
 
 

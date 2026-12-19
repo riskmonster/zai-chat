@@ -1,5 +1,6 @@
 """Translation ingest validation: PDF inspection and pre-persistence errors."""
 
+from pathlib import Path
 from typing import Any, cast
 from uuid import uuid4
 
@@ -46,7 +47,15 @@ def testinspect_pdf_rejects_invalid_bytes() -> None:
     assert error.value.code == "INVALID_PDF"
 
 
-async def test_create_rejects_oversized_upload(monkeypatch: pytest.MonkeyPatch) -> None:
+def _stage_upload(tmp_path: Path, data: bytes) -> Path:
+    path = tmp_path / "upload.pdf"
+    path.write_bytes(data)
+    return path
+
+
+async def test_create_rejects_oversized_upload(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     from app.core.config import get_settings
 
     settings = get_settings()
@@ -57,7 +66,7 @@ async def test_create_rejects_oversized_upload(monkeypatch: pytest.MonkeyPatch) 
             session,
             user_id=uuid4(),
             filename="big.pdf",
-            data=b"%PDF-" + b"0" * 2048,
+            source_path=_stage_upload(tmp_path, b"%PDF-" + b"0" * 2048),
             doc_type="other",
             request_id="req-test",
         )
@@ -65,35 +74,37 @@ async def test_create_rejects_oversized_upload(monkeypatch: pytest.MonkeyPatch) 
     assert error.value.code == "TRANSLATION_TOO_LARGE"
 
 
-async def test_create_rejects_invalid_doc_type() -> None:
+async def test_create_rejects_invalid_doc_type(tmp_path: Path) -> None:
     session = cast(AsyncSession, object())
     with pytest.raises(ApiError) as error:
         await service.create_translation_job(
             session,
             user_id=uuid4(),
             filename="a.pdf",
-            data=_pdf_bytes(),
+            source_path=_stage_upload(tmp_path, _pdf_bytes()),
             doc_type="slides",
             request_id="req-test",
         )
     assert error.value.code == "INVALID_DOC_TYPE"
 
 
-async def test_create_rejects_non_pdf() -> None:
+async def test_create_rejects_non_pdf(tmp_path: Path) -> None:
     session = cast(AsyncSession, object())
     with pytest.raises(ApiError) as error:
         await service.create_translation_job(
             session,
             user_id=uuid4(),
             filename="a.pdf",
-            data=b"plain text",
+            source_path=_stage_upload(tmp_path, b"plain text"),
             doc_type="other",
             request_id="req-test",
         )
     assert error.value.code == "INVALID_PDF"
 
 
-async def test_create_rejects_too_many_pages(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_create_rejects_too_many_pages(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     from app.core.config import get_settings
 
     settings = get_settings()
@@ -104,7 +115,7 @@ async def test_create_rejects_too_many_pages(monkeypatch: pytest.MonkeyPatch) ->
             session,
             user_id=uuid4(),
             filename="many.pdf",
-            data=_pdf_bytes(pages=2),
+            source_path=_stage_upload(tmp_path, _pdf_bytes(pages=2)),
             doc_type="paper",
             request_id="req-test",
         )
