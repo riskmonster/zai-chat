@@ -1,7 +1,7 @@
 """Unit tests for file parsing: validation, text/docx/pdf extraction, size limits."""
 
 import io
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from docx import Document
@@ -12,6 +12,7 @@ from app.domains.files.parsing import (
     extract_text,
     image_media_type,
     is_image_filename,
+    upload_size_limit,
     validate_file_upload,
 )
 
@@ -74,6 +75,39 @@ def test_extract_pdf_without_text_layer() -> None:
     with pytest.raises(ApiError) as error:
         extract_text(filename="scan.pdf", data=buffer.getvalue())
     assert error.value.code == "FILE_TEXT_EMPTY"
+
+
+def test_extract_pdf_rejects_non_pdf_bytes() -> None:
+    with pytest.raises(ApiError) as error:
+        extract_text(filename="fake.pdf", data=b"this is not a pdf")
+    assert error.value.code == "FILE_PARSE_FAILED"
+
+
+def test_extract_pdf_text_layer_fast_path() -> None:
+    import pymupdf
+
+    document = cast(Any, pymupdf.open())
+    page = document.new_page()
+    page.insert_text((72, 72), "空腹時血糖 126 mg/dL", fontsize=11)
+    data = cast(bytes, document.tobytes())
+    document.close()
+
+    text = extract_text(filename="paper.pdf", data=data)
+    assert "126 mg/dL" in text
+
+
+def test_upload_size_limit_by_kind(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.core import config
+
+    settings = config.get_settings()
+    monkeypatch.setattr(settings, "file_parse_max_bytes", 1024)
+    monkeypatch.setattr(settings, "file_parse_document_max_bytes", 4096)
+
+    assert upload_size_limit("photo.jpg") == 1024
+    assert upload_size_limit("paper.pdf") == 4096
+    assert upload_size_limit("notes.txt") == 4096
 
 
 def test_validate_accepts_image_extensions() -> None:

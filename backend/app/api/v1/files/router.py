@@ -1,5 +1,6 @@
 """File endpoints: in-memory document parsing and markdown file export."""
 
+import asyncio
 import re
 from typing import Annotated
 from urllib.parse import quote
@@ -18,6 +19,7 @@ from app.domains.files.parsing import (
     extract_text,
     image_media_type,
     is_image_filename,
+    upload_size_limit,
     validate_file_upload,
 )
 from app.domains.files.rendering import render_markdown_docx
@@ -74,12 +76,14 @@ async def parse_file_endpoint(
     _ = current_user
     settings = get_settings()
     filename = file.filename or "document"
-    data = await file.read(settings.file_parse_max_bytes + 1)
+    data = await file.read(upload_size_limit(filename) + 1)
     safe_name = validate_file_upload(filename=filename, data=data)
     if is_image_filename(safe_name):
         text = await _transcribe_image(safe_name, data)
     else:
-        text = extract_text(filename=safe_name, data=data)
+        # OCR fallback on scanned PDFs is CPU-bound and can take tens of
+        # seconds; keep it off the event loop.
+        text = await asyncio.to_thread(extract_text, filename=safe_name, data=data)
     if not text.strip():
         raise ApiError(422, "FILE_TEXT_EMPTY", "未能从文件中提取到文本内容")
     if len(text) > settings.file_parse_max_chars:

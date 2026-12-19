@@ -6,11 +6,15 @@ stays synchronous and IO-free.
 """
 
 import io
+import logging
 from pathlib import Path
 from typing import Any
 
+from app.capabilities.document import pdf_ocr, pdf_pages
 from app.core.config import get_settings
 from app.core.errors import ApiError
+
+logger = logging.getLogger(__name__)
 
 ALLOWED_EXTENSIONS = frozenset(
     {".txt", ".md", ".markdown", ".docx", ".pdf", ".jpg", ".jpeg", ".png", ".webp"}
@@ -48,9 +52,17 @@ def image_media_type(filename: str) -> str:
     return _IMAGE_MEDIA_TYPE.get(Path(filename).suffix.lower(), "image/jpeg")
 
 
+def upload_size_limit(filename: str) -> int:
+    """Raw-upload byte cap by file kind; the router must read at most this."""
+    settings = get_settings()
+    suffix = Path(Path(filename).name).suffix.lower()
+    if suffix in IMAGE_EXTENSIONS:
+        return settings.file_parse_max_bytes
+    return settings.file_parse_document_max_bytes
+
+
 def validate_file_upload(*, filename: str, data: bytes) -> str:
     """Validate the upload and return the sanitized filename."""
-    settings = get_settings()
     if len(data) == 0:
         raise ApiError(400, "FILE_EMPTY", "文件内容为空")
     safe_name = Path(filename).name or "document"
@@ -61,11 +73,7 @@ def validate_file_upload(*, filename: str, data: bytes) -> str:
             "FILE_FORMAT_UNSUPPORTED",
             "不支持的文件格式，仅支持 txt/md/docx/pdf/jpg/png/webp",
         )
-    limit = (
-        settings.file_parse_max_bytes
-        if suffix in IMAGE_EXTENSIONS
-        else settings.file_parse_document_max_bytes
-    )
+    limit = upload_size_limit(safe_name)
     if len(data) > limit:
         raise ApiError(
             413,
@@ -138,14 +146,51 @@ def _extract_docx(data: bytes) -> str:
     return "\n".join(parts)
 
 
-def _extract_pdf(data: bytes) -> str:
+def _pypdf_text(data: bytes) -> str:
     try:
         from pypdf import PdfReader
     except ImportError as error:  # pragma: no cover - 依赖缺失属部署问题
         raise ApiError(500, "FILE_PARSE_UNAVAILABLE", "文档解析组件不可用") from error
-    try:
-        reader = PdfReader(io.BytesIO(data))
-        pages = [(page.extract_text() or "") for page in reader.pages]
-    except Exception as error:
-        raise ApiError(422, "FILE_PARSE_FAILED", "pdf 文件解析失败或为扫描件") from error
+    reader = PdfReader(io.BytesIO(data))
+    pages = [(page.extract_text() or "") for page in reader.pages]
     return "\n\n".join(page.strip() for page in pages if page.strip())
+
+
+def _ocr_text(data: bytes) -> str:
+    """Scanned-PDF fallback: rasterize + RapidOCR. '' when not a readable PDF."""
+    settings = get_settings()
+    try:
+        document = pdf_pages.open_pdf(data)
+    except Exception:
+        return ""
+    try:
+        if pdf_pages.page_count(document) == 0:
+            return ""
+        return pdf_ocr.ocr_pdf_text(
+            document,
+            dpi=settings.file_parse_ocr_dpi,
+            max_pages=settings.file_parse_ocr_max_pages,
+        )
+    except Exception:
+        logger.warning("PDF OCR fallback failed", exc_info=True)
+        return ""
+    finally:
+        document.close()
+
+
+def _extract_pdf(data: bytes) -> str:
+    try:
+        text = _pypdf_text(data)
+    except ApiError:
+        raise
+    except Exception as error:
+        logger.warning("pypdf extraction failed, trying OCR fallback", exc_info=error)
+        text = ""
+    if text.strip():
+        return text
+    ocr_text = _ocr_text(data)
+    if ocr_text.strip():
+        return ocr_text
+    if not data.startswith(b"%PDF"):
+        raise ApiError(422, "FILE_PARSE_FAILED", "pdf 文件解析失败，文件内容不是有效的 PDF")
+    raise ApiError(422, "FILE_TEXT_EMPTY", "未能从文件中提取到文本内容")
