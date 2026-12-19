@@ -33,6 +33,15 @@ $secret | ssh root@host "python3 /opt/zai-chat/deploy/update-context7-secret.py 
 
 ## 部署
 
+推荐使用仓库脚本（自动 tar 同步、清理僵尸 compose 进程、45 分钟构建超时、健康检查后自动清理悬空镜像/停止容器/>24h 构建缓存）：
+
+```bash
+pnpm deploy:backend          # 完整部署
+pnpm deploy:backend -- --sync-only   # 仅同步代码
+```
+
+服务器上手动构建：
+
 ```bash
 cd /opt/zai-chat
 docker compose \

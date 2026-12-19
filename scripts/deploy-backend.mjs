@@ -53,10 +53,14 @@ const sshBaseArgs = [
   'StrictHostKeyChecking=accept-new',
 ]
 
+const COMPOSE_TIMEOUT_SECONDS = 2700
+const SSH_TIMEOUT_MS = (COMPOSE_TIMEOUT_SECONDS + 120) * 1000
+
 function runOrThrow(command, args, options = {}) {
   const result = spawnSync(command, args, {
     cwd: rootDir,
     stdio: 'inherit',
+    timeout: SSH_TIMEOUT_MS,
     ...options,
   })
   if (result.error !== undefined) {
@@ -102,6 +106,29 @@ function remote(command) {
   runOrThrow('ssh', [...sshBaseArgs, sshTarget, command])
 }
 
+function remoteBestEffort(command, label) {
+  const result = spawnSync('ssh', [...sshBaseArgs, sshTarget, command], {
+    cwd: rootDir,
+    stdio: 'inherit',
+    timeout: 120_000,
+  })
+  if (result.status !== 0) {
+    console.warn(`${label} failed (non-fatal, exit ${result.status ?? 'timeout'})`)
+  }
+}
+
+function killStaleCompose() {
+  // [d]ocker avoids the pattern matching this ssh command's own cmdline.
+  remote(`pkill -f '[d]ocker compose' || true`)
+}
+
+function cleanupRemote() {
+  remoteBestEffort(
+    'docker image prune -f; docker container prune -f; docker builder prune -af --filter until=24h',
+    'Remote cleanup',
+  )
+}
+
 async function waitForHealth(retries = 30) {
   const healthUrl = `${production.publicApi.origin}${production.publicApi.healthPath}`
   for (let attempt = 1; attempt <= retries; attempt += 1) {
@@ -133,13 +160,15 @@ async function main() {
   syncCode()
 
   if (!skipBuild) {
+    killStaleCompose()
     remote(
-      `cd ${deployDirectory} && docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml up -d --build`,
+      `cd ${deployDirectory} && timeout ${COMPOSE_TIMEOUT_SECONDS}s docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml up -d --build`,
     )
   }
 
   if (!skipHealth) {
     await waitForHealth()
+    cleanupRemote()
   }
 }
 
