@@ -40,6 +40,16 @@ export class AppError extends Error {
   }
 }
 
+function extractErrMsg(error: unknown): string | undefined {
+  if (typeof error === 'object' && error !== null && 'errMsg' in error) {
+    const errMsg = (error as { errMsg?: unknown }).errMsg
+    if (typeof errMsg === 'string' && errMsg.length > 0) {
+      return errMsg
+    }
+  }
+  return undefined
+}
+
 export function toAppError(error: unknown, fallbackCode: ErrorCode = 'UNKNOWN_ERROR'): AppError {
   if (error instanceof AppError) {
     return error
@@ -51,6 +61,11 @@ export function toAppError(error: unknown, fallbackCode: ErrorCode = 'UNKNOWN_ER
       message: error.message,
       retryable: fallbackCode === 'NETWORK_ERROR',
     })
+  }
+
+  const errMsg = extractErrMsg(error)
+  if (errMsg !== undefined) {
+    return new AppError({ code: fallbackCode, message: errMsg })
   }
 
   return new AppError({

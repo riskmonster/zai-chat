@@ -137,7 +137,7 @@ pnpm sop:packet
 - [ ] 生产 API HTTPS origin。
 - [ ] `GET /api/v1/health` 可从公网访问并返回 200。
 - [ ] PostgreSQL、后端进程和环境变量已部署。
-- [ ] 微信后台已配置 request、socket、uploadFile 合法域名。
+- [ ] 微信后台已配置 request、socket、uploadFile、downloadFile 合法域名。
 - [ ] HTTPS 证书、DNS 和备案有效。
 - [ ] `WX_APP_ID`、`WX_APP_SECRET`、`JWT_SECRET` 已写入后端安全环境。
 - [ ] Context7 服务密钥只存在于后端。

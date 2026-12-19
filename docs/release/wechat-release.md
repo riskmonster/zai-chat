@@ -15,7 +15,7 @@
 1. 小程序管理员进入「微信公众平台 → 管理 → 开发管理 → 开发设置 → 小程序代码上传」。
 2. 生成「代码上传密钥」并立即保存到密码管理器。
 3. 配置发布 runner 的固定公网出口 IP 白名单。
-4. 在公众平台配置生产 API 的 request、socket 和 uploadFile 合法域名。
+4. 在公众平台配置生产 API 的 request、socket、uploadFile 和 downloadFile 合法域名。
 5. 添加覆盖 AI 聊天功能的已审核服务类目，准备用户隐私保护指引和 UGC 内容安全说明。
 
 代码上传密钥只允许通过 `WECHAT_CI_PRIVATE_KEY` 环境变量或本机 `WECHAT_CI_PRIVATE_KEY_PATH`
