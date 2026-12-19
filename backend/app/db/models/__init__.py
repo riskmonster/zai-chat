@@ -5,7 +5,6 @@ from app.db.models.run_dispatch_outbox import RunDispatchOutbox
 from app.db.models.run_event import RunEvent
 from app.db.models.tool_invocation import ToolInvocation
 from app.db.models.user import User
-from app.db.models.user_model_config import UserModelConfig
 
 __all__ = [
     "Conversation",
@@ -15,5 +14,4 @@ __all__ = [
     "RunEvent",
     "ToolInvocation",
     "User",
-    "UserModelConfig",
 ]

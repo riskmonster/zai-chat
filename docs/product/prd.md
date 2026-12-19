@@ -182,7 +182,8 @@ FastAPI 是唯一可信后端和模型网关。模型密钥、供应商地址、
 ### 7.2 前端落地建议
 
 - 路由：使用 Taro 文件路由和 `definePageConfig`，不在生成目录中手写路由。
-- tabbar：修改 `src/app.config.ts` 与 `src/custom-tab-bar/`，保持“对话”和“我的”两项。
+- 底部导航：页面内 `src/shared/ui/app-tab-bar/` 毛玻璃吸底组件（Taroify 图标字体），tab 页互跳走
+  `redirectTo`。
 - API：`src/features/*/api/` 负责业务流程与 DTO 映射，`src/generated/openapi/`
   是 OpenAPI 生成物，统一走 `src/shared/api/openapi-request.ts`。
 - 流式请求：单独增加 SSE/chunk 适配层，不把普通 JSON 请求包装强行改造成流式。
@@ -312,7 +313,7 @@ class LLMProvider(Protocol):
 - “对话”“我的”页面和自定义 tabbar 已落地，后续继续补齐真实接口闭环。
 - `wxLogin` 的 OpenAPI 契约为 `{ code: string }`，调用方必须使用 `Taro.login()` 返回的 code。
 - 普通 JSON 与 SSE 已分别由 `src/shared/api/openapi-request.ts`、`src/shared/api/sse/` 承载。
-- tabbar 使用本地 PNG 资源，发布前仍需在模拟器和真机验证。
+- 底部导航为自绘吸底组件，发布前仍需在模拟器和真机验证毛玻璃与安全区表现。
 
 ## 9. 指标
 

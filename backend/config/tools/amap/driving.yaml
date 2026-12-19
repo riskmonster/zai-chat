@@ -1,0 +1,17 @@
+tool_id: amap.driving_plan
+enabled: true
+kind: remote_mcp
+# 注意：高德驾车路径规划入参为起终点经纬度（lng,lat），非地名。
+endpoint: ${AMAP_MCP_ENDPOINT:-https://mcp.amap.com/mcp}?key=${AMAP_MAPS_API_KEY:-}
+remote_tool: maps_direction_driving
+transport_security: public_https
+auth:
+  type: none
+result:
+  mode: auto
+  max_chars: 6000
+timeout_seconds: 45
+connect_timeout: 5
+read_timeout: 40
+max_retries: 1
+retry_base_delay: 0.3

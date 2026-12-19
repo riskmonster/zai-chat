@@ -10,7 +10,7 @@ declarations (``tavily.yaml`` / ``dhole.yaml``).
 from collections.abc import Mapping
 from typing import Any
 
-from app.capabilities.tools.config import ToolConfig, get_tool_config
+from app.capabilities.tools.registry import ToolConfig, get_tool_config
 from app.capabilities.tools.tavily.factory import create_tavily_client
 from app.capabilities.tools.web.client import ChainSearchClient, SearchClient
 from app.capabilities.tools.web.dhole_client import (

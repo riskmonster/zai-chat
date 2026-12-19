@@ -9,18 +9,20 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
+from app.api.manifest import compile_route_manifest, validate_app_routes
 from app.api.v1.router import router as v1_router
 from app.capabilities.mcp_modules import build_mcp_apps
 from app.capabilities.tools import ToolHost
 from app.core.config import get_settings
 from app.core.errors import ApiError
+from app.core.events import RunEventBroker, RunEventPublisher
 from app.core.logging import configure_logging
 from app.core.request_context import create_request_id, get_request_id
 from app.db.session import engine
+from app.domains.auth.wechat import get_wechat_client
+from app.domains.chat.generation import execute_run
+from app.domains.chat.run_dispatch import InlineRunDispatcher, QueueRunDispatcher
 from app.schemas.common import ApiErrorResponse
-from app.services.generation import execute_run
-from app.services.run_dispatch import InlineRunDispatcher, QueueRunDispatcher
-from app.services.run_events import RunEventBroker, RunEventPublisher
 from app.task_queue import task_app
 
 logger = logging.getLogger(__name__)
@@ -54,6 +56,10 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
         finally:
             await broker.stop()
             await tool_host.aclose()
+            wechat_client = get_wechat_client()
+            aclose = getattr(wechat_client, "aclose", None)
+            if aclose is not None:
+                await aclose()
             if settings.run_execution_mode == "queue":
                 await task_app.close_async()
             await engine.dispose()
@@ -124,6 +130,7 @@ def create_app() -> FastAPI:
         application.mount(f"/mcp/{module_name}", sub_app)
     application.state.mcp_apps = mcp_apps
     application.include_router(v1_router)
+    validate_app_routes(application, compile_route_manifest())
     return application
 
 

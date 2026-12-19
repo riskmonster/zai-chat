@@ -1,0 +1,8 @@
+{
+  "code": 0,
+  "message": "ok",
+  "requestId": "req_audio_transcription_001",
+  "data": {
+    "text": "今天天气怎么样"
+  }
+}

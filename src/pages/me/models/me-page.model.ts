@@ -1,13 +1,8 @@
-export enum MeMenuItemId {
-  MODEL_SETTINGS = 'model-settings',
-  ABOUT = 'about',
-}
-
-export type MeMenuIconKey = 'info' | 'settings'
+export type MeMenuIconKey = 'info'
 type MeMenuTone = 'primary' | 'info' | 'warning' | 'neutral'
 
 interface MeMenuItem {
-  id: MeMenuItemId
+  id: 'about'
   iconKey: MeMenuIconKey
   tone: MeMenuTone
   label: string
@@ -28,11 +23,20 @@ interface MePageModel {
   groups: readonly MeMenuGroup[]
   isLogoutDialogOpen: boolean
   isLoggingOut: boolean
+  isProfileEditOpen: boolean
+  profileDraftNickname: string
+  profileDraftAvatarUrl: string
+  isSavingProfile: boolean
+  profileEditError: string
 }
 
 interface MePageActions {
   copyUserId: () => void
-  openProfileSoon: () => void
+  openProfileEdit: () => void
+  closeProfileEdit: () => void
+  changeProfileNickname: (nickname: string) => void
+  chooseProfileAvatar: (tempFilePath: string) => void
+  saveProfile: () => void
   openLogoutDialog: () => void
   closeLogoutDialog: () => void
   confirmLogout: () => void
@@ -48,11 +52,24 @@ export const ME_PROFILE_COPY = {
   idPrefix: 'ID: ',
   joinDatePrefix: '注册于 ',
   idCopied: 'ID 已复制',
-  profileComingSoon: '个人信息页即将上线',
+  editProfile: '编辑资料',
+  profileSaved: '资料已保存',
+} as const
+
+export const ME_PROFILE_EDIT_COPY = {
+  title: '编辑资料',
+  nicknameLabel: '昵称',
+  nicknamePlaceholder: '请输入昵称',
+  avatarLabel: '头像',
+  chooseAvatar: '点击选择微信头像',
+  save: '保存',
+  cancel: '取消',
+  nicknameRequired: '请输入昵称',
+  avatarReadFailed: '头像读取失败，请重试',
+  saveFailed: '保存失败，请重试',
 } as const
 
 const ME_MENU_COPY = {
-  modelSettings: '模型配置',
   about: '关于小翟',
 } as const
 
@@ -86,14 +103,7 @@ export function buildMeMenuGroups(): readonly MeMenuGroup[] {
       id: 'settings',
       items: [
         {
-          id: MeMenuItemId.MODEL_SETTINGS,
-          iconKey: 'settings',
-          tone: 'info',
-          label: ME_MENU_COPY.modelSettings,
-          url: '/package-mine/pages/me/about/model-settings/index',
-        },
-        {
-          id: MeMenuItemId.ABOUT,
+          id: 'about',
           iconKey: 'info',
           tone: 'neutral',
           label: ME_MENU_COPY.about,

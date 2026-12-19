@@ -1,40 +1,78 @@
 import type { ReactElement, ReactNode } from 'react'
 
 import {
+  Avatar,
   Button,
   CellGroup,
   Dialog,
   InfoOutlined,
+  Input,
   MenuCell,
-  ProfileHeader,
-  SettingOutlined,
+  Photograph,
+  Popup,
   Text,
   View,
 } from '@/shared/ui/shell'
 
-import { ME_FOOTER_COPY, ME_LOGOUT_COPY, type MeMenuIconKey } from '../models/me-page.model'
+import {
+  ME_FOOTER_COPY,
+  ME_LOGOUT_COPY,
+  ME_PROFILE_COPY,
+  ME_PROFILE_EDIT_COPY,
+  type MeMenuIconKey,
+} from '../models/me-page.model'
 import type { MeViewProps } from './me-view.model'
 
 const MENU_ICONS: Record<MeMenuIconKey, ReactNode> = {
   info: <InfoOutlined size={30} />,
-  settings: <SettingOutlined size={30} />,
 }
 
 export default function MeView({ model, actions }: MeViewProps): ReactElement {
+  const profileAvatarUrl =
+    model.profileDraftAvatarUrl.length > 0 ? model.profileDraftAvatarUrl : model.avatarUrl
+
   return (
     <View className='me-page'>
-      <ProfileHeader
-        avatarFallback={model.avatarFallback}
-        className='me-profile'
-        idLabel={model.idLabel}
-        metaLabel={model.metaLabel}
-        name={model.displayName}
-        {...(model.avatarUrl !== undefined ? { avatarUrl: model.avatarUrl } : {})}
-        onAvatarPress={actions.openProfileSoon}
-        onHeaderPress={actions.openProfileSoon}
-        onIdPress={actions.copyUserId}
-        onNamePress={actions.openProfileSoon}
-      />
+      <View className='me-profile-card'>
+        <View className='me-profile-card__cover' />
+        <View className='me-profile-card__body'>
+          <Avatar
+            className='me-profile-card__avatar'
+            shape='circle'
+            size='large'
+            {...(model.avatarUrl !== undefined && model.avatarUrl.length > 0
+              ? { src: model.avatarUrl }
+              : {})}
+          >
+            {model.avatarFallback}
+          </Avatar>
+          <Text
+            className='me-profile-card__name me-profile-card__name--pressable'
+            onClick={actions.copyUserId}
+          >
+            {model.displayName}
+          </Text>
+          {model.idLabel.length > 0 ? (
+            <Text
+              className='me-profile-card__meta me-profile-card__meta--pressable'
+              onClick={actions.copyUserId}
+            >
+              {model.idLabel}
+            </Text>
+          ) : null}
+          {model.metaLabel.length > 0 ? (
+            <Text className='me-profile-card__meta'>{model.metaLabel}</Text>
+          ) : null}
+          <Button
+            className='me-profile-card__edit'
+            size='small'
+            variant='outlined'
+            onClick={actions.openProfileEdit}
+          >
+            {ME_PROFILE_COPY.editProfile}
+          </Button>
+        </View>
+      </View>
 
       {model.groups.map((group) => (
         <View
@@ -74,6 +112,81 @@ export default function MeView({ model, actions }: MeViewProps): ReactElement {
       </Button>
 
       <Text className='me-version'>{ME_FOOTER_COPY.versionNote}</Text>
+
+      <Popup
+        className='me-profile-edit'
+        closeable
+        onClose={actions.closeProfileEdit}
+        open={model.isProfileEditOpen}
+        placement='bottom'
+        rounded
+      >
+        <View className='me-profile-edit__panel'>
+          <Text className='me-profile-edit__title'>{ME_PROFILE_EDIT_COPY.title}</Text>
+
+          <View className='me-profile-edit__avatar-row'>
+            <Avatar
+              className='me-profile-edit__avatar'
+              shape='circle'
+              size='large'
+              {...(profileAvatarUrl !== undefined && profileAvatarUrl.length > 0
+                ? { src: profileAvatarUrl }
+                : {})}
+            >
+              {model.avatarFallback}
+            </Avatar>
+            <Button
+              className='me-profile-edit__avatar-button'
+              icon={<Photograph size={28} />}
+              onChooseAvatar={(event) => {
+                const detail = event.detail as { avatarUrl?: unknown }
+                if (typeof detail.avatarUrl === 'string' && detail.avatarUrl.length > 0) {
+                  actions.chooseProfileAvatar(detail.avatarUrl)
+                }
+              }}
+              openType='chooseAvatar'
+              size='small'
+              variant='outlined'
+            >
+              {ME_PROFILE_EDIT_COPY.chooseAvatar}
+            </Button>
+          </View>
+          <Text className='me-profile-edit__avatar-label'>{ME_PROFILE_EDIT_COPY.avatarLabel}</Text>
+
+          <Text className='me-profile-edit__label'>{ME_PROFILE_EDIT_COPY.nicknameLabel}</Text>
+          <Input
+            className='me-profile-edit__input'
+            maxlength={64}
+            onInput={(event) => {
+              actions.changeProfileNickname(event.detail.value)
+            }}
+            placeholder={ME_PROFILE_EDIT_COPY.nicknamePlaceholder}
+            type='nickname'
+            value={model.profileDraftNickname}
+          />
+
+          {model.profileEditError.length > 0 ? (
+            <Text className='me-profile-edit__error'>{model.profileEditError}</Text>
+          ) : null}
+
+          <View className='me-profile-edit__actions'>
+            <Button
+              disabled={model.isSavingProfile}
+              onClick={actions.closeProfileEdit}
+              variant='outlined'
+            >
+              {ME_PROFILE_EDIT_COPY.cancel}
+            </Button>
+            <Button
+              disabled={model.isSavingProfile}
+              loading={model.isSavingProfile}
+              onClick={actions.saveProfile}
+            >
+              {ME_PROFILE_EDIT_COPY.save}
+            </Button>
+          </View>
+        </View>
+      </Popup>
 
       <Dialog
         cancel={ME_LOGOUT_COPY.cancel}

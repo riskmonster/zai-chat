@@ -1,10 +1,10 @@
 import { formatChatDayLabel } from '@/shared/lib/datetime'
 import type {
-  ChatPanelAttachment,
-  ChatPanelMessage,
-  ChatPanelMessageAction,
-  ChatPanelRunState,
-} from '@/shared/ui/chat-panel/models/chat-panel.model'
+  ChatAttachment,
+  ChatRunState,
+  ChatVoiceMessage,
+} from '@/shared/ui/chat/models/chat-composer.model'
+import type { ChatMessage, ChatMessageAction } from '@/shared/ui/chat/models/chat-message.model'
 import type { ChatDetailModel, ChatMessageView } from './chat-view-model'
 
 export enum ChatMessageActionId {
@@ -15,14 +15,14 @@ export enum ChatMessageActionId {
 }
 
 interface ChatDetailPageModel extends ChatDetailModel {
-  panelMessages: readonly ChatPanelMessage[]
-  panelRunState: ChatPanelRunState
+  chatMessages: readonly ChatMessage[]
+  chatRunState: ChatRunState
   /** 入口会话标识：history/skill/new，由路由参数解析 */
   sessionKey: string
   initialPrompt: string
   /** 技能入口预设的输入框占位文案 */
   composerPlaceholder: string | undefined
-  panelAttachments: readonly ChatPanelAttachment[]
+  chatAttachments: readonly ChatAttachment[]
   composerNotice: string | undefined
 }
 
@@ -31,12 +31,13 @@ interface ChatDetailPageActions {
   retryGeneration: () => void
   sendText: (text: string) => Promise<boolean>
   sendSuggestedText: (text: string) => void
-  submitPanelText: (text: string) => Promise<boolean>
+  submitChatText: (text: string) => Promise<boolean>
   pickChatRecord: () => void
   pickAlbumFile: () => void
-  removePanelAttachment: (attachmentId: string) => void
-  handleVoiceSubmit: (durationMs: number) => void
-  resolveMessageActions: (message: ChatPanelMessage) => readonly ChatPanelMessageAction[]
+  removeChatAttachment: (attachmentId: string) => void
+  handleVoiceSubmit: (voice: ChatVoiceMessage) => void
+  handleFormSubmit: (messageId: string, values: Record<string, string>) => void
+  resolveMessageActions: (message: ChatMessage) => readonly ChatMessageAction[]
   handleMessageAction: (messageId: string, actionId: string) => void
   stopGeneration: () => void
 }
@@ -61,6 +62,7 @@ export const CHAT_DETAIL_PAGE_COPY = {
   chatRecordAction: '聊天记录',
   albumAction: '相册',
   voiceTranscribing: '语音识别中',
+  voiceEmpty: '未识别到语音内容，请重试',
   mediaUploading: '文件上传中',
   mediaUploadFailed: '文件上传失败，请重试',
   chatRecordReadFailed: '读取聊天记录失败，请重试',
@@ -75,7 +77,6 @@ export const CHAT_DETAIL_PAGE_COPY = {
 
 export const CHAT_RECORD_MAX_CHARS = 8000
 export const MEDIA_UPLOAD_DELAY_MS = 800
-export const VOICE_TRANSCRIBE_DELAY_MS = 1200
 
 export interface ChatRecordAttachment {
   id: string
@@ -83,14 +84,14 @@ export interface ChatRecordAttachment {
   text: string
 }
 
-export interface PanelMediaAttachment {
+export interface MediaAttachment {
   id: string
   label: string
   kind: 'image' | 'video'
   tempFilePath: string
 }
 
-const MEDIA_MARKERS: Record<PanelMediaAttachment['kind'], string> = {
+const MEDIA_MARKERS: Record<MediaAttachment['kind'], string> = {
   image: '[图片]',
   video: '[视频]',
 }
@@ -98,7 +99,7 @@ const MEDIA_MARKERS: Record<PanelMediaAttachment['kind'], string> = {
 export function composeOutgoingText(
   text: string,
   chatRecord: ChatRecordAttachment | null,
-  mediaAttachments: readonly PanelMediaAttachment[] = [],
+  mediaAttachments: readonly MediaAttachment[] = [],
 ): string {
   const trimmedText = text.trim()
   const mediaPrefix = mediaAttachments.map((item) => MEDIA_MARKERS[item.kind]).join(' ')
@@ -116,19 +117,6 @@ export function composeOutgoingText(
   return parts.join('\n\n')
 }
 
-export const MOCK_VOICE_TRANSCRIPTS = [
-  '今天天气怎么样',
-  '帮我推荐一部周末看的电影',
-  '把这句话翻译成英文：今天天气不错',
-  '提醒我明天早上八点开会',
-  '讲个简短的冷笑话',
-] as const
-
-export function pickMockVoiceTranscript(seed: number): string {
-  const index = Math.abs(Math.trunc(seed)) % MOCK_VOICE_TRANSCRIPTS.length
-  return MOCK_VOICE_TRANSCRIPTS[index] ?? MOCK_VOICE_TRANSCRIPTS[0]
-}
-
 const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {
   [ChatMessageActionId.COPY]: '复制',
   [ChatMessageActionId.SPEAK]: '朗读',
@@ -136,10 +124,10 @@ const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {
   [ChatMessageActionId.RETRY]: '重新生成',
 }
 
-export function toChatPanelMessages(
+export function toChatMessages(
   messages: readonly ChatMessageView[],
   activityLabel?: string,
-): ChatPanelMessage[] {
+): ChatMessage[] {
   let previousDayKey = ''
   return messages.map((message) => {
     const date = new Date(message.createdAt)
@@ -151,7 +139,7 @@ export function toChatPanelMessages(
       id: message.id,
       role: message.role,
       text: message.text,
-      render: message.render,
+      ...(message.role === 'assistant' ? { render: message.render } : {}),
       timeLabel: message.timeLabel,
       dayLabel,
       isThinking: message.isThinking,
@@ -163,8 +151,8 @@ export function toChatPanelMessages(
   })
 }
 
-/** 思考态阶段文案：停止中 > 工具调用中 > undefined（面板默认「正在思考」） */
-export function resolvePanelActivityLabel(
+/** 思考态阶段文案：停止中 > 工具调用中 > undefined（消息列表默认「正在思考」） */
+export function resolveChatActivityLabel(
   runPhase: ChatDetailModel['runPhase'],
   isRunToolActive: boolean,
 ): string | undefined {
@@ -186,7 +174,7 @@ export function isChatRunBusy(runPhase: ChatDetailModel['runPhase']): boolean {
   )
 }
 
-export function toChatPanelRunState(runPhase: ChatDetailModel['runPhase']): ChatPanelRunState {
+export function toChatRunState(runPhase: ChatDetailModel['runPhase']): ChatRunState {
   if (runPhase === 'stopping') {
     return 'stopping'
   }
@@ -200,10 +188,10 @@ export function toChatPanelRunState(runPhase: ChatDetailModel['runPhase']): Chat
 }
 
 export function resolveChatMessageActions(
-  message: ChatPanelMessage,
+  message: ChatMessage,
   context: { latestAssistantId: string | null; canRetry: boolean },
-): readonly ChatPanelMessageAction[] {
-  const actions: ChatPanelMessageAction[] = []
+): readonly ChatMessageAction[] {
+  const actions: ChatMessageAction[] = []
   const canActOnText = message.text.length > 0 && message.isThinking !== true
   if (message.role === 'assistant' && canActOnText) {
     actions.push(

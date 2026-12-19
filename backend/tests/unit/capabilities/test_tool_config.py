@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from app.capabilities.tools.config import ToolConfigCache, ToolConfigError
+from app.capabilities.tools.registry import ToolConfigCache, ToolConfigError
 
 
 def _write(path: Path, text: str) -> None:

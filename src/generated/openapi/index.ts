@@ -5,9 +5,10 @@ export * from './displayEnumLabel';
 
 export * from './auth';
 export * from './users';
+export * from './about';
 export * from './health';
 export * from './messages';
 export * from './conversations';
 export * from './skills';
-export * from './modelConfig';
+export * from './audio';
 export * from './runs';

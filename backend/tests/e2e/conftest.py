@@ -1,7 +1,7 @@
 """E2E fixtures: real-HTTP black-box tests against a running backend.
 
 These tests do NOT use the ASGI transport or any in-process fake. They require
-a live stack: ``tools/mock_wechat_server`` on :8010 and ``uvicorn app.main`` on
+a live stack: ``tests.mocks.mock_wechat_server`` on :8010 and ``uvicorn app.main`` on
 :8000 (see AGENTS.md local-debug section). Disabled unless ``RUN_E2E=1``.
 """
 

@@ -3,10 +3,10 @@
 Wraps the generic ``remote_mcp`` client around the dhole sidecar's
 ``web_search`` tool so the chain can fall through tavily → dhole → ddgs
 with one ``SearchClient`` contract. Configuration is shared with the
-``dhole.web_search`` tool declaration in ``config/tools/dhole.yaml``.
+``dhole.web_search`` tool declaration in ``config/tools/search/dhole.yaml``.
 """
 
-from app.capabilities.tools.config import ToolConfig
+from app.capabilities.tools.registry import ToolConfig
 from app.capabilities.tools.remote_mcp.client import RemoteMcpClient, RemoteMcpError
 from app.capabilities.tools.remote_mcp.config_schema import (
     RemoteMcpSettings,

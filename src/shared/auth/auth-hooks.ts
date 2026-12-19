@@ -10,7 +10,7 @@ function useAuthUser(): AuthUser | null {
 
 /**
  * 页面级鉴权守卫：订阅会话并在每次页面 show 时重定向未登录用户。
- * 覆盖冷启动与 tabBar 直达等不经过路由中间件的入口；
+ * 覆盖冷启动直达等不经过路由中间件的入口；
  * Router.* 跳转另由 app.ts 注册的鉴权中间件拦截。
  */
 export function useRequireAuth(): AuthUser | null {

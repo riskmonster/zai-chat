@@ -37,3 +37,30 @@
   font-size: 21px;
   color: var(--app-muted);
 }
+
+.about-page__loading {
+  margin-top: 240px;
+}
+
+.about-page__empty {
+  margin-top: 200px;
+}
+
+.about-page__retry {
+  margin-top: 32px;
+}
+
+.about-page__content {
+  width: 100%;
+  margin-top: 48px;
+  padding: 0 48px;
+  font-size: 26px;
+  line-height: 1.8;
+  color: var(--app-text);
+  white-space: pre-line;
+}
+
+.about-page__cta {
+  width: calc(100% - 96px);
+  margin-top: 64px;
+}

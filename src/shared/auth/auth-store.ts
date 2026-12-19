@@ -30,6 +30,12 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'auth-session',
       storage: createJSONStorage(() => authStorage),
+      // 旧版本持久化数据可能携带 avatarUrl: null，水合时归一化为可选字段缺省
+      merge: (persisted, current) => {
+        const merged = { ...current, ...(persisted as Partial<AuthState>) }
+        merged.session = sanitizeAuthSession(merged.session)
+        return merged
+      },
     },
   ),
 )
@@ -40,4 +46,18 @@ export function getAuthAccessToken(): string | null {
 
 export function clearAuthSession(): void {
   useAuthStore.getState().clearSession()
+}
+
+/** 归一化会话内用户资料：丢弃非字符串或空的 avatarUrl（旧持久化数据可能为 null） */
+export function sanitizeAuthSession(session: AuthSession | null): AuthSession | null {
+  if (session === null) {
+    return null
+  }
+  const avatarUrl = session.user.avatarUrl
+  if (avatarUrl === undefined || (typeof avatarUrl === 'string' && avatarUrl.length > 0)) {
+    return session
+  }
+  const user = { ...session.user }
+  delete user.avatarUrl
+  return { ...session, user }
 }

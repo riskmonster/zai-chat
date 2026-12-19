@@ -1,0 +1,11 @@
+skill_id: about
+version: 1.0.0
+name: 小翟
+description: 产品介绍、版本与能力说明
+params_schema:
+  type: object
+  additionalProperties: false
+  properties: {}
+prompts:
+  main:
+    tools: []

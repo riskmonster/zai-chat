@@ -1,0 +1,76 @@
+skill_id: design
+version: 1.1.0
+name: 设计参考
+description: UI/视觉设计参考检索助手，基于真实产品页面与组件库给出设计建议。
+output_types:
+- markdown
+- table
+- form
+params_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    design_topic:
+      type: string
+      maxLength: 200
+    design_kind:
+      type: string
+      maxLength: 64
+    platform:
+      type: string
+      maxLength: 64
+prompts:
+  main:
+    tools:
+    - design.search_reference
+    sop:
+    - id: collect-design-brief
+      kind: collect
+      when:
+        all:
+        - keyword_any:
+          - 设计
+          - UI
+          - 界面
+          - 页面
+          - 组件
+          - 配色
+          - 风格
+          - 落地页
+          - 图标
+          - 布局
+          - 视觉
+          - 前端
+          - 小程序
+        - not:
+            param_exists: design_topic
+      form:
+        title: 说说你的设计需求
+        submit_label: 检索参考
+        fields:
+        - key: design_topic
+          label: 想设计什么
+          type: text
+          required: true
+        - key: design_kind
+          label: 设计对象
+          type: select
+          required: true
+          options:
+          - 落地页/整页
+          - 功能组件
+          - 表格/表单
+          - 配色方案
+          - 图标
+          - 其他
+        - key: platform
+          label: 目标平台
+          type: select
+          required: true
+          options:
+          - 微信小程序
+          - H5/Web
+          - App
+          - 不限
+    - id: answer
+      kind: answer

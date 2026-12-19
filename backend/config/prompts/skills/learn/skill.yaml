@@ -1,0 +1,424 @@
+skill_id: learn
+version: 1.2.0
+name: 学习
+description: Learning, exam prep, and study-method assistant.
+output_types:
+- markdown
+- table
+- form
+params_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    sub_skill:
+      type: string
+      maxLength: 64
+    focus:
+      type: string
+      maxLength: 200
+    goal:
+      type: string
+      maxLength: 200
+    level:
+      type: string
+      maxLength: 100
+    timeline:
+      type: string
+      maxLength: 100
+    doc_query:
+      type: string
+      maxLength: 200
+    code_goal:
+      type: string
+      maxLength: 64
+    target_lang:
+      type: string
+      maxLength: 64
+    exam_name:
+      type: string
+      maxLength: 200
+    exam_date:
+      type: string
+      maxLength: 100
+    habit_target:
+      type: string
+      maxLength: 64
+    habit_block:
+      type: string
+      maxLength: 64
+    lang:
+      type: string
+      maxLength: 64
+    lang_goal:
+      type: string
+      maxLength: 64
+    read_goal:
+      type: string
+      maxLength: 64
+    read_block:
+      type: string
+      maxLength: 64
+ui:
+  visible: true
+  order: 5
+  short_label: 学
+  placeholder: 说说你想学什么、目标和目前的基础
+  description: 从考证、语言到效率方法，帮你把学习计划拆到可执行。
+  suggestions:
+  - 制定一个月学习计划
+  - 英语口语怎么练
+  - 高效记笔记的方法
+prompts:
+  main:
+    tools:
+    - context7.query_docs
+    sop:
+    - id: collect-study-basics
+      kind: collect
+      when:
+        all:
+        - keyword_any:
+          - 学习
+          - 学
+          - 考试
+          - 考证
+          - 备考
+          - 英语
+          - 语言
+          - 编程
+          - 代码
+          - 读书
+          - 阅读
+          - 习惯
+          - 效率
+          - 专注
+          - 背单词
+          - 口语
+          - 笔记
+          - 计划
+          - 提升
+          - 日语
+          - 韩语
+          - 早起
+          - 手机
+          - 拖延
+          - 自律
+          - 作息
+          - 番茄
+          - 书
+          - 读完
+          - 速读
+          - 精读
+          - 读后感
+          - 入门
+          - 零基础
+          - 开发
+        - not:
+            param_exists: goal
+      form:
+        title: 先说说你的学习情况
+        submit_label: 开始规划
+        fields:
+        - key: goal
+          label: 想学什么/目标
+          type: text
+          required: true
+        - key: level
+          label: 当前基础
+          type: select
+          required: true
+          options:
+          - 零基础
+          - 初级
+          - 中级
+          - 高级
+          - 待定
+        - key: timeline
+          label: 每天可投入时间
+          type: select
+          required: true
+          options:
+          - 1小时内
+          - 1-2小时
+          - 2小时以上
+          - 周末集中
+          - 待定
+    - id: answer
+      kind: answer
+  subs:
+    learn-code:
+      name: 编程入门
+      description: 编程语言选择、学习路径与项目练习。
+      params:
+        focus: 编程语言选择、学习路径与项目练习
+        doc_query: programming language tutorial official documentation best practices
+      ui:
+        placeholder: 说说你的目标、可投入时间和基础
+        suggestions:
+        - 零基础学什么语言
+        - Python 入门路线
+        - 怎么做第一个项目
+      tools:
+      - context7.query_docs
+      sop:
+      - id: collect-code-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: goal
+          - keyword_any:
+            - 编程
+            - 代码
+            - python
+            - java
+            - go
+            - rust
+            - javascript
+            - typescript
+            - 前端
+            - 后端
+            - 项目
+            - 语言
+            - 入门
+            - 零基础
+            - 开发
+            - 算法
+            - 框架
+          - not:
+              param_exists: target_lang
+        form:
+          title: 你的编程学习目标
+          submit_label: 生成路径
+          fields:
+          - key: code_goal
+            label: 学习目的
+            type: select
+            required: true
+            options:
+            - 就业转行
+            - 副业变现
+            - 兴趣项目
+            - 学业需要
+            - 待定
+          - key: target_lang
+            label: 目标语言
+            type: select
+            required: true
+            options:
+            - Python
+            - JavaScript/TypeScript
+            - Java
+            - Go
+            - Rust
+            - 不确定/帮我选
+    learn-exam:
+      name: 考证学习
+      description: 教师资格证、四六级等考试的备考规划。
+      params:
+        focus: 教师资格证、四六级等考试的备考规划
+      ui:
+        placeholder: 说说目标证书、考试时间和每天可用时长
+        suggestions:
+        - 教师资格证怎么备考
+        - 四六级备考计划
+        - 考研时间规划
+      tools:
+      - context7.query_docs
+      sop:
+      - id: collect-exam-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: goal
+          - keyword_any:
+            - 考试
+            - 考证
+            - 备考
+            - 四六级
+            - 教师资格
+            - 考研
+            - 雅思
+            - 托福
+            - 证书
+            - 刷题
+          - not:
+              param_exists: exam_name
+        form:
+          title: 这次考试的情况
+          submit_label: 生成计划
+          fields:
+          - key: exam_name
+            label: 目标考试/证书
+            type: text
+            required: true
+          - key: exam_date
+            label: 考试日期（可选）
+            type: text
+    learn-habit:
+      name: 效率习惯
+      description: 时间管理、专注力与习惯养成方法。
+      params:
+        focus: 时间管理、专注力与习惯养成方法
+      ui:
+        placeholder: 说说你想改变的习惯和目前的作息
+        suggestions:
+        - 早起怎么坚持
+        - 番茄工作法怎么用
+        - 戒手机小技巧
+      tools:
+      - context7.query_docs
+      sop:
+      - id: collect-habit-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: goal
+          - keyword_any:
+            - 习惯
+            - 早起
+            - 手机
+            - 戒
+            - 专注
+            - 番茄
+            - 效率
+            - 拖延
+            - 作息
+            - 自律
+            - 坚持
+          - not:
+              param_exists: habit_target
+        form:
+          title: 你想改变的习惯
+          submit_label: 生成方案
+          fields:
+          - key: habit_target
+            label: 想养成/戒掉的习惯
+            type: select
+            required: true
+            options:
+            - 早起
+            - 戒手机/减屏幕
+            - 阅读习惯
+            - 运动习惯
+            - 学习专注
+            - 其他
+          - key: habit_block
+            label: 最大的阻碍
+            type: select
+            required: true
+            options:
+            - 作息颠倒
+            - 容易拖延
+            - 容易分心
+            - 三者都有
+            - 待定
+    learn-language:
+      name: 语言学习
+      description: 语言学习路径与练习方法（英语、日语等）。
+      params:
+        focus: 语言学习路径与练习方法（英语、日语等）
+      ui:
+        placeholder: 说说目标语种、当前水平和学习目标
+        suggestions:
+        - 英语口语练习方法
+        - 零基础学日语
+        - 背单词怎么记牢
+      tools:
+      - context7.query_docs
+      sop:
+      - id: collect-lang-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: goal
+          - keyword_any:
+            - 英语
+            - 日语
+            - 韩语
+            - 语言
+            - 口语
+            - 单词
+            - 外语
+            - 听力
+            - 雅思
+            - 托福
+            - jlpt
+          - not:
+              param_exists: lang
+        form:
+          title: 你的语言学习目标
+          submit_label: 生成路径
+          fields:
+          - key: lang
+            label: 目标语种
+            type: select
+            required: true
+            options:
+            - 英语
+            - 日语
+            - 韩语
+            - 其他语种
+          - key: lang_goal
+            label: 学习目的
+            type: select
+            required: true
+            options:
+            - 考试（四六级/考研/雅思/JLPT）
+            - 日常交流
+            - 工作需要
+            - 兴趣
+            - 待定
+    learn-reading:
+      name: 阅读方法
+      description: 速读、精读与输出结合的阅读方法。
+      params:
+        focus: 速读、精读与输出结合的阅读方法
+      ui:
+        placeholder: 说说阅读目标、书单方向和卡点
+        suggestions:
+        - 如何高效读完一本书
+        - 读书笔记怎么做
+        - 书单推荐方法
+      tools:
+      - context7.query_docs
+      sop:
+      - id: collect-read-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: goal
+          - keyword_any:
+            - 读书
+            - 阅读
+            - 书单
+            - 速读
+            - 精读
+            - 读完
+            - 读后感
+            - 笔记
+            - 书
+          - not:
+              param_exists: read_goal
+        form:
+          title: 你的阅读需求
+          submit_label: 生成方法
+          fields:
+          - key: read_goal
+            label: 阅读目的
+            type: select
+            required: true
+            options:
+            - 获取信息
+            - 提升认知
+            - 消遣娱乐
+            - 应试阅读
+          - key: read_block
+            label: 当前卡点
+            type: select
+            required: true
+            options:
+            - 读不完
+            - 读不懂
+            - 记不住
+            - 没有输出
+            - 待定

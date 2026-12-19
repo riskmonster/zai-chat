@@ -62,14 +62,27 @@ async def test_login_message_idempotency_refresh_and_logout(client: httpx.AsyncC
             json={"refreshToken": auth["refreshToken"]},
         )
         assert reused_refresh.status_code == 401
+        assert reused_refresh.json()["code"] == "REFRESH_TOKEN_REUSED"
 
+        # 重放已轮换出的旧 refresh token 视为泄露, 整个会话族被吊销,
+        # 已签发的 access token 与新 refresh token 同步失效。
         refreshed_headers = {
             "Authorization": f"Bearer {refreshed_auth['accessToken']}",
         }
-        logout = await client.post("/api/v1/auth/logout", headers=refreshed_headers)
+        revoked_by_reuse = await client.get("/api/v1/users/me", headers=refreshed_headers)
+        assert revoked_by_reuse.status_code == 401
+        dead_refresh = await client.post(
+            "/api/v1/auth/refresh",
+            json={"refreshToken": refreshed_auth["refreshToken"]},
+        )
+        assert dead_refresh.status_code == 401
+
+        auth = await login(client, openid)
+        headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+        logout = await client.post("/api/v1/auth/logout", headers=headers)
         assert logout.status_code == 204
 
-        revoked = await client.get("/api/v1/users/me", headers=refreshed_headers)
+        revoked = await client.get("/api/v1/users/me", headers=headers)
         assert revoked.status_code == 401
         assert revoked.json()["code"] == "TOKEN_REVOKED"
     finally:

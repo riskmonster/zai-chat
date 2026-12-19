@@ -7,7 +7,7 @@ export default defineAppConfig({
     },
     {
       root: 'package-mine',
-      pages: ['pages/skills/detail', 'pages/me/about/index', 'pages/me/about/model-settings/index'],
+      pages: ['pages/skills/detail', 'pages/me/about/index'],
     },
   ],
   preloadRule: {
@@ -17,37 +17,16 @@ export default defineAppConfig({
     },
   },
   lazyCodeLoading: 'requiredComponents',
+  permission: {
+    'scope.record': {
+      desc: '用于按住说话录制语音消息',
+    },
+  },
   window: {
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#f6f8f7',
     navigationBarTitleText: 'AI 聊天助手',
     navigationBarTextStyle: 'black',
     backgroundColor: '#f6f8f7',
-  },
-  tabBar: {
-    custom: true,
-    color: '#6f7d78',
-    selectedColor: '#087f68',
-    backgroundColor: '#ffffff',
-    list: [
-      {
-        pagePath: 'pages/chat/index',
-        iconPath: 'assets/tabbar/chat.png',
-        selectedIconPath: 'assets/tabbar/chat-active.png',
-        text: '对话',
-      },
-      {
-        pagePath: 'pages/skills/index',
-        iconPath: 'assets/tabbar/skills.png',
-        selectedIconPath: 'assets/tabbar/skills-active.png',
-        text: '技能',
-      },
-      {
-        pagePath: 'pages/me/index',
-        iconPath: 'assets/tabbar/me.png',
-        selectedIconPath: 'assets/tabbar/me-active.png',
-        text: '我的',
-      },
-    ],
   },
 })

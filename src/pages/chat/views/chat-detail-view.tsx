@@ -1,7 +1,15 @@
 import type { ReactElement } from 'react'
 
-import { Button, Chat, Description, Empty, Photograph, Text, View } from '@/shared/ui/shell'
-import { ChatPanel } from '@/shared/ui/chat-panel/ChatPanel'
+import {
+  Button,
+  Chat as ChatIcon,
+  Description,
+  Empty,
+  Photograph,
+  Text,
+  View,
+} from '@/shared/ui/shell'
+import { Chat } from '@/shared/ui/chat/Chat'
 
 import { CHAT_STARTERS } from '../models/chat-starters'
 
@@ -9,7 +17,7 @@ import { CHAT_DETAIL_PAGE_COPY } from '../models/chat-detail-page.model'
 import type { ChatDetailViewProps } from './chat-detail-view.model'
 
 export default function ChatDetailView({ model, actions }: ChatDetailViewProps): ReactElement {
-  const isIdle = model.panelRunState === 'idle'
+  const isIdle = model.chatRunState === 'idle'
 
   const toolsPanel = (
     <View className='chat-detail-tools'>
@@ -88,7 +96,7 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
   ) : (
     <View className='chat-detail-welcome'>
       <View className='chat-detail-welcome__mark'>
-        <Chat
+        <ChatIcon
           color='#ffffff'
           size={44}
         />
@@ -117,26 +125,27 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
 
   return (
     <View className='chat-detail-page'>
-      <ChatPanel
+      <Chat
         key={model.sessionKey}
         className='chat-detail-panel'
-        attachments={model.panelAttachments}
+        attachments={model.chatAttachments}
         composerNotice={model.composerNotice}
         disclaimer={CHAT_DETAIL_PAGE_COPY.disclaimer}
         emptyContent={emptyContent}
         initialDraft={model.initialPrompt}
         isLoading={model.messagePhase === 'loading'}
         listFooter={listFooter}
-        messages={model.panelMessages}
+        messages={model.chatMessages}
         notice={notice}
         placeholder={model.composerPlaceholder}
         resolveMessageActions={actions.resolveMessageActions}
-        runState={model.panelRunState}
+        runState={model.chatRunState}
         toolsPanel={toolsPanel}
+        onFormSubmit={actions.handleFormSubmit}
         onMessageAction={actions.handleMessageAction}
-        onRemoveAttachment={actions.removePanelAttachment}
+        onRemoveAttachment={actions.removeChatAttachment}
         onStop={actions.stopGeneration}
-        onSubmit={actions.submitPanelText}
+        onSubmit={actions.submitChatText}
         onVoiceSubmit={actions.handleVoiceSubmit}
       />
     </View>

@@ -1,21 +1,17 @@
 from fastapi import APIRouter
 
-from app.api.v1 import (
-    auth,
-    conversations,
-    health,
-    messages,
-    model_config,
-    runs,
-    skills,
-    users,
-)
+from app.api.v1.audio import router as audio_router
+from app.api.v1.auth import router as auth_router
+from app.api.v1.auth import users as auth_users_router
+from app.api.v1.chat import conversations, messages, runs
+from app.api.v1.meta import about, health, skills
 
 router = APIRouter(prefix="/api/v1")
+router.include_router(about.router)
 router.include_router(health.router)
-router.include_router(auth.router)
-router.include_router(users.router)
-router.include_router(model_config.router)
+router.include_router(auth_router.router)
+router.include_router(auth_users_router.router)
+router.include_router(audio_router.router)
 router.include_router(skills.router)
 router.include_router(messages.router)
 router.include_router(conversations.router)

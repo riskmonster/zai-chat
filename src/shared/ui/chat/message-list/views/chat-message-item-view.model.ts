@@ -1,0 +1,15 @@
+﻿import type { ChatRenderers } from '../../models/chat-content.model'
+import type { ChatMessageView } from '../../models/chat-message.model'
+
+export type ChatFormSubmitForMessage = (
+  messageId: string,
+  values: Record<string, string>,
+) => void | Promise<void>
+
+export interface ChatMessageItemViewProps {
+  message: ChatMessageView
+  thinkingPercent: number
+  renderers?: ChatRenderers | undefined
+  onFormSubmit?: ChatFormSubmitForMessage | undefined
+  onLongPress: () => void
+}

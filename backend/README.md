@@ -19,13 +19,25 @@
 ## 技能提示词
 
 - `config/prompts/rules/global.md` 为每次 LLM 调用前注入的固定全局规则；
-  `config/prompts/skills/<skill_id>/main.md` 为各一级技能提示词，
-  `subs/<sub_skill_id>.md` 为二级分类预设（params + 可选提示词片段），
-  均带 YAML front-matter，正文使用 `{{var}}` 占位符；不允许在 `skills/` 下平铺 md。
-- `app/capabilities/prompts.py` 按文件 mtime 热加载（修改即生效，坏文件保留上一份），
+  每个技能是 `config/prompts/skills/<skill_id>/` 目录，提示词与属性配置分离：
+  `main.md` 为一级提示词正文、`subs/<sub_skill_id>.md` 为二级分类提示词片段
+  （均为纯 markdown，不允许 front-matter，正文使用 `{{var}}` 占位符）；
+  `skill.yaml` 为编排 AST——技能身份/UI/`params_schema` 之外，`prompts:` 节将
+  `main` 与每个 `subs` 节点映射到各自可调用的 `tools` 白名单（tools 为节点间并集，
+  sub 可省略声明以参照 main），loader 强制 `subs/*.md` 与 `prompts.subs`
+  双向一一对应；不允许在 `skills/` 下平铺文件。
+- 节点级 `sop:` 声明确定性标准作业流程：`collect` 步骤携带 `when` 条件
+  （与 `rules.yaml` 同一套条件 AST 操作符，作用域为 question+合并后 params）
+  与 `form` 表单（复用 `FormResult` 契约，field.key 必须 ∈ `params_schema.properties`）；
+  run 执行时在 credential 检查前按序求值，首个命中的 collect 步骤直接落库 form
+  信封并完成 run（不调 LLM），参数到位后进入 answer 阶段。sub 节点的 `sop`
+  为参属扩展：声明的步骤插入到 `main` 首个 `answer` 步之前，与 main 步骤合并
+  为一条有序流程（省略/`[]` 即纯继承），实现「领域通用收集 → 子域收敛」的
+  多级表单编排。
+- `app/capabilities/prompts/` 按文件 mtime 热加载（修改即生效，坏文件保留上一份），
   `manifest_digest` 由全部提示词内容计算并落库到 `generation_runs`，保证 retry 可复现。
 - `GET /api/v1/skills` 下发技能目录；`POST /conversations/{id}/messages` 支持
-  `skillId`/`subSkillId`/`params`，params 按 front-matter schema 校验。
+  `skillId`/`subSkillId`/`params`，params 按 `skill.yaml` 的 `params_schema` 校验。
 - 结构化输出为全量契约：每次 run 都以 `response_format={"type":"json_object"}`
   调用模型并注入信封指令（`services/llm/structured.py`），模型须返回
   `{"type":"markdown|table|form","result":{...}}`；流结束后经 pydantic
@@ -42,15 +54,15 @@
   `error_note` 为失败降级文案。文件按 mtime 热加载，坏文件保留上一份。
 - `app/capabilities/tools/` 为工具层：`base.py` 定义 `Tool` 协议
   （`tool_id`/`version`/`timeout_seconds`/`invoke`/`probe`），`runtime.py` 负责规则编译、
-  `allowed_tools` 白名单校验、超时、`tool_invocations` 落库、SSE `tool` 事件与降级；
+  `allowed_tools` 白名单校验（按 run 实际命中的提示词节点取交集）、超时、`tool_invocations` 落库、SSE `tool` 事件与降级；
   每个自定义接口是独立子域目录（`tools/<name>/{client,tool,types}.py`），
   `host.py` 的 `ToolHost` 按 `config/tools/*.yaml` 声明懒加载客户端并在进程生命周期内复用。
 - `config/tools/<name>.yaml` 声明工具端点/开关，支持 `${ENV_VAR}` 与 `${ENV_VAR:-default}`
   插值；同名 `<name>.local.yaml`（已 gitignore）做明文密钥覆盖，非 local 文件禁止写
   字面量 `api_key`/`secret`/`token` 字段。配置按 mtime 热加载，坏文件保留上一份。
 - 新增接口三步：实现 `tools/<name>/` 子域与 factory → `config/tools/<name>.yaml`
-  声明 → `rules.yaml` 加规则 → 需要限定技能范围时在对应 `skills/<id>/main.md` 的
-  `allowed_tools` 声明 `tool_id`。
+  声明 → `rules.yaml` 加规则 → 需要限定技能范围时在对应 `skills/<id>/skill.yaml`
+  的 `prompts.*.tools` 声明 `tool_id`（main 与各 sub 节点分别声明）。
 
 ## 平台托管模型
 
@@ -92,6 +104,14 @@ python -m venv .venv
 .\.venv\Scripts\alembic.exe upgrade head
 ```
 
+`requirements.lock` 由 `pyproject.toml` 通过 uv 生成（含 dev extras，universal
+多平台 marker），更新依赖后重新生成：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install uv
+.\.venv\Scripts\uv.exe pip compile pyproject.toml --extra dev --universal -c requirements.lock -o requirements.lock --python-version 3.12
+```
+
 ## 启动
 
 ```powershell
@@ -107,7 +127,7 @@ OpenAPI 文档：`http://127.0.0.1:8000/docs`
 
 ```powershell
 cd backend
-.\.venv\Scripts\python.exe -m uvicorn tools.mock_wechat_server:app --host 127.0.0.1 --port 8010
+.\.venv\Scripts\python.exe -m uvicorn tests.mocks.mock_wechat_server:app --host 127.0.0.1 --port 8010
 ```
 
 后端环境配置为：
@@ -136,7 +156,7 @@ WX_API_BASE_URL=http://127.0.0.1:8010
 
 ```powershell
 cd backend
-.\.venv\Scripts\python.exe -m ruff check app tests alembic tools
+.\.venv\Scripts\python.exe -m ruff check app tests alembic
 .\.venv\Scripts\python.exe -m ruff format --check app tests alembic tools
 .\.venv\Scripts\pyright.exe --pythonpath .\.venv\Scripts\python.exe
 .\.venv\Scripts\python.exe -m pytest -q

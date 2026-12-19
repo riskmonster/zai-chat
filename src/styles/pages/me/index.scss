@@ -1,6 +1,6 @@
 .me-page {
   min-height: 100vh;
-  padding-bottom: 48px;
+  padding-bottom: 200px;
   background: var(--app-surface);
 }
 
@@ -91,4 +91,118 @@
   font-size: 21px;
   color: var(--app-muted);
   text-align: center;
+}
+
+.me-profile-card {
+  margin: 24px 24px 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--app-surface);
+  box-shadow: 0 4px 16px rgba(23, 33, 30, 0.06);
+}
+
+.me-profile-card__cover {
+  height: 120px;
+  background: linear-gradient(120deg, #e7f2ee 0%, #d9ece5 100%);
+}
+
+.me-profile-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 32px 40px;
+}
+
+.me-profile-card__avatar {
+  --avatar-size-large: 112px;
+  --avatar-background-color: var(--app-primary);
+  --avatar-color: #fff;
+  --avatar-font-size-large: 36px;
+  --avatar-font-weight: 650;
+
+  position: relative;
+  z-index: 1;
+  margin-top: -56px;
+  box-shadow: 0 0 0 6px var(--app-surface);
+}
+
+.me-profile-card__name {
+  margin-top: 20px;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--app-text);
+}
+
+.me-profile-card__name--pressable,
+.me-profile-card__meta--pressable {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+}
+
+.me-profile-card__meta {
+  margin-top: 10px;
+  font-size: 24px;
+  color: var(--app-muted);
+}
+
+.me-profile-card__edit {
+  margin-top: 28px;
+  min-width: 200px;
+}
+
+.me-profile-edit__panel {
+  padding: 40px 32px 56px;
+}
+
+.me-profile-edit__title {
+  display: block;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--app-text);
+  text-align: center;
+}
+
+.me-profile-edit__avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-top: 36px;
+}
+
+.me-profile-edit__avatar {
+  --avatar-size-large: 96px;
+  --avatar-background-color: var(--app-primary);
+  --avatar-color: #fff;
+  --avatar-font-size-large: 32px;
+
+  flex-shrink: 0;
+}
+
+.me-profile-edit__avatar-label,
+.me-profile-edit__label {
+  display: block;
+  margin-top: 20px;
+  font-size: 24px;
+  color: var(--app-muted);
+}
+
+.me-profile-edit__input {
+  margin-top: 16px;
+}
+
+.me-profile-edit__error {
+  display: block;
+  margin-top: 16px;
+  font-size: 24px;
+  color: var(--app-danger, #ee0a24);
+}
+
+.me-profile-edit__actions {
+  display: flex;
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.me-profile-edit__actions > * {
+  flex: 1;
 }

@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   ConversationDto,
   ConversationPageDto,
   MessageDto,
@@ -8,11 +8,14 @@ import type {
 } from '@/shared/api/chat'
 
 import type {
-  ChatContentBlock,
+  ChatBlock,
+  ChatFormField,
+  ChatFormFieldType,
+} from '@/shared/ui/chat/models/chat-content.model'
+
+import type {
   Conversation,
   ConversationPage,
-  FormField,
-  FormFieldType,
   Message,
   MessageContent,
   MessagePage,
@@ -37,7 +40,7 @@ function toStringList(value: unknown): string[] | undefined {
   return items.length === value.length ? items : undefined
 }
 
-function toContentBlock(raw: unknown): ChatContentBlock | undefined {
+function toContentBlock(raw: unknown): ChatBlock | undefined {
   if (!isRecord(raw)) {
     return undefined
   }
@@ -74,9 +77,9 @@ function toContentBlock(raw: unknown): ChatContentBlock | undefined {
   return undefined
 }
 
-const FORM_FIELD_TYPES: readonly FormFieldType[] = ['text', 'textarea', 'select', 'number']
+const FORM_FIELD_TYPES: readonly ChatFormFieldType[] = ['text', 'textarea', 'select', 'number']
 
-function toFormField(raw: unknown): FormField | undefined {
+function toFormField(raw: unknown): ChatFormField | undefined {
   if (!isRecord(raw)) {
     return undefined
   }
@@ -117,7 +120,7 @@ function toMessageContent(raw: MessageDto['content']): MessageContent {
   }
   if (raw.type === 'form' && isRecord(raw.result) && Array.isArray(raw.result.fields)) {
     const fields = raw.result.fields.map(toFormField)
-    if (fields.every((field): field is FormField => field !== undefined)) {
+    if (fields.every((field): field is ChatFormField => field !== undefined)) {
       const title = typeof raw.result.title === 'string' ? raw.result.title : undefined
       const submitLabel =
         typeof raw.result.submitLabel === 'string' ? raw.result.submitLabel : undefined
@@ -137,7 +140,7 @@ function toMessageContent(raw: MessageDto['content']): MessageContent {
       result: {
         blocks: raw.result.blocks
           .map(toContentBlock)
-          .filter((block): block is ChatContentBlock => block !== undefined),
+          .filter((block): block is ChatBlock => block !== undefined),
       },
     }
   }
@@ -146,7 +149,7 @@ function toMessageContent(raw: MessageDto['content']): MessageContent {
       type: 'doc',
       blocks: raw.blocks
         .map(toContentBlock)
-        .filter((block): block is ChatContentBlock => block !== undefined),
+        .filter((block): block is ChatBlock => block !== undefined),
     }
   }
   return { type: 'text', text: '' }

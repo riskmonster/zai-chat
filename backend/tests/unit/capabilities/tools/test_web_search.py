@@ -183,7 +183,7 @@ async def test_web_search_tool_failure() -> None:
 
 def test_factory_builds_tavily_then_keyless(monkeypatch: pytest.MonkeyPatch) -> None:
     import app.capabilities.tools.web.factory as factory_module
-    from app.capabilities.tools.config import ToolConfig
+    from app.capabilities.tools.registry import ToolConfig
 
     captured: dict[str, Any] = {}
 
@@ -218,7 +218,7 @@ def test_factory_builds_tavily_then_keyless(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_factory_skips_tavily_without_key(monkeypatch: pytest.MonkeyPatch) -> None:
     import app.capabilities.tools.web.factory as factory_module
-    from app.capabilities.tools.config import ToolConfig
+    from app.capabilities.tools.registry import ToolConfig
 
     def fake_get_config(tool_id: str) -> ToolConfig | None:
         if tool_id == "web.search":
@@ -234,7 +234,7 @@ def test_factory_skips_tavily_without_key(monkeypatch: pytest.MonkeyPatch) -> No
 
 def test_factory_orders_tavily_dhole_keyless(monkeypatch: pytest.MonkeyPatch) -> None:
     import app.capabilities.tools.web.factory as factory_module
-    from app.capabilities.tools.config import ToolConfig
+    from app.capabilities.tools.registry import ToolConfig
     from app.capabilities.tools.web.dhole_client import DholeMcpSearchClient
 
     tavily_cfg = ToolConfig(

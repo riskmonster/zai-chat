@@ -1,3 +1,8 @@
+import type {
+  ChatBlock,
+  ChatFormField,
+  ChatRender,
+} from '@/shared/ui/chat/models/chat-content.model'
 import type { AppError } from '@/shared/lib/errors'
 
 type LoadPhase = 'idle' | 'loading' | 'ready' | 'empty' | 'error'
@@ -23,66 +28,7 @@ export interface ConversationPage {
   nextCursor?: string
 }
 
-export interface MarkdownBlock {
-  type: 'markdown'
-  text: string
-}
-
-export interface CardBlock {
-  type: 'card'
-  title: string
-  body: string
-}
-
-export interface ListBlock {
-  type: 'list'
-  items: string[]
-}
-
-export interface TableBlock {
-  type: 'table'
-  columns: string[]
-  rows: string[][]
-}
-
-export interface SourceBlock {
-  type: 'source'
-  title: string
-  url: string
-  snippet: string
-}
-
-export type ChatContentBlock = MarkdownBlock | CardBlock | ListBlock | TableBlock | SourceBlock
-
-export interface MarkdownMessageResult {
-  text: string
-}
-
-export interface TableMessageResult {
-  columns: string[]
-  rows: string[][]
-}
-
-export type FormFieldType = 'text' | 'textarea' | 'select' | 'number'
-
-export interface FormField {
-  key: string
-  label: string
-  type: FormFieldType
-  required: boolean
-  options?: string[]
-}
-
-export interface FormMessageResult {
-  title?: string
-  submitLabel?: string
-  fields: FormField[]
-}
-
-export interface BlocksMessageResult {
-  blocks: ChatContentBlock[]
-}
-
+/** 消息内容领域契约：block/form 字段类型复用 shared/ui/chat 渲染协议，避免双轨定义 */
 export type MessageContent =
   | {
       type: 'text'
@@ -90,39 +36,31 @@ export type MessageContent =
     }
   | {
       type: 'markdown'
-      result: MarkdownMessageResult
+      result: { text: string }
     }
   | {
       type: 'table'
-      result: TableMessageResult
+      result: { columns: string[]; rows: string[][] }
     }
   | {
       type: 'form'
-      result: FormMessageResult
+      result: {
+        title?: string
+        submitLabel?: string
+        fields: ChatFormField[]
+      }
     }
   | {
       type: 'blocks'
-      result: BlocksMessageResult
+      result: { blocks: ChatBlock[] }
     }
   | {
       /** Legacy multi-block document content from historical rows. */
       type: 'doc'
-      blocks: ChatContentBlock[]
+      blocks: ChatBlock[]
     }
 
-export type MessageRender =
-  | { kind: 'markdown'; text: string }
-  | { kind: 'table'; columns: string[]; rows: string[][] }
-  | {
-      kind: 'form'
-      title?: string
-      submitLabel?: string
-      fields: FormField[]
-    }
-  | { kind: 'blocks'; blocks: ChatContentBlock[] }
-  | { kind: 'doc'; blocks: ChatContentBlock[] }
-
-export function toMessageRender(content: MessageContent): MessageRender {
+export function toMessageRender(content: MessageContent): ChatRender {
   if (content.type === 'markdown') {
     return { kind: 'markdown', text: content.result.text }
   }
@@ -147,7 +85,7 @@ export function toMessageRender(content: MessageContent): MessageRender {
   return { kind: 'markdown', text: content.text }
 }
 
-function chatBlockToText(block: ChatContentBlock): string {
+function chatBlockToText(block: ChatBlock): string {
   if (block.type === 'markdown') {
     return block.text
   }
@@ -167,7 +105,7 @@ function chatBlockToText(block: ChatContentBlock): string {
   return [header, divider, body].join('\n')
 }
 
-function chatBlocksToText(blocks: readonly ChatContentBlock[]): string {
+function chatBlocksToText(blocks: readonly ChatBlock[]): string {
   return blocks
     .map(chatBlockToText)
     .filter((part) => part.length > 0)

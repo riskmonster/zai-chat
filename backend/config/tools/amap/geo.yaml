@@ -1,0 +1,16 @@
+tool_id: amap.geo_encode
+enabled: true
+kind: remote_mcp
+endpoint: ${AMAP_MCP_ENDPOINT:-https://mcp.amap.com/mcp}?key=${AMAP_MAPS_API_KEY:-}
+remote_tool: maps_geo
+transport_security: public_https
+auth:
+  type: none
+result:
+  mode: auto
+  max_chars: 4000
+timeout_seconds: 30
+connect_timeout: 5
+read_timeout: 25
+max_retries: 1
+retry_base_delay: 0.3

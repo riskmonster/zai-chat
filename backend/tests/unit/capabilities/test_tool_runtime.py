@@ -8,7 +8,7 @@ from uuid import uuid4
 
 import pytest
 
-import app.capabilities.tools.runtime as runtime_module
+import app.capabilities.tools.runtime.dispatcher as runtime_module
 from app.capabilities.tools.base import ToolContext, ToolResult
 from app.capabilities.tools.runtime import (
     RouteConfigError,
@@ -18,7 +18,7 @@ from app.capabilities.tools.runtime import (
     resolve_args,
     resolve_template,
 )
-from app.services.run_events import RunEventPublisher
+from app.core.events import RunEventPublisher
 
 
 def _ctx(**overrides: object) -> ToolContext:
@@ -255,7 +255,7 @@ async def test_dispatch_tool_timeout() -> None:
 def test_converge_tool_notes_dedupes_and_truncates(monkeypatch: pytest.MonkeyPatch) -> None:
     from types import SimpleNamespace
 
-    import app.capabilities.tools.runtime as rt
+    import app.capabilities.tools.runtime.dispatcher as rt
 
     monkeypatch.setattr(
         rt,
@@ -277,7 +277,7 @@ def test_converge_tool_notes_dedupes_and_truncates(monkeypatch: pytest.MonkeyPat
 def test_converge_tool_notes_budget_drops_tail(monkeypatch: pytest.MonkeyPatch) -> None:
     from types import SimpleNamespace
 
-    import app.capabilities.tools.runtime as rt
+    import app.capabilities.tools.runtime.dispatcher as rt
 
     monkeypatch.setattr(
         rt,

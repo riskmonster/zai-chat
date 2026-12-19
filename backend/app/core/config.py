@@ -41,13 +41,12 @@ class Settings(BaseSettings):
     run_max_attempts: int = Field(default=3, ge=1, le=10)
     run_sse_heartbeat_seconds: float = Field(default=15.0, gt=0, le=120)
     legacy_sync_messages_enabled: bool = False
-    model_credentials_key: SecretStr = SecretStr("")
-    model_credentials_previous_keys: str = ""
     llm_request_timeout_seconds: float = Field(default=60.0, gt=0, le=300)
-    llm_verify_timeout_seconds: float = Field(default=15.0, gt=0, le=60)
     llm_max_tokens: int = Field(default=2048, ge=1, le=32768)
     llm_context_message_limit: int = Field(default=20, ge=1, le=100)
-    llm_verify_rate_limit_per_minute: int = Field(default=10, ge=1, le=60)
+    transcription_model: str = Field(default="whisper-1", min_length=1, max_length=128)
+    transcription_timeout_seconds: float = Field(default=120.0, gt=0, le=300)
+    transcription_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
     platform_llm_api_key: SecretStr = SecretStr("")
     platform_llm_base_url: str = ""
     platform_llm_model: str = ""
@@ -62,6 +61,7 @@ class Settings(BaseSettings):
     jwt_audience: str = "zai-wp-chat-mini-program"
     access_token_ttl_seconds: int = Field(default=900, ge=60, le=86400)
     refresh_token_ttl_seconds: int = Field(default=2_592_000, ge=3600)
+    jwt_leeway_seconds: int = Field(default=30, ge=0, le=300)
     request_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
     privacy_version: str = Field(default="2026-11", min_length=1, max_length=32)
 

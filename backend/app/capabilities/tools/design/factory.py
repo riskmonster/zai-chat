@@ -1,6 +1,6 @@
 """Design reference client factory.
 
-Configuration comes from ``config/tools/design.yaml`` (with ``*.local.yaml``
+Configuration comes from ``config/tools/design/search-reference.yaml`` (with ``*.local.yaml``
 overrides); there are no ``Settings`` env fallbacks for this tool — the file
 is the single source of truth for endpoint and credentials.
 """
@@ -8,9 +8,9 @@ is the single source of truth for endpoint and credentials.
 from collections.abc import Mapping
 from typing import Any
 
-from app.capabilities.tools.config import ToolConfig
 from app.capabilities.tools.design.client import DesignReferenceClient
 from app.capabilities.tools.design.mcp_client import McpDesignClient
+from app.capabilities.tools.registry import ToolConfig
 
 DEFAULT_ENDPOINT = "https://21st.dev/api/mcp/readonly"
 

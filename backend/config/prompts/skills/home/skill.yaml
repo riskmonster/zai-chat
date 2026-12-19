@@ -1,0 +1,407 @@
+skill_id: home
+version: 1.2.0
+name: 居住
+description: Housing, rental, and home-life assistant.
+output_types:
+- markdown
+- table
+- form
+params_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    sub_skill:
+      type: string
+      maxLength: 64
+    focus:
+      type: string
+      maxLength: 200
+    budget:
+      type: string
+      maxLength: 200
+    area:
+      type: string
+      maxLength: 100
+    issue:
+      type: string
+      maxLength: 500
+    tenure:
+      type: string
+      maxLength: 32
+    style:
+      type: string
+      maxLength: 64
+    renovate_scope:
+      type: string
+      maxLength: 64
+    rent_need:
+      type: string
+      maxLength: 64
+    commute:
+      type: string
+      maxLength: 64
+    special_need:
+      type: string
+      maxLength: 64
+    repair_area:
+      type: string
+      maxLength: 64
+    space_type:
+      type: string
+      maxLength: 64
+    check_stage:
+      type: string
+      maxLength: 64
+ui:
+  visible: true
+  order: 3
+  short_label: 住
+  placeholder: 说说预算、通勤、房屋情况或你想解决的问题
+  description: 租房、验房、收纳与家居预算，一站式居住决策助手。
+  suggestions:
+  - 比较两个租房方案
+  - 给我一份验房清单
+  - 小户型怎么收纳
+prompts:
+  main:
+    tools: []
+    sop:
+    - id: collect-home-basics
+      kind: collect
+      when:
+        all:
+        - keyword_any:
+          - 房
+          - 租
+          - 装修
+          - 装潢
+          - 验房
+          - 收房
+          - 收纳
+          - 整理
+          - 维修
+          - 漏水
+          - 跳闸
+          - 堵
+          - 家具
+          - 布置
+          - 合同
+          - 押金
+          - 押一付
+          - 整租
+          - 合租
+          - 公寓
+          - 民宿
+          - 通勤
+          - 户型
+          - 面积
+          - 预算
+          - 中介
+          - 房东
+          - 风格
+          - 搭配
+          - 改造
+          - 北欧
+          - 日式
+          - 奶油风
+          - 现代
+          - 客厅
+          - 卧室
+          - 衣柜
+          - 厨房
+          - 卫生间
+          - 置物
+          - 储物
+          - 断舍离
+          - 裂缝
+          - 渗水
+          - 隔音
+          - 噪音
+        - not:
+            param_exists: budget
+      form:
+        title: 先说说你的居住情况
+        submit_label: 开始规划
+        fields:
+        - key: budget
+          label: 预算范围
+          type: select
+          required: true
+          options:
+          - 5000内
+          - 5000-2万
+          - 2-5万
+          - 5万以上
+          - 待定
+        - key: tenure
+          label: 房屋权属
+          type: select
+          required: true
+          options:
+          - 自有房
+          - 整租
+          - 合租
+          - 待定
+        - key: area
+          label: 面积/户型（可选）
+          type: text
+    - id: answer
+      kind: answer
+  subs:
+    home-check:
+      name: 验房指南
+      description: 新房收房与二手房验看的检查清单。
+      params:
+        focus: 新房收房与二手房验看的检查清单
+      ui:
+        placeholder: 说说房屋类型、面积和你担心的问题
+        suggestions:
+        - 新房验房清单
+        - 二手房验房重点
+        - 墙面裂缝要紧吗
+      sop:
+      - id: collect-check-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: budget
+          - keyword_any:
+            - 验房
+            - 收房
+            - 验看
+            - 裂缝
+            - 渗水
+            - 空鼓
+            - 噪音
+            - 隔音
+            - 检查
+            - 清单
+          - not:
+              param_exists: check_stage
+        form:
+          title: 这次验房的情况
+          submit_label: 生成清单
+          fields:
+          - key: check_stage
+            label: 验房阶段
+            type: select
+            required: true
+            options:
+            - 新房收房
+            - 二手房验看
+            - 精装房复查
+          - key: issue
+            label: 最担心的问题（可选）
+            type: text
+    home-decor:
+      name: 家居布置
+      description: 按风格与预算规划家具与软装搭配。
+      params:
+        focus: 按风格与预算规划家具与软装搭配
+      ui:
+        placeholder: 说说喜欢的风格、预算和房间户型
+        suggestions:
+        - 北欧风客厅怎么搭
+        - 出租屋改造建议
+        - 预算1万怎么布置
+      sop:
+      - id: collect-decor-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: budget
+          - keyword_any:
+            - 布置
+            - 装修
+            - 装潢
+            - 风格
+            - 家具
+            - 软装
+            - 搭配
+            - 改造
+            - 北欧
+            - 日式
+            - 奶油风
+            - 现代
+          - not:
+              param_exists: style
+        form:
+          title: 你的布置需求
+          submit_label: 生成方案
+          fields:
+          - key: style
+            label: 喜欢的风格
+            type: select
+            required: true
+            options:
+            - 北欧
+            - 日式
+            - 现代简约
+            - 复古
+            - 奶油风
+            - 待定
+          - key: renovate_scope
+            label: 改造范围
+            type: select
+            required: true
+            options:
+            - 全屋
+            - 单个房间
+            - 出租屋轻改
+            - 仅软装
+    home-rent:
+      name: 租房选择
+      description: 按预算与通勤对比房源，避开租房坑。
+      params:
+        focus: 按预算与通勤对比房源、避开租房坑
+      ui:
+        placeholder: 说说预算、通勤距离和对房子的要求
+        suggestions:
+        - 两居室怎么选
+        - 租房合同注意事项
+        - 押一付三划算吗
+      sop:
+      - id: collect-rent-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: budget
+          - keyword_any:
+            - 租
+            - 租房
+            - 房源
+            - 押金
+            - 押一付
+            - 合同
+            - 中介
+            - 房东
+            - 通勤
+            - 合租
+            - 整租
+          - not:
+              param_exists: rent_need
+        form:
+          title: 你的租房需求
+          submit_label: 生成对比
+          fields:
+          - key: rent_need
+            label: 租房方式
+            type: select
+            required: true
+            options:
+            - 整租
+            - 合租
+            - 公寓/民宿
+            - 待定
+          - key: commute
+            label: 通勤方式
+            type: select
+            required: true
+            options:
+            - 地铁通勤
+            - 公交/骑行
+            - 自驾
+            - 时间不敏感
+          - key: special_need
+            label: 特殊需求
+            type: select
+            required: true
+            options:
+            - 无特殊需求
+            - 有宠物
+            - 有老人/孩子
+            - 其他
+    home-repair:
+      name: 水电维修
+      description: 常见家居故障的判断与维修思路。
+      params:
+        focus: 常见家居水电故障的判断与维修思路
+      ui:
+        placeholder: 描述故障现象、发生位置和房屋情况
+        suggestions:
+        - 水管漏水怎么办
+        - 跳闸怎么排查
+        - 马桶堵了怎么通
+      sop:
+      - id: collect-repair-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: budget
+          - keyword_any:
+            - 维修
+            - 漏水
+            - 跳闸
+            - 堵
+            - 漏电
+            - 异响
+            - 水压
+            - 马桶
+            - 水管
+            - 开关
+            - 灯不亮
+            - 故障
+          - not:
+              param_exists: repair_area
+        form:
+          title: 描述一下故障
+          submit_label: 开始排查
+          fields:
+          - key: repair_area
+            label: 故障位置
+            type: select
+            required: true
+            options:
+            - 水路
+            - 电路
+            - 燃气/暖气
+            - 门窗/墙面
+            - 家具五金
+            - 不确定
+          - key: issue
+            label: 故障现象（可选）
+            type: text
+    home-storage:
+      name: 收纳整理
+      description: 按户型给出收纳动线与空间利用方案。
+      params:
+        focus: 按户型给出收纳动线与空间利用方案
+      ui:
+        placeholder: 说说户型、面积和你最头疼的杂物
+        suggestions:
+        - 小户型收纳技巧
+        - 衣柜怎么整理
+        - 厨房收纳方案
+      sop:
+      - id: collect-storage-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: budget
+          - keyword_any:
+            - 收纳
+            - 整理
+            - 杂物
+            - 衣柜
+            - 厨房
+            - 卫生间
+            - 客厅
+            - 置物
+            - 储物
+            - 断舍离
+          - not:
+              param_exists: space_type
+        form:
+          title: 最头疼的空间
+          submit_label: 生成方案
+          fields:
+          - key: space_type
+            label: 整理重点空间
+            type: select
+            required: true
+            options:
+            - 衣柜
+            - 厨房
+            - 卫生间
+            - 客厅/卧室
+            - 全屋

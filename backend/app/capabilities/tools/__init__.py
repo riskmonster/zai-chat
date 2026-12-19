@@ -1,8 +1,8 @@
 from app.capabilities.tools.base import Tool, ToolContext, ToolResult
-from app.capabilities.tools.config import ToolConfig, ToolConfigError, get_tool_configs
 from app.capabilities.tools.context7 import Context7Tool
 from app.capabilities.tools.design import DesignReferenceTool
 from app.capabilities.tools.host import ToolHost, ToolProbeResult
+from app.capabilities.tools.registry import ToolConfig, ToolConfigError, get_tool_configs
 from app.capabilities.tools.runtime import (
     RouteConfigError,
     RouteTableCache,

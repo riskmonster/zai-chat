@@ -3,8 +3,8 @@ import logging
 
 from app.core.logging import configure_logging
 from app.db.session import engine
-from app.services.run_jobs import enqueue_generation_run
-from app.services.run_recovery import recover_stalled_runs
+from app.domains.chat.run_jobs import enqueue_generation_run
+from app.domains.chat.run_recovery import recover_stalled_runs
 from app.task_queue import task_app
 
 

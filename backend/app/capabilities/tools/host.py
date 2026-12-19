@@ -1,7 +1,7 @@
 """Process-level tool host.
 
 Owns shared downstream clients for every enabled tool declared in
-``config/tools/*.yaml``. Generation runs obtain a lightweight
+``config/tools/**/*.yaml``. Generation runs obtain a lightweight
 :class:`ToolRegistry` per execution; clients live for the process lifetime.
 """
 
@@ -11,11 +11,11 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from app.capabilities.tools.base import Tool
-from app.capabilities.tools.config import ToolConfig, get_tool_configs
 from app.capabilities.tools.context7 import Context7Tool
 from app.capabilities.tools.context7.factory import create_context7_client
 from app.capabilities.tools.design import DesignReferenceTool
 from app.capabilities.tools.design.factory import create_design_client
+from app.capabilities.tools.registry import ToolConfig, get_tool_configs
 from app.capabilities.tools.remote_mcp import REMOTE_MCP_KIND, create_remote_mcp_tool
 from app.capabilities.tools.runtime import ToolRegistry
 from app.capabilities.tools.tavily import TavilySearchTool

@@ -17,6 +17,8 @@ export interface ChatSkill {
   suggestions: readonly string[]
   /** 二级分类；详情页级联选择的数据源 */
   subSkills: readonly ChatSubSkill[]
+  /** 后端下发的 params_schema（JSON Schema）；表单值→params 收敛的键契约 */
+  paramsSchema?: Record<string, unknown>
 }
 
 export interface ChatSkillPreset {

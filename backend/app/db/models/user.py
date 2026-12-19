@@ -49,6 +49,10 @@ class User(Base):
         nullable=True,
         unique=True,
     )
+    prev_refresh_token_hash: Mapped[str | None] = mapped_column(
+        String(64),
+        nullable=True,
+    )
     refresh_token_expires_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,

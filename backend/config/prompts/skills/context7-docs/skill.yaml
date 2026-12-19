@@ -1,0 +1,18 @@
+skill_id: context7-docs
+version: 1.0.0
+name: 文档检索
+description: Use current library documentation to answer technical usage questions.
+permissions:
+- docs.read
+params_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    library_hint:
+      type: string
+      maxLength: 200
+prompts:
+  main:
+    tools:
+    - context7.resolve_library_id
+    - context7.query_docs

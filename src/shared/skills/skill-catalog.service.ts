@@ -25,6 +25,7 @@ function toChatSkill(dto: SkillDto): ChatSkill {
     placeholder: dto.placeholder,
     suggestions: dto.suggestions,
     subSkills: dto.subSkills.map(toChatSubSkill),
+    paramsSchema: dto.paramsSchema,
   }
 }
 

@@ -5,7 +5,7 @@ validated :class:`ToolConfig`. Kept separate from ``host.py`` so the generic
 adapter never leaks into the native tool factories.
 """
 
-from app.capabilities.tools.config import ToolConfig
+from app.capabilities.tools.registry import ToolConfig
 from app.capabilities.tools.remote_mcp.client import RemoteMcpClient
 from app.capabilities.tools.remote_mcp.config_schema import parse_remote_mcp_settings
 from app.capabilities.tools.remote_mcp.tool import RemoteMcpTool

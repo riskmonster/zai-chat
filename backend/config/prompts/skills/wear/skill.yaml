@@ -1,0 +1,411 @@
+skill_id: wear
+version: 1.2.0
+name: 穿搭
+description: Outfit and styling advice assistant.
+output_types:
+- markdown
+- table
+- form
+params_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    sub_skill:
+      type: string
+      maxLength: 64
+    focus:
+      type: string
+      maxLength: 200
+    occasion:
+      type: string
+      maxLength: 200
+    weather:
+      type: string
+      maxLength: 200
+    budget:
+      type: string
+      maxLength: 200
+    style:
+      type: string
+      maxLength: 200
+    figure:
+      type: string
+      maxLength: 200
+    gender:
+      type: string
+      maxLength: 32
+    casual_scene:
+      type: string
+      maxLength: 64
+    office_dress:
+      type: string
+      maxLength: 64
+    commute_way:
+      type: string
+      maxLength: 64
+    has_ac:
+      type: string
+      maxLength: 32
+    date_type:
+      type: string
+      maxLength: 64
+    formal_event:
+      type: string
+      maxLength: 64
+    sport_type:
+      type: string
+      maxLength: 64
+    sport_place:
+      type: string
+      maxLength: 64
+ui:
+  visible: true
+  order: 1
+  short_label: 穿
+  placeholder: 描述场合、天气，或上传想搭配的单品
+  description: 按场合、天气和风格，给你能直接照着穿的搭配方案。
+  suggestions:
+  - 今天通勤怎么穿
+  - 帮我整理一周穿搭
+  - 这件衣服适合什么场合
+prompts:
+  main:
+    tools: []
+    sop:
+    - id: collect-wear-basics
+      kind: collect
+      when:
+        all:
+        - keyword_any:
+          - 穿
+          - 搭配
+          - 穿搭
+          - 衣服
+          - 裙
+          - 裤
+          - 外套
+          - 鞋
+          - 风格
+          - 显瘦
+          - 显高
+          - 通勤
+          - 约会
+          - 面试
+          - 正装
+          - 运动
+          - 健身
+          - 瑜伽
+          - 单品
+          - 衣柜
+          - 搭
+        - not:
+            param_exists: occasion
+      form:
+        title: 先说说这次的穿搭需求
+        submit_label: 开始搭配
+        fields:
+        - key: occasion
+          label: 场合/活动
+          type: text
+          required: true
+        - key: weather
+          label: 天气/季节
+          type: select
+          required: true
+          options:
+          - 晴/暖和
+          - 凉爽
+          - 寒冷
+          - 多变/待定
+          - 室内恒温
+        - key: budget
+          label: 预算
+          type: select
+          required: true
+          options:
+          - 几百内
+          - 几百-1000
+          - 1000-3000
+          - 3000以上
+          - 待定
+        - key: gender
+          label: 性别表达
+          type: select
+          required: true
+          options:
+          - 男
+          - 女
+          - 无所谓/中性
+        - key: figure
+          label: 身材特点（可选）
+          type: text
+    - id: answer
+      kind: answer
+  subs:
+    wear-casual:
+      name: 休闲穿搭
+      description: 周末、逛街与日常出门的轻松穿搭。
+      params:
+        focus: 周末、逛街与日常出门的轻松休闲穿搭
+      ui:
+        placeholder: 说说出行目的地、天气和你的风格偏好
+        suggestions:
+        - 周末出游怎么穿
+        - 小个子显高穿搭
+        - 基础款怎么搭出彩
+      sop:
+      - id: collect-casual-look
+        kind: collect
+        when:
+          all:
+          - param_exists: occasion
+          - keyword_any:
+            - 休闲
+            - 周末
+            - 逛街
+            - 出游
+            - 郊游
+            - 聚餐
+            - 日常
+            - 轻松
+            - 基础款
+            - 显高
+            - 显瘦
+          - not:
+              param_exists: casual_scene
+        form:
+          title: 这次休闲出行
+          submit_label: 生成搭配
+          fields:
+          - key: casual_scene
+            label: 出行场景
+            type: select
+            required: true
+            options:
+            - 城市漫步
+            - 郊外出游
+            - 朋友聚餐
+            - 日常逛街
+            - 待定
+          - key: style
+            label: 风格偏好
+            type: select
+            required: true
+            options:
+            - 极简
+            - 运动
+            - 复古
+            - 甜美
+            - 通勤风
+            - 待定
+    wear-commute:
+      name: 通勤穿搭
+      description: 写字楼、通勤路上与差旅场合的得体搭配。
+      params:
+        focus: 写字楼、通勤路上与差旅场合的得体搭配
+      ui:
+        placeholder: 说说通勤场景、公司着装要求和天气
+        suggestions:
+        - 通勤一周穿搭计划
+        - 写字楼冬季怎么穿
+        - 通勤鞋怎么选
+      sop:
+      - id: collect-commute-look
+        kind: collect
+        when:
+          all:
+          - param_exists: occasion
+          - keyword_any:
+            - 通勤
+            - 上班
+            - 写字楼
+            - 办公
+            - 公司
+            - 差旅
+            - 一周穿搭
+            - 周一
+          - not:
+              param_exists: office_dress
+        form:
+          title: 你的通勤情况
+          submit_label: 生成方案
+          fields:
+          - key: office_dress
+            label: 公司着装要求
+            type: select
+            required: true
+            options:
+            - 正装
+            - 商务休闲
+            - 自由/互联网风
+            - 待定
+          - key: commute_way
+            label: 通勤方式
+            type: select
+            required: true
+            options:
+            - 步行
+            - 地铁
+            - 公交
+            - 开车
+          - key: has_ac
+            label: 通勤/办公室有空调
+            type: select
+            required: true
+            options:
+            - 有空调
+            - 无空调/季节性
+    wear-date:
+      name: 约会穿搭
+      description: 餐厅、影院与户外约会的得体造型建议。
+      params:
+        focus: 餐厅、影院与户外约会场合的得体造型
+      ui:
+        placeholder: 说说约会类型、场合和你的体型特点
+        suggestions:
+        - 第一次约会穿什么
+        - 餐厅约会穿搭
+        - 显瘦又温柔的穿搭
+      sop:
+      - id: collect-date-look
+        kind: collect
+        when:
+          all:
+          - param_exists: occasion
+          - keyword_any:
+            - 约会
+            - 恋爱
+            - 拍照
+            - 聚会
+            - 派对
+            - 出游
+            - 见面
+          - not:
+              param_exists: date_type
+        form:
+          title: 这次约会的情况
+          submit_label: 生成造型
+          fields:
+          - key: date_type
+            label: 约会类型
+            type: select
+            required: true
+            options:
+            - 第一次约会
+            - 熟悉的恋人
+            - 正式餐厅
+            - 户外活动
+            - 待定
+          - key: style
+            label: 风格偏好
+            type: select
+            required: true
+            options:
+            - 清爽利落
+            - 温柔显瘦
+            - 知性通勤
+            - 运动休闲
+            - 待定
+    wear-formal:
+      name: 正式场合
+      description: 面试、典礼与商务场合的正式着装。
+      params:
+        focus: 面试、典礼与商务等正式场合的着装
+      ui:
+        placeholder: 说说活动类型、场合规格和着装预算
+        suggestions:
+        - 面试穿搭指南
+        - 商务会议穿搭
+        - 参加婚礼穿什么
+      sop:
+      - id: collect-formal-look
+        kind: collect
+        when:
+          all:
+          - param_exists: occasion
+          - keyword_any:
+            - 面试
+            - 商务
+            - 会议
+            - 婚礼
+            - 典礼
+            - 晚宴
+            - 正式
+            - 正装
+            - 求职
+            - 宴会
+          - not:
+              param_exists: formal_event
+        form:
+          title: 这次正式场合
+          submit_label: 生成着装
+          fields:
+          - key: formal_event
+            label: 活动类型
+            type: select
+            required: true
+            options:
+            - 求职面试
+            - 商务会议
+            - 婚礼宾客
+            - 典礼/晚宴
+            - 其他正式场合
+          - key: style
+            label: 风格偏好（可选）
+            type: select
+            options:
+            - 经典保守
+            - 现代利落
+            - 待定
+    wear-sport:
+      name: 运动穿搭
+      description: 健身、瑜伽与户外运动的功能性搭配。
+      params:
+        focus: 健身、瑜伽与户外运动的功能性穿搭
+      ui:
+        placeholder: 说说运动类型、场地和天气
+        suggestions:
+        - 健身房穿搭推荐
+        - 瑜伽服怎么选
+        - 户外徒步穿搭
+      sop:
+      - id: collect-sport-look
+        kind: collect
+        when:
+          all:
+          - param_exists: occasion
+          - keyword_any:
+            - 运动
+            - 健身
+            - 瑜伽
+            - 跑步
+            - 徒步
+            - 户外
+            - 游泳
+            - 球
+            - 锻炼
+            - 搭配
+          - not:
+              param_exists: sport_type
+        form:
+          title: 你的运动场景
+          submit_label: 生成搭配
+          fields:
+          - key: sport_type
+            label: 运动类型
+            type: select
+            required: true
+            options:
+            - 力量训练
+            - 有氧健身
+            - 瑜伽
+            - 户外徒步/露营
+            - 其他
+          - key: sport_place
+            label: 运动场地
+            type: select
+            required: true
+            options:
+            - 室内健身房
+            - 户外
+            - 两者都有

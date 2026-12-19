@@ -6,26 +6,27 @@ import { useStore } from 'zustand'
 import { useRequireAuth } from '@/shared/auth/auth-hooks'
 import { resolveChatSkillPreset } from '@/shared/config/chat-skills'
 import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
-import type { ChatPanelMessage } from '@/shared/ui/chat-panel/models/chat-panel.model'
+import type { ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
+import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
 
 import {
   parseChatPanelEntry,
   resolveEntryConversationId,
   type ChatPanelEntryContext,
 } from '../models/chat-entry.model'
+import { composeFormSubmitText, pickSkillParams } from '../models/chat-params.model'
 import { chatService } from '../services/chat.service'
+import { voiceService } from '../services/voice.service'
 import {
   CHAT_DETAIL_PAGE_COPY,
   ChatMessageActionId,
   MEDIA_UPLOAD_DELAY_MS,
-  VOICE_TRANSCRIBE_DELAY_MS,
   composeOutgoingText,
   isChatRunBusy,
-  pickMockVoiceTranscript,
   resolveChatMessageActions,
-  resolvePanelActivityLabel,
-  toChatPanelMessages,
-  toChatPanelRunState,
+  resolveChatActivityLabel,
+  toChatMessages,
+  toChatRunState,
   type ChatDetailPageController,
 } from '../models/chat-detail-page.model'
 import { createChatDetailPageStore } from '../store/chat-detail-page.store'
@@ -75,6 +76,10 @@ export function useChatDetailPage(): ChatDetailPageController {
     effectiveSkill.skillId,
     effectiveSkill.subSkillId,
   )
+  const skillParamsSchema =
+    effectiveSkill.skillId === null
+      ? undefined
+      : catalogSkills.find((skill) => skill.id === effectiveSkill.skillId)?.paramsSchema
 
   useDidShow(() => {
     if (user === null) {
@@ -103,7 +108,7 @@ export function useChatDetailPage(): ChatDetailPageController {
   const latestAssistant = [...detailModel.messages]
     .reverse()
     .find((message) => message.role === 'assistant')
-  const panelAttachments = [
+  const chatAttachments = [
     ...(chatRecord === null
       ? []
       : [{ id: chatRecord.id, label: chatRecord.name, kind: 'context' }]),
@@ -127,14 +132,22 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
   }
 
-  const sendText = async (text: string): Promise<boolean> => {
+  const sendText = async (
+    text: string,
+    extraParams?: Record<string, unknown>,
+  ): Promise<boolean> => {
     if (user === null) {
       return false
     }
     const scopeId =
       entry.kind === 'new' ? pageStore.getState().sessionConversationId : conversationId
+    const mergedParams = pickSkillParams(skillParamsSchema, {
+      ...pageStore.getState().confirmedParams,
+      ...(extraParams ?? {}),
+    })
     const result = await chatController.sendText(scopeId, text, effectiveSkill.skillId, {
       subSkillId: effectiveSkill.subSkillId,
+      params: Object.keys(mergedParams).length > 0 ? mergedParams : undefined,
     })
     if (
       entry.kind === 'new' &&
@@ -157,7 +170,7 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
   }
 
-  const submitPanelText = async (text: string) => {
+  const submitChatText = async (text: string) => {
     const content = composeOutgoingText(text, chatRecord, mediaAttachments)
     if (content.length === 0) {
       return false
@@ -251,7 +264,7 @@ export function useChatDetailPage(): ChatDetailPageController {
     })()
   }
 
-  const removePanelAttachment = (attachmentId: string) => {
+  const removeChatAttachment = (attachmentId: string) => {
     if (chatRecord !== null && chatRecord.id === attachmentId) {
       pageStore.getState().setChatRecord(null)
       return
@@ -261,22 +274,42 @@ export function useChatDetailPage(): ChatDetailPageController {
       .setMediaAttachments((current) => current.filter((item) => item.id !== attachmentId))
   }
 
-  const handleVoiceSubmit = (durationMs: number) => {
+  const handleVoiceSubmit = (voice: ChatVoiceMessage) => {
     if (isChatRunBusy(detailModel.runPhase) || user === null) {
       return
     }
     void (async () => {
       await Taro.showLoading({ title: CHAT_DETAIL_PAGE_COPY.voiceTranscribing, mask: true })
-      await new Promise((resolve) => {
-        setTimeout(resolve, VOICE_TRANSCRIBE_DELAY_MS)
-      })
-      Taro.hideLoading()
-      const transcript = pickMockVoiceTranscript(Date.now() + durationMs)
-      await sendText(transcript)
+      try {
+        const transcript = await voiceService.transcribe(voice.tempFilePath)
+        Taro.hideLoading()
+        if (transcript.trim().length === 0) {
+          void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.voiceEmpty, icon: 'none' })
+          return
+        }
+        await sendText(transcript)
+      } catch (error) {
+        Taro.hideLoading()
+        const message =
+          error instanceof Error ? error.message : CHAT_DETAIL_PAGE_COPY.sendErrorFallback
+        void Taro.showToast({ title: message, icon: 'none' })
+      }
     })()
   }
 
-  const resolveMessageActions = (message: ChatPanelMessage) =>
+  const handleFormSubmit = (messageId: string, values: Record<string, string>) => {
+    const pickedParams = pickSkillParams(skillParamsSchema, values)
+    if (Object.keys(pickedParams).length > 0) {
+      pageStore.getState().mergeConfirmedParams(pickedParams)
+    }
+    const content = composeFormSubmitText(detailModel.messages, messageId, values)
+    if (content.length === 0) {
+      return
+    }
+    void sendText(content)
+  }
+
+  const resolveMessageActions = (message: ChatMessage) =>
     resolveChatMessageActions(message, {
       latestAssistantId: latestAssistant?.id ?? null,
       canRetry: detailModel.canRetry,
@@ -331,15 +364,15 @@ export function useChatDetailPage(): ChatDetailPageController {
   return {
     model: {
       ...detailModel,
-      panelMessages: toChatPanelMessages(
+      chatMessages: toChatMessages(
         detailModel.messages,
-        resolvePanelActivityLabel(detailModel.runPhase, detailModel.isRunToolActive),
+        resolveChatActivityLabel(detailModel.runPhase, detailModel.isRunToolActive),
       ),
-      panelRunState: toChatPanelRunState(detailModel.runPhase),
+      chatRunState: toChatRunState(detailModel.runPhase),
       sessionKey: entryContext.sessionKey,
       initialPrompt: entryContext.initialPrompt,
       composerPlaceholder: presetSkill?.placeholder,
-      panelAttachments,
+      chatAttachments,
       composerNotice:
         detailModel.messages.length === 0 &&
         detailModel.runPhase !== 'failed' &&
@@ -353,11 +386,12 @@ export function useChatDetailPage(): ChatDetailPageController {
       retryGeneration,
       sendText,
       sendSuggestedText,
-      submitPanelText,
+      submitChatText,
       pickChatRecord,
       pickAlbumFile,
-      removePanelAttachment,
+      removeChatAttachment,
       handleVoiceSubmit,
+      handleFormSubmit,
       resolveMessageActions,
       handleMessageAction,
       stopGeneration,

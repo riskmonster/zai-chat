@@ -1,6 +1,7 @@
 import { formatConversationTime } from '@/shared/lib/datetime'
+import type { ChatRender } from '@/shared/ui/chat/models/chat-content.model'
 
-import type { Conversation, Message, MessageRender } from './chat-types'
+import type { Conversation, Message } from './chat-types'
 import { messageContentToText, toMessageRender } from './chat-types'
 import { describeRunErrorCode } from './chat-error-messages'
 
@@ -15,7 +16,7 @@ export interface ChatMessageView {
   id: string
   role: 'user' | 'assistant'
   text: string
-  render: MessageRender
+  render: ChatRender
   createdAt: string
   timeLabel: string
   isStreaming: boolean

@@ -21,9 +21,7 @@ export function useLogin(): LoginPageController {
 
   useDidShow(() => {
     if (authController.getSession() !== null) {
-      // tarojs-router-next 的 formatPath 会给 switchTab url 拼上空 query，
-      // 触发微信「url 不支持 queryString」告警，tab 切换直接走 Taro API
-      void Taro.switchTab({ url: '/pages/chat/index' })
+      void Taro.redirectTo({ url: '/pages/chat/index' })
     }
   })
 
@@ -64,7 +62,7 @@ export function useLogin(): LoginPageController {
     void authController
       .loginWithWechat(PRIVACY_VERSION)
       .then(async () => {
-        await Taro.switchTab({ url: '/pages/chat/index' })
+        await Taro.redirectTo({ url: '/pages/chat/index' })
       })
       .catch((error: unknown) => {
         pageStore

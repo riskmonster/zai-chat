@@ -16,3 +16,21 @@ export function usersMeUsingGet({
     ...(options || {}),
   });
 }
+
+/** Update the current user's profile PATCH /api/v1/users/me */
+export function usersMeUsingPatch({
+  body,
+  options,
+}: {
+  body: API.UserProfileUpdateRequest;
+  options?: CustomRequestOptions;
+}) {
+  return request<API.UserResponse>('/api/v1/users/me', {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  });
+}

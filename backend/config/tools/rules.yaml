@@ -3,7 +3,7 @@ version: 1
 # 路由规则：模型提示词输入后、LLM 调用前的确定性工具分发。
 # when 为条件 AST（all/any/not/skill_in/sub_skill_is/param_exists/param_eq/keyword_any），
 # then 为有序 invoke 动作；{{question}}、{{params.<key>}} 等占位符在执行时解析。
-# 工具可用性还受技能 front-matter allowed_tools 白名单约束。
+# 工具可用性还受技能 skill.yaml prompts 节点 tools 白名单约束。
 
 x-context7-invoke: &context7-invoke
   invoke:
@@ -36,7 +36,7 @@ rules:
           error_note: "文档检索服务暂时不可用，以下回答不包含最新文档依据。"
 
   - id: context7-library-hint
-    description: 任意技能显式传入 library_hint 参数时触发文档检索（需技能声明 allowed_tools）
+    description: 任意技能显式传入 library_hint 参数时触发文档检索（需技能在 skill.yaml prompts 节点声明 tools）
     enabled: true
     when:
       param_exists: library_hint
@@ -72,7 +72,7 @@ rules:
           error_note: "网络搜索服务暂时不可用，以下回答不包含最新网络信息。"
 
   - id: design-reference
-    description: 设计/UI 相关问题触发设计参考检索（需技能声明 allowed_tools）
+    description: 设计/UI 相关问题触发设计参考检索（需技能在 skill.yaml prompts 节点声明 tools）
     enabled: true
     when:
       any:
@@ -89,7 +89,7 @@ rules:
           error_note: "设计参考服务暂时不可用，以下回答不包含外部设计依据。"
 
   - id: profile-lookup
-    description: 用户询问个人资料时查询用户档案（需技能声明 allowed_tools）
+    description: 用户询问个人资料时查询用户档案（需技能在 skill.yaml prompts 节点声明 tools）
     enabled: true
     when:
       keyword_any: ["我的资料", "个人资料", "我的昵称", "我的头像"]
@@ -99,3 +99,89 @@ rules:
           args: {}
           note_template: "以下是用户的个人资料，请据此回答：\n\n{{result}}"
           error_note: "用户资料服务暂时不可用，以下回答不包含用户档案信息。"
+
+  - id: amap-place-query
+    description: 显式 amap_query 参数触发高德 POI 关键词搜索（需技能声明 tools）
+    enabled: true
+    when:
+      param_exists: amap_query
+    then:
+      - invoke:
+          tool: amap.place_search
+          args:
+            keywords: "{{params.amap_query}}"
+          note_template: "以下是高德地点搜索结果，请据此回答：\n\n{{result}}"
+          error_note: "地点搜索服务暂时不可用，以下回答不包含 POI 依据。"
+
+  - id: travel-place-search
+    description: travel 技能下景点/美食/周边类提问触发高德 POI 搜索（需技能声明 tools）
+    enabled: true
+    when:
+      all:
+        - skill_in: [travel]
+        - keyword_any: ["景点", "美食", "小吃", "周边", "附近", "好吃", "打卡", "推荐去"]
+    then:
+      - invoke:
+          tool: amap.place_search
+          args:
+            keywords: "{{question}}"
+          note_template: "以下是高德地点搜索结果，请据此回答：\n\n{{result}}"
+          error_note: "地点搜索服务暂时不可用，以下回答不包含 POI 依据。"
+
+  - id: amap-geo-address
+    description: 显式 amap_address 参数触发高德地理编码（地址转坐标）
+    enabled: true
+    when:
+      param_exists: amap_address
+    then:
+      - invoke:
+          tool: amap.geo_encode
+          args:
+            address: "{{params.amap_address}}"
+          note_template: "以下是高德地理编码结果，请据此回答：\n\n{{result}}"
+          error_note: "地理编码服务暂时不可用。"
+
+  - id: amap-weather-city
+    description: 显式 amap_city 参数触发高德天气查询
+    enabled: true
+    when:
+      param_exists: amap_city
+    then:
+      - invoke:
+          tool: amap.weather
+          args:
+            city: "{{params.amap_city}}"
+          note_template: "以下是高德天气查询结果，请据此回答：\n\n{{result}}"
+          error_note: "天气查询服务暂时不可用，以下回答不包含实时天气。"
+
+  - id: amap-around-search
+    description: 显式 amap_nearby + amap_location 参数触发高德周边搜索
+    enabled: true
+    when:
+      all:
+        - param_exists: amap_nearby
+        - param_exists: amap_location
+    then:
+      - invoke:
+          tool: amap.around_search
+          args:
+            keywords: "{{params.amap_nearby}}"
+            location: "{{params.amap_location}}"
+          note_template: "以下是高德周边搜索结果，请据此回答：\n\n{{result}}"
+          error_note: "周边搜索服务暂时不可用。"
+
+  - id: amap-driving-plan
+    description: 显式 amap_origin + amap_destination 参数触发高德驾车路径规划
+    enabled: true
+    when:
+      all:
+        - param_exists: amap_origin
+        - param_exists: amap_destination
+    then:
+      - invoke:
+          tool: amap.driving_plan
+          args:
+            origin: "{{params.amap_origin}}"
+            destination: "{{params.amap_destination}}"
+          note_template: "以下是高德驾车路径规划结果，请据此回答：\n\n{{result}}"
+          error_note: "路径规划服务暂时不可用。"

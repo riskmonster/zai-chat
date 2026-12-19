@@ -3,7 +3,7 @@ import Taro from '@tarojs/taro'
 import { toAppError } from '@/shared/lib/errors'
 import { usersApi } from '@/shared/api/users'
 
-import { authApi, type AuthApi } from './auth-api'
+import { authApi, toAuthUser, type AuthApi } from './auth-api'
 import type { AuthSession, AuthUser } from './auth-types'
 import { useAuthStore } from './auth-store'
 
@@ -12,7 +12,7 @@ const TOKEN_REFRESH_MARGIN_MS = 60_000
 
 export interface AuthControllerDependencies {
   api?: AuthApi
-  users?: typeof usersApi
+  users?: Pick<typeof usersApi, 'getMe'>
   login?: () => Promise<string>
   store?: typeof useAuthStore
   now?: () => number
@@ -34,22 +34,6 @@ async function requestWechatCode(): Promise<string> {
     throw new Error('未获取到微信登录凭证')
   }
   return result.code
-}
-
-function toAuthUser(profile: {
-  id: string
-  nickname: string
-  avatarUrl?: string
-  status: 'active' | 'disabled'
-  createdAt: string
-}): AuthUser {
-  return {
-    id: profile.id,
-    nickname: profile.nickname,
-    ...(profile.avatarUrl !== undefined ? { avatarUrl: profile.avatarUrl } : {}),
-    status: profile.status,
-    createdAt: profile.createdAt,
-  }
 }
 
 export function createAuthController({

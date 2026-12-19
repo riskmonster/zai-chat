@@ -2,7 +2,7 @@
 
 Exposes read-only user profile lookups to the tool orchestration layer.
 Mounted at ``/mcp/profile`` by ``app.main``; consumed via
-``config/tools/profile.yaml`` + ``RemoteMcpTool``.
+``config/tools/profile/user-profile.yaml`` + ``RemoteMcpTool``.
 """
 
 from uuid import UUID
@@ -12,7 +12,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 
 from app.db.session import async_session_factory
-from app.repositories.users import get_user_by_id
+from app.repositories.auth.users import get_user_by_id
 
 MODULE_NAME = "profile"
 

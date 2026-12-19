@@ -1,6 +1,6 @@
 """Schema validation for ``kind: remote_mcp`` tool declarations.
 
-A remote MCP tool is declared entirely in ``config/tools/<name>.yaml``: the
+A remote MCP tool is declared entirely in ``config/tools/<domain>/<name>.yaml``: the
 generic :class:`RemoteMcpTool` adapter connects to any MCP server exposing
 the streamable-HTTP transport and maps one of its tools onto the generic
 :class:`Tool` contract consumed by ``tools/runtime.py``.

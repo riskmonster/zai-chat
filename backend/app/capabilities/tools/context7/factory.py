@@ -2,8 +2,8 @@ from typing import Any
 
 from pydantic import SecretStr
 
-from app.capabilities.tools.config import ToolConfig
 from app.capabilities.tools.context7.client import Context7Client, HttpContext7Client
+from app.capabilities.tools.registry import ToolConfig
 from app.core.config import Settings
 
 

@@ -1,4 +1,4 @@
-# AGENTS.md
+﻿# AGENTS.md
 
 ## 项目定位
 
@@ -29,7 +29,7 @@
   `src/shared/`，不得 page→page 互引内部文件。
 - 基础组件统一从 `@/shared/ui/shell` 引入，禁止业务模块直接导入 Taro/Taroify UI 包。例外：仅被
   `package-chat`
-  分包页面可达的 UI（`shared/ui/chat-panel`、`shared/ui/markdown`）不走 shell 导出，由使用方直接 import——shell 被主包页面引用，re-export 会把分包专属依赖（Fluxdown 链路）拖回主包 vendors。
+  分包页面可达的 UI（`shared/ui/chat`、`shared/ui/markdown`）不走 shell 导出，由使用方直接 import——shell 被主包页面引用，re-export 会把分包专属依赖（Fluxdown 链路）拖回主包 vendors。
 - 样式文件统一放 `src/styles/` 并镜像所属模块目录，禁止在业务目录内保留 `.scss`；组件内以
   `@/styles/...` 侧效导入，且必须位于相对导入之前。
 - 每个页面目录统一采用 `views/`、`models/`、`hooks/` 三层结构，业务页面可加
@@ -82,21 +82,21 @@ src/pages/chat/             聊天会话/消息/run 领域（models+store+servic
                            chat.store.ts 为跨列表/详情页共享的模块单例
 src/pages/login/            登录页；认证会话本体在 src/shared/auth（应用壳基础设施，
                            被 app.ts 与多页守卫/登出消费，不属于单页私有）
-src/pages/me/               个人中心，含 model-config 领域（services/models/store/hooks）
+src/pages/me/               个人中心（profile 编辑、关于页入口）
 src/package-chat/           微信分包（root=package-chat）：pages/chat/detail 聊天详情。
                            仅页面入口文件在此，hooks/models/services 仍在 src/pages/chat
                            （分包可引用主包模块）；目录名必须 kebab-case
 src/package-mine/           微信分包（root=package-mine）：skills/detail、me/about/**。
                            me/about 整棵子树随分包迁移，跨主包引用走 @/pages/me/* 别名
 src/shared/auth/            认证 API、会话 store（persist）、controller、路由守卫
-src/shared/api/             普通请求、各领域传输薄封装（chat/model-config）与通用 SSE
+src/shared/api/             普通请求、各领域传输薄封装（chat/users/about/audio/skills）与通用 SSE
 src/shared/config/          跨页共享静态配置（chat-skills、app-legal、environment）
 src/shared/ui/              无业务含义的共享 UI
 src/shared/ui/shell.ts      外部基础组件唯一导出口
 src/shared/lib/             错误、ID 等通用能力
 src/generated/openapi/      OpenAPI 生成代码
-src/custom-tab-bar/         Taro 强制约定入口（custom-tab-bar/index 薄 shim）
-src/shared/ui/custom-tab-bar/  自定义 tabbar 组件、hook、model、Zustand store
+src/shared/ui/app-tab-bar/    应用级吸底导航（毛玻璃 dock，Taroify 图标字体；
+                              页面内组件，非原生 tabBar，tab 页互跳走 redirectTo）
 src/styles/                 全部样式文件，镜像 src 目录结构
                            （src/pages/chat/index.scss → src/styles/pages/chat/index.scss；
                            分包页面 → src/styles/package-chat|package-mine/**）
@@ -146,7 +146,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest tests/unit tests/contract -q   # 快测（默认门禁范围）
 .\.venv\Scripts\python.exe -m pytest tests -q                        # 全量（含 integration，需本地 Postgres）
 .\.venv\Scripts\python.exe -m pytest tests/e2e -q -m e2e             # 黑盒（需 RUN_E2E=1 与三进程环境）
-.\.venv\Scripts\python.exe -m ruff check app tests alembic tools
+.\.venv\Scripts\python.exe -m ruff check app tests alembic
 .\.venv\Scripts\pyright.exe --pythonpath .\.venv\Scripts\python.exe
 ```
 
@@ -174,7 +174,7 @@ Windows 使用 `pnpm.cmd`。
    `WX_APP_SECRET=local-e2e-secret`、`WX_API_BASE_URL=http://127.0.0.1:8010`（已 gitignore，不提交）。
 2. `.env.development.local`（已 gitignore）写 `TARO_APP_API_BASE_URL=http://127.0.0.1:8000`，覆盖
    `.env.development` 的生产域名。
-3. 三个进程：`backend/.venv/Scripts/python.exe -m uvicorn tools.mock_wechat_server:app --port 8010`、`uvicorn app.main:app --port 8000`、`pnpm exec taro build --type weapp --watch`（必须带
+3. 三个进程：`backend/.venv/Scripts/python.exe -m uvicorn tests.mocks.mock_wechat_server:app --port 8010`、`uvicorn app.main:app --port 8000`、`pnpm exec taro build --type weapp --watch`（必须带
    `--watch` 才会加载 development 环境变量；`pnpm build:weapp` 是 production 模式会打生产域名）。
 4. 微信开发者工具需勾选「不校验合法域名」才能请求 `http://127.0.0.1:8000`。
 5. mock 接受任意 `wx.login` code，登录链路与生产一致（users upsert → JWT）。

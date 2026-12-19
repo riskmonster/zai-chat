@@ -54,18 +54,22 @@ os.environ.setdefault("APP_ENV", "test")
 
 from app.capabilities.tools import Context7Tool, DesignReferenceTool, ToolHost  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
+from app.core.events import RunEventBroker, RunEventPublisher  # noqa: E402
+from app.domains.auth.wechat import get_wechat_client  # noqa: E402
+from app.domains.chat.generation import (  # noqa: E402
+    execute_run,
+    executor,
+    lifecycle,
+    stream,
+)
+from app.domains.chat.run_dispatch import InlineRunDispatcher  # noqa: E402
 from app.main import app  # noqa: E402
-from app.services import generation  # noqa: E402
-from app.services.generation import execute_run  # noqa: E402
-from app.services.run_dispatch import InlineRunDispatcher  # noqa: E402
-from app.services.run_events import RunEventBroker, RunEventPublisher  # noqa: E402
-from app.services.wechat import get_wechat_client  # noqa: E402
 from tests.helpers import (  # noqa: E402
+    FAKE_CREDENTIAL,
     FakeContext7Client,
     FakeDesignClient,
     FakeWechatSessionClient,
     fake_check_message_content,
-    fake_resolve_credential,
     fake_stream_chat_completion,
 )
 
@@ -98,17 +102,22 @@ async def client(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[httpx.AsyncCl
     app.state.run_event_broker = RunEventBroker()
     app.state.run_dispatcher = _build_dispatcher()
     monkeypatch.setattr(
-        generation,
-        "resolve_user_llm_credential",
-        fake_resolve_credential,
+        executor,
+        "platform_default_credential",
+        lambda: FAKE_CREDENTIAL,
     )
     monkeypatch.setattr(
-        generation,
+        lifecycle,
+        "platform_default_credential",
+        lambda: FAKE_CREDENTIAL,
+    )
+    monkeypatch.setattr(
+        stream,
         "stream_chat_completion",
         fake_stream_chat_completion,
     )
     monkeypatch.setattr(
-        generation,
+        lifecycle,
         "check_message_content",
         fake_check_message_content,
     )

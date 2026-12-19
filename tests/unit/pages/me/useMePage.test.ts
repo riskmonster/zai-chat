@@ -2,25 +2,30 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useMePage } from '@/pages/me/hooks/useMePage'
-import { MeMenuItemId } from '@/pages/me/models/me-page.model'
 
 const {
   didShowCallbackRef,
   logoutMock,
+  readFileMock,
+  refreshUserMock,
   routerNavigateMock,
   routerToLoginMock,
   setClipboardDataMock,
   showModalMock,
   showToastMock,
+  updateProfileMock,
   user,
 } = vi.hoisted(() => ({
   didShowCallbackRef: { current: undefined as undefined | (() => void) },
   logoutMock: vi.fn(),
+  readFileMock: vi.fn(),
+  refreshUserMock: vi.fn(),
   routerNavigateMock: vi.fn(),
   routerToLoginMock: vi.fn(),
   setClipboardDataMock: vi.fn(),
   showModalMock: vi.fn(),
   showToastMock: vi.fn(),
+  updateProfileMock: vi.fn(),
   user: {
     id: '11111111-1111-4111-8111-111111111111',
     nickname: '微信用户',
@@ -50,16 +55,25 @@ vi.mock('@tarojs/taro', () => ({
     showModal: showModalMock,
     showToast: showToastMock,
     setClipboardData: setClipboardDataMock,
+    getFileSystemManager: () => ({
+      readFile: readFileMock,
+    }),
   },
   useDidShow: (callback: () => void) => {
     didShowCallbackRef.current = callback
   },
 }))
 
+vi.mock('@/shared/api/users', () => ({
+  usersApi: {
+    updateProfile: updateProfileMock,
+  },
+}))
+
 vi.mock('@/shared/auth/auth-controller', () => ({
   authController: {
     logout: logoutMock,
-    refreshUser: vi.fn().mockResolvedValue(null),
+    refreshUser: refreshUserMock,
   },
 }))
 
@@ -72,7 +86,13 @@ describe('useMePage', () => {
     vi.clearAllMocks()
     didShowCallbackRef.current = undefined
     logoutMock.mockResolvedValue(undefined)
+    refreshUserMock.mockResolvedValue(null)
     setClipboardDataMock.mockResolvedValue({})
+    showToastMock.mockResolvedValue({})
+    updateProfileMock.mockResolvedValue({})
+    readFileMock.mockImplementation((options: { success?: (result: { data: string }) => void }) => {
+      options.success?.({ data: 'aGVsbG8=' })
+    })
   })
 
   it('maps the authenticated user into the profile model', () => {
@@ -85,19 +105,15 @@ describe('useMePage', () => {
     expect(result.current.model.metaLabel).toMatch(/^注册于 \d{4}-\d{2}-\d{2}$/)
     expect(result.current.model.groups).toHaveLength(1)
     const items = result.current.model.groups[0]?.items ?? []
-    expect(items).toHaveLength(2)
-    const modelSettings = items.find((item) => item.id === MeMenuItemId.MODEL_SETTINGS)
-    const about = items.find((item) => item.id === MeMenuItemId.ABOUT)
-    expect(modelSettings?.url).toBe('/package-mine/pages/me/about/model-settings/index')
-    expect(about?.url).toBe('/package-mine/pages/me/about/index')
+    expect(items).toHaveLength(1)
+    expect(items[0]?.url).toBe('/package-mine/pages/me/about/index')
   })
 
-  it('copies the derived user id and toasts reserved entries', async () => {
+  it('copies the derived user id', async () => {
     const { result } = renderHook(() => useMePage())
 
     act(() => {
       result.current.actions.copyUserId()
-      result.current.actions.openProfileSoon()
     })
 
     await waitFor(() => {
@@ -108,10 +124,92 @@ describe('useMePage', () => {
     await waitFor(() => {
       expect(showToastMock).toHaveBeenCalledWith({ title: 'ID 已复制', icon: 'none' })
     })
-    expect(showToastMock).toHaveBeenCalledWith({
-      title: '个人信息页即将上线',
-      icon: 'none',
+  })
+
+  it('opens the profile editor with the current user draft', () => {
+    const { result } = renderHook(() => useMePage())
+
+    act(() => {
+      result.current.actions.openProfileEdit()
     })
+
+    expect(result.current.model.isProfileEditOpen).toBe(true)
+    expect(result.current.model.profileDraftNickname).toBe('微信用户')
+    expect(result.current.model.profileDraftAvatarUrl).toBe('')
+  })
+
+  it('rejects saving a blank nickname without calling the API', async () => {
+    const { result } = renderHook(() => useMePage())
+
+    act(() => {
+      result.current.actions.openProfileEdit()
+    })
+    act(() => {
+      result.current.actions.changeProfileNickname('   ')
+    })
+    act(() => {
+      result.current.actions.saveProfile()
+    })
+
+    await waitFor(() => {
+      expect(result.current.model.profileEditError).toBe('请输入昵称')
+    })
+    expect(updateProfileMock).not.toHaveBeenCalled()
+  })
+
+  it('saves nickname and chosen avatar then refreshes the session user', async () => {
+    const { result } = renderHook(() => useMePage())
+
+    act(() => {
+      result.current.actions.openProfileEdit()
+    })
+    act(() => {
+      result.current.actions.chooseProfileAvatar('wxfile://tmp/avatar.jpg')
+    })
+    await waitFor(() => {
+      expect(result.current.model.profileDraftAvatarUrl).toBe('data:image/jpeg;base64,aGVsbG8=')
+    })
+    act(() => {
+      result.current.actions.changeProfileNickname('  阿翟  ')
+    })
+    await waitFor(() => {
+      expect(result.current.model.profileDraftNickname).toBe('  阿翟  ')
+    })
+    act(() => {
+      result.current.actions.saveProfile()
+    })
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalledWith({
+        nickname: '阿翟',
+        avatarData: 'data:image/jpeg;base64,aGVsbG8=',
+      })
+    })
+    await waitFor(() => {
+      expect(refreshUserMock).toHaveBeenCalledOnce()
+    })
+    await waitFor(() => {
+      expect(result.current.model.isProfileEditOpen).toBe(false)
+    })
+    expect(showToastMock).toHaveBeenCalledWith({ title: '资料已保存', icon: 'none' })
+  })
+
+  it('surfaces a save failure and keeps the editor open', async () => {
+    updateProfileMock.mockRejectedValue(new Error('boom'))
+    const { result } = renderHook(() => useMePage())
+
+    act(() => {
+      result.current.actions.openProfileEdit()
+    })
+    act(() => {
+      result.current.actions.saveProfile()
+    })
+
+    await waitFor(() => {
+      expect(result.current.model.profileEditError).not.toBe('')
+    })
+    expect(result.current.model.isProfileEditOpen).toBe(true)
+    expect(result.current.model.isSavingProfile).toBe(false)
   })
 
   it('owns the logout dialog interaction', async () => {

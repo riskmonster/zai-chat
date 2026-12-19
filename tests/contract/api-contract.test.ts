@@ -13,9 +13,9 @@ import { fileURLToPath } from 'node:url'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { audioApi } from '@/shared/api/audio'
 import { authApi } from '@/shared/auth/auth-api'
 import { chatApi } from '@/shared/api/chat'
-import { modelConfigApi } from '@/shared/api/model-config'
 import { configureApiClient, resetApiClientConfiguration } from '@/shared/api/openapi-request'
 import { skillsApi } from '@/shared/api/skills'
 import { usersApi } from '@/shared/api/users'
@@ -43,7 +43,7 @@ interface RequestOptions {
   header?: Record<string, string>
 }
 
-const { requestMock } = vi.hoisted(() => ({
+const { requestMock, uploadFileMock } = vi.hoisted(() => ({
   requestMock: vi.fn<
     (options: RequestOptions) => Promise<{
       statusCode: number
@@ -51,11 +51,26 @@ const { requestMock } = vi.hoisted(() => ({
       data: unknown
     }>
   >(),
+  uploadFileMock: vi.fn<
+    (options: {
+      url: string
+      filePath: string
+      name: string
+      header?: Record<string, string>
+      formData?: Record<string, string>
+      timeout?: number
+    }) => Promise<{
+      statusCode: number
+      header?: Record<string, string>
+      data: string
+    }>
+  >(),
 }))
 
 vi.mock('@tarojs/taro', () => ({
   default: {
     request: requestMock,
+    uploadFile: uploadFileMock,
   },
 }))
 
@@ -147,20 +162,6 @@ const cases: ContractCase[] = [
     statusCode: 200,
     invoke: () => skillsApi.listSkills(),
   },
-  {
-    name: 'getMyModelConfig',
-    fixture: 'model-config',
-    location: { path: '/api/v1/me/model-config', method: 'get', direction: 'response' },
-    statusCode: 200,
-    invoke: () => modelConfigApi.getConfig(),
-  },
-  {
-    name: 'listLlmProviders',
-    fixture: 'llm-providers',
-    location: { path: '/api/v1/llm/providers', method: 'get', direction: 'response' },
-    statusCode: 200,
-    invoke: () => modelConfigApi.listProviders(),
-  },
 ]
 
 describe('API contract: fixtures conform to openapi.yaml and survive the transport chain', () => {
@@ -210,7 +211,24 @@ describe('API contract: outgoing request bodies conform to openapi.yaml', () => 
     requestMock.mockResolvedValue({
       statusCode: 200,
       header: {},
-      data: { code: 0, message: 'ok', requestId: 'req_ok', data: {} },
+      data: {
+        code: 0,
+        message: 'ok',
+        requestId: 'req_ok',
+        data: {
+          accessToken: 'fixture-access-token',
+          accessTokenExpiresIn: 900,
+          refreshToken: 'fixture-refresh-token',
+          refreshTokenExpiresIn: 2_592_000,
+          user: {
+            id: '7c9e6679-7425-40de-944b-e07fc1f90ae6',
+            nickname: '契约测试用户',
+            avatarUrl: null,
+            status: 'active',
+            createdAt: '2026-01-05T08:30:00.000Z',
+          },
+        },
+      },
     })
   })
 
@@ -258,5 +276,49 @@ describe('API contract: outgoing request bodies conform to openapi.yaml', () => 
     expect(url).toContain('/messages')
     expect(url).toContain('cursor=cursor_abc')
     expect(url).toContain('limit=20')
+  })
+})
+
+describe('API contract: audio transcription upload', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    configureApiClient({
+      baseUrl: 'https://api.contract.test',
+      getAccessToken: () => 'fixture-token',
+      onUnauthorized: vi.fn(),
+    })
+  })
+
+  afterEach(() => {
+    resetApiClientConfiguration()
+  })
+
+  it('transcription fixture validates against response schema', async () => {
+    const fixture = loadFixture('audio-transcription')
+    const result = await validatePayload(fixture, {
+      path: '/api/v1/audio/transcriptions',
+      method: 'post',
+      direction: 'response',
+    })
+    expect(result.errors).toEqual([])
+    expect(result.valid).toBe(true)
+  })
+
+  it('audioApi.transcribe uploads the file and unwraps data.text', async () => {
+    const fixture = loadFixture('audio-transcription')
+    uploadFileMock.mockResolvedValue({
+      statusCode: 200,
+      header: {},
+      data: JSON.stringify(fixture),
+    })
+
+    const text = await audioApi.transcribe('/tmp/voice-message.mp3')
+
+    expect(text).toBe('今天天气怎么样')
+    const call = uploadFileMock.mock.calls[0]?.[0]
+    expect(call?.url).toBe('https://api.contract.test/api/v1/audio/transcriptions')
+    expect(call?.name).toBe('file')
+    expect(call?.filePath).toBe('/tmp/voice-message.mp3')
+    expect(call?.header?.Authorization).toBe('Bearer fixture-token')
   })
 })

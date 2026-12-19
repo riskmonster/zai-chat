@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from app.capabilities.tools.base import ToolContext, ToolResult
-from app.capabilities.tools.config import ToolConfig
+from app.capabilities.tools.registry import ToolConfig
 from app.capabilities.tools.tavily.client import (
     TavilySearchItem,
     TavilyUnavailableError,

@@ -1,0 +1,200 @@
+.chat-composer {
+  position: relative;
+  flex-shrink: 0;
+  border-top: 1px solid var(--app-border);
+  background: var(--app-surface);
+}
+
+.chat-composer__tools {
+  flex-shrink: 0;
+  padding: 28px 32px 24px;
+  border-top: 1px solid var(--app-border);
+  background: var(--app-surface);
+}
+
+.chat-composer__attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 28px 0;
+}
+
+.chat-composer__attachment {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 20px;
+  border-radius: 999px;
+  background: #eef3f1;
+}
+
+.chat-composer__attachment-label {
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-composer__attachment-remove {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.08);
+  color: var(--app-muted);
+}
+
+.chat-composer__attachment-thumb {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+/* 吸底输入栏：麦克风 | 输入框 | 附件 | 发送/停止 */
+.chat-composer__bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 14px 20px 10px;
+}
+
+.chat-composer__icon-button {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  color: var(--app-muted);
+}
+
+.chat-composer__field {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  padding: 12px 12px 12px 24px;
+  border-radius: 18px;
+  background: #f2f5f4;
+}
+
+.chat-composer__input {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  max-height: 160px;
+  padding: 0;
+  background: transparent;
+  color: var(--app-text);
+  font-size: 30px;
+  line-height: 1.55;
+}
+
+.chat-composer__action {
+  --button-height-small: 60px;
+  --button-padding-small: 0 28px;
+
+  flex-shrink: 0;
+  border-radius: 999px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.chat-composer__voice-field {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 80px;
+  padding: 0 24px;
+  border-radius: 18px;
+  background: #f2f5f4;
+  color: var(--app-text);
+  font-size: 30px;
+  user-select: none;
+}
+
+.chat-composer__voice-field--active {
+  background: var(--app-primary);
+  color: #fff;
+}
+
+.chat-composer__voice-field-text {
+  color: inherit;
+  font-size: inherit;
+}
+
+.chat-composer__voice-toggle-text {
+  color: var(--app-muted);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.chat-composer__voice-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.chat-composer__voice-card {
+  display: flex;
+  width: 320px;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 32px;
+  border-radius: 28px;
+  background: var(--app-surface);
+}
+
+.chat-composer__voice-card--cancel {
+  background: #d92d20;
+}
+
+.chat-composer__voice-time {
+  color: var(--app-text);
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.chat-composer__voice-card--cancel .chat-composer__voice-time,
+.chat-composer__voice-card--cancel .chat-composer__voice-hint {
+  color: #fff;
+}
+
+.chat-composer__voice-hint {
+  color: var(--app-muted);
+  font-size: 24px;
+}
+
+.chat-composer__count {
+  display: block;
+  padding: 0 28px 8px;
+  color: var(--app-muted);
+  font-size: 20px;
+  text-align: right;
+}
+
+.chat-composer__notice {
+  display: block;
+  padding: 0 28px 6px;
+  color: #b42318;
+  font-size: 22px;
+}
+
+.chat-composer__disclaimer {
+  display: block;
+  padding: 4px 28px 8px;
+  color: var(--app-muted);
+  font-size: 22px;
+  text-align: center;
+}

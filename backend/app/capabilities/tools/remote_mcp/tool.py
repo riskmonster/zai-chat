@@ -1,6 +1,6 @@
 """Generic remote-MCP tool adapter.
 
-One YAML declaration in ``config/tools/`` plus one MCP server endpoint is
+One YAML declaration in ``config/tools/<domain>/`` plus one MCP server endpoint is
 enough to expose any remote MCP tool through the deterministic orchestration
 chain: rules.yaml ``invoke`` args are resolved by ``runtime.py`` before
 ``invoke`` runs, ``args_map`` then maps them (or ``{{...}}`` context

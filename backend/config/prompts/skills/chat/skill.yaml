@@ -1,0 +1,19 @@
+skill_id: chat
+version: 1.2.1
+name: 通用助手
+description: General conversational assistant powered by the user's configured model.
+output_types:
+- markdown
+- blocks
+params_schema:
+  type: object
+  additionalProperties: false
+  properties: {}
+prompts:
+  main:
+    tools:
+    - context7.query_docs
+    - design.search_reference
+    - profile.get_user_profile
+    - tavily.search_web
+    - web.search

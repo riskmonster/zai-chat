@@ -17,8 +17,8 @@ tags:
   - name: Conversations
   - name: Messages
   - name: Runs
-  - name: ModelConfig
   - name: Skills
+  - name: Audio
 security:
   - bearerAuth: []
 paths:
@@ -102,6 +102,65 @@ paths:
                 $ref: "#/components/schemas/UserResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    patch:
+      tags: [Users]
+      operationId: updateUserProfile
+      summary: Update the current user's profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdateRequest"
+      responses:
+        "200":
+          description: Updated user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/v1/about:
+    get:
+      tags: [About]
+      operationId: getAbout
+      summary: Get product about information
+      responses:
+        "200":
+          description: About information sourced from the about skill manifest
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AboutResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/v1/health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    example: ok
         "500":
           $ref: "#/components/responses/ServerError"
   /api/v1/health/tools:
@@ -362,110 +421,56 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/ServerError"
-  /api/v1/llm/providers:
-    get:
-      tags: [ModelConfig]
-      operationId: listLlmProviders
-      summary: List the supported model provider catalog
+  /api/v1/audio/transcriptions:
+    post:
+      tags: [Audio]
+      operationId: createAudioTranscription
+      summary: Transcribe an uploaded audio clip into text
       description: |
-        Read-only catalog of providers the client may offer in the model
-        settings page. The catalog is owned by the backend so new providers
-        can ship without a client release.
-      responses:
-        "200":
-          description: Provider catalog
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/LlmProviderListResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/ServerError"
-  /api/v1/me/model-config:
-    get:
-      tags: [ModelConfig]
-      operationId: getMyModelConfig
-      summary: Get the current user's model configuration
-      description: |
-        Returns the stored provider/model selection and a masked key hint.
-        The API key itself is write-only and is never returned.
-      responses:
-        "200":
-          description: Model configuration, or null when not configured
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ModelConfigResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/ServerError"
-    put:
-      tags: [ModelConfig]
-      operationId: putMyModelConfig
-      summary: Create or update the current user's model configuration
-      description: |
-        Upserts the provider/model selection. When `apiKey` is omitted on an
-        existing configuration the previously stored key is kept, so changing
-        only the model does not require re-entering the key.
+        Accepts a multipart audio file (mp3/wav/m4a/aac/amr/ogg, size limited
+        by server configuration) and returns the transcript text. The upstream
+        speech-to-text call reuses the caller's configured model credential;
+        clients should upload via `Taro.uploadFile`-style multipart transport
+        rather than the JSON request adapter.
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              $ref: "#/components/schemas/UpsertModelConfigRequest"
+              type: object
+              additionalProperties: false
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Audio clip recorded on the device
+                filename:
+                  type: string
+                  maxLength: 255
+                  description: |
+                    Optional logical filename used to detect the audio format;
+                    clients whose upload transport cannot set the multipart
+                    filename should pass it here (e.g. `voice.mp3`).
       responses:
         "200":
-          description: Saved model configuration
+          description: Transcript text
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ModelConfigResponse"
+                $ref: "#/components/schemas/TranscriptionResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/ServerError"
-    delete:
-      tags: [ModelConfig]
-      operationId: deleteMyModelConfig
-      summary: Remove the current user's model configuration
-      responses:
-        "204":
-          description: Configuration removed
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/ServerError"
-  /api/v1/me/model-config/verify:
-    post:
-      tags: [ModelConfig]
-      operationId: verifyMyModelConfig
-      summary: Verify the stored model configuration with a minimal upstream call
-      description: |
-        Performs a minimal provider call to validate the stored credentials.
-        Rate limited to prevent credential probing.
-      responses:
-        "200":
-          description: Verification result
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/VerifyModelConfigResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-        "429":
-          $ref: "#/components/responses/TooManyRequests"
-        "500":
-          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/runs/{runId}:
     parameters:
       - $ref: "#/components/parameters/RunId"
@@ -688,6 +693,18 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
+    PayloadTooLarge:
+      description: Uploaded audio exceeds the server size limit
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ServiceUnavailable:
+      description: Upstream transcription provider is temporarily unavailable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
   schemas:
     ApiResponseBase:
       type: object
@@ -791,8 +808,10 @@ components:
           minLength: 1
           maxLength: 64
         avatarUrl:
-          type: string
-          format: uri
+          anyOf:
+            - type: string
+              format: uri
+            - type: "null"
         status:
           type: string
           enum: [active, disabled]
@@ -808,6 +827,44 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/User"
+    UserProfileUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        nickname:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Display name; blank values are rejected
+        avatarData:
+          type: string
+          maxLength: 900000
+          description: >-
+            Base64-encoded image data URL (data:image/jpeg|png|webp;base64,...) captured via the
+            WeChat chooseAvatar flow
+    About:
+      type: object
+      additionalProperties: false
+      required: [name, version, description, content]
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+        description:
+          type: string
+        content:
+          type: string
+          description: Plain-text about copy sourced from the about skill manifest
+    AboutResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/About"
     ToolsHealth:
       type: object
       additionalProperties: false
@@ -1433,43 +1490,6 @@ components:
           type: string
           minLength: 1
           maxLength: 64
-    LlmProvider:
-      type: object
-      additionalProperties: false
-      required:
-        - provider
-        - name
-        - requiresBaseUrl
-        - managedKeyAvailable
-        - docsUrl
-      properties:
-        provider:
-          type: string
-          description: Stable provider identifier used in model-config writes
-        name:
-          type: string
-          description: Display name
-        defaultBaseUrl:
-          anyOf:
-            - type: string
-              format: uri
-            - type: "null"
-          description: Pre-filled base URL; null for providers that require a custom one
-        defaultModel:
-          anyOf:
-            - type: string
-            - type: "null"
-          description: Suggested model name; clients should allow free-text override
-        requiresBaseUrl:
-          type: boolean
-        managedKeyAvailable:
-          type: boolean
-          description: |
-            Whether the backend can serve this provider with a platform-managed
-            credential (useManagedKey). False when no managed key is configured.
-        docsUrl:
-          type: string
-          format: uri
     SkillSubSkill:
       type: object
       additionalProperties: false
@@ -1565,16 +1585,15 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/SkillList"
-    LlmProviderList:
+    TranscriptionResult:
       type: object
       additionalProperties: false
-      required: [items]
+      required: [text]
       properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/LlmProvider"
-    LlmProviderListResponse:
+        text:
+          type: string
+          description: Recognized transcript text; may be empty when nothing was heard
+    TranscriptionResponse:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"
         - type: object
@@ -1582,102 +1601,4 @@ components:
           required: [data]
           properties:
             data:
-              $ref: "#/components/schemas/LlmProviderList"
-    ModelConfig:
-      type: object
-      additionalProperties: false
-      required:
-        - provider
-        - model
-        - keyHint
-        - keySource
-        - hasApiKey
-        - isEnabled
-      properties:
-        provider:
-          type: string
-        model:
-          type: string
-        apiBase:
-          anyOf:
-            - type: string
-              format: uri
-            - type: "null"
-        keyHint:
-          type: string
-          description: Masked suffix of the stored API key for display only
-        keySource:
-          type: string
-          enum: [user, platform]
-          description: |
-            `user` = caller-provided API key (BYOK); `platform` = backend-managed
-            credential selected via `useManagedKey`. Platform rows never store
-            a user key.
-        hasApiKey:
-          type: boolean
-        isEnabled:
-          type: boolean
-    ModelConfigResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              anyOf:
-                - $ref: "#/components/schemas/ModelConfig"
-                - type: "null"
-    UpsertModelConfigRequest:
-      type: object
-      additionalProperties: false
-      required: [provider, model]
-      properties:
-        provider:
-          type: string
-          minLength: 1
-          maxLength: 32
-        model:
-          type: string
-          minLength: 1
-          maxLength: 128
-        apiBase:
-          anyOf:
-            - type: string
-              format: uri
-              maxLength: 512
-            - type: "null"
-        apiKey:
-          type: string
-          minLength: 8
-          maxLength: 512
-          writeOnly: true
-          description: Write-only credential; never echoed back by any endpoint
-        useManagedKey:
-          type: boolean
-          default: false
-          description: |
-            When true, the backend-managed platform credential is used and no
-            user API key is required or stored. Mutually exclusive with
-            `apiKey`; only valid for providers reporting managedKeyAvailable.
-    VerifyModelConfigResult:
-      type: object
-      additionalProperties: false
-      required: [ok]
-      properties:
-        ok:
-          type: boolean
-        code:
-          anyOf:
-            - type: string
-            - type: "null"
-          description: Stable error code when verification fails
-    VerifyModelConfigResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              $ref: "#/components/schemas/VerifyModelConfigResult"
+              $ref: "#/components/schemas/TranscriptionResult"

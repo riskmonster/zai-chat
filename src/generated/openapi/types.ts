@@ -1,11 +1,81 @@
 /* eslint-disable */
 // @ts-ignore
 
+export type About = {
+  name: string;
+  version: string;
+  description: string;
+  /** Plain-text about copy sourced from the about skill manifest */
+  content: string;
+};
+
+export type AboutResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: About;
+  };
+
+export type AboutUsingGetResponses = {
+  /**
+   * About information sourced from the about skill manifest
+   */
+  200: AboutResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
 export type ApiResponseBase = {
   /** Business result code, 0 means success */
   code: number;
   message: string;
   requestId: string;
+};
+
+export type AudioTranscriptionsUsingPostBody = {
+  /** Audio clip recorded on the device */
+  file: string;
+  /** Optional logical filename used to detect the audio format;
+clients whose upload transport cannot set the multipart
+filename should pass it here (e.g. `voice.mp3`).
+ */
+  filename?: string;
+};
+
+export type AudioTranscriptionsUsingPostResponses = {
+  /**
+   * Transcript text
+   */
+  200: TranscriptionResponse;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Uploaded audio exceeds the server size limit
+   */
+  413: ErrorResponse;
+  /**
+   * Rate limit or token quota exceeded
+   */
+  429: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
 };
 
 export type AuthLogoutUsingPostResponses = {
@@ -374,56 +444,24 @@ export type HealthToolsUsingGetResponses = {
   500: ErrorResponse;
 };
 
-export enum KeySourceEnum {
-  user = 'user',
-  platform = 'platform',
-}
+export type HealthUsingGetResponse = {
+  status: string;
+};
 
-export type IKeySourceEnum = keyof typeof KeySourceEnum;
+export type HealthUsingGetResponses = {
+  /**
+   * Service is alive
+   */
+  200: HealthUsingGetResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: HealthUsingGetResponse;
+};
 
 export type ListBlock = {
   type: 'list';
   items: string[];
-};
-
-export type LlmProvider = {
-  /** Stable provider identifier used in model-config writes */
-  provider: string;
-  /** Display name */
-  name: string;
-  /** Pre-filled base URL; null for providers that require a custom one */
-  defaultBaseUrl?: string | null;
-  /** Suggested model name; clients should allow free-text override */
-  defaultModel?: string | null;
-  requiresBaseUrl: boolean;
-  /** Whether the backend can serve this provider with a platform-managedcredential (useManagedKey). False when no managed key is configured. */
-  managedKeyAvailable: boolean;
-  docsUrl: string;
-};
-
-export type LlmProviderList = {
-  items: LlmProvider[];
-};
-
-export type LlmProviderListResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: LlmProviderList;
-  };
-
-export type LlmProvidersUsingGetResponses = {
-  /**
-   * Provider catalog
-   */
-  200: LlmProviderListResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
 };
 
 export type MarkdownBlock = {
@@ -439,86 +477,6 @@ export type MarkdownMessageContent = {
 export type MarkdownResult = {
   /** Markdown source rendered by the client. */
   text: string;
-};
-
-export type MeModelConfigUsingDeleteResponses = {
-  /**
-   * Configuration removed
-   */
-  204: unknown;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-};
-
-export type MeModelConfigUsingGetResponses = {
-  /**
-   * Model configuration, or null when not configured
-   */
-  200: ModelConfigResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-};
-
-export type MeModelConfigUsingPutResponses = {
-  /**
-   * Saved model configuration
-   */
-  200: ModelConfigResponse;
-  /**
-   * Invalid request
-   */
-  400: ErrorResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Rate limit or token quota exceeded
-   */
-  429: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-};
-
-export type MeModelConfigVerifyUsingPostResponses = {
-  /**
-   * Verification result
-   */
-  200: VerifyModelConfigResponse;
-  /**
-   * Invalid request
-   */
-  400: ErrorResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Resource does not exist or is not owned by the current user
-   */
-  404: ErrorResponse;
-  /**
-   * Rate limit or token quota exceeded
-   */
-  429: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
 };
 
 export type Message = {
@@ -593,24 +551,6 @@ export type MessagesUsingPostResponses = {
    */
   500: ErrorResponse;
 };
-
-export type ModelConfig = {
-  provider: string;
-  model: string;
-  apiBase?: string | null;
-  /** Masked suffix of the stored API key for display only */
-  keyHint: string;
-  /** `user` = caller-provided API key (BYOK); `platform` = backend-managedcredential selected via `useManagedKey`. Platform rows never storea user key. */
-  keySource: 'user' | 'platform';
-  hasApiKey: boolean;
-  isEnabled: boolean;
-};
-
-export type ModelConfigResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: ModelConfig | null;
-  };
 
 export type PersistedMessage = {
   id: string;
@@ -941,6 +881,17 @@ export type ToolsHealth = {
   tools: Record<string, ToolHealth>;
 };
 
+export type TranscriptionResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: TranscriptionResult;
+  };
+
+export type TranscriptionResult = {
+  /** Recognized transcript text; may be empty when nothing was heard */
+  text: string;
+};
+
 export enum TypeEnum {
   text = 'text',
 }
@@ -1026,20 +977,10 @@ export type UpdateConversationRequest = {
   title: string;
 };
 
-export type UpsertModelConfigRequest = {
-  provider: string;
-  model: string;
-  apiBase?: string | null;
-  /** Write-only credential; never echoed back by any endpoint */
-  apiKey?: string;
-  /** When true, the backend-managed platform credential is used and nouser API key is required or stored. Mutually exclusive with`apiKey`; only valid for providers reporting managedKeyAvailable. */
-  useManagedKey?: boolean;
-};
-
 export type User = {
   id: string;
   nickname: string;
-  avatarUrl?: string;
+  avatarUrl?: string | null;
   status: 'active' | 'disabled';
   createdAt: string;
 };
@@ -1047,6 +988,13 @@ export type User = {
 export type UserMessageContent = {
   type: 'text';
   text: string;
+};
+
+export type UserProfileUpdateRequest = {
+  /** Display name; blank values are rejected */
+  nickname?: string;
+  /** Base64-encoded image data URL (data:image/jpeg|png|webp;base64,...) captured via the WeChat chooseAvatar flow */
+  avatarData?: string;
 };
 
 export type UserResponse =
@@ -1070,16 +1018,23 @@ export type UsersMeUsingGetResponses = {
   500: ErrorResponse;
 };
 
-export type VerifyModelConfigResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: VerifyModelConfigResult;
-  };
-
-export type VerifyModelConfigResult = {
-  ok: boolean;
-  /** Stable error code when verification fails */
-  code?: string | null;
+export type UsersMeUsingPatchResponses = {
+  /**
+   * Updated user profile
+   */
+  200: UserResponse;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
 };
 
 export type WxLoginRequest = {

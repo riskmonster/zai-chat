@@ -64,7 +64,7 @@ interface ChatSendResult {
 
 interface ChatSendOptions {
   subSkillId?: string | null
-  params?: Record<string, unknown>
+  params?: Record<string, unknown> | undefined
 }
 
 export interface ChatController {

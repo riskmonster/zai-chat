@@ -12,10 +12,10 @@ from typing import Any
 import httpx
 from sqlalchemy import delete
 
+from app.capabilities.llm import LlmChatMessage, LlmStreamChunk, UserLlmCredential
 from app.db.models.user import User
 from app.db.session import async_session_factory
-from app.services.llm import LlmChatMessage, LlmStreamChunk, UserLlmCredential
-from app.services.wechat import WechatSession
+from app.domains.auth.wechat import WechatSession
 
 
 class FakeWechatSessionClient:
@@ -71,12 +71,6 @@ async def fake_check_message_content(
     _ = openid
     _ = content
     _ = client
-
-
-async def fake_resolve_credential(session: object, *, user_id: object) -> UserLlmCredential:
-    _ = session
-    _ = user_id
-    return FAKE_CREDENTIAL
 
 
 async def fake_stream_chat_completion(

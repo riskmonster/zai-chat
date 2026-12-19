@@ -12,7 +12,7 @@ from mcp.types import CallToolResult
 
 from app.capabilities.mcp_modules import build_mcp_apps
 from app.capabilities.tools.base import ToolContext
-from app.capabilities.tools.config import ToolConfig
+from app.capabilities.tools.registry import ToolConfig
 from app.capabilities.tools.remote_mcp.client import (
     RemoteMcpClient,
     RemoteMcpError,
@@ -288,7 +288,7 @@ def test_host_registry_includes_remote_mcp_config(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """kind=remote_mcp yaml declarations join the registry without a factory."""
-    import app.capabilities.tools.config as tool_config_mod
+    import app.capabilities.tools.registry as tool_config_mod
     from app.capabilities.tools.host import ToolHost
     from app.core.config import get_settings
 

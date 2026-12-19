@@ -42,6 +42,7 @@ def decode_access_token(token: str) -> tuple[UUID, int]:
             algorithms=["HS256"],
             issuer=settings.jwt_issuer,
             audience=settings.jwt_audience,
+            leeway=settings.jwt_leeway_seconds,
             options={"require": ["sub", "tokenVersion", "type", "jti", "iat", "exp"]},
         )
     except InvalidTokenError as error:

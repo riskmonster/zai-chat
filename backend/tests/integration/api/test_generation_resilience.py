@@ -11,11 +11,11 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.capabilities.llm import LlmChatMessage, LlmStreamChunk, UserLlmCredential
 from app.db.session import async_session_factory
-from app.repositories.conversations import ensure_default_conversation
-from app.repositories.messages import insert_assistant_message, insert_user_message
-from app.services import generation
-from app.services.llm import LlmChatMessage, LlmStreamChunk, UserLlmCredential
+from app.domains.chat.generation import stream as generation_stream
+from app.repositories.chat.conversations import ensure_default_conversation
+from app.repositories.chat.messages import insert_assistant_message, insert_user_message
 from tests.helpers import LAST_LLM_MESSAGES, cleanup_user, login
 
 
@@ -46,7 +46,7 @@ async def test_empty_llm_answer_retries_once_then_fails(
         yield LlmStreamChunk(text="   \n  ")
         yield _usage_chunk()
 
-    monkeypatch.setattr(generation, "stream_chat_completion", blank_stream)
+    monkeypatch.setattr(generation_stream, "stream_chat_completion", blank_stream)
 
     openid = f"test-{uuid4().hex}"
     try:
@@ -107,7 +107,7 @@ async def test_empty_answer_recovers_on_retry(
                 yield LlmStreamChunk(text=payload[index : index + 4])
         yield _usage_chunk()
 
-    monkeypatch.setattr(generation, "stream_chat_completion", flaky_stream)
+    monkeypatch.setattr(generation_stream, "stream_chat_completion", flaky_stream)
 
     openid = f"test-{uuid4().hex}"
     try:

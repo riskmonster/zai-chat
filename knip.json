@@ -9,7 +9,6 @@
       "entry": [
         "src/app.ts",
         "src/app.config.ts",
-        "src/custom-tab-bar/index.tsx",
         "src/pages/**/*.tsx",
         "src/pages/**/*.config.ts",
         "src/package-*/**/*.tsx",

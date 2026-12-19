@@ -1,0 +1,18 @@
+tool_id: amap.place_search
+enabled: true
+kind: remote_mcp
+# 高德地图官方 MCP（streamable HTTP 托管端点），webservice 类型 Key。
+# 密钥经环境变量插值；本地调试可用 amap-place.local.yaml 覆盖 endpoint 明文。
+endpoint: ${AMAP_MCP_ENDPOINT:-https://mcp.amap.com/mcp}?key=${AMAP_MAPS_API_KEY:-}
+remote_tool: maps_text_search
+transport_security: public_https
+auth:
+  type: none
+result:
+  mode: auto
+  max_chars: 6000
+timeout_seconds: 30
+connect_timeout: 5
+read_timeout: 25
+max_retries: 1
+retry_base_delay: 0.3

@@ -122,7 +122,7 @@
 | ------------- | ---- | --------------------------------------------------------- |
 | 打包 API 地址 | 修复 | `dist/weapp/common.js` 不再包含 `https://api.example.com` |
 | 正式发布防错  | 通过 | 缺少 HTTPS API 域名时 `build:weapp:release` 失败          |
-| 本地微信上游  | 通过 | `tools.mock_wechat_server.py`                             |
+| 本地微信上游  | 通过 | `tests.mocks.mock_wechat_server.py`                       |
 | 小程序登录    | 通过 | `wx-login` 返回 200，保存用户 `78a2cfee-...`              |
 | 消息发送      | 通过 | `POST /api/v1/messages` 返回 201                          |
 | 数据库落库    | 通过 | `端到端测试 23:17` 状态 `completed`                       |

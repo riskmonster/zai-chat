@@ -1,0 +1,181 @@
+# API v1 路由编排清单（声明式事实源）
+#
+# 每个条目对应 app/api/v1/ 下一个 FastAPI endpoint。app/api/manifest.py 在
+# 启动时编译本文件并与实际注册路由双向校验：path+method、operationId、
+# auth（bearer 依赖）、response 形态（envelope/sse/raw/empty）必须一致，
+# 不一致即启动失败。operationId 与 docs/api/openapi.yaml 对齐，改名视为
+# breaking change（前端 codegen 依赖）。
+version: 1
+routes:
+  # ---- Meta ----
+  - id: meta.health
+    method: GET
+    path: /api/v1/health
+    operation_id: getHealth
+    tag: Health
+    auth: none
+    response: raw
+  - id: meta.tools_health
+    method: GET
+    path: /api/v1/health/tools
+    operation_id: getToolsHealth
+    tag: Health
+    auth: none
+    response: raw
+  - id: meta.list_skills
+    method: GET
+    path: /api/v1/skills
+    operation_id: listSkills
+    tag: Skills
+    auth: bearer
+    response: envelope
+  - id: meta.about
+    method: GET
+    path: /api/v1/about
+    operation_id: getAbout
+    tag: About
+    auth: bearer
+    response: envelope
+
+  # ---- Auth ----
+  - id: auth.wx_login
+    method: POST
+    path: /api/v1/auth/wx-login
+    operation_id: wxLogin
+    tag: Auth
+    auth: none
+    response: envelope
+  - id: auth.refresh
+    method: POST
+    path: /api/v1/auth/refresh
+    operation_id: refreshAuthSession
+    tag: Auth
+    auth: none
+    response: envelope
+  - id: auth.logout
+    method: POST
+    path: /api/v1/auth/logout
+    operation_id: logout
+    tag: Auth
+    auth: bearer
+    response: empty
+  - id: auth.get_current_user
+    method: GET
+    path: /api/v1/users/me
+    operation_id: getCurrentUser
+    tag: Users
+    auth: bearer
+    response: envelope
+  - id: auth.update_profile
+    method: PATCH
+    path: /api/v1/users/me
+    operation_id: updateUserProfile
+    tag: Users
+    auth: bearer
+    response: envelope
+
+  # ---- Audio ----
+  - id: audio.transcribe
+    method: POST
+    path: /api/v1/audio/transcriptions
+    operation_id: createAudioTranscription
+    tag: Audio
+    auth: bearer
+    response: envelope
+
+  # ---- Chat: conversations ----
+  - id: chat.list_conversations
+    method: GET
+    path: /api/v1/conversations
+    operation_id: listConversations
+    tag: Conversations
+    auth: bearer
+    response: envelope
+  - id: chat.create_conversation
+    method: POST
+    path: /api/v1/conversations
+    operation_id: createConversation
+    tag: Conversations
+    auth: bearer
+    response: envelope
+  - id: chat.get_conversation
+    method: GET
+    path: /api/v1/conversations/{conversation_id}
+    operation_id: getConversation
+    tag: Conversations
+    auth: bearer
+    response: envelope
+  - id: chat.update_conversation
+    method: PUT
+    path: /api/v1/conversations/{conversation_id}
+    operation_id: updateConversation
+    tag: Conversations
+    auth: bearer
+    response: envelope
+  - id: chat.delete_conversation
+    method: DELETE
+    path: /api/v1/conversations/{conversation_id}
+    operation_id: deleteConversation
+    tag: Conversations
+    auth: bearer
+    response: empty
+  - id: chat.list_messages
+    method: GET
+    path: /api/v1/conversations/{conversation_id}/messages
+    operation_id: listMessages
+    tag: Conversations
+    auth: bearer
+    response: envelope
+  - id: chat.submit_message
+    method: POST
+    path: /api/v1/conversations/{conversation_id}/messages
+    operation_id: submitMessage
+    tag: Conversations
+    auth: bearer
+    response: envelope
+
+  # ---- Chat: persisted messages ----
+  - id: chat.list_persisted_messages
+    method: GET
+    path: /api/v1/messages
+    operation_id: listPersistedMessages
+    tag: Messages
+    auth: bearer
+    response: envelope
+  - id: chat.persist_message
+    method: POST
+    path: /api/v1/messages
+    operation_id: persistMessage
+    tag: Messages
+    auth: bearer
+    response: envelope
+
+  # ---- Chat: runs / SSE ----
+  - id: chat.get_run
+    method: GET
+    path: /api/v1/runs/{run_id}
+    operation_id: getRun
+    tag: Runs
+    auth: bearer
+    response: envelope
+  - id: chat.stream_run_events
+    method: GET
+    path: /api/v1/runs/{run_id}/events
+    operation_id: streamRunEvents
+    tag: Runs
+    auth: bearer
+    response: sse
+  - id: chat.cancel_run
+    method: POST
+    path: /api/v1/runs/{run_id}/cancel
+    operation_id: cancelRun
+    tag: Runs
+    auth: bearer
+    response: envelope
+  - id: chat.retry_run
+    method: POST
+    path: /api/v1/runs/{run_id}/retry
+    operation_id: retryRun
+    tag: Runs
+    auth: bearer
+    response: envelope

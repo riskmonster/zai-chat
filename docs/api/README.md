@@ -106,3 +106,18 @@ pnpm.cmd contract:check
 - 删除或重命名字段必须提升 API 路径版本；
 - 枚举新增值需要确认旧客户端降级行为；
 - OpenAPI 变更和前端生成代码应在同一个 PR 中提交。
+
+## 维护 SOP（后端改动时）
+
+API 变更必须三处同步，否则 CI 契约测试失败：
+
+1. `docs/api/openapi.yaml`：契约事实源，新增/变更 path+method+`operationId`+schema； `operationId`
+   是前端 codegen 的函数名，**改名 = breaking change**。
+2. `backend/config/api/routes.yaml`：路由编排清单，登记 method/path/`operation_id`/
+   `auth`/`response` 形态（`envelope`/`sse`/`raw`/`empty`）；后端启动时 `app/api/manifest.py`
+   会把清单与实际路由双向校验，不一致直接启动失败。
+3. 路由 handler 的 `operation_id=` decorator 参数必须与 yaml 一致（位于
+   `backend/app/api/v1/<domain>/`）。
+
+漂移防线：`backend/tests/contract/test_openapi_drift.py` 断言 FastAPI 实际路由 ↔ `openapi.yaml` ↔
+`routes.yaml` 三者双向一致（path 参数名归一化，operationId 精确比对）。

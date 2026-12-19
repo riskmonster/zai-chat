@@ -10,14 +10,14 @@ interface ApiResponse<T> {
   data: T
 }
 
-interface ApiErrorResponse {
+export interface ApiErrorResponse {
   code: string
   message: string
   requestId: string
 }
 
 export interface CustomRequestOptions {
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   params?: Record<string, unknown>
   headers?: Record<string, string>
   header?: Record<string, string>
@@ -64,6 +64,20 @@ export function getConfiguredAccessToken(): string | null {
   return configuration.getAccessToken()
 }
 
+export function getConfiguredBaseUrl(): string {
+  return configuration.baseUrl
+}
+
+/** 与 request() 相同的取 token 逻辑：优先 ensureAccessToken（可续期），回退静态 token */
+export async function ensureApiAccessToken(): Promise<string | null> {
+  return (await configuration.ensureAccessToken?.()) ?? configuration.getAccessToken()
+}
+
+/** 非 JSON 传输（如文件上传）复用同一 401 登出通知 */
+export function notifyUnauthorized(): void {
+  configuration.onUnauthorized()
+}
+
 function appendQuery(url: string, query?: Record<string, unknown>) {
   if (!query) {
     return url
@@ -91,9 +105,7 @@ export default async function request<T>(
   const params = options.params
   const requestUrl = appendQuery(`${configuration.baseUrl}${url}`, params)
   const token =
-    options.skipAuthRefresh === true
-      ? configuration.getAccessToken()
-      : ((await configuration.ensureAccessToken?.()) ?? configuration.getAccessToken())
+    options.skipAuthRefresh === true ? configuration.getAccessToken() : await ensureApiAccessToken()
 
   let response
   try {
@@ -122,7 +134,11 @@ export default async function request<T>(
       configuration.onUnauthorized()
     }
     const body = response.data as ApiErrorResponse
-    throw createResponseError(response.statusCode, body, getHeader(response.header, 'retry-after'))
+    throw createResponseError(
+      response.statusCode,
+      body,
+      getResponseHeader(response.header, 'retry-after'),
+    )
   }
 
   const body = response.data as ApiResponse<UnwrapResponse<T>>
@@ -138,7 +154,7 @@ export default async function request<T>(
   return body.data
 }
 
-function createResponseError(
+export function createResponseError(
   statusCode: number,
   body: ApiErrorResponse,
   retryAfterHeader?: string,
@@ -173,7 +189,10 @@ function createResponseError(
   })
 }
 
-function getHeader(headers: Record<string, string> | undefined, name: string): string | undefined {
+export function getResponseHeader(
+  headers: Record<string, string> | undefined,
+  name: string,
+): string | undefined {
   if (!headers) {
     return undefined
   }

@@ -1,0 +1,381 @@
+skill_id: food
+version: 1.2.0
+name: 饮食
+description: Meal planning and dining recommendation assistant.
+output_types:
+- markdown
+- table
+- form
+params_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    sub_skill:
+      type: string
+      maxLength: 64
+    focus:
+      type: string
+      maxLength: 200
+    headcount:
+      type: string
+      maxLength: 100
+    cuisine:
+      type: string
+      maxLength: 200
+    dietary:
+      type: string
+      maxLength: 200
+    ingredients:
+      type: string
+      maxLength: 500
+    scenario:
+      type: string
+      maxLength: 64
+    occasion:
+      type: string
+      maxLength: 64
+    budget_tier:
+      type: string
+      maxLength: 64
+    time_limit:
+      type: string
+      maxLength: 64
+    baby_age:
+      type: string
+      maxLength: 64
+    allergy:
+      type: string
+      maxLength: 200
+    goal:
+      type: string
+      maxLength: 64
+    daily_kcal:
+      type: string
+      maxLength: 50
+ui:
+  visible: true
+  order: 2
+  short_label: 食
+  placeholder: 说说人数、口味、忌口或现有食材
+  description: 围绕家常菜、聚餐与饮食习惯，给出可落地的菜单方案。
+  suggestions:
+  - 用现有食材做晚餐
+  - 推荐附近清淡餐厅
+  - 制定一周减脂餐
+prompts:
+  main:
+    tools: []
+    sop:
+    - id: collect-meal-constraints
+      kind: collect
+      when:
+        all:
+        - keyword_any:
+          - 菜
+          - 做饭
+          - 烹饪
+          - 食谱
+          - 菜谱
+          - 菜单
+          - 吃
+          - 餐
+          - 饮食
+          - 减脂
+          - 增肌
+          - 辅食
+          - 聚餐
+          - 点菜
+          - 咖啡
+          - 奶茶
+          - 饮品
+          - 轻食
+          - 食材
+          - 烧烤
+          - 火锅
+          - 下饭
+        - not:
+            param_exists: headcount
+        - not:
+            sub_skill_is: food-kids
+      form:
+        title: 告诉我这顿怎么安排
+        submit_label: 开始规划
+        fields:
+        - key: headcount
+          label: 多少人吃
+          type: select
+          required: true
+          options:
+          - 1人
+          - 2人
+          - 3-4人
+          - 5-6人
+          - 6人以上
+          - 待定
+        - key: dietary
+          label: 忌口/过敏
+          type: select
+          required: true
+          options:
+          - 无限制
+          - 素食
+          - 清真
+          - 不吃辣
+          - 有过敏（见备注）
+          - 宗教忌口
+        - key: cuisine
+          label: 口味偏好
+          type: select
+          options:
+          - 家常本味
+          - 川菜
+          - 粤菜
+          - 清淡
+          - 重口
+          - 待定
+    - id: answer
+      kind: answer
+  subs:
+    food-drink:
+      name: 饮品咖啡
+      description: 咖啡、茶饮与日常饮品的搭配建议。
+      params:
+        focus: 咖啡、茶饮与日常饮品的搭配建议
+      ui:
+        placeholder: 说说口味偏好、咖啡器具或想学的饮品
+        suggestions:
+        - 手冲咖啡入门
+        - 低卡饮品推荐
+        - 奶茶自己怎么做
+      sop:
+      - id: collect-drink-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: headcount
+          - keyword_any:
+            - 咖啡
+            - 奶茶
+            - 茶
+            - 饮品
+            - 手冲
+            - 拿铁
+            - 美式
+            - 卡布奇诺
+            - 果茶
+            - 低卡
+          - not:
+              param_exists: scenario
+        form:
+          title: 你想怎么喝
+          submit_label: 生成建议
+          fields:
+          - key: scenario
+            label: 你的需求
+            type: select
+            required: true
+            options:
+            - 入门科普
+            - 已有器具想学
+            - 自制饮品
+            - 健康替代
+          - key: ingredients
+            label: 已有器具/原料（可选）
+            type: text
+    food-gather:
+      name: 聚餐点菜
+      description: 按人数与场合推荐点菜与菜单组合。
+      params:
+        focus: 按人数与场合推荐聚餐点菜与菜单组合
+      ui:
+        placeholder: 说说聚餐人数、预算和有没有忌口的人
+        suggestions:
+        - 6人火锅点菜清单
+        - 朋友聚餐点什么
+        - 长辈聚餐菜单推荐
+      sop:
+      - id: collect-gather-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: headcount
+          - keyword_any:
+            - 聚餐
+            - 点菜
+            - 宴请
+            - 火锅
+            - 烧烤
+            - 桌餐
+            - 带什么菜
+            - 请客
+          - not:
+              param_exists: occasion
+        form:
+          title: 这次聚餐的情况
+          submit_label: 生成菜单
+          fields:
+          - key: occasion
+            label: 聚餐类型
+            type: select
+            required: true
+            options:
+            - 家庭聚餐
+            - 朋友聚会
+            - 火锅局
+            - 商务宴请
+            - 长辈寿宴/节日
+          - key: budget_tier
+            label: 人均预算
+            type: select
+            required: true
+            options:
+            - 人均50内
+            - 人均50-100
+            - 人均100以上
+            - 待定
+    food-home:
+      name: 家常菜谱
+      description: 按现有食材与口味推荐家常做法。
+      params:
+        focus: 按现有食材与口味推荐家常菜做法
+      ui:
+        placeholder: 说说家里现有的食材和想做的菜系
+        suggestions:
+        - 冰箱剩菜能做什么
+        - 30分钟快手家常菜
+        - 下饭红烧肉做法
+      sop:
+      - id: collect-home-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: headcount
+          - keyword_any:
+            - 菜
+            - 做饭
+            - 烹饪
+            - 食谱
+            - 菜谱
+            - 食材
+            - 冰箱
+            - 剩菜
+            - 快手
+            - 下饭
+            - 红烧
+            - 炒
+          - not:
+              param_exists: time_limit
+        form:
+          title: 这顿饭怎么做
+          submit_label: 生成菜谱
+          fields:
+          - key: time_limit
+            label: 做饭时间限制
+            type: select
+            required: true
+            options:
+            - 15分钟内
+            - 30分钟内
+            - 1小时内
+            - 不限
+          - key: ingredients
+            label: 现有食材（可选）
+            type: text
+    food-kids:
+      name: 宝宝辅食
+      description: 按月龄推荐辅食添加顺序与食谱。
+      params:
+        focus: 按月龄推荐宝宝辅食添加顺序与食谱
+      ui:
+        placeholder: 说说宝宝月龄、已添加的食物和过敏史
+        suggestions:
+        - 8个月辅食食谱
+        - 宝宝不爱吃饭怎么办
+        - 辅食添加顺序表
+      sop:
+      - id: collect-kids-plan
+        kind: collect
+        when:
+          all:
+          - keyword_any:
+            - 辅食
+            - 宝宝
+            - 婴儿
+            - 幼儿
+            - 月龄
+            - 添加
+            - 米粉
+            - 奶粉
+          - not:
+              param_exists: baby_age
+        form:
+          title: 告诉我宝宝的情况
+          submit_label: 生成建议
+          fields:
+          - key: baby_age
+            label: 宝宝月龄
+            type: select
+            required: true
+            options:
+            - 6月龄
+            - 8-10月龄
+            - 12月龄
+            - 1-3岁
+            - 待定
+          - key: allergy
+            label: 过敏史
+            type: select
+            required: true
+            options:
+            - 无过敏史
+            - 有过敏史（见备注）
+            - 不确定/首次添加
+          - key: ingredients
+            label: 已添加的食物（可选）
+            type: text
+    food-light:
+      name: 健康轻食
+      description: 低卡、均衡的日常餐与轻食搭配。
+      params:
+        focus: 低卡均衡的日常餐与轻食搭配
+      ui:
+        placeholder: 说说你的热量目标、忌口和饮食偏好
+        suggestions:
+        - 一周减脂餐计划
+        - 高蛋白低脂食谱
+        - 外卖怎么吃才健康
+      sop:
+      - id: collect-light-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: headcount
+          - keyword_any:
+            - 减脂
+            - 增肌
+            - 轻食
+            - 低卡
+            - 热量
+            - 健康
+            - 蛋白质
+            - 外卖
+            - 碳水
+            - 一周餐
+          - not:
+              param_exists: goal
+        form:
+          title: 你的健康目标
+          submit_label: 生成餐单
+          fields:
+          - key: goal
+            label: 健康目标
+            type: select
+            required: true
+            options:
+            - 减脂
+            - 体重维持
+            - 增肌
+            - 待定
+          - key: daily_kcal
+            label: 每日热量目标（可选）
+            type: text

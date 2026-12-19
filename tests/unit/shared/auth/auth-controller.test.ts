@@ -94,6 +94,20 @@ describe('authController', () => {
     expect(useAuthStore.getState().sessionIssuedAt).toBe(1_000)
   })
 
+  it('drops a null avatarUrl returned by the profile endpoint', async () => {
+    useAuthStore.setState({ session })
+    const getMe = vi.fn().mockResolvedValue({ ...session.user, avatarUrl: null })
+    const controller = createAuthController({
+      api: createApi(),
+      users: { getMe },
+    })
+
+    const user = await controller.refreshUser()
+
+    expect(user?.avatarUrl).toBeUndefined()
+    expect(useAuthStore.getState().session?.user.avatarUrl).toBeUndefined()
+  })
+
   it('returns null from refreshUser without a session', async () => {
     const getMe = vi.fn()
     const controller = createAuthController({

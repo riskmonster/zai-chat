@@ -12,5 +12,5 @@ def procrastinate_conninfo() -> str:
 
 task_app = App(
     connector=PsycopgConnector(conninfo=procrastinate_conninfo()),
-    import_paths=["app.services.run_jobs"],
+    import_paths=["app.domains.chat.run_jobs"],
 )

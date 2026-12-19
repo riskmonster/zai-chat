@@ -1,0 +1,572 @@
+skill_id: travel
+version: 1.4.0
+name: 出行
+description: Trip planning and travel assistant.
+output_types:
+- markdown
+- table
+- form
+params_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    sub_skill:
+      type: string
+      maxLength: 64
+    focus:
+      type: string
+      maxLength: 200
+    origin:
+      type: string
+      maxLength: 100
+    destination:
+      type: string
+      maxLength: 200
+    dates:
+      type: string
+      maxLength: 100
+    budget:
+      type: string
+      maxLength: 200
+    group_size:
+      type: string
+      maxLength: 50
+    transport:
+      type: string
+      maxLength: 32
+    dietary:
+      type: string
+      maxLength: 32
+    scenario:
+      type: string
+      maxLength: 64
+    interests:
+      type: string
+      maxLength: 200
+    pace:
+      type: string
+      maxLength: 50
+    must_visit:
+      type: string
+      maxLength: 200
+    avoid_spots:
+      type: string
+      maxLength: 200
+    stay_area:
+      type: string
+      maxLength: 64
+    vehicle_type:
+      type: string
+      maxLength: 32
+    drive_mode:
+      type: string
+      maxLength: 32
+    terrain:
+      type: string
+      maxLength: 32
+    kids_age:
+      type: string
+      maxLength: 32
+    elderly:
+      type: string
+      maxLength: 32
+    nights:
+      type: string
+      maxLength: 32
+    hotel_class:
+      type: string
+      maxLength: 32
+    reimburse:
+      type: string
+      maxLength: 32
+    amap_query:
+      type: string
+      maxLength: 200
+    amap_address:
+      type: string
+      maxLength: 200
+    amap_city:
+      type: string
+      maxLength: 50
+    amap_nearby:
+      type: string
+      maxLength: 200
+    amap_location:
+      type: string
+      maxLength: 50
+    amap_origin:
+      type: string
+      maxLength: 50
+    amap_destination:
+      type: string
+      maxLength: 50
+ui:
+  visible: true
+  order: 4
+  short_label: 行
+  placeholder: 说说出发地、日期、预算和同行人数
+  description: 按日期、预算和同行人规划行程，给出可执行的出行方案。
+  suggestions:
+  - 规划周末两天一夜行程
+  - 比较高铁和飞机方案
+  - 安排一条城市散步路线
+prompts:
+  main:
+    tools:
+    - amap.around_search
+    - amap.driving_plan
+    - amap.geo_encode
+    - amap.place_search
+    - amap.weather
+    sop:
+    - id: collect-trip-constraints
+      kind: collect
+      when:
+        all:
+        - keyword_any:
+          - 出行
+          - 目的地
+          - 规划
+          - 行程
+          - 路线
+          - 攻略
+          - 怎么玩
+          - 怎么安排
+          - 自驾
+          - 开车
+          - 徒步
+          - 周末游
+          - 短途游
+          - 周末
+          - 短途
+          - 高铁游
+          - 差旅
+          - 出差
+          - 商务
+          - 亲子
+          - 带娃
+          - 孩子
+          - 露营
+        - not:
+            param_exists: destination
+      form:
+        title: 告诉我你的出行计划
+        submit_label: 开始规划
+        fields:
+        - key: destination
+          label: 想去的城市或目的地
+          type: text
+          required: true
+        - key: dates
+          label: 出行时间（日期或天数）
+          type: text
+          required: true
+        - key: group_size
+          label: 几个人出行
+          type: select
+          options:
+          - 独自
+          - 情侣/朋友
+          - 带娃家庭
+          - 多人结伴
+          - 待定
+        - key: budget
+          label: 预算范围
+          type: select
+          required: true
+          options:
+          - 人均1000内
+          - 人均1000-3000
+          - 人均3000以上
+          - 待定
+        - key: transport
+          label: 交通方式偏好
+          type: select
+          required: true
+          options:
+          - 高铁
+          - 飞机
+          - 自驾
+          - 大巴
+          - 待定（都要对比）
+        - key: dietary
+          label: 饮食忌口
+          type: select
+          required: true
+          options:
+          - 不限
+          - 素食
+          - 清真
+          - 亲子友好
+          - 宗教忌口
+        - key: origin
+          label: 出发地（可选）
+          type: text
+    - id: answer
+      kind: answer
+  subs:
+    travel-business:
+      name: 商务差旅
+      description: 差旅行程的时间与成本最优方案。
+      params:
+        focus: 差旅行程的时间与成本最优方案
+      ui:
+        placeholder: 说说出差城市、日期和预算上限
+        suggestions:
+        - 高铁还是飞机划算
+        - 出差两天一夜安排
+        - 差旅报销注意事项
+      sop:
+      - id: collect-business-trip
+        kind: collect
+        when:
+          all:
+          - param_exists: destination
+          - keyword_any:
+            - 出行
+            - 目的地
+            - 规划
+            - 行程
+            - 路线
+            - 攻略
+            - 怎么玩
+            - 怎么安排
+            - 周末游
+            - 短途游
+            - 差旅
+            - 出差
+            - 商务
+          - not:
+              param_exists: scenario
+        form:
+          title: 补充商务出行偏好
+          submit_label: 生成方案
+          fields:
+          - key: scenario
+            label: 这次出差的类型
+            type: select
+            required: true
+            options:
+            - 会议参会
+            - 客户拜访
+            - 培训学习
+            - 考察调研
+            - 展会活动
+            - 待定
+          - key: hotel_class
+            label: 住宿标准
+            type: select
+            required: true
+            options:
+            - 经济型
+            - 商务标准
+            - 行政/高端
+            - 公司协议酒店
+          - key: reimburse
+            label: 报销口径
+            type: select
+            required: true
+            options:
+            - 需报销合规
+            - 公司全包
+            - 个人自费
+          - key: must_visit
+            label: 会议/活动地点（可选）
+            type: text
+    travel-city:
+      name: 城市深度游
+      description: 按天数与兴趣点规划城市漫步路线。
+      params:
+        focus: 按天数与兴趣点规划城市漫步路线
+      ui:
+        placeholder: 说说城市、天数和你喜欢的玩法
+        suggestions:
+        - 成都三天两夜攻略
+        - 城市散步路线推荐
+        - 小众城市怎么选
+      sop:
+      - id: collect-city-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: destination
+          - keyword_any:
+            - 出行
+            - 目的地
+            - 规划
+            - 行程
+            - 路线
+            - 攻略
+            - 自驾
+            - 徒步
+            - 周末游
+            - 短途游
+            - 怎么玩
+            - 怎么安排
+          - not:
+              param_exists: scenario
+        form:
+          title: 选择你的城市漫游场景
+          submit_label: 生成行程
+          fields:
+          - key: scenario
+            label: 推荐场景
+            type: select
+            required: true
+            options:
+            - 美食探索
+            - 文艺漫步
+            - 亲子遛娃
+            - 小众打卡
+            - 深度Local
+            - 夜生活指南
+          - key: interests
+            label: 兴趣偏好
+            type: select
+            required: true
+            options:
+            - 博物馆/展览
+            - 咖啡/书店
+            - 户外/徒步
+            - 网红打卡
+            - 市井生活
+            - 自然风光
+            - 待定
+          - key: pace
+            label: 游览节奏
+            type: select
+            required: true
+            options:
+            - 松弛慢游
+            - 适中
+            - 充实紧凑
+          - key: stay_area
+            label: 住宿区域偏好
+            type: select
+            options:
+            - 市中心
+            - 老城/景区周边
+            - 交通枢纽附近
+            - 安静住宅区
+            - 预算优先
+          - key: must_visit
+            label: 想去的地点（可选）
+            type: text
+          - key: avoid_spots
+            label: 想避开的地点（可选）
+            type: text
+    travel-drive:
+      name: 自驾路线
+      description: 长途自驾的路线、休息点与注意事项。
+      params:
+        focus: 长途自驾的路线、休息点与注意事项
+      ui:
+        placeholder: 说说出发地、目的地和自驾天数
+        suggestions:
+        - 川西自驾路线
+        - 高速服务区怎么选
+        - 自驾注意事项清单
+      sop:
+      - id: collect-drive-plan
+        kind: collect
+        when:
+          all:
+          - param_exists: destination
+          - keyword_any:
+            - 出行
+            - 目的地
+            - 规划
+            - 行程
+            - 路线
+            - 攻略
+            - 怎么玩
+            - 怎么安排
+            - 自驾
+            - 开车
+            - 周末游
+            - 短途游
+          - not:
+              param_exists: vehicle_type
+        form:
+          title: 规划你的自驾路线
+          submit_label: 生成路线
+          fields:
+          - key: vehicle_type
+            label: 车辆类型
+            type: select
+            required: true
+            options:
+            - 油车
+            - 纯电动车
+            - 插电混动
+          - key: drive_mode
+            label: 驾驶方式
+            type: select
+            required: true
+            options:
+            - 单人驾驶
+            - 多人轮换
+          - key: terrain
+            label: 路况地形
+            type: select
+            required: true
+            options:
+            - 平原高速为主
+            - 山区/高原
+            - 平原+山区混合
+          - key: must_visit
+            label: 途经想去的地方（可选）
+            type: text
+          - key: avoid_spots
+            label: 想绕开的路段/地点（可选）
+            type: text
+    travel-family:
+      name: 亲子出行
+      description: 带娃出行的交通、住宿与节奏安排。
+      params:
+        focus: 带娃出行的交通、住宿与节奏安排
+      ui:
+        placeholder: 说说孩子年龄、出行天数和预算
+        suggestions:
+        - 带娃高铁出行攻略
+        - 亲子酒店怎么选
+        - 孩子多大的行程安排
+      sop:
+      - id: collect-family-trip
+        kind: collect
+        when:
+          all:
+          - param_exists: destination
+          - keyword_any:
+            - 出行
+            - 目的地
+            - 规划
+            - 行程
+            - 路线
+            - 攻略
+            - 怎么玩
+            - 怎么安排
+            - 带娃
+            - 亲子
+            - 孩子
+            - 宝宝
+            - 周末游
+            - 短途游
+          - not:
+              param_exists: kids_age
+        form:
+          title: 告诉我你们的亲子出行
+          submit_label: 生成方案
+          fields:
+          - key: kids_age
+            label: 孩子年龄段
+            type: select
+            required: true
+            options:
+            - 0-3岁婴幼儿
+            - 4-6岁学龄前
+            - 7-12岁儿童
+            - 13岁以上
+            - 多孩家庭
+          - key: scenario
+            label: 这次出行的目的
+            type: select
+            required: true
+            options:
+            - 亲子乐园
+            - 研学探索
+            - 探亲度假
+            - 户外露营
+            - 待定
+          - key: elderly
+            label: 是否有老人同行
+            type: select
+            required: true
+            options:
+            - 有老人同行
+            - 无老人同行
+          - key: interests
+            label: 孩子兴趣偏好
+            type: select
+            options:
+            - 博物馆/科技馆
+            - 动物园/亲子乐园
+            - 户外自然
+            - 室内游乐
+            - 美食体验
+            - 待定
+          - key: must_visit
+            label: 孩子想去的地方（可选）
+            type: text
+          - key: avoid_spots
+            label: 想避开的地方（可选）
+            type: text
+    travel-short:
+      name: 周边短途
+      description: 高铁与自驾可达的周末短途游规划。
+      params:
+        focus: 高铁与自驾可达的周末短途游规划
+      ui:
+        placeholder: 说说出发城市、可用天数和偏好类型
+        suggestions:
+        - 周末高铁游推荐
+        - 两天一夜行程规划
+        - 近郊露营怎么安排
+      sop:
+      - id: collect-short-trip
+        kind: collect
+        when:
+          all:
+          - param_exists: destination
+          - keyword_any:
+            - 出行
+            - 目的地
+            - 规划
+            - 行程
+            - 路线
+            - 攻略
+            - 怎么玩
+            - 怎么安排
+            - 周末游
+            - 短途游
+            - 短途
+            - 周末
+            - 高铁游
+          - not:
+              param_exists: nights
+        form:
+          title: 规划你的周末短途游
+          submit_label: 生成方案
+          fields:
+          - key: nights
+            label: 可用天数
+            type: select
+            required: true
+            options:
+            - 当天往返
+            - 1晚2天
+            - 2晚3天
+          - key: scenario
+            label: 偏好类型
+            type: select
+            required: true
+            options:
+            - 自然风光
+            - 人文古镇
+            - 美食之旅
+            - 亲子家庭
+            - 露营度假
+            - 待定
+          - key: interests
+            label: 兴趣偏好
+            type: select
+            options:
+            - 博物馆/展览
+            - 咖啡/书店
+            - 户外/徒步
+            - 美食探店
+            - 亲子互动
+            - 待定
+          - key: must_visit
+            label: 已有目标城市（可选）
+            type: text
