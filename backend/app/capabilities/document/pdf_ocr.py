@@ -12,6 +12,7 @@ pipeline, not as a replacement for vision-model transcription.
 
 import logging
 import threading
+import time
 from dataclasses import dataclass
 from typing import Any, cast
 
@@ -131,11 +132,28 @@ def order_ocr_lines(items: list[OcrLine]) -> list[str]:
     return texts
 
 
-def ocr_pdf_text(document: PdfDocument, *, dpi: int, max_pages: int) -> str:
-    """OCR up to ``max_pages`` pages into plain text; '' when nothing found."""
+def ocr_pdf_text(
+    document: PdfDocument,
+    *,
+    dpi: int,
+    max_pages: int,
+    max_chars: int,
+    time_budget_seconds: float,
+) -> str:
+    """OCR pages into plain text; '' when nothing found.
+
+    Stops early on whichever bound hits first: ``max_pages``, accumulated
+    ``max_chars``, or ``time_budget_seconds`` elapsed — page OCR cost varies
+    with document density and host CPU, so page count alone is not a
+    reliable latency bound.
+    """
     total = min(page_count(document), max_pages)
+    deadline = time.monotonic() + time_budget_seconds
     chunks: list[str] = []
+    char_count = 0
     for index in range(total):
+        if char_count >= max_chars or time.monotonic() >= deadline:
+            break
         png = render_page_png(document, index, dpi=dpi)
         try:
             lines = order_ocr_lines(_collect_items(png))
@@ -145,4 +163,5 @@ def ocr_pdf_text(document: PdfDocument, *, dpi: int, max_pages: int) -> str:
         text = "\n".join(lines).strip()
         if text:
             chunks.append(text)
+            char_count += len(text)
     return "\n\n".join(chunks)

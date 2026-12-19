@@ -423,6 +423,9 @@ export function useChatDetailPage(): ChatDetailPageController {
         return
       }
       Taro.hideLoading()
+      if (parsed.extraction === 'ocr') {
+        void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.docOcrNotice, icon: 'none' })
+      }
       const chunks = splitDocumentText(parsed.text)
       if (chunks.length === 0) {
         void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.docEmpty, icon: 'none' })

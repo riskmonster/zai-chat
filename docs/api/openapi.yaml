@@ -1847,7 +1847,7 @@ components:
     ParsedFileResult:
       type: object
       additionalProperties: false
-      required: [fileName, charCount, text]
+      required: [fileName, charCount, text, extraction]
       properties:
         fileName:
           type: string
@@ -1860,6 +1860,12 @@ components:
         text:
           type: string
           description: Extracted plain text content
+        extraction:
+          type: string
+          enum: [text, ocr, vision]
+          description: >-
+            How the text was produced: `text` = embedded text layer, `ocr` = RapidOCR fallback for
+            scanned PDFs, `vision` = vision-model transcription for image uploads
     ParsedFileResponse:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"

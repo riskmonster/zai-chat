@@ -9,6 +9,7 @@ class ParsedFileOut(CamelModel):
     file_name: str
     char_count: int
     text: str
+    extraction: Literal["text", "ocr", "vision"]
 
 
 class FileExportRequest(CamelModel):

@@ -69,6 +69,7 @@ export const CHAT_DETAIL_PAGE_COPY = {
   docParsing: '文档解析中',
   docParseFailed: '文档解析失败，请重试',
   docEmpty: '未能从文档中提取到文本',
+  docOcrNotice: '扫描件已通过 OCR 识别，个别字符可能有误',
   docSending: '正在发送文档内容',
   attachFromWeChat: '从微信聊天选择文件',
   attachFromAlbum: '从相册或拍摄选择图片',

@@ -11,6 +11,10 @@ export function displayDocTypeEnum(field: API.DocTypeEnum) {
   }[field];
 }
 
+export function displayExtractionEnum(field: API.ExtractionEnum) {
+  return { text: 'text', ocr: 'ocr', vision: 'vision' }[field];
+}
+
 export function displayFormatEnum(field: API.FormatEnum) {
   return { markdown: 'markdown', docx: 'docx' }[field];
 }

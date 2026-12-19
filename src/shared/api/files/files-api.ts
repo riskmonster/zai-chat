@@ -22,10 +22,13 @@ const UPLOAD_TIMEOUT_MS = 300_000
 const EXPORT_TIMEOUT_MS = 120_000
 const DEFAULT_DOCUMENT_FILENAME = 'document'
 
+export type DocumentExtraction = 'text' | 'ocr' | 'vision'
+
 export interface ParsedDocument {
   fileName: string
   charCount: number
   text: string
+  extraction: DocumentExtraction
 }
 
 export type DocumentExportFormat = 'markdown' | 'docx'
@@ -120,11 +123,13 @@ export const filesApi = {
       typeof body?.data === 'object' && body.data !== null
         ? (body.data as Record<string, unknown>)
         : {}
+    const extraction = data.extraction
     return {
       fileName:
         typeof data.fileName === 'string' ? data.fileName : (filename ?? DEFAULT_DOCUMENT_FILENAME),
       charCount: typeof data.charCount === 'number' ? data.charCount : 0,
       text: typeof data.text === 'string' ? data.text : '',
+      extraction: extraction === 'ocr' || extraction === 'vision' ? extraction : 'text',
     }
   },
 

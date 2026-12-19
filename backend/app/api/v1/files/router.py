@@ -2,7 +2,7 @@
 
 import asyncio
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, File, Request, Response, UploadFile
@@ -16,9 +16,9 @@ from app.core.request_context import get_request_id
 from app.domains.auth.dependencies import CurrentUserDep
 from app.domains.files.parsing import (
     content_type_for,
-    extract_text,
     image_media_type,
     is_image_filename,
+    parse_document,
     upload_size_limit,
     validate_file_upload,
 )
@@ -78,12 +78,18 @@ async def parse_file_endpoint(
     filename = file.filename or "document"
     data = await file.read(upload_size_limit(filename) + 1)
     safe_name = validate_file_upload(filename=filename, data=data)
+    extraction: Literal["text", "ocr", "vision"]
     if is_image_filename(safe_name):
         text = await _transcribe_image(safe_name, data)
+        extraction = "vision"
     else:
         # OCR fallback on scanned PDFs is CPU-bound and can take tens of
         # seconds; keep it off the event loop.
-        text = await asyncio.to_thread(extract_text, filename=safe_name, data=data)
+        parsed = await asyncio.to_thread(
+            parse_document, filename=safe_name, data=data
+        )
+        text = parsed.text
+        extraction = parsed.extraction
     if not text.strip():
         raise ApiError(422, "FILE_TEXT_EMPTY", "未能从文件中提取到文本内容")
     if len(text) > settings.file_parse_max_chars:
@@ -97,6 +103,7 @@ async def parse_file_endpoint(
             file_name=_safe_filename(safe_name, "document"),
             char_count=len(text),
             text=text,
+            extraction=extraction,
         ),
         request_id=get_request_id(request),
     )

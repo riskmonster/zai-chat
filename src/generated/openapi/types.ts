@@ -424,6 +424,14 @@ export type ErrorResponse = {
   requestId: string;
 };
 
+export enum ExtractionEnum {
+  text = 'text',
+  ocr = 'ocr',
+  vision = 'vision',
+}
+
+export type IExtractionEnum = keyof typeof ExtractionEnum;
+
 export type FileExportRequest = {
   /** Base filename for the exported attachment */
   title: string;
@@ -666,6 +674,8 @@ export type ParsedFileResult = {
   charCount: number;
   /** Extracted plain text content */
   text: string;
+  /** How the text was produced: `text` = embedded text layer, `ocr` = RapidOCR fallback for scanned PDFs, `vision` = vision-model transcription for image uploads */
+  extraction: 'text' | 'ocr' | 'vision';
 };
 
 export type PersistedMessage = {

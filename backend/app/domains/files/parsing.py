@@ -7,8 +7,9 @@ stays synchronous and IO-free.
 
 import io
 import logging
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from app.capabilities.document import pdf_ocr, pdf_pages
 from app.core.config import get_settings
@@ -83,17 +84,29 @@ def validate_file_upload(*, filename: str, data: bytes) -> str:
     return safe_name
 
 
+@dataclass(frozen=True, slots=True)
+class ParsedDocument:
+    text: str
+    extraction: Literal["text", "ocr"]
+
+
 def extract_text(*, filename: str, data: bytes) -> str:
     """Extract plain text by extension; reject oversized text instead of truncating."""
+    return parse_document(filename=filename, data=data).text
+
+
+def parse_document(*, filename: str, data: bytes) -> ParsedDocument:
+    """Extract plain text plus provenance (embedded text layer vs OCR)."""
     settings = get_settings()
     safe_name = validate_file_upload(filename=filename, data=data)
     suffix = Path(safe_name).suffix.lower()
+    extraction: Literal["text", "ocr"] = "text"
     if suffix in _TEXT_EXTENSIONS:
         text = _decode_text(data)
     elif suffix == ".docx":
         text = _extract_docx(data)
     elif suffix == ".pdf":
-        text = _extract_pdf(data)
+        text, extraction = _extract_pdf(data)
     else:
         raise ApiError(
             400, "FILE_FORMAT_UNSUPPORTED", "图片文件请通过图片转录通道处理"
@@ -106,7 +119,7 @@ def extract_text(*, filename: str, data: bytes) -> str:
             "FILE_TEXT_TOO_LARGE",
             f"文档文本超过 {settings.file_parse_max_chars} 字，请拆分后重试",
         )
-    return text
+    return ParsedDocument(text=text, extraction=extraction)
 
 
 def content_type_for(filename: str) -> str:
@@ -170,6 +183,10 @@ def _ocr_text(data: bytes) -> str:
             document,
             dpi=settings.file_parse_ocr_dpi,
             max_pages=settings.file_parse_ocr_max_pages,
+            # Stop below the hard char cap so a final dense page cannot
+            # push the response over file_parse_max_chars into a 413.
+            max_chars=settings.file_parse_max_chars * 9 // 10,
+            time_budget_seconds=settings.file_parse_ocr_time_budget_seconds,
         )
     except Exception:
         logger.warning("PDF OCR fallback failed", exc_info=True)
@@ -178,7 +195,7 @@ def _ocr_text(data: bytes) -> str:
         document.close()
 
 
-def _extract_pdf(data: bytes) -> str:
+def _extract_pdf(data: bytes) -> tuple[str, Literal["text", "ocr"]]:
     try:
         text = _pypdf_text(data)
     except ApiError:
@@ -187,10 +204,10 @@ def _extract_pdf(data: bytes) -> str:
         logger.warning("pypdf extraction failed, trying OCR fallback", exc_info=error)
         text = ""
     if text.strip():
-        return text
+        return text, "text"
     ocr_text = _ocr_text(data)
     if ocr_text.strip():
-        return ocr_text
+        return ocr_text, "ocr"
     if not data.startswith(b"%PDF"):
         raise ApiError(422, "FILE_PARSE_FAILED", "pdf 文件解析失败，文件内容不是有效的 PDF")
     raise ApiError(422, "FILE_TEXT_EMPTY", "未能从文件中提取到文本内容")
