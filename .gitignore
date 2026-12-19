@@ -34,3 +34,7 @@ backend/*.egg-info/
 backups/
 .tmp/
 backend/data/
+
+# 本地测试文档
+docs/template/
+backend/tests/e2e/*.png

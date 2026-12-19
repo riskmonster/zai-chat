@@ -275,6 +275,12 @@ async function verifyBackendConfiguration(apiOrigin) {
     if (status === 'disabled') {
       continue
     }
+    // unconfigured = declared but credentials/deps absent (e.g. optional
+    // CINII_APP_ID); the tool degrades via route error_note by design
+    if (status === 'unconfigured') {
+      console.warn(`release doctor: tool ${toolId} is unconfigured, skipping.`)
+      continue
+    }
     if (status !== 'ok') {
       const code =
         entry !== null && typeof entry === 'object' && typeof entry.code === 'string'

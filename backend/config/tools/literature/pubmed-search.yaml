@@ -1,9 +1,10 @@
 tool_id: literature.search_pubmed
-enabled: true
+enabled: false
 kind: remote_mcp
 # NLM PubMed 官方 MCP（Anthropic 托管 streamable-HTTP，无鉴权）。
-# 实测：Cloudflare 边缘拦截 curl UA，httpx/mcp SDK 客户端可正常握手；
-# 服务端为无状态 tools/call，initialize 后无需 session 头。
+# 2026-12 实测 pubmed.mcp.claude.com/mcp 全端点 403（Cloudflare 拒绝），
+# 工具暂时禁用；路由规则命中时按 error_note 降级。恢复时改回 enabled: true，
+# 或改用 NCBI E-utilities 直连实现。
 endpoint: https://pubmed.mcp.claude.com/mcp
 remote_tool: search_articles
 transport_security: public_https
