@@ -4,16 +4,14 @@ import type { ChatMessageView } from '@/pages/chat/models/chat-view-model'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
 
 import {
-  CHAT_RECORD_MAX_CHARS,
+  appendPendingThinkingMessage,
   ChatMessageActionId,
-  composeOutgoingText,
   isChatRunBusy,
+  PENDING_THINKING_MESSAGE_ID,
   resolveChatMessageActions,
   resolveChatActivityLabel,
   toChatMessages,
   toChatRunState,
-  type ChatRecordAttachment,
-  type MediaAttachment,
 } from '@/pages/chat/models/chat-detail-page.model'
 
 function messageView(overrides: Partial<ChatMessageView>): ChatMessageView {
@@ -112,54 +110,45 @@ describe('isChatRunBusy', () => {
   })
 })
 
-describe('composeOutgoingText', () => {
-  const record: ChatRecordAttachment = {
-    id: 'chat-record-1',
-    name: '聊天记录.txt',
-    text: 'A: 你好\nB: 在吗',
-  }
+describe('appendPendingThinkingMessage', () => {
+  const userMessage: ChatMessage = { id: 'u-1', role: 'user', text: '你好' }
 
-  it('returns trimmed text when no chat record is attached', () => {
-    expect(composeOutgoingText('  你好  ', null)).toBe('你好')
-    expect(composeOutgoingText('   ', null)).toBe('')
+  it('appends a synthetic thinking message when shown and none exists', () => {
+    const result = appendPendingThinkingMessage([userMessage], true, '正在检索资料')
+    expect(result).toHaveLength(2)
+    const pending = result[1]
+    expect(pending?.id).toBe(PENDING_THINKING_MESSAGE_ID)
+    expect(pending?.role).toBe('assistant')
+    expect(pending?.isThinking).toBe(true)
+    expect(pending?.activityLabel).toBe('正在检索资料')
   })
 
-  it('prefixes chat record content and appends user text', () => {
-    expect(composeOutgoingText('帮我总结', record)).toBe(
-      '【聊天记录：聊天记录.txt】\nA: 你好\nB: 在吗\n\n帮我总结',
-    )
+  it('does not append when shouldShow is false', () => {
+    const result = appendPendingThinkingMessage([userMessage], false, undefined)
+    expect(result).toHaveLength(1)
   })
 
-  it('sends record alone when user text is empty', () => {
-    expect(composeOutgoingText('  ', record)).toBe('【聊天记录：聊天记录.txt】\nA: 你好\nB: 在吗')
-  })
-
-  it('truncates oversized chat record content', () => {
-    const longRecord: ChatRecordAttachment = {
-      ...record,
-      text: 'x'.repeat(CHAT_RECORD_MAX_CHARS + 100),
+  it('does not append when a thinking message already exists', () => {
+    const thinking: ChatMessage = {
+      id: 'a-1',
+      role: 'assistant',
+      text: '',
+      isThinking: true,
     }
-    const content = composeOutgoingText('hi', longRecord)
-    expect(content).toContain('x'.repeat(CHAT_RECORD_MAX_CHARS))
-    expect(content).not.toContain('x'.repeat(CHAT_RECORD_MAX_CHARS + 1))
+    const result = appendPendingThinkingMessage([userMessage, thinking], true, undefined)
+    expect(result).toHaveLength(2)
+    expect(result.some((m) => m.id === PENDING_THINKING_MESSAGE_ID)).toBe(false)
   })
 
-  it('prefixes media markers before user text', () => {
-    const media: MediaAttachment[] = [
-      { id: 'm-1', label: '图片', kind: 'image', tempFilePath: '/tmp/a.jpg' },
-      { id: 'm-2', label: '视频', kind: 'video', tempFilePath: '/tmp/b.mp4' },
-    ]
-    expect(composeOutgoingText('看看这个', null, media)).toBe('[图片] [视频]\n\n看看这个')
-    expect(composeOutgoingText('', null, media)).toBe('[图片] [视频]')
-  })
-
-  it('combines chat record, media markers and text in order', () => {
-    const media: MediaAttachment[] = [
-      { id: 'm-1', label: '图片', kind: 'image', tempFilePath: '/tmp/a.jpg' },
-    ]
-    expect(composeOutgoingText('总结一下', record, media)).toBe(
-      '【聊天记录：聊天记录.txt】\nA: 你好\nB: 在吗\n\n[图片]\n\n总结一下',
-    )
+  it('does not append while assistant text is streaming', () => {
+    const streaming: ChatMessage = {
+      id: 'a-1',
+      role: 'assistant',
+      text: '回答中',
+      isStreaming: true,
+    }
+    const result = appendPendingThinkingMessage([userMessage, streaming], true, undefined)
+    expect(result).toHaveLength(2)
   })
 })
 

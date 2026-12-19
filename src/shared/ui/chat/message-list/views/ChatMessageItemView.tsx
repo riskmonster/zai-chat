@@ -15,9 +15,16 @@ function renderBubbleContent(props: ChatMessageItemViewProps): ReactElement | nu
   if (message.isThinking === true) {
     return (
       <View className='chat-message__thinking'>
-        <Text className='chat-message__thinking-text'>
-          {message.activityLabel ?? CHAT_MESSAGE_LIST_COPY.thinking}
-        </Text>
+        <View className='chat-message__thinking-status'>
+          <Text className='chat-message__thinking-text'>
+            {message.activityLabel ?? CHAT_MESSAGE_LIST_COPY.thinking}
+          </Text>
+          <View className='chat-message__thinking-dots'>
+            <View className='chat-message__thinking-dot' />
+            <View className='chat-message__thinking-dot' />
+            <View className='chat-message__thinking-dot' />
+          </View>
+        </View>
         <Progress
           animated
           className='chat-message__thinking-progress'

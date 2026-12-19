@@ -66,9 +66,6 @@ vi.mock('@tarojs/taro', () => ({
     showToast: vi.fn(),
     showLoading: vi.fn(),
     hideLoading: vi.fn(),
-    chooseMessageFile: vi.fn(),
-    chooseMedia: vi.fn(),
-    getFileSystemManager: vi.fn(() => ({ readFile: vi.fn() })),
     setClipboardData: vi.fn(),
     showShareMenu: vi.fn(),
   },
@@ -239,6 +236,61 @@ describe('useChatDetailPage', () => {
     expect(controllerMock.sendText).toHaveBeenCalledWith(null, '通勤怎么穿', 'wear', {
       subSkillId: 'wear-commute',
     })
+  })
+
+  it('skill entry marks isSkillEntry and shows pending thinking while awaiting reply', async () => {
+    routerParams.entry = 'new'
+    routerParams.skill = 'wear'
+
+    let resolveSend: ((value: { accepted: boolean; conversationId: string }) => void) | undefined
+    controllerMock.sendText.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveSend = resolve
+        }),
+    )
+
+    const { result } = renderHook(() => useChatDetailPage())
+
+    act(() => {
+      didShowCallbackRef.current?.()
+    })
+
+    await waitFor(() => {
+      expect(controllerMock.startNewConversation).toHaveBeenCalled()
+    })
+    expect(result.current.model.isSkillEntry).toBe(true)
+
+    let sendPromise: Promise<boolean> | undefined
+    act(() => {
+      sendPromise = result.current.actions.sendText('通勤穿搭')
+    })
+
+    await waitFor(() => {
+      expect(result.current.model.chatMessages.some((message) => message.isThinking === true)).toBe(
+        true,
+      )
+    })
+
+    await act(async () => {
+      resolveSend?.({ accepted: true, conversationId: 'conv-created' })
+      await sendPromise
+    })
+  })
+
+  it('non-skill new entry is not a skill entry', async () => {
+    routerParams.entry = 'new'
+
+    const { result } = renderHook(() => useChatDetailPage())
+
+    act(() => {
+      didShowCallbackRef.current?.()
+    })
+
+    await waitFor(() => {
+      expect(controllerMock.startNewConversation).toHaveBeenCalled()
+    })
+    expect(result.current.model.isSkillEntry).toBe(false)
   })
 
   it('reloadMessages and lifecycle commands use the scoped conversation', async () => {

@@ -28,13 +28,8 @@ describe('createChatComposerStore', () => {
     expect(store.getState().composerMode).toBe('text')
   })
 
-  it('manages tool panel and voice recording flags', () => {
+  it('manages voice recording flags', () => {
     const store = createChatComposerStore('')
-    store.getState().toggleToolPanel()
-    expect(store.getState().isToolPanelOpen).toBe(true)
-    store.getState().toggleToolPanel()
-    expect(store.getState().isToolPanelOpen).toBe(false)
-
     store.getState().startVoiceRecording()
     expect(store.getState().isVoiceRecording).toBe(true)
     store.getState().setVoiceCancelHint(true)

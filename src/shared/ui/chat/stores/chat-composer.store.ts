@@ -6,8 +6,6 @@ interface ChatComposerState {
   draft: string
   isWaitingForSubmit: boolean
   isSubmittingRequest: boolean
-  isToolSheetOpen: boolean
-  isToolPanelOpen: boolean
   composerMode: ChatComposerMode
   isVoiceRecording: boolean
   isVoiceCancelHint: boolean
@@ -15,10 +13,6 @@ interface ChatComposerState {
   setDraft: (draft: string) => void
   startSubmit: () => void
   finishSubmit: () => void
-  openToolSheet: () => void
-  closeToolSheet: () => void
-  toggleToolPanel: () => void
-  closeToolPanel: () => void
   toggleComposerMode: () => void
   startVoiceRecording: () => void
   setVoiceCancelHint: (hint: boolean) => void
@@ -31,8 +25,6 @@ export function createChatComposerStore(initialDraft: string): StoreApi<ChatComp
     draft: initialDraft,
     isWaitingForSubmit: false,
     isSubmittingRequest: false,
-    isToolSheetOpen: false,
-    isToolPanelOpen: false,
     composerMode: 'text',
     isVoiceRecording: false,
     isVoiceCancelHint: false,
@@ -45,21 +37,6 @@ export function createChatComposerStore(initialDraft: string): StoreApi<ChatComp
     },
     finishSubmit: () => {
       set({ isWaitingForSubmit: false, isSubmittingRequest: false })
-    },
-    openToolSheet: () => {
-      set({ isToolSheetOpen: true })
-    },
-    closeToolSheet: () => {
-      set({ isToolSheetOpen: false })
-    },
-    toggleToolPanel: () => {
-      set((state) => ({
-        isToolPanelOpen: !state.isToolPanelOpen,
-        isToolSheetOpen: false,
-      }))
-    },
-    closeToolPanel: () => {
-      set({ isToolPanelOpen: false })
     },
     toggleComposerMode: () => {
       set((state) => ({

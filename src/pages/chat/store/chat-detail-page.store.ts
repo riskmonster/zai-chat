@@ -1,38 +1,26 @@
 ﻿import { createStore, type StoreApi } from 'zustand'
 
-import type { ChatRecordAttachment, MediaAttachment } from '../models/chat-detail-page.model'
-
 interface ChatDetailPageState {
   sessionConversationId: string | null
-  chatRecord: ChatRecordAttachment | null
-  mediaAttachments: readonly MediaAttachment[]
+  /** 发送请求在途（含新会话懒创建窗口）：用于补充合成思考消息 */
+  isAwaitingReply: boolean
   /** 已确认的技能参数（表单提交累积），后续每轮发送自动合并 */
   confirmedParams: Record<string, unknown>
   setSessionConversationId: (conversationId: string) => void
-  setChatRecord: (record: ChatRecordAttachment | null) => void
-  setMediaAttachments: (
-    update:
-      | readonly MediaAttachment[]
-      | ((current: readonly MediaAttachment[]) => readonly MediaAttachment[]),
-  ) => void
+  setAwaitingReply: (awaiting: boolean) => void
   mergeConfirmedParams: (params: Record<string, unknown>) => void
 }
 
 export function createChatDetailPageStore(): StoreApi<ChatDetailPageState> {
   return createStore<ChatDetailPageState>()((set, get) => ({
     sessionConversationId: null,
-    chatRecord: null,
-    mediaAttachments: [],
+    isAwaitingReply: false,
     confirmedParams: {},
     setSessionConversationId: (sessionConversationId) => {
       set({ sessionConversationId })
     },
-    setChatRecord: (chatRecord) => {
-      set({ chatRecord })
-    },
-    setMediaAttachments: (update) => {
-      const next = typeof update === 'function' ? update(get().mediaAttachments) : update
-      set({ mediaAttachments: next })
+    setAwaitingReply: (isAwaitingReply) => {
+      set({ isAwaitingReply })
     },
     mergeConfirmedParams: (params) => {
       set({ confirmedParams: { ...get().confirmedParams, ...params } })

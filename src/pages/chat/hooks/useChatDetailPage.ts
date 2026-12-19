@@ -18,10 +18,9 @@ import { composeFormSubmitText, pickSkillParams } from '../models/chat-params.mo
 import { chatService } from '../services/chat.service'
 import { voiceService } from '../services/voice.service'
 import {
+  appendPendingThinkingMessage,
   CHAT_DETAIL_PAGE_COPY,
   ChatMessageActionId,
-  MEDIA_UPLOAD_DELAY_MS,
-  composeOutgoingText,
   isChatRunBusy,
   resolveChatMessageActions,
   resolveChatActivityLabel,
@@ -52,8 +51,7 @@ export function useChatDetailPage(): ChatDetailPageController {
   const baseConversationId = resolveEntryConversationId(entry)
   const [pageStore] = useState(() => createChatDetailPageStore())
   const sessionConversationId = useStore(pageStore, (state) => state.sessionConversationId)
-  const chatRecord = useStore(pageStore, (state) => state.chatRecord)
-  const mediaAttachments = useStore(pageStore, (state) => state.mediaAttachments)
+  const isAwaitingReply = useStore(pageStore, (state) => state.isAwaitingReply)
   const conversationId = entry.kind === 'new' ? sessionConversationId : baseConversationId
   const detailModel = useChatDetailModel(conversationId)
   // history 入口的技能上下文由会话记录解析（会话维度持久化 skillId/subSkillId）；
@@ -71,6 +69,7 @@ export function useChatDetailPage(): ChatDetailPageController {
   } else {
     effectiveSkill = { skillId: null, subSkillId: null }
   }
+  const isSkillEntry = entry.kind === 'new' && entry.skillId !== null
   const presetSkill = resolveChatSkillPreset(
     catalogSkills,
     effectiveSkill.skillId,
@@ -108,17 +107,6 @@ export function useChatDetailPage(): ChatDetailPageController {
   const latestAssistant = [...detailModel.messages]
     .reverse()
     .find((message) => message.role === 'assistant')
-  const chatAttachments = [
-    ...(chatRecord === null
-      ? []
-      : [{ id: chatRecord.id, label: chatRecord.name, kind: 'context' }]),
-    ...mediaAttachments.map((item) => ({
-      id: item.id,
-      label: item.label,
-      kind: item.kind,
-      thumbUrl: item.kind === 'image' ? item.tempFilePath : undefined,
-    })),
-  ]
 
   const reloadMessages = () => {
     if (detailModel.conversationId !== null) {
@@ -145,133 +133,31 @@ export function useChatDetailPage(): ChatDetailPageController {
       ...pageStore.getState().confirmedParams,
       ...(extraParams ?? {}),
     })
-    const result = await chatController.sendText(scopeId, text, effectiveSkill.skillId, {
-      subSkillId: effectiveSkill.subSkillId,
-      params: Object.keys(mergedParams).length > 0 ? mergedParams : undefined,
-    })
-    if (
-      entry.kind === 'new' &&
-      result.conversationId !== null &&
-      pageStore.getState().sessionConversationId === null
-    ) {
-      pageStore.getState().setSessionConversationId(result.conversationId)
-    }
-    return result.accepted
-  }
-
-  const simulateMediaUpload = async () => {
-    await Taro.showLoading({ title: CHAT_DETAIL_PAGE_COPY.mediaUploading, mask: true })
+    pageStore.getState().setAwaitingReply(true)
     try {
-      await new Promise((resolve) => {
-        setTimeout(resolve, MEDIA_UPLOAD_DELAY_MS)
+      const result = await chatController.sendText(scopeId, text, effectiveSkill.skillId, {
+        subSkillId: effectiveSkill.subSkillId,
+        params: Object.keys(mergedParams).length > 0 ? mergedParams : undefined,
       })
+      if (
+        entry.kind === 'new' &&
+        result.conversationId !== null &&
+        pageStore.getState().sessionConversationId === null
+      ) {
+        pageStore.getState().setSessionConversationId(result.conversationId)
+      }
+      return result.accepted
     } finally {
-      Taro.hideLoading()
+      pageStore.getState().setAwaitingReply(false)
     }
   }
 
   const submitChatText = async (text: string) => {
-    const content = composeOutgoingText(text, chatRecord, mediaAttachments)
+    const content = text.trim()
     if (content.length === 0) {
       return false
     }
-    if (mediaAttachments.length > 0) {
-      await simulateMediaUpload()
-    }
-    const isAccepted = await sendText(content)
-    if (isAccepted) {
-      pageStore.getState().setChatRecord(null)
-      pageStore.getState().setMediaAttachments([])
-    }
-    return isAccepted
-  }
-
-  const sendSuggestedText = (text: string) => {
-    void sendText(text)
-  }
-
-  const readTextFile = (filePath: string) =>
-    new Promise<string>((resolve, reject) => {
-      Taro.getFileSystemManager().readFile({
-        filePath,
-        encoding: 'utf-8',
-        success: (result) => {
-          resolve(typeof result.data === 'string' ? result.data : '')
-        },
-        fail: () => {
-          reject(new Error('readFile failed'))
-        },
-      })
-    })
-
-  const pickChatRecord = () => {
-    if (isChatRunBusy(detailModel.runPhase)) {
-      void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.generating, icon: 'none' })
-      return
-    }
-    void (async () => {
-      try {
-        const result = await Taro.chooseMessageFile({
-          count: 1,
-          type: 'file',
-          extension: ['txt', 'md'],
-        })
-        const file = result.tempFiles[0]
-        if (file === undefined) {
-          return
-        }
-        const text = await readTextFile(file.path)
-        if (text.trim().length === 0) {
-          void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.chatRecordEmpty, icon: 'none' })
-          return
-        }
-        pageStore.getState().setChatRecord({
-          id: `chat-record-${String(Date.now())}`,
-          name: file.name,
-          text,
-        })
-      } catch {
-        void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.chatRecordReadFailed, icon: 'none' })
-      }
-    })()
-  }
-
-  const pickAlbumFile = () => {
-    if (isChatRunBusy(detailModel.runPhase)) {
-      void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.generating, icon: 'none' })
-      return
-    }
-    void (async () => {
-      try {
-        const result = await Taro.chooseMedia({
-          count: 9,
-          mediaType: ['image', 'video'],
-          sourceType: ['album'],
-        })
-        const picked = result.tempFiles.map((file, index) => ({
-          id: `media-${String(Date.now())}-${String(index)}`,
-          label: file.fileType === 'video' ? '视频' : '图片',
-          kind: file.fileType === 'video' ? ('video' as const) : ('image' as const),
-          tempFilePath: file.tempFilePath,
-        }))
-        if (picked.length === 0) {
-          return
-        }
-        pageStore.getState().setMediaAttachments((current) => [...current, ...picked])
-      } catch {
-        void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.albumPickFailed, icon: 'none' })
-      }
-    })()
-  }
-
-  const removeChatAttachment = (attachmentId: string) => {
-    if (chatRecord !== null && chatRecord.id === attachmentId) {
-      pageStore.getState().setChatRecord(null)
-      return
-    }
-    pageStore
-      .getState()
-      .setMediaAttachments((current) => current.filter((item) => item.id !== attachmentId))
+    return sendText(content)
   }
 
   const handleVoiceSubmit = (voice: ChatVoiceMessage) => {
@@ -362,18 +248,22 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
   }
 
+  const activityLabel = resolveChatActivityLabel(detailModel.runPhase, detailModel.isRunToolActive)
+  const chatMessages = appendPendingThinkingMessage(
+    toChatMessages(detailModel.messages, activityLabel),
+    isAwaitingReply || detailModel.runPhase === 'submitting' || detailModel.runPhase === 'queued',
+    activityLabel,
+  )
+
   return {
     model: {
       ...detailModel,
-      chatMessages: toChatMessages(
-        detailModel.messages,
-        resolveChatActivityLabel(detailModel.runPhase, detailModel.isRunToolActive),
-      ),
+      chatMessages,
       chatRunState: toChatRunState(detailModel.runPhase),
       sessionKey: entryContext.sessionKey,
       initialPrompt: entryContext.initialPrompt,
       composerPlaceholder: presetSkill?.placeholder,
-      chatAttachments,
+      isSkillEntry,
       composerNotice:
         detailModel.messages.length === 0 &&
         detailModel.runPhase !== 'failed' &&
@@ -386,11 +276,7 @@ export function useChatDetailPage(): ChatDetailPageController {
       reloadMessages,
       retryGeneration,
       sendText,
-      sendSuggestedText,
       submitChatText,
-      pickChatRecord,
-      pickAlbumFile,
-      removeChatAttachment,
       handleVoiceSubmit,
       handleFormSubmit,
       resolveMessageActions,

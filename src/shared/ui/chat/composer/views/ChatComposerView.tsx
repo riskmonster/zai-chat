@@ -1,17 +1,8 @@
 import type { ReactElement } from 'react'
 
-import {
-  ActionSheet,
-  Add,
-  Audio,
-  Button,
-  Close,
-  Image,
-  SafeArea,
-  Text,
-  Textarea,
-  View,
-} from '@/shared/ui/shell'
+import { Audio, Button, Icon, SafeArea, Text, Textarea, View } from '@/shared/ui/shell'
+
+import micIcon from '@/assets/icons/mic.svg'
 
 import '@/styles/shared/ui/chat/composer.scss'
 
@@ -64,7 +55,10 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
     return null
   }
 
-  const renderVoiceToggle = (): ReactElement => {
+  const renderVoiceToggle = (): ReactElement | null => {
+    if (!model.hasVoiceToggle) {
+      return null
+    }
     if (model.composerMode === 'voice') {
       return (
         <Button
@@ -84,7 +78,12 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
         ariaLabel={CHAT_COMPOSER_COPY.voiceToggleAria}
         className='chat-composer__icon-button'
         disabled={!model.canUseTools}
-        icon={<Audio size={40} />}
+        icon={
+          <Icon
+            src={micIcon}
+            size={40}
+          />
+        }
         shape='round'
         variant='text'
         onClick={actions.handleToggleVoiceMode}
@@ -94,39 +93,6 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
 
   return (
     <View className='chat-composer'>
-      {model.contextBar}
-      {model.attachments.length > 0 ? (
-        <View className='chat-composer__attachments'>
-          {model.attachments.map((attachment) => (
-            <View
-              key={attachment.id}
-              className='chat-composer__attachment'
-            >
-              {attachment.thumbUrl !== undefined && attachment.thumbUrl.length > 0 ? (
-                <Image
-                  className='chat-composer__attachment-thumb'
-                  src={attachment.thumbUrl}
-                />
-              ) : null}
-              <Text className='chat-composer__attachment-label'>{attachment.label}</Text>
-              <View
-                ariaLabel={CHAT_COMPOSER_COPY.removeAttachmentAria}
-                className='chat-composer__attachment-remove'
-                onClick={() => {
-                  actions.handleRemoveAttachment(attachment.id)
-                }}
-              >
-                <Close size={20} />
-              </View>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
-      {model.isToolPanelOpen && model.toolsPanel !== undefined ? (
-        <View className='chat-composer__tools'>{model.toolsPanel}</View>
-      ) : null}
-
       <View className='chat-composer__bar'>
         {renderVoiceToggle()}
         {model.composerMode === 'voice' ? (
@@ -158,23 +124,13 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
               cursorSpacing={24}
               maxlength={CHAT_COMPOSER_COPY.maxLength}
               placeholder={model.placeholder}
+              placeholderStyle='text-align:center'
               showConfirmBar={false}
               value={model.draft}
               onChange={actions.handleInput}
             />
           </View>
         )}
-        {model.hasToolPanel ? (
-          <Button
-            ariaLabel={CHAT_COMPOSER_COPY.toolAria}
-            className='chat-composer__icon-button'
-            disabled={!model.canUseTools}
-            icon={<Add size={44} />}
-            shape='round'
-            variant='text'
-            onClick={actions.handleToggleTools}
-          />
-        ) : null}
         {renderPrimaryAction()}
       </View>
 
@@ -183,9 +139,6 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
       ) : null}
       {model.composerNotice !== undefined && model.composerNotice.length > 0 ? (
         <Text className='chat-composer__notice'>{model.composerNotice}</Text>
-      ) : null}
-      {model.disclaimer !== undefined && model.disclaimer.length > 0 ? (
-        <Text className='chat-composer__disclaimer'>{model.disclaimer}</Text>
       ) : null}
       <SafeArea position='bottom' />
 
@@ -207,16 +160,6 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
           </View>
         </View>
       ) : null}
-
-      <ActionSheet
-        actions={[...model.toolSheetActions]}
-        cancelText={CHAT_COMPOSER_COPY.cancel}
-        description={CHAT_COMPOSER_COPY.toolSheetTitle}
-        open={model.isToolSheetOpen}
-        safeArea='bottom'
-        onClose={actions.handleToolSheetClose}
-        onSelect={actions.handleToolActionSelect}
-      />
     </View>
   )
 }

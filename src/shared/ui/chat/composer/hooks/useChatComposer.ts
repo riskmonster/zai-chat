@@ -5,7 +5,6 @@ import { useStore } from 'zustand'
 import {
   CHAT_COMPOSER_COPY,
   CHAT_VOICE,
-  type ChatActionSheetAction,
   type ChatComposerMode,
   type ChatInputEvent,
   type ChatTouchEvent,
@@ -23,24 +22,16 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     runState = 'idle',
     placeholder = CHAT_COMPOSER_COPY.inputPlaceholder,
     initialDraft = '',
-    contextBar,
     composerNotice,
-    disclaimer,
-    toolActions = [],
-    toolsPanel,
-    attachments = [],
+    isMinimal = false,
     onSubmit,
     onStop,
-    onToolAction,
     onVoiceSubmit,
-    onRemoveAttachment,
   } = props
 
   const [composerStore] = useState(() => createChatComposerStore(initialDraft))
   const draft = useStore(composerStore, (state) => state.draft)
   const isWaitingForSubmit = useStore(composerStore, (state) => state.isWaitingForSubmit)
-  const isToolSheetOpen = useStore(composerStore, (state) => state.isToolSheetOpen)
-  const isToolPanelOpen = useStore(composerStore, (state) => state.isToolPanelOpen)
   const composerMode = useStore(composerStore, (state) => state.composerMode)
   const isVoiceRecording = useStore(composerStore, (state) => state.isVoiceRecording)
   const isVoiceCancelHint = useStore(composerStore, (state) => state.isVoiceCancelHint)
@@ -52,17 +43,14 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
   const voiceActiveRef = useRef(false)
   const voiceSubmitPendingRef = useRef(false)
   const voiceDiscardRef = useRef(false)
-  const onVoiceSubmitRef = useRef(onVoiceSubmit)
+  const voiceSubmitRef = useRef(onVoiceSubmit)
 
   const isRunning = runState === 'running'
   const isStopping = runState === 'stopping'
   const isSubmitting = isWaitingForSubmit || runState === 'submitting'
   const canUseTools = runState === 'idle'
-  const canSubmit = canUseTools && (draft.trim().length > 0 || attachments.length > 0)
-
-  const showToolUnavailable = () => {
-    void Taro.showToast({ title: CHAT_COMPOSER_COPY.toolUnavailable, icon: 'none' })
-  }
+  const canSubmit = canUseTools && draft.trim().length > 0
+  const hasVoiceToggle = !isMinimal
 
   const submit = async () => {
     if (composerStore.getState().isSubmittingRequest || !canSubmit) {
@@ -74,7 +62,6 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
       const didAccept = await onSubmit(content)
       if (didAccept !== false) {
         composerStore.getState().setDraft('')
-        composerStore.getState().closeToolPanel()
       }
     } finally {
       composerStore.getState().finishSubmit()
@@ -110,10 +97,6 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
   useEffect(() => stopVoiceTimer, [stopVoiceTimer])
 
   useEffect(() => {
-    onVoiceSubmitRef.current = onVoiceSubmit
-  }, [onVoiceSubmit])
-
-  useEffect(() => {
     let manager: ReturnType<typeof Taro.getRecorderManager>
     try {
       manager = Taro.getRecorderManager()
@@ -141,7 +124,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
         void Taro.showToast({ title: CHAT_COMPOSER_COPY.voiceTooShort, icon: 'none' })
         return
       }
-      onVoiceSubmitRef.current?.({
+      voiceSubmitRef.current?.({
         tempFilePath: result.tempFilePath,
         durationMs,
       })
@@ -164,30 +147,17 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     })
   }, [composerStore, resetVoiceState])
 
-  const handleToggleTools = () => {
-    if (!canUseTools) {
-      void Taro.showToast({ title: CHAT_COMPOSER_COPY.generating, icon: 'none' })
-      return
-    }
-    if (toolsPanel !== undefined) {
-      composerStore.getState().toggleToolPanel()
-      return
-    }
-    composerStore.getState().openToolSheet()
-  }
-
   const handleToggleVoiceMode = () => {
-    if (!canUseTools) {
+    if (!canUseTools || !hasVoiceToggle) {
       void Taro.showToast({ title: CHAT_COMPOSER_COPY.generating, icon: 'none' })
       return
     }
     resetVoiceState()
-    composerStore.getState().closeToolPanel()
     composerStore.getState().toggleComposerMode()
   }
 
   const handleVoiceTouchStart = (event: ChatTouchEvent) => {
-    if (!canUseTools || composerMode !== 'voice') {
+    if (!canUseTools || !hasVoiceToggle || composerMode !== 'voice') {
       return
     }
     const startY = event.touches?.[0]?.clientY
@@ -198,6 +168,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     voiceCancelRef.current = false
     voiceSubmitPendingRef.current = false
     voiceDiscardRef.current = false
+    voiceSubmitRef.current = onVoiceSubmit
     composerStore.getState().startVoiceRecording()
     const manager = recorderRef.current
     if (manager === null) {
@@ -270,27 +241,8 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     finishVoiceTouch(true)
   }
 
-  const handleRemoveAttachment = (attachmentId: string) => {
-    onRemoveAttachment?.(attachmentId)
-  }
-
-  const handleToolSheetClose = () => {
-    composerStore.getState().closeToolSheet()
-  }
-
-  const handleToolActionSelect = (action: ChatActionSheetAction) => {
-    composerStore.getState().closeToolSheet()
-    if (typeof action.value !== 'string') {
-      return
-    }
-    if (onToolAction === undefined) {
-      showToolUnavailable()
-      return
-    }
-    onToolAction(action.value)
-  }
-
-  const effectiveComposerMode: ChatComposerMode = canUseTools ? composerMode : 'text'
+  const effectiveComposerMode: ChatComposerMode =
+    canUseTools && hasVoiceToggle ? composerMode : 'text'
 
   const model: ChatComposerModel = {
     draft,
@@ -301,20 +253,8 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     canUseTools,
     canSubmit,
     shouldShowCount: draft.length >= CHAT_COMPOSER_COPY.charCountThreshold,
-    contextBar,
     composerNotice,
-    disclaimer,
-    toolActions,
-    toolSheetActions: toolActions.map((action) => ({
-      name: action.label,
-      ...(action.subname === undefined ? {} : { subname: action.subname }),
-      value: action.id,
-    })),
-    toolsPanel,
-    isToolPanelOpen,
-    hasToolPanel: toolsPanel !== undefined || toolActions.length > 0,
-    isToolSheetOpen,
-    attachments,
+    hasVoiceToggle,
     composerMode: effectiveComposerMode,
     isVoiceRecording,
     isVoiceCancelHint,
@@ -324,15 +264,11 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
   const actions: ChatComposerActions = {
     handleInput,
     handlePrimaryAction,
-    handleToggleTools,
-    handleToolSheetClose,
-    handleToolActionSelect,
     handleToggleVoiceMode,
     handleVoiceTouchStart,
     handleVoiceTouchMove,
     handleVoiceTouchEnd,
     handleVoiceTouchCancel,
-    handleRemoveAttachment,
   }
 
   return { model, actions }

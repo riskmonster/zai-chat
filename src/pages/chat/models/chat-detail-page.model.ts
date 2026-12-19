@@ -1,9 +1,5 @@
 import { formatChatDayLabel } from '@/shared/lib/datetime'
-import type {
-  ChatAttachment,
-  ChatRunState,
-  ChatVoiceMessage,
-} from '@/shared/ui/chat/models/chat-composer.model'
+import type { ChatRunState, ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage, ChatMessageAction } from '@/shared/ui/chat/models/chat-message.model'
 import type { ChatDetailModel, ChatMessageView } from './chat-view-model'
 
@@ -22,7 +18,8 @@ interface ChatDetailPageModel extends ChatDetailModel {
   initialPrompt: string
   /** 技能入口预设的输入框占位文案 */
   composerPlaceholder: string | undefined
-  chatAttachments: readonly ChatAttachment[]
+  /** 技能模块新建入口：空态不渲染欢迎区，输入栏进入极简模式 */
+  isSkillEntry: boolean
   composerNotice: string | undefined
 }
 
@@ -30,11 +27,7 @@ interface ChatDetailPageActions {
   reloadMessages: () => void
   retryGeneration: () => void
   sendText: (text: string) => Promise<boolean>
-  sendSuggestedText: (text: string) => void
   submitChatText: (text: string) => Promise<boolean>
-  pickChatRecord: () => void
-  pickAlbumFile: () => void
-  removeChatAttachment: (attachmentId: string) => void
   handleVoiceSubmit: (voice: ChatVoiceMessage) => void
   handleFormSubmit: (messageId: string, values: Record<string, string>) => void
   resolveMessageActions: (message: ChatMessage) => readonly ChatMessageAction[]
@@ -52,22 +45,12 @@ export const CHAT_DETAIL_PAGE_COPY = {
   reload: '重新加载',
   retry: '重新生成',
   retryFallback: '生成未完成，请重试',
-  disclaimer: '内容由 AI 生成，请核对重要信息',
-  welcomeTitle: '有什么想聊的？',
-  welcomeDescription: '直接提问，或点 + 发送图片与聊天记录。',
   copied: '已复制',
   copyFailed: '复制失败',
   speakUnavailable: '朗读能力将在语音 API 接入后开放',
   shareHint: '请使用右上角菜单分享',
-  chatRecordAction: '聊天记录',
-  albumAction: '相册',
   voiceTranscribing: '语音识别中',
   voiceEmpty: '未识别到语音内容，请重试',
-  mediaUploading: '文件上传中',
-  mediaUploadFailed: '文件上传失败，请重试',
-  chatRecordReadFailed: '读取聊天记录失败，请重试',
-  chatRecordEmpty: '所选文件内容为空',
-  albumPickFailed: '打开相册失败，请重试',
   generating: '当前正在生成，请先停止',
   retrievingActivity: '正在检索资料',
   stoppingActivity: '正在停止',
@@ -75,53 +58,46 @@ export const CHAT_DETAIL_PAGE_COPY = {
   sendErrorHint: '请检查网络后重试',
 } as const
 
-export const CHAT_RECORD_MAX_CHARS = 8000
-export const MEDIA_UPLOAD_DELAY_MS = 800
-
-export interface ChatRecordAttachment {
-  id: string
-  name: string
-  text: string
-}
-
-export interface MediaAttachment {
-  id: string
-  label: string
-  kind: 'image' | 'video'
-  tempFilePath: string
-}
-
-const MEDIA_MARKERS: Record<MediaAttachment['kind'], string> = {
-  image: '[图片]',
-  video: '[视频]',
-}
-
-export function composeOutgoingText(
-  text: string,
-  chatRecord: ChatRecordAttachment | null,
-  mediaAttachments: readonly MediaAttachment[] = [],
-): string {
-  const trimmedText = text.trim()
-  const mediaPrefix = mediaAttachments.map((item) => MEDIA_MARKERS[item.kind]).join(' ')
-  const parts: string[] = []
-  if (chatRecord !== null) {
-    const recordText = chatRecord.text.slice(0, CHAT_RECORD_MAX_CHARS)
-    parts.push(`【聊天记录：${chatRecord.name}】\n${recordText}`)
-  }
-  if (mediaPrefix.length > 0) {
-    parts.push(mediaPrefix)
-  }
-  if (trimmedText.length > 0) {
-    parts.push(trimmedText)
-  }
-  return parts.join('\n\n')
-}
-
 const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {
   [ChatMessageActionId.COPY]: '复制',
   [ChatMessageActionId.SPEAK]: '朗读',
   [ChatMessageActionId.SHARE]: '分享',
   [ChatMessageActionId.RETRY]: '重新生成',
+}
+
+/** 提交/排队空窗期的合成思考消息 id；真实 pending 消息出现后由 isThinking 去重替代 */
+export const PENDING_THINKING_MESSAGE_ID = '__pending-thinking__'
+
+/**
+ * 发送请求在途（submitting）或新会话尚未回执时，消息列表中没有 pending
+ * 助手消息；此时补一条合成思考消息，让用户立即看到「正在思考」反馈。
+ * 已存在思考消息或正在流式输出文本时不追加。
+ */
+export function appendPendingThinkingMessage(
+  messages: readonly ChatMessage[],
+  shouldShow: boolean,
+  activityLabel: string | undefined,
+): ChatMessage[] {
+  if (!shouldShow) {
+    return [...messages]
+  }
+  if (messages.some((message) => message.isThinking === true)) {
+    return [...messages]
+  }
+  const last = messages[messages.length - 1]
+  if (last?.role === 'assistant' && last.isStreaming === true && last.text.length > 0) {
+    return [...messages]
+  }
+  return [
+    ...messages,
+    {
+      id: PENDING_THINKING_MESSAGE_ID,
+      role: 'assistant',
+      text: '',
+      isThinking: true,
+      activityLabel,
+    },
+  ]
 }
 
 export function toChatMessages(

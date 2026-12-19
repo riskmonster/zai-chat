@@ -169,6 +169,35 @@
   font-size: inherit;
 }
 
+.chat-message__thinking-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-message__thinking-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-message__thinking-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--app-primary);
+  opacity: 0.25;
+  animation: chat-message-thinking-dot 1.2s ease-in-out infinite;
+}
+
+.chat-message__thinking-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.chat-message__thinking-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
 .chat-message__thinking-progress {
   height: 8px;
 }
@@ -239,5 +268,16 @@
 @keyframes chat-message-cursor {
   50% {
     opacity: 0.2;
+  }
+}
+
+@keyframes chat-message-thinking-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 1;
   }
 }

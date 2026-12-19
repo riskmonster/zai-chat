@@ -9,20 +9,6 @@ export interface ChatVoiceMessage {
   durationMs: number
 }
 
-export interface ChatAttachment {
-  id: string
-  label: string
-  kind?: string | undefined
-  /** 图片类附件的预览地址（小程序临时路径或网络地址） */
-  thumbUrl?: string | undefined
-}
-
-export interface ChatToolAction {
-  id: string
-  label: string
-  subname?: string | undefined
-}
-
 export interface ChatInputEvent {
   detail: {
     value: string
@@ -56,10 +42,6 @@ export type ChatFormSubmitHandler = (
 export const CHAT_COMPOSER_COPY = {
   sendAria: '发送消息',
   stopAria: '停止生成',
-  toolAria: '更多功能',
-  toolSheetTitle: '选择操作',
-  cancel: '取消',
-  toolUnavailable: '该能力将在后续版本开放',
   generating: '当前正在生成，请先停止',
   sendLabel: '发送',
   stopLabel: '停止',
@@ -72,7 +54,6 @@ export const CHAT_COMPOSER_COPY = {
   voiceUnavailable: '当前环境不支持语音输入',
   voiceToggleAria: '切换语音输入',
   keyboardToggleAria: '切换键盘输入',
-  removeAttachmentAria: '移除附件',
   maxLength: 2000,
   charCountThreshold: 1800,
 } as const
