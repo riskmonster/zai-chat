@@ -168,8 +168,9 @@ export function useChatDetailPage(): ChatDetailPageController {
     effectiveSkill = { skillId: null, subSkillId: null }
   }
   const isSkillEntry = entry.kind === 'new' && entry.skillId !== null
+  // 通用聊天（无技能绑定）与文档类技能允许附件；其余技能会话隐藏入口
   const canAttachFile =
-    effectiveSkill.skillId !== null && FILE_ATTACH_SKILL_IDS.includes(effectiveSkill.skillId)
+    effectiveSkill.skillId === null || FILE_ATTACH_SKILL_IDS.includes(effectiveSkill.skillId)
   const presetSkill = resolveChatSkillPreset(
     catalogSkills,
     effectiveSkill.skillId,
