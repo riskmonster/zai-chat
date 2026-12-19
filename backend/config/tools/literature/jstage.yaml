@@ -1,0 +1,8 @@
+tool_id: literature.search_jstage
+enabled: true
+# J-STAGE WebAPI（api.jstage.jst.go.jp/searchapi/do, service=3），免 key 官方接口。
+# 注意：J-STAGE WebAPI 商用需向 JST 提交利用申請書（有償・無償不問）；
+# 未获批前生产环境应保持 enabled: false 或置于仅内部使用。
+# 可选覆盖：endpoint / connect_timeout / read_timeout / max_retries / max_chars。
+max_chars: 6000
+timeout_seconds: 45

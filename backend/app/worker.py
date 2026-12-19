@@ -1,5 +1,13 @@
 import asyncio
 import logging
+import sys
+
+if sys.platform == "win32":
+    # psycopg's async pool requires a selector loop; ProactorEventLoop is the
+    # Windows default and cannot run it.
+    asyncio.set_event_loop_policy(  # pyright: ignore[reportDeprecated]
+        asyncio.WindowsSelectorEventLoopPolicy()
+    )
 
 from app.core.logging import configure_logging
 from app.db.session import engine
@@ -15,7 +23,7 @@ async def run_worker() -> None:
         for run_id in await recover_stalled_runs():
             await enqueue_generation_run(run_id)
         await task_app.run_worker_async(
-            queues=["generation", "maintenance"],
+            queues=["generation", "maintenance", "translation"],
             concurrency=2,
             delete_jobs="successful",
             shutdown_graceful_timeout=30,

@@ -158,6 +158,7 @@ function toMessageContent(raw: MessageDto['content']): MessageContent {
 export function toConversation(dto: ConversationDto): Conversation {
   const skillId = orUndefined(dto.skillId)
   const subSkillId = orUndefined(dto.subSkillId)
+  const skillParams = orUndefined(dto.skillParams)
   const lastMessagePreview = orUndefined(dto.lastMessagePreview)
   const lastMessageAt = orUndefined(dto.lastMessageAt)
   return {
@@ -166,6 +167,7 @@ export function toConversation(dto: ConversationDto): Conversation {
     ...(lastMessagePreview !== undefined ? { lastMessagePreview } : {}),
     ...(skillId !== undefined && skillId.length > 0 ? { skillId } : {}),
     ...(subSkillId !== undefined && subSkillId.length > 0 ? { subSkillId } : {}),
+    ...(skillParams !== undefined ? { skillParams } : {}),
     ...(lastMessageAt !== undefined ? { lastMessageAt } : {}),
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,

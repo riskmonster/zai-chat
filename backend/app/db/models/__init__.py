@@ -4,6 +4,7 @@ from app.db.models.message import Message
 from app.db.models.run_dispatch_outbox import RunDispatchOutbox
 from app.db.models.run_event import RunEvent
 from app.db.models.tool_invocation import ToolInvocation
+from app.db.models.translation import TranslationJob, TranslationPage
 from app.db.models.user import User
 
 __all__ = [
@@ -13,5 +14,7 @@ __all__ = [
     "RunDispatchOutbox",
     "RunEvent",
     "ToolInvocation",
+    "TranslationJob",
+    "TranslationPage",
     "User",
 ]

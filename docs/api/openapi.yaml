@@ -556,6 +556,153 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/translations:
+    post:
+      tags: [Translations]
+      operationId: createTranslationJob
+      summary: Upload a PDF for document translation (zh -> ja)
+      description: |
+        Accepts a multipart PDF document and creates an asynchronous
+        translation job. Pages are processed by a background worker; poll
+        `getTranslationJob` for progress. Source file is persisted server-side
+        for the duration of the job.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF document to translate
+                docType:
+                  type: string
+                  enum: [paper, guideline, textbook, other]
+                  default: other
+                  description: Document genre hint for translation style
+                filename:
+                  type: string
+                  maxLength: 255
+                  description: Original file name when the upload transport cannot preserve it
+      responses:
+        "202":
+          description: Translation job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationJobAcceptedResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    get:
+      tags: [Translations]
+      operationId: listTranslationJobs
+      summary: List the current user's translation jobs
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Page of translation jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationJobListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/translations/{jobId}:
+    parameters:
+      - $ref: "#/components/parameters/JobId"
+    get:
+      tags: [Translations]
+      operationId: getTranslationJob
+      summary: Get translation job status and per-page progress
+      responses:
+        "200":
+          description: Translation job detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationJobResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/translations/{jobId}/artifact:
+    parameters:
+      - $ref: "#/components/parameters/JobId"
+    get:
+      tags: [Translations]
+      operationId: downloadTranslationArtifact
+      summary: Download the rendered translated docx artifact
+      responses:
+        "200":
+          description: Translated document attachment
+          content:
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/translations/{jobId}/pages/{pageNo}:
+    parameters:
+      - $ref: "#/components/parameters/JobId"
+      - $ref: "#/components/parameters/PageNo"
+    get:
+      tags: [Translations]
+      operationId: getTranslationPage
+      summary: Get one page's source blocks, translation and verify report
+      responses:
+        "200":
+          description: Page-level translation detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationPageResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/runs/{runId}:
     parameters:
       - $ref: "#/components/parameters/RunId"
@@ -721,6 +868,20 @@ components:
       schema:
         type: string
         minLength: 1
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PageNo:
+      name: pageNo
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -1743,3 +1904,215 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/TranscriptionResult"
+    TranslationJobStatus:
+      type: string
+      enum:
+        - queued
+        - scanning
+        - glossaring
+        - transcribing
+        - translating
+        - verifying
+        - rendering
+        - completed
+        - partial
+        - failed
+        - cancelled
+      description: Pipeline stage or terminal state of a translation job
+    TranslationPageStatus:
+      type: string
+      enum:
+        - pending
+        - transcribing
+        - translating
+        - verifying
+        - succeeded
+        - failed
+        - needs_review
+        - cancelled
+    TranslationJob:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - filename
+        - pageCount
+        - status
+        - docType
+        - sourceLang
+        - targetLang
+        - hasTextLayer
+        - counters
+        - errorCode
+        - errorMessage
+        - createdAt
+        - updatedAt
+        - completedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        filename:
+          type: string
+        pageCount:
+          type: integer
+          minimum: 1
+        status:
+          $ref: "#/components/schemas/TranslationJobStatus"
+        docType:
+          type: string
+          enum: [paper, guideline, textbook, other]
+        sourceLang:
+          type: string
+          example: zh
+        targetLang:
+          type: string
+          example: ja
+        hasTextLayer:
+          type: boolean
+          nullable: true
+          description: Whether the source PDF carries extractable text (false means scanned)
+        counters:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: Stage counters such as per-status page counts
+        errorCode:
+          type: string
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+    TranslationPageStatusEntry:
+      type: object
+      additionalProperties: false
+      required: [pageNo, status, attempts]
+      properties:
+        pageNo:
+          type: integer
+          minimum: 1
+        status:
+          $ref: "#/components/schemas/TranslationPageStatus"
+        attempts:
+          type: integer
+          minimum: 0
+    TranslationJobDetail:
+      allOf:
+        - $ref: "#/components/schemas/TranslationJob"
+        - type: object
+          additionalProperties: false
+          required: [pages]
+          properties:
+            pages:
+              type: array
+              items:
+                $ref: "#/components/schemas/TranslationPageStatusEntry"
+    TranslationJobList:
+      type: object
+      additionalProperties: false
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranslationJob"
+        total:
+          type: integer
+          minimum: 0
+    TranslationBlock:
+      type: object
+      additionalProperties: false
+      required: [type, text]
+      properties:
+        type:
+          type: string
+          description: Block kind such as title, para, table, ref, caption
+        text:
+          type: string
+    TranslationPage:
+      type: object
+      additionalProperties: false
+      required:
+        - pageNo
+        - status
+        - attempts
+        - sourceBlocks
+        - translatedBlocks
+        - verifyReport
+        - errorCode
+        - errorMessage
+      properties:
+        pageNo:
+          type: integer
+          minimum: 1
+        status:
+          $ref: "#/components/schemas/TranslationPageStatus"
+        attempts:
+          type: integer
+          minimum: 0
+        sourceBlocks:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/TranslationBlock"
+        translatedBlocks:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/TranslationBlock"
+        verifyReport:
+          type: object
+          nullable: true
+          additionalProperties: true
+        errorCode:
+          type: string
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+    TranslationJobAcceptedResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/TranslationJob"
+    TranslationJobResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/TranslationJobDetail"
+    TranslationJobListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/TranslationJobList"
+    TranslationPageResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/TranslationPage"

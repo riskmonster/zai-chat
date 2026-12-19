@@ -1,10 +1,12 @@
 """文件解析/导出接口的集成测试: multipart 上传、envelope、附件下载。"""
 
+from typing import Any
 from uuid import uuid4
 
 import httpx
 import pytest
 
+from app.capabilities.llm import UserLlmCredential
 from tests.helpers import cleanup_user, login
 
 pytestmark = pytest.mark.integration
@@ -46,6 +48,65 @@ async def test_parse_rejects_unsupported_format(client: httpx.AsyncClient) -> No
         )
         assert response.status_code == 400
         assert response.json()["code"] == "FILE_FORMAT_UNSUPPORTED"
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_parse_image_transcribes_via_vision(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import app.api.v1.files.router as files_router
+
+    credential = UserLlmCredential(
+        provider="platform", model="m", api_base="http://x", api_key="k", key_hint="h"
+    )
+    seen: dict[str, Any] = {}
+
+    async def fake_transcribe(
+        image: bytes, media_type: str, cred: Any, **kwargs: Any
+    ) -> str:
+        seen["media_type"] = media_type
+        seen["image"] = image
+        return "转录出的文本内容"
+
+    monkeypatch.setattr(files_router, "platform_default_credential", lambda: credential)
+    monkeypatch.setattr(files_router, "transcribe_document_image", fake_transcribe)
+
+    openid = f"test-{uuid4().hex}"
+    try:
+        headers = await _login_headers(client, openid)
+        response = await client.post(
+            "/api/v1/files/parse",
+            headers=headers,
+            files={"file": ("doc.png", b"\x89PNG fake", "image/png")},
+        )
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["data"]["fileName"] == "doc.png"
+        assert body["data"]["text"] == "转录出的文本内容"
+        assert seen["media_type"] == "image/png"
+        assert seen["image"] == b"\x89PNG fake"
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_parse_image_without_model_credential(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import app.api.v1.files.router as files_router
+
+    monkeypatch.setattr(files_router, "platform_default_credential", lambda: None)
+
+    openid = f"test-{uuid4().hex}"
+    try:
+        headers = await _login_headers(client, openid)
+        response = await client.post(
+            "/api/v1/files/parse",
+            headers=headers,
+            files={"file": ("doc.jpg", b"\xff\xd8\xff", "image/jpeg")},
+        )
+        assert response.status_code == 400
+        assert response.json()["code"] == "MODEL_NOT_CONFIGURED"
     finally:
         await cleanup_user(openid)
 

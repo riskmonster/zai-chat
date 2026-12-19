@@ -23,6 +23,11 @@ export interface CustomRequestOptions {
   header?: Record<string, string>
   data?: unknown
   timeout?: number
+  /**
+   * 二进制/原始响应（文件下载等）：绕过 JSON 包络解包，直接返回响应体。
+   * `'blob'` 在小程序端映射为 `'arraybuffer'`（Taro.request 不支持 blob）。
+   */
+  responseType?: 'text' | 'arraybuffer' | 'blob'
   /** 跳过 access token 主动续期（如刷新令牌请求自身，避免递归） */
   skipAuthRefresh?: boolean
 }
@@ -114,6 +119,12 @@ export default async function request<T>(
       method,
       timeout: options.timeout ?? 60000,
       data: method === 'GET' ? undefined : options.data,
+      ...(options.responseType !== undefined
+        ? {
+            responseType:
+              options.responseType === 'blob' ? ('arraybuffer' as const) : options.responseType,
+          }
+        : {}),
       header: {
         Accept: 'application/json',
         ...(token !== null && token.length > 0 ? { Authorization: `Bearer ${token}` } : {}),
@@ -139,6 +150,10 @@ export default async function request<T>(
       body,
       getResponseHeader(response.header, 'retry-after'),
     )
+  }
+
+  if (options.responseType !== undefined) {
+    return response.data as unknown as UnwrapResponse<T>
   }
 
   const body = response.data as ApiResponse<UnwrapResponse<T>>

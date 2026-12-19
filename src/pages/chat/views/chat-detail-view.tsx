@@ -4,6 +4,7 @@ import { Button, Chat as ChatIcon, Empty, Text, View } from '@/shared/ui/shell'
 import { Chat } from '@/shared/ui/chat/Chat'
 
 import { CHAT_DETAIL_PAGE_COPY } from '../models/chat-detail-page.model'
+import TranslationJobPanelView from './translation-job-panel-view'
 import type { ChatDetailViewProps } from './chat-detail-view.model'
 
 export default function ChatDetailView({ model, actions }: ChatDetailViewProps): ReactElement {
@@ -24,7 +25,7 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
       </View>
     ) : null
 
-  const listFooter = model.shouldShowRunRetry ? (
+  const retryFooter = model.shouldShowRunRetry ? (
     <View className='chat-detail-retry'>
       <Text className='chat-detail-retry__copy'>
         {model.runError ?? CHAT_DETAIL_PAGE_COPY.retryFallback}
@@ -39,6 +40,26 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
       </Button>
     </View>
   ) : null
+
+  const translationPanel =
+    model.translationJobPanel !== null ? (
+      <TranslationJobPanelView
+        model={model.translationJobPanel}
+        actions={{
+          onTogglePage: actions.toggleTranslationPage,
+          onDownload: actions.downloadTranslationArtifact,
+          onDismiss: actions.dismissTranslationJob,
+        }}
+      />
+    ) : null
+
+  const listFooter =
+    retryFooter !== null || translationPanel !== null ? (
+      <>
+        {retryFooter}
+        {translationPanel}
+      </>
+    ) : null
 
   const isSendErrorEmpty = model.messages.length === 0 && model.runPhase === 'failed'
 

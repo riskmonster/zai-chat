@@ -99,6 +99,43 @@ routes:
     auth: bearer
     response: raw
 
+  # ---- Translations ----
+  - id: translations.create
+    method: POST
+    path: /api/v1/translations
+    operation_id: createTranslationJob
+    tag: Translations
+    auth: bearer
+    response: envelope
+  - id: translations.list
+    method: GET
+    path: /api/v1/translations
+    operation_id: listTranslationJobs
+    tag: Translations
+    auth: bearer
+    response: envelope
+  - id: translations.get
+    method: GET
+    path: /api/v1/translations/{job_id}
+    operation_id: getTranslationJob
+    tag: Translations
+    auth: bearer
+    response: envelope
+  - id: translations.get_artifact
+    method: GET
+    path: /api/v1/translations/{job_id}/artifact
+    operation_id: downloadTranslationArtifact
+    tag: Translations
+    auth: bearer
+    response: raw
+  - id: translations.get_page
+    method: GET
+    path: /api/v1/translations/{job_id}/pages/{page_no}
+    operation_id: getTranslationPage
+    tag: Translations
+    auth: bearer
+    response: envelope
+
   # ---- Chat: conversations ----
   - id: chat.list_conversations
     method: GET

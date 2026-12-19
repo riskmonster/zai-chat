@@ -1,7 +1,9 @@
 from app.capabilities.llm.client import (
     LlmChatMessage,
     LlmError,
+    LlmImageData,
     LlmStreamChunk,
+    complete_chat,
     stream_chat_completion,
     transcribe_audio,
 )
@@ -15,8 +17,10 @@ __all__ = [
     "KEY_SOURCE_PLATFORM",
     "LlmChatMessage",
     "LlmError",
+    "LlmImageData",
     "LlmStreamChunk",
     "UserLlmCredential",
+    "complete_chat",
     "platform_default_credential",
     "stream_chat_completion",
     "transcribe_audio",

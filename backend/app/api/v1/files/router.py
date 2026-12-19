@@ -7,11 +7,19 @@ from urllib.parse import quote
 from fastapi import APIRouter, File, Request, Response, UploadFile
 from fastapi.responses import StreamingResponse
 
+from app.capabilities.document.page_llm import transcribe_document_image
+from app.capabilities.llm import LlmError, platform_default_credential
 from app.core.config import get_settings
 from app.core.errors import ApiError
 from app.core.request_context import get_request_id
 from app.domains.auth.dependencies import CurrentUserDep
-from app.domains.files.parsing import content_type_for, extract_text
+from app.domains.files.parsing import (
+    content_type_for,
+    extract_text,
+    image_media_type,
+    is_image_filename,
+    validate_file_upload,
+)
 from app.domains.files.rendering import render_markdown_docx
 from app.domains.files.schemas import FileExportRequest, ParsedFileOut
 from app.schemas.common import ApiEnvelope
@@ -30,6 +38,29 @@ def _attachment_disposition(filename: str) -> str:
     return f"attachment; filename*=UTF-8''{quote(filename)}"
 
 
+async def _transcribe_image(filename: str, data: bytes) -> str:
+    credential = platform_default_credential()
+    if credential is None:
+        raise ApiError(
+            400,
+            "MODEL_NOT_CONFIGURED",
+            "平台模型暂不可用，无法识别图片文字",
+        )
+    settings = get_settings()
+    try:
+        return await transcribe_document_image(
+            data,
+            image_media_type(filename),
+            credential,
+            max_tokens=settings.translation_page_max_tokens,
+            timeout_seconds=settings.file_parse_llm_timeout_seconds,
+        )
+    except LlmError as error:
+        raise ApiError(
+            502, "FILE_IMAGE_TRANSCRIBE_FAILED", "图片文字识别失败，请重试"
+        ) from error
+
+
 @router.post(
     "/files/parse",
     response_model=ApiEnvelope[ParsedFileOut],
@@ -42,11 +73,24 @@ async def parse_file_endpoint(
 ) -> ApiEnvelope[ParsedFileOut]:
     _ = current_user
     settings = get_settings()
+    filename = file.filename or "document"
     data = await file.read(settings.file_parse_max_bytes + 1)
-    text = extract_text(filename=file.filename or "document", data=data)
+    safe_name = validate_file_upload(filename=filename, data=data)
+    if is_image_filename(safe_name):
+        text = await _transcribe_image(safe_name, data)
+    else:
+        text = extract_text(filename=safe_name, data=data)
+    if not text.strip():
+        raise ApiError(422, "FILE_TEXT_EMPTY", "未能从文件中提取到文本内容")
+    if len(text) > settings.file_parse_max_chars:
+        raise ApiError(
+            413,
+            "FILE_TEXT_TOO_LARGE",
+            f"文档文本超过 {settings.file_parse_max_chars} 字，请拆分后重试",
+        )
     return ApiEnvelope(
         data=ParsedFileOut(
-            file_name=_safe_filename(file.filename or "document", "document"),
+            file_name=_safe_filename(safe_name, "document"),
             char_count=len(text),
             text=text,
         ),

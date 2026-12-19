@@ -408,6 +408,15 @@ export type DocMessageContent = {
   blocks: ChatBlock[];
 };
 
+export enum DocTypeEnum {
+  paper = 'paper',
+  guideline = 'guideline',
+  textbook = 'textbook',
+  other = 'other',
+}
+
+export type IDocTypeEnum = keyof typeof DocTypeEnum;
+
 export type ErrorResponse = {
   /** Stable machine-readable error code */
   code: string;
@@ -997,6 +1006,262 @@ export type TranscriptionResponse =
 export type TranscriptionResult = {
   /** Recognized transcript text; may be empty when nothing was heard */
   text: string;
+};
+
+export type TranslationBlock = {
+  /** Block kind such as title, para, table, ref, caption */
+  type: string;
+  text: string;
+};
+
+export type TranslationJob = {
+  id: string;
+  filename: string;
+  pageCount: number;
+  status: TranslationJobStatus;
+  docType: 'paper' | 'guideline' | 'textbook' | 'other';
+  sourceLang: string;
+  targetLang: string;
+  /** Whether the source PDF carries extractable text (false means scanned) */
+  hasTextLayer: boolean;
+  /** Stage counters such as per-status page counts */
+  counters: Record<string, unknown>;
+  errorCode: string;
+  errorMessage: string;
+  createdAt: string;
+  updatedAt: string;
+  completedAt: string;
+};
+
+export type TranslationJobAcceptedResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: TranslationJob;
+  };
+
+export type TranslationJobDetail =
+  // #/components/schemas/TranslationJob
+  TranslationJob & {
+    pages: TranslationPageStatusEntry[];
+  };
+
+export type TranslationJobList = {
+  items: TranslationJob[];
+  total: number;
+};
+
+export type TranslationJobListResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: TranslationJobList;
+  };
+
+export type TranslationJobResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: TranslationJobDetail;
+  };
+
+export enum TranslationJobStatus {
+  queued = 'queued',
+  scanning = 'scanning',
+  glossaring = 'glossaring',
+  transcribing = 'transcribing',
+  translating = 'translating',
+  verifying = 'verifying',
+  rendering = 'rendering',
+  completed = 'completed',
+  partial = 'partial',
+  failed = 'failed',
+  cancelled = 'cancelled',
+}
+
+export type ITranslationJobStatus = keyof typeof TranslationJobStatus;
+
+export type TranslationPage = {
+  pageNo: number;
+  status: TranslationPageStatus;
+  attempts: number;
+  sourceBlocks: TranslationBlock[];
+  translatedBlocks: TranslationBlock[];
+  verifyReport: Record<string, unknown>;
+  errorCode: string;
+  errorMessage: string;
+};
+
+export type TranslationPageResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: TranslationPage;
+  };
+
+export enum TranslationPageStatus {
+  pending = 'pending',
+  transcribing = 'transcribing',
+  translating = 'translating',
+  verifying = 'verifying',
+  succeeded = 'succeeded',
+  failed = 'failed',
+  needs_review = 'needs_review',
+  cancelled = 'cancelled',
+}
+
+export type ITranslationPageStatus = keyof typeof TranslationPageStatus;
+
+export type TranslationPageStatusEntry = {
+  pageNo: number;
+  status: TranslationPageStatus;
+  attempts: number;
+};
+
+export type TranslationsJobIdArtifactUsingGetParams = {
+  jobId: string;
+};
+
+export type TranslationsJobIdArtifactUsingGetResponses = {
+  /**
+   * Translated document attachment
+   */
+  200: string;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Resource does not exist or is not owned by the current user
+   */
+  404: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
+export type TranslationsJobIdPagesPageNoUsingGetParams = {
+  jobId: string;
+  pageNo: number;
+};
+
+export type TranslationsJobIdPagesPageNoUsingGetResponses = {
+  /**
+   * Page-level translation detail
+   */
+  200: TranslationPageResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Resource does not exist or is not owned by the current user
+   */
+  404: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
+export type TranslationsJobIdUsingGetParams = {
+  jobId: string;
+};
+
+export type TranslationsJobIdUsingGetResponses = {
+  /**
+   * Translation job detail
+   */
+  200: TranslationJobResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Resource does not exist or is not owned by the current user
+   */
+  404: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
+export type TranslationsUsingGetParams = {
+  limit?: number;
+  offset?: number;
+};
+
+export type TranslationsUsingGetResponses = {
+  /**
+   * Page of translation jobs
+   */
+  200: TranslationJobListResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
+export type TranslationsUsingPostBody = {
+  /** PDF document to translate */
+  file: string;
+  /** Document genre hint for translation style */
+  docType?: 'paper' | 'guideline' | 'textbook' | 'other';
+  /** Original file name when the upload transport cannot preserve it */
+  filename?: string;
+};
+
+export type TranslationsUsingPostResponses = {
+  /**
+   * Translation job accepted
+   */
+  202: TranslationJobAcceptedResponse;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Uploaded file exceeds the server size limit
+   */
+  413: ErrorResponse;
+  /**
+   * File content cannot be parsed or violates content constraints
+   */
+  422: ErrorResponse;
+  /**
+   * Rate limit or token quota exceeded
+   */
+  429: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
 };
 
 export enum TypeEnum {

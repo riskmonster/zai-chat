@@ -1,0 +1,8 @@
+tool_id: literature.search_cinii
+enabled: true
+# CiNii Research OpenSearch API（cir.nii.ac.jp/opensearch/all），需免费 AppID。
+# 在 cinii.local.yaml 或环境变量中配置 CINII_APP_ID；缺失时工具自动标记 unconfigured。
+# 注意：cir.nii.ac.jp 在部分网络不可达，超时按 CINII_UNAVAILABLE 降级。
+appid: ${CINII_APP_ID:-}
+max_chars: 6000
+timeout_seconds: 45

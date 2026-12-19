@@ -1,4 +1,6 @@
+import asyncio
 import logging
+import sys
 from collections.abc import AsyncGenerator
 from contextlib import AsyncExitStack, asynccontextmanager
 from uuid import UUID
@@ -25,6 +27,13 @@ from app.domains.chat.run_dispatch import InlineRunDispatcher, QueueRunDispatche
 from app.schemas.common import ApiErrorResponse
 from app.task_queue import task_app
 
+if sys.platform == "win32":
+    # psycopg's async pool requires a selector loop; ProactorEventLoop is the
+    # Windows default and cannot run it.
+    asyncio.set_event_loop_policy(  # pyright: ignore[reportDeprecated]
+        asyncio.WindowsSelectorEventLoopPolicy()
+    )
+
 logger = logging.getLogger(__name__)
 
 
@@ -35,8 +44,10 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
     broker = RunEventBroker()
     publisher = RunEventPublisher()
     await broker.start()
+    # Translation jobs always enqueue through procrastinate, so the app must
+    # be open even when chat runs use the inline dispatcher.
+    await task_app.open_async()
     if settings.run_execution_mode == "queue":
-        await task_app.open_async()
         dispatcher = QueueRunDispatcher()
     else:
 
@@ -60,8 +71,7 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
             aclose = getattr(wechat_client, "aclose", None)
             if aclose is not None:
                 await aclose()
-            if settings.run_execution_mode == "queue":
-                await task_app.close_async()
+            await task_app.close_async()
             await engine.dispose()
 
 

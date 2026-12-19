@@ -8,7 +8,12 @@ from docx import Document
 from pypdf import PdfWriter
 
 from app.core.errors import ApiError
-from app.domains.files.parsing import extract_text, validate_file_upload
+from app.domains.files.parsing import (
+    extract_text,
+    image_media_type,
+    is_image_filename,
+    validate_file_upload,
+)
 
 
 def test_validate_rejects_empty() -> None:
@@ -69,6 +74,25 @@ def test_extract_pdf_without_text_layer() -> None:
     with pytest.raises(ApiError) as error:
         extract_text(filename="scan.pdf", data=buffer.getvalue())
     assert error.value.code == "FILE_TEXT_EMPTY"
+
+
+def test_validate_accepts_image_extensions() -> None:
+    for filename in ("photo.jpg", "photo.jpeg", "scan.png", "img.webp"):
+        assert validate_file_upload(filename=filename, data=b"img") == filename
+
+
+def test_extract_text_rejects_image_suffix() -> None:
+    with pytest.raises(ApiError) as error:
+        extract_text(filename="photo.png", data=b"img")
+    assert error.value.code == "FILE_FORMAT_UNSUPPORTED"
+
+
+def test_is_image_filename_and_media_type() -> None:
+    assert is_image_filename("a/b/PHOTO.JPG") is True
+    assert is_image_filename("doc.pdf") is False
+    assert image_media_type("x.png") == "image/png"
+    assert image_media_type("x.webp") == "image/webp"
+    assert image_media_type("x.jpeg") == "image/jpeg"
 
 
 def test_extract_rejects_oversized_text(monkeypatch: pytest.MonkeyPatch) -> None:

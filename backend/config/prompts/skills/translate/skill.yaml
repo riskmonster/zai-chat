@@ -15,28 +15,68 @@ params_schema:
       maxLength: 64
     target_lang:
       type: string
-      maxLength: 64
+      enum:
+      - 中文
+      - English
+      - 日本語
+      - 한국어
+      - Français
+      - Deutsch
+      - Español
+      - 其他语种
     source_lang:
       type: string
-      maxLength: 64
+      enum:
+      - 自动识别
+      - English
+      - 中文
+      - 日本語
+      - 한국어
+      - Français
+      - Deutsch
+      - Español
     doc_type:
       type: string
-      maxLength: 64
+      enum:
+      - 医学文献
+      - 学术论文
+      - 医学说明书
+      - 病历
+      - 其他
     format:
       type: string
-      maxLength: 64
+      enum:
+      - 双语对照
+      - 仅译文
+      - 译文+术语表
     tone:
       type: string
-      maxLength: 64
+      enum:
+      - 严谨学术
+      - 通俗易懂
+      - 官方规范文本
     specialty:
       type: string
-      maxLength: 64
+      enum:
+      - 临床医学
+      - 药学
+      - 基础医学
+      - 公共卫生
+      - 医学工程
     glossary:
       type: string
       maxLength: 500
     file_name:
       type: string
       maxLength: 200
+    pubmed_query:
+      type: string
+      maxLength: 500
+      description: PubMed 文献检索式（字段语法），如 "asthma AND Clinical Trial[Publication Type]"
+    literature_query:
+      type: string
+      maxLength: 500
+      description: 多源文献联邦检索词（J-STAGE+CiNii+PubMed），日文或中文关键词均可
     focus:
       type: string
       maxLength: 200
@@ -54,6 +94,9 @@ prompts:
   main:
     tools:
     - web.search
+    - literature.search_pubmed
+    - literature.search_jstage
+    - literature.search_cinii
     sop:
     - id: collect-translate-basics
       kind: collect
@@ -113,11 +156,10 @@ prompts:
           type: select
           required: true
           options:
-          - 医学文献
           - 学术论文
-          - 法律合同
-          - 技术文档
-          - 医学说明书/病历
+          - 医学文献
+          - 医学说明书
+          - 病历
           - 其他
         - key: format
           label: 输出格式
@@ -144,6 +186,9 @@ prompts:
         - 药品说明书翻译规范
       tools:
       - web.search
+      - literature.search_pubmed
+      - literature.search_jstage
+      - literature.search_cinii
       sop:
       - id: collect-medical-style
         kind: collect
@@ -167,7 +212,6 @@ prompts:
             - 基础医学
             - 公共卫生
             - 医学工程
-            - 不确定
           - key: tone
             label: 语言风格
             type: select
@@ -180,3 +224,23 @@ prompts:
             label: 专有名词/缩写对照（可选）
             type: textarea
             required: false
+          - key: literature_query
+            label: 文献检索式（可选，填了会先检索 J-STAGE/CiNii/PubMed 校准术语）
+            type: text
+            required: false
+    translate-general:
+      name: 通用文献翻译
+      description: 论文、综述、学位论文等非医学领域学术文献的专业翻译。
+      params:
+        focus: 论文、综述、学位论文等非医学领域学术文献的专业翻译
+      ui:
+        placeholder: 上传或粘贴文献文本，说说目标语言与文体要求
+        suggestions:
+        - 翻译这篇学术论文
+        - 英文摘要中译文
+        - 文献综述翻译注意事项
+      tools:
+      - web.search
+      - literature.search_pubmed
+      - literature.search_jstage
+      - literature.search_cinii

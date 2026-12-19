@@ -2,6 +2,7 @@ import { formatChatDayLabel } from '@/shared/lib/datetime'
 import type { ChatRunState, ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage, ChatMessageAction } from '@/shared/ui/chat/models/chat-message.model'
 import type { ChatDetailModel, ChatMessageView } from './chat-view-model'
+import type { ChatTranslationJobPanelModel } from './chat-translation-job.model'
 
 export enum ChatMessageActionId {
   COPY = 'copy',
@@ -23,6 +24,8 @@ interface ChatDetailPageModel extends ChatDetailModel {
   isSkillEntry: boolean
   /** 当前会话技能支持文档附件入口（translate 等） */
   canAttachFile: boolean
+  /** PDF 分流到翻译 job pipeline 的进度面板；无活动任务时为 null */
+  translationJobPanel: ChatTranslationJobPanelModel | null
   composerNotice: string | undefined
 }
 
@@ -37,6 +40,9 @@ interface ChatDetailPageActions {
   resolveMessageActions: (message: ChatMessage) => readonly ChatMessageAction[]
   handleMessageAction: (messageId: string, actionId: string) => void
   stopGeneration: () => void
+  toggleTranslationPage: (pageNo: number) => void
+  downloadTranslationArtifact: () => void
+  dismissTranslationJob: () => void
 }
 
 export interface ChatDetailPageController {
@@ -64,12 +70,18 @@ export const CHAT_DETAIL_PAGE_COPY = {
   docParseFailed: '文档解析失败，请重试',
   docEmpty: '未能从文档中提取到文本',
   docSending: '正在发送文档内容',
+  attachFromWeChat: '从微信聊天选择文件',
+  attachFromAlbum: '从相册或拍摄选择图片',
   exportChooseTitle: '导出译文',
   exportDocxLabel: 'Word 文档',
   exportMarkdownLabel: 'Markdown 文件',
   exportOpened: '译文文件已生成',
   exportSaved: '译文已保存到本地',
   exportFailed: '导出失败，请重试',
+  translationJobCreating: '创建翻译任务中',
+  translationJobCreated: '已创建翻译任务',
+  translationJobCreateFailed: '翻译任务创建失败，请重试',
+  translationJobDownloadFailed: '译文下载失败，请重试',
 } as const
 
 const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {

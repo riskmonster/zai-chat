@@ -275,3 +275,45 @@ rules:
             query: "{{question}} 标准译法 术语"
           note_template: "以下是相关术语资料，请据此校准译名：\n\n{{result}}"
           error_note: "术语检索服务暂时不可用，以下译文基于模型既有知识。"
+
+  - id: translate-pubmed-search
+    description: 翻译/文献技能声明 pubmed_query 参数时触发 PubMed 文献检索（需技能在 skill.yaml prompts 节点声明 tools）
+    enabled: true
+    when:
+      param_exists: pubmed_query
+    then:
+      - invoke:
+          tool: literature.search_pubmed
+          args:
+            query: "{{params.pubmed_query}}"
+            max_results: 10
+          note_template: "以下是 PubMed 文献检索结果，请据此回答并给出 PMID 引用：\n\n{{result}}"
+          error_note: "PubMed 文献检索服务暂时不可用，以下回答不包含文献依据。"
+
+  - id: literature-search-query
+    description: 任意技能声明 literature_query 参数时触发多源文献联邦检索（J-STAGE+CiNii+PubMed，需技能声明 tools 白名单）
+    enabled: true
+    when:
+      param_exists: literature_query
+    then:
+      - invoke:
+          tool: literature.search_jstage
+          args:
+            query: "{{params.literature_query}}"
+            count: 10
+          note_template: "以下是 J-STAGE 日文文献检索结果：\n\n{{result}}"
+          error_note: "J-STAGE 检索暂时不可用。"
+      - invoke:
+          tool: literature.search_cinii
+          args:
+            query: "{{params.literature_query}}"
+            count: 10
+          note_template: "以下是 CiNii 学术文献检索结果：\n\n{{result}}"
+          error_note: "CiNii 检索暂时不可用。"
+      - invoke:
+          tool: literature.search_pubmed
+          args:
+            query: "{{params.literature_query}}"
+            max_results: 10
+          note_template: "以下是 PubMed 文献检索结果：\n\n{{result}}"
+          error_note: "PubMed 检索服务暂时不可用。"

@@ -1,0 +1,238 @@
+/** 聊天附件 PDF 分流到翻译 job pipeline 的领域模型（与传输层 DTO 解耦） */
+
+export type ChatTranslationDocType = 'paper' | 'guideline' | 'textbook' | 'other'
+
+export interface ChatTranslationJob {
+  id: string
+  filename: string
+  pageCount: number
+  status: string
+  docType: string
+  errorCode: string | null
+  errorMessage: string | null
+}
+
+interface ChatTranslationPageStatus {
+  pageNo: number
+  status: string
+  attempts: number
+}
+
+export interface ChatTranslationJobDetail extends ChatTranslationJob {
+  pages: ChatTranslationPageStatus[]
+}
+
+export interface ChatTranslationBlock {
+  type: string
+  text: string
+}
+
+export interface ChatTranslationPageDetail {
+  pageNo: number
+  status: string
+  attempts: number
+  translatedBlocks: ChatTranslationBlock[] | null
+  errorCode: string | null
+  errorMessage: string | null
+}
+
+export type TranslationStatusTone = 'default' | 'primary' | 'success' | 'warning' | 'danger'
+
+export interface ChatTranslationJobPageRow {
+  pageNo: number
+  statusLabel: string
+  tone: TranslationStatusTone
+  attempts: number
+  isExpanded: boolean
+  markdown: string | null
+  errorMessage: string | null
+}
+
+export interface ChatTranslationJobPanelModel {
+  filename: string
+  statusLabel: string
+  progressPercent: number
+  pageCount: number
+  succeededCount: number
+  pageRows: ChatTranslationJobPageRow[]
+  canDownload: boolean
+  isDownloading: boolean
+  errorMessage: string | null
+}
+
+export const CHAT_TRANSLATION_JOB_COPY = {
+  title: '文献翻译任务',
+  download: '下载译文',
+  downloading: '下载中',
+  dismiss: '关闭',
+  emptyPages: '暂无页面进度',
+  pageLabel: (pageNo: number) => `第 ${String(pageNo)} 页`,
+  attemptsLabel: (attempts: number) => `校对 ${String(attempts)} 次`,
+} as const
+
+const JOB_TERMINAL_STATUSES: ReadonlySet<string> = new Set([
+  'completed',
+  'partial',
+  'failed',
+  'cancelled',
+])
+
+export function isTranslationJobTerminal(status: string): boolean {
+  return JOB_TERMINAL_STATUSES.has(status)
+}
+
+function translationStatusLabel(status: string): string {
+  switch (status) {
+    case 'queued':
+      return '排队中'
+    case 'scanning':
+      return '扫描中'
+    case 'transcribing':
+      return '转录中'
+    case 'glossaring':
+      return '术语表'
+    case 'translating':
+      return '翻译中'
+    case 'verifying':
+      return '校验中'
+    case 'rendering':
+      return '生成文档'
+    case 'completed':
+    case 'succeeded':
+      return '已完成'
+    case 'partial':
+      return '部分完成'
+    case 'failed':
+      return '失败'
+    case 'cancelled':
+      return '已取消'
+    case 'pending':
+      return '等待中'
+    case 'needs_review':
+      return '待复核'
+    default:
+      return status
+  }
+}
+
+export function translationStatusTone(status: string): TranslationStatusTone {
+  if (status === 'succeeded' || status === 'completed') {
+    return 'success'
+  }
+  if (status === 'needs_review' || status === 'partial') {
+    return 'warning'
+  }
+  if (status === 'failed' || status === 'cancelled') {
+    return 'danger'
+  }
+  if (status === 'pending' || status === 'queued') {
+    return 'default'
+  }
+  return 'primary'
+}
+
+function blockToMarkdown(block: ChatTranslationBlock): string {
+  const text = block.text.trim()
+  if (text.length === 0) {
+    return ''
+  }
+  if (block.type === 'title') {
+    return `## ${text}`
+  }
+  if (block.type === 'caption') {
+    return `*${text}*`
+  }
+  if (block.type === 'header' || block.type === 'footer') {
+    return `_${text}_`
+  }
+  return text
+}
+
+export function translationBlocksToMarkdown(
+  blocks: readonly ChatTranslationBlock[] | null,
+): string {
+  if (blocks === null || blocks.length === 0) {
+    return ''
+  }
+  return blocks
+    .map(blockToMarkdown)
+    .filter((line) => line.length > 0)
+    .join('\n\n')
+}
+
+/** 终态/待复核页需要拉取详情；进行中的页只看 job.pages 状态，避免逐页刷请求 */
+export function shouldFetchTranslationPageDetail(
+  status: string,
+  detailStatus: string | undefined,
+): boolean {
+  if (status !== 'succeeded' && status !== 'needs_review' && status !== 'failed') {
+    return false
+  }
+  return detailStatus !== status
+}
+
+export function buildTranslationJobPanelModel(input: {
+  job: ChatTranslationJobDetail
+  pageDetails: Readonly<Record<number, ChatTranslationPageDetail>>
+  expandedPages: ReadonlySet<number>
+  isDownloading: boolean
+}): ChatTranslationJobPanelModel {
+  const { job, pageDetails, expandedPages, isDownloading } = input
+  const succeededCount = job.pages.filter((page) => page.status === 'succeeded').length
+  const progressPercent =
+    job.pageCount > 0 ? Math.min(100, Math.round((succeededCount / job.pageCount) * 100)) : 0
+  const pageRows = [...job.pages]
+    .sort((left, right) => left.pageNo - right.pageNo)
+    .map((page) => {
+      const detail = pageDetails[page.pageNo]
+      const isExpanded = expandedPages.has(page.pageNo)
+      const translatedBlocks = detail?.translatedBlocks
+      const markdown =
+        isExpanded && translatedBlocks !== null && translatedBlocks !== undefined
+          ? translationBlocksToMarkdown(translatedBlocks)
+          : null
+      return {
+        pageNo: page.pageNo,
+        statusLabel: translationStatusLabel(page.status),
+        tone: translationStatusTone(page.status),
+        attempts: page.attempts,
+        isExpanded,
+        markdown,
+        errorMessage: detail?.errorMessage ?? null,
+      }
+    })
+  return {
+    filename: job.filename,
+    statusLabel: translationStatusLabel(job.status),
+    progressPercent,
+    pageCount: job.pageCount,
+    succeededCount,
+    pageRows,
+    canDownload:
+      isTranslationJobTerminal(job.status) && job.status !== 'failed' && job.status !== 'cancelled',
+    isDownloading,
+    errorMessage: job.errorMessage,
+  }
+}
+
+const JOB_DOC_TYPE_MAP: Record<string, ChatTranslationDocType> = {
+  学术论文: 'paper',
+  医学文献: 'paper',
+  医学说明书: 'guideline',
+  病历: 'other',
+  其他: 'other',
+}
+
+export function resolveTranslationDocType(docType: unknown): ChatTranslationDocType {
+  return typeof docType === 'string' ? (JOB_DOC_TYPE_MAP[docType] ?? 'other') : 'other'
+}
+
+/** job pipeline 当前仅覆盖「中文/自动识别 → 日语」医学文献链路；其余语言仍走聊天分片翻译 */
+export function isPdfJobTranslationSupported(params: Record<string, unknown>): boolean {
+  const targetLang = params.target_lang
+  const sourceLang = params.source_lang
+  if (targetLang !== '日本語') {
+    return false
+  }
+  return sourceLang === undefined || sourceLang === '自动识别' || sourceLang === '中文'
+}

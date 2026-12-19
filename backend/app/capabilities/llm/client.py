@@ -1,5 +1,6 @@
 """LiteLLM-backed streaming client for platform-managed model credentials."""
 
+import base64
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any, cast
@@ -24,9 +25,18 @@ class LlmError(Exception):
 
 
 @dataclass(frozen=True, slots=True)
+class LlmImageData:
+    """Inline image payload for vision-capable models."""
+
+    data: bytes
+    media_type: str = "image/png"
+
+
+@dataclass(frozen=True, slots=True)
 class LlmChatMessage:
     role: str
     content: str
+    images: tuple[LlmImageData, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,8 +46,30 @@ class LlmStreamChunk:
     finish_reason: str | None = None
 
 
-def _litellm_messages(messages: list[LlmChatMessage]) -> list[dict[str, str]]:
-    return [{"role": message.role, "content": message.content} for message in messages]
+def _litellm_message_content(message: LlmChatMessage) -> str | list[dict[str, Any]]:
+    if not message.images:
+        return message.content
+    parts: list[dict[str, Any]] = []
+    if message.content:
+        parts.append({"type": "text", "text": message.content})
+    for image in message.images:
+        encoded = base64.b64encode(image.data).decode("ascii")
+        parts.append(
+            {
+                "type": "image_url",
+                "image_url": {"url": f"data:{image.media_type};base64,{encoded}"},
+            }
+        )
+    return parts
+
+
+def litellm_messages(
+    messages: list[LlmChatMessage],
+) -> list[dict[str, Any]]:
+    return [
+        {"role": message.role, "content": _litellm_message_content(message)}
+        for message in messages
+    ]
 
 
 def _map_litellm_error(exc: Exception) -> LlmError:
@@ -150,7 +182,7 @@ def _completion_kwargs(
         "model": credential.litellm_model,
         "api_base": credential.api_base,
         "api_key": credential.api_key,
-        "messages": _litellm_messages(messages),
+        "messages": litellm_messages(messages),
         "max_tokens": max_tokens,
         "timeout": timeout,
         "num_retries": 0,
@@ -161,6 +193,63 @@ def _completion_kwargs(
         kwargs["stream"] = True
         kwargs["stream_options"] = {"include_usage": True}
     return kwargs
+
+
+async def complete_chat(
+    credential: UserLlmCredential,
+    messages: list[LlmChatMessage],
+    *,
+    max_tokens: int,
+    timeout_seconds: float,
+    response_format: dict[str, Any] | None = None,
+) -> str:
+    """Non-streaming completion for batch workloads (document pipeline pages)."""
+    import litellm
+
+    try:
+        response = await litellm.acompletion(
+            **_completion_kwargs(
+                credential,
+                messages,
+                max_tokens=max_tokens,
+                timeout=timeout_seconds,
+                stream=False,
+                response_format=response_format,
+            )
+        )
+    except LlmError:
+        raise
+    except Exception as exc:
+        raise _map_litellm_error(exc) from exc
+    choices: list[Any] = getattr(response, "choices", None) or []
+    if not choices:
+        raise LlmError(
+            code="MODEL_RESPONSE_INVALID",
+            message="模型返回了空响应",
+            retryable=True,
+        )
+    message = getattr(choices[0], "message", None)
+    content = getattr(message, "content", None) if message is not None else None
+    if isinstance(content, str) and content.strip():
+        return content
+    if isinstance(content, list):
+        texts: list[str] = []
+        for raw_part in cast("list[Any]", content):
+            if not isinstance(raw_part, dict):
+                continue
+            part = cast("dict[str, Any]", raw_part)
+            if part.get("type") == "text":
+                text = part.get("text")
+                if isinstance(text, str):
+                    texts.append(text)
+        joined = "".join(texts)
+        if joined.strip():
+            return joined
+    raise LlmError(
+        code="MODEL_RESPONSE_INVALID",
+        message="模型返回内容无效",
+        retryable=True,
+    )
 
 
 async def stream_chat_completion(

@@ -18,6 +18,8 @@ export interface Conversation {
   skillId?: string
   /** 会话绑定的二级技能 id */
   subSkillId?: string
+  /** 会话已收敛的技能参数（表单/绑定持久化），用于附件分流等前置判断 */
+  skillParams?: Record<string, unknown>
   lastMessageAt?: string
   createdAt: string
   updatedAt: string

@@ -100,6 +100,8 @@ ddgs==9.16.1
     # via
     #   -c requirements.lock
     #   zai-wp-chat-backend (pyproject.toml)
+defusedxml==0.7.1
+    # via zai-wp-chat-backend (pyproject.toml)
 fastapi==0.162.2
     # via
     #   -c requirements.lock
@@ -326,8 +328,12 @@ pyjwt==2.15.1
     #   -c requirements.lock
     #   zai-wp-chat-backend (pyproject.toml)
     #   mcp
-pypdf==6.21.4
+pymupdf==1.28.2
     # via zai-wp-chat-backend (pyproject.toml)
+pypdf==6.21.4
+    # via
+    #   -c requirements.lock
+    #   zai-wp-chat-backend (pyproject.toml)
 pyright==1.1.414
     # via
     #   -c requirements.lock
@@ -348,7 +354,9 @@ python-dateutil==2.9.0.post0
     #   croniter
     #   procrastinate
 python-docx==1.2.0
-    # via zai-wp-chat-backend (pyproject.toml)
+    # via
+    #   -c requirements.lock
+    #   zai-wp-chat-backend (pyproject.toml)
 python-dotenv==1.2.4
     # via
     #   -c requirements.lock

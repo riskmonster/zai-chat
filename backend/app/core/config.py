@@ -49,7 +49,17 @@ class Settings(BaseSettings):
     transcription_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
     file_parse_max_bytes: int = Field(default=20 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
     file_parse_max_chars: int = Field(default=100_000, ge=1000, le=500_000)
+    file_parse_llm_timeout_seconds: float = Field(default=180.0, gt=0, le=600)
     file_export_max_chars: int = Field(default=200_000, ge=1000, le=1_000_000)
+    translation_upload_max_bytes: int = Field(
+        default=150 * 1024 * 1024, ge=1024 * 1024, le=500 * 1024 * 1024
+    )
+    translation_max_pages: int = Field(default=500, ge=1, le=2000)
+    translation_storage_dir: str = "data/translations"
+    translation_page_max_tokens: int = Field(default=8192, ge=1024, le=32768)
+    translation_llm_timeout_seconds: float = Field(default=180.0, gt=0, le=600)
+    translation_render_dpi: int = Field(default=200, ge=72, le=400)
+    translation_glossary_db: str = "data/jmed-dict/jmed_terms.db"
     platform_llm_api_key: SecretStr = SecretStr("")
     platform_llm_base_url: str = ""
     platform_llm_model: str = ""

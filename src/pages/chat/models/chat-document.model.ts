@@ -1,6 +1,16 @@
 /** 支持文档附件入口的技能集合（一级 skill_id） */
 export const FILE_ATTACH_SKILL_IDS: readonly string[] = ['translate']
 
+/** 微信文件选择器可选的文档扩展名（与后端 ALLOWED_EXTENSIONS 的文本类一致） */
+export const DOCUMENT_PICK_EXTENSIONS = ['txt', 'md', 'markdown', 'docx', 'pdf']
+
+/** 相册/拍摄图片在上传时使用的兜底文件名（chooseMedia 不返回原始文件名） */
+export function imageFileNameFromPath(path: string): string {
+  const match = /\.([a-zA-Z0-9]+)(?:[?#].*)?$/.exec(path)
+  const ext = match?.[1]?.toLowerCase() ?? 'jpg'
+  return `photo.${ext}`
+}
+
 /** 单条用户消息携带的文档文本上限（需小于后端 16000 与前端输入上限） */
 const DOCUMENT_CHUNK_CHARS = 14_000
 

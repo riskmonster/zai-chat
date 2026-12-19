@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import {
   composeDocumentMessage,
+  DOCUMENT_PICK_EXTENSIONS,
   FILE_ATTACH_SKILL_IDS,
+  imageFileNameFromPath,
   splitDocumentText,
 } from '@/pages/chat/models/chat-document.model'
 
@@ -52,5 +54,22 @@ describe('composeDocumentMessage', () => {
 describe('FILE_ATTACH_SKILL_IDS', () => {
   it('covers the translate skill', () => {
     expect(FILE_ATTACH_SKILL_IDS).toContain('translate')
+  })
+})
+
+describe('imageFileNameFromPath', () => {
+  it('keeps the extension of the picked media path', () => {
+    expect(imageFileNameFromPath('/tmp/choose/xxx.png')).toBe('photo.png')
+    expect(imageFileNameFromPath('C:\\temp\\img_01.jpeg')).toBe('photo.jpeg')
+  })
+
+  it('falls back to jpg when no extension is present', () => {
+    expect(imageFileNameFromPath('/tmp/choose/xxx')).toBe('photo.jpg')
+  })
+})
+
+describe('DOCUMENT_PICK_EXTENSIONS', () => {
+  it('covers the backend text document formats', () => {
+    expect(DOCUMENT_PICK_EXTENSIONS).toEqual(['txt', 'md', 'markdown', 'docx', 'pdf'])
   })
 })

@@ -1,4 +1,9 @@
-"""Document parsing: extract plain text from txt/md/docx/pdf in memory."""
+"""Document parsing: extract plain text from txt/md/docx/pdf in memory.
+
+Image uploads (jpg/jpeg/png/webp) are validated here but transcribed
+asynchronously by the router via the platform vision model — this module
+stays synchronous and IO-free.
+"""
 
 import io
 from pathlib import Path
@@ -7,7 +12,18 @@ from typing import Any
 from app.core.config import get_settings
 from app.core.errors import ApiError
 
-ALLOWED_EXTENSIONS = frozenset({".txt", ".md", ".markdown", ".docx", ".pdf"})
+ALLOWED_EXTENSIONS = frozenset(
+    {".txt", ".md", ".markdown", ".docx", ".pdf", ".jpg", ".jpeg", ".png", ".webp"}
+)
+
+IMAGE_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp"})
+
+_IMAGE_MEDIA_TYPE = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+}
 
 _EXTENSION_BY_NAME = {
     ".txt": "text/plain",
@@ -15,9 +31,21 @@ _EXTENSION_BY_NAME = {
     ".markdown": "text/markdown",
     ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     ".pdf": "application/pdf",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
 }
 
 _TEXT_EXTENSIONS = frozenset({".txt", ".md", ".markdown"})
+
+
+def is_image_filename(filename: str) -> bool:
+    return Path(filename).suffix.lower() in IMAGE_EXTENSIONS
+
+
+def image_media_type(filename: str) -> str:
+    return _IMAGE_MEDIA_TYPE.get(Path(filename).suffix.lower(), "image/jpeg")
 
 
 def validate_file_upload(*, filename: str, data: bytes) -> str:
@@ -30,7 +58,11 @@ def validate_file_upload(*, filename: str, data: bytes) -> str:
     safe_name = Path(filename).name or "document"
     suffix = Path(safe_name).suffix.lower()
     if suffix not in ALLOWED_EXTENSIONS:
-        raise ApiError(400, "FILE_FORMAT_UNSUPPORTED", "不支持的文件格式，仅支持 txt/md/docx/pdf")
+        raise ApiError(
+            400,
+            "FILE_FORMAT_UNSUPPORTED",
+            "不支持的文件格式，仅支持 txt/md/docx/pdf/jpg/png/webp",
+        )
     return safe_name
 
 
@@ -43,8 +75,12 @@ def extract_text(*, filename: str, data: bytes) -> str:
         text = _decode_text(data)
     elif suffix == ".docx":
         text = _extract_docx(data)
-    else:
+    elif suffix == ".pdf":
         text = _extract_pdf(data)
+    else:
+        raise ApiError(
+            400, "FILE_FORMAT_UNSUPPORTED", "图片文件请通过图片转录通道处理"
+        )
     if not text.strip():
         raise ApiError(422, "FILE_TEXT_EMPTY", "未能从文件中提取到文本内容")
     if len(text) > settings.file_parse_max_chars:

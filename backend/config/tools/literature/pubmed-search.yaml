@@ -1,0 +1,21 @@
+tool_id: literature.search_pubmed
+enabled: true
+kind: remote_mcp
+# NLM PubMed 官方 MCP（Anthropic 托管 streamable-HTTP，无鉴权）。
+# 实测：Cloudflare 边缘拦截 curl UA，httpx/mcp SDK 客户端可正常握手；
+# 服务端为无状态 tools/call，initialize 后无需 session 头。
+endpoint: https://pubmed.mcp.claude.com/mcp
+remote_tool: search_articles
+transport_security: public_https
+auth:
+  type: none
+# 不声明 args_map：invoke args 原样透传给远端 schema
+# （query/max_results/sort/date_from/date_to/retstart/datetype）。
+result:
+  mode: auto
+  max_chars: 8000
+timeout_seconds: 45
+connect_timeout: 5
+read_timeout: 30
+max_retries: 1
+retry_base_delay: 0.3
