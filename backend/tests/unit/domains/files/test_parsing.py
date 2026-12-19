@@ -1,0 +1,81 @@
+"""Unit tests for file parsing: validation, text/docx/pdf extraction, size limits."""
+
+import io
+from typing import Any
+
+import pytest
+from docx import Document
+from pypdf import PdfWriter
+
+from app.core.errors import ApiError
+from app.domains.files.parsing import extract_text, validate_file_upload
+
+
+def test_validate_rejects_empty() -> None:
+    with pytest.raises(ApiError) as error:
+        validate_file_upload(filename="a.txt", data=b"")
+    assert error.value.status_code == 400
+
+
+def test_validate_rejects_unsupported_extension() -> None:
+    with pytest.raises(ApiError) as error:
+        validate_file_upload(filename="a.exe", data=b"data")
+    assert error.value.code == "FILE_FORMAT_UNSUPPORTED"
+
+
+def test_validate_sanitizes_path_traversal_name() -> None:
+    name = validate_file_upload(filename="../etc/passwd.txt", data=b"hi")
+    assert name == "passwd.txt"
+
+
+def test_extract_utf8_text() -> None:
+    text = extract_text(filename="note.txt", data="第一行\n第二行".encode())
+    assert text == "第一行\n第二行"
+
+
+def test_extract_gbk_fallback_text() -> None:
+    data = "中文内容".encode("gb18030")
+    text = extract_text(filename="note.txt", data=data)
+    assert "中文内容" in text
+
+
+def test_extract_markdown() -> None:
+    text = extract_text(filename="doc.md", data="# 标题\n\n正文".encode())
+    assert text.startswith("# 标题")
+
+
+def test_extract_docx() -> None:
+    document: Any = Document()
+    document.add_heading("研究背景", level=1)
+    document.add_paragraph("这是正文段落。")
+    table = document.add_table(rows=1, cols=2)
+    table.rows[0].cells[0].text = "指标"
+    table.rows[0].cells[1].text = "数值"
+    buffer = io.BytesIO()
+    document.save(buffer)
+
+    text = extract_text(filename="paper.docx", data=buffer.getvalue())
+    assert "研究背景" in text
+    assert "这是正文段落" in text
+    assert "指标 | 数值" in text
+
+
+def test_extract_pdf_without_text_layer() -> None:
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+
+    with pytest.raises(ApiError) as error:
+        extract_text(filename="scan.pdf", data=buffer.getvalue())
+    assert error.value.code == "FILE_TEXT_EMPTY"
+
+
+def test_extract_rejects_oversized_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core import config
+
+    settings = config.get_settings()
+    monkeypatch.setattr(settings, "file_parse_max_chars", 10)
+    with pytest.raises(ApiError) as error:
+        extract_text(filename="big.txt", data=("x" * 100).encode())
+    assert error.value.code == "FILE_TEXT_TOO_LARGE"

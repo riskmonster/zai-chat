@@ -24,6 +24,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     initialDraft = '',
     composerNotice,
     isMinimal = false,
+    onAttachFile,
     onSubmit,
     onStop,
     onVoiceSubmit,
@@ -51,6 +52,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
   const canUseTools = runState === 'idle'
   const canSubmit = canUseTools && draft.trim().length > 0
   const hasVoiceToggle = !isMinimal
+  const hasAttach = typeof onAttachFile === 'function'
 
   const submit = async () => {
     if (composerStore.getState().isSubmittingRequest || !canSubmit) {
@@ -70,6 +72,14 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
 
   const handleInput = (event: ChatInputEvent) => {
     composerStore.getState().setDraft(event.detail.value)
+  }
+
+  const handleAttachFile = () => {
+    if (!canUseTools || onAttachFile === undefined) {
+      void Taro.showToast({ title: CHAT_COMPOSER_COPY.generating, icon: 'none' })
+      return
+    }
+    onAttachFile()
   }
 
   const handlePrimaryAction = () => {
@@ -255,6 +265,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     shouldShowCount: draft.length >= CHAT_COMPOSER_COPY.charCountThreshold,
     composerNotice,
     hasVoiceToggle,
+    hasAttach,
     composerMode: effectiveComposerMode,
     isVoiceRecording,
     isVoiceCancelHint,
@@ -263,6 +274,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
 
   const actions: ChatComposerActions = {
     handleInput,
+    handleAttachFile,
     handlePrimaryAction,
     handleToggleVoiceMode,
     handleVoiceTouchStart,

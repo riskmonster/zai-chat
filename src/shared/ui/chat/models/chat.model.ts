@@ -26,6 +26,8 @@ export interface ChatProps {
   onFormSubmit?: ChatFormSubmitHandler | undefined
   /** 语音消息回调：按住说话松开且时长达标时触发，携带录音文件与时长 */
   onVoiceSubmit?: ((voice: ChatVoiceMessage) => void) | undefined
+  /** 附件入口回调：提供时输入栏展示附件按钮，文件选择/解析由业务层实现 */
+  onAttachFile?: (() => void) | undefined
   /** 长按消息返回的操作项；缺省返回空数组 */
   resolveMessageActions?: ((message: ChatMessage) => readonly ChatMessageAction[]) | undefined
   onSubmit: (text: string) => boolean | undefined | Promise<boolean | undefined>

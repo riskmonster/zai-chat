@@ -260,3 +260,18 @@ rules:
         - keyword_any: ["编程", "代码", "框架", "api", "报错", "python", "react", "vue", "部署", "库"]
     then:
       - *context7-invoke
+
+  - id: translate-term-search
+    description: 翻译技能术语/规范/译名类提问触发联网搜索核对标准译法
+    enabled: true
+    when:
+      all:
+        - skill_in: [translate]
+        - keyword_any: ["术语", "译名", "怎么翻", "标准译法", "缩写", "指南", "规范", "名词"]
+    then:
+      - invoke:
+          tool: web.search
+          args:
+            query: "{{question}} 标准译法 术语"
+          note_template: "以下是相关术语资料，请据此校准译名：\n\n{{result}}"
+          error_note: "术语检索服务暂时不可用，以下译文基于模型既有知识。"

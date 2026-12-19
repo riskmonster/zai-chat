@@ -14,6 +14,8 @@ export interface ChatComposerProps {
   composerNotice?: string | undefined
   /** 极简模式：隐藏语音切换，仅保留文本输入与发送/停止 */
   isMinimal?: boolean | undefined
+  /** 提供时展示附件入口（文档上传/解析由业务层实现） */
+  onAttachFile?: (() => void) | undefined
   onVoiceSubmit?: ((voice: ChatVoiceMessage) => void) | undefined
   onSubmit: (text: string) => boolean | undefined | Promise<boolean | undefined>
   onStop?: (() => void) | undefined
@@ -30,6 +32,7 @@ export interface ChatComposerModel {
   shouldShowCount: boolean
   composerNotice: string | undefined
   hasVoiceToggle: boolean
+  hasAttach: boolean
   composerMode: ChatComposerMode
   isVoiceRecording: boolean
   isVoiceCancelHint: boolean
@@ -38,6 +41,7 @@ export interface ChatComposerModel {
 
 export interface ChatComposerActions {
   handleInput: (event: ChatInputEvent) => void
+  handleAttachFile: () => void
   handlePrimaryAction: () => void
   handleToggleVoiceMode: () => void
   handleVoiceTouchStart: (event: ChatTouchEvent) => void

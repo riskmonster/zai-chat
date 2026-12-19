@@ -471,6 +471,91 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/files/parse:
+    post:
+      tags: [Files]
+      operationId: parseUploadedFile
+      summary: Parse an uploaded document into plain text
+      description: |
+        Accepts a multipart document (txt/md/docx/pdf, size limited by server
+        configuration) and returns the extracted plain text plus file metadata.
+        Parsing happens in memory; the file is not persisted. Clients should
+        upload via `Taro.uploadFile`-style multipart transport rather than the
+        JSON request adapter.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Document file to parse (txt/md/docx/pdf)
+      responses:
+        "200":
+          description: Extracted plain text and metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParsedFileResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/files/exports:
+    post:
+      tags: [Files]
+      operationId: exportDocumentFile
+      summary: Export markdown content as a downloadable file
+      description: |
+        Renders markdown text into a docx or markdown file and returns it as an
+        attachment (`Content-Disposition`). Intended for exporting assistant
+        translations; clients download via `Taro.downloadFile`-style transport.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FileExportRequest"
+      responses:
+        "200":
+          description: Generated file attachment
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+            text/markdown:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/runs/{runId}:
     parameters:
       - $ref: "#/components/parameters/RunId"
@@ -694,7 +779,13 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
     PayloadTooLarge:
-      description: Uploaded audio exceeds the server size limit
+      description: Uploaded file exceeds the server size limit
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    UnprocessableEntity:
+      description: File content cannot be parsed or violates content constraints
       content:
         application/json:
           schema:
@@ -1239,7 +1330,7 @@ components:
         text:
           type: string
           minLength: 1
-          maxLength: 2000
+          maxLength: 16000
     CreatePersistedMessageRequest:
       type: object
       additionalProperties: false
@@ -1592,6 +1683,49 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/SkillList"
+    ParsedFileResult:
+      type: object
+      additionalProperties: false
+      required: [fileName, charCount, text]
+      properties:
+        fileName:
+          type: string
+          maxLength: 255
+          description: Sanitized original filename
+        charCount:
+          type: integer
+          minimum: 0
+          description: Length of the extracted plain text in characters
+        text:
+          type: string
+          description: Extracted plain text content
+    ParsedFileResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/ParsedFileResult"
+    FileExportRequest:
+      type: object
+      additionalProperties: false
+      required: [title, content]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Base filename for the exported attachment
+        format:
+          type: string
+          enum: [markdown, docx]
+          default: docx
+        content:
+          type: string
+          minLength: 1
+          description: Markdown source to render into the exported file
     TranscriptionResult:
       type: object
       additionalProperties: false

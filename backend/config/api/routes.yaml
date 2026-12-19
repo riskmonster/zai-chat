@@ -83,6 +83,22 @@ routes:
     auth: bearer
     response: envelope
 
+  # ---- Files ----
+  - id: files.parse
+    method: POST
+    path: /api/v1/files/parse
+    operation_id: parseUploadedFile
+    tag: Files
+    auth: bearer
+    response: envelope
+  - id: files.export
+    method: POST
+    path: /api/v1/files/exports
+    operation_id: exportDocumentFile
+    tag: Files
+    auth: bearer
+    response: raw
+
   # ---- Chat: conversations ----
   - id: chat.list_conversations
     method: GET

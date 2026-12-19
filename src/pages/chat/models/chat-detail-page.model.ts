@@ -8,6 +8,7 @@ export enum ChatMessageActionId {
   SPEAK = 'speak',
   SHARE = 'share',
   RETRY = 'retry',
+  EXPORT = 'export',
 }
 
 interface ChatDetailPageModel extends ChatDetailModel {
@@ -20,6 +21,8 @@ interface ChatDetailPageModel extends ChatDetailModel {
   composerPlaceholder: string | undefined
   /** 技能模块新建入口：空态不渲染欢迎区，输入栏进入极简模式 */
   isSkillEntry: boolean
+  /** 当前会话技能支持文档附件入口（translate 等） */
+  canAttachFile: boolean
   composerNotice: string | undefined
 }
 
@@ -29,6 +32,7 @@ interface ChatDetailPageActions {
   sendText: (text: string) => Promise<boolean>
   submitChatText: (text: string) => Promise<boolean>
   handleVoiceSubmit: (voice: ChatVoiceMessage) => void
+  handleAttachFile: () => void
   handleFormSubmit: (messageId: string, values: Record<string, string>) => void
   resolveMessageActions: (message: ChatMessage) => readonly ChatMessageAction[]
   handleMessageAction: (messageId: string, actionId: string) => void
@@ -56,6 +60,16 @@ export const CHAT_DETAIL_PAGE_COPY = {
   stoppingActivity: '正在停止',
   sendErrorFallback: '发送失败',
   sendErrorHint: '请检查网络后重试',
+  docParsing: '文档解析中',
+  docParseFailed: '文档解析失败，请重试',
+  docEmpty: '未能从文档中提取到文本',
+  docSending: '正在发送文档内容',
+  exportChooseTitle: '导出译文',
+  exportDocxLabel: 'Word 文档',
+  exportMarkdownLabel: 'Markdown 文件',
+  exportOpened: '译文文件已生成',
+  exportSaved: '译文已保存到本地',
+  exportFailed: '导出失败，请重试',
 } as const
 
 const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {
@@ -63,6 +77,7 @@ const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {
   [ChatMessageActionId.SPEAK]: '朗读',
   [ChatMessageActionId.SHARE]: '分享',
   [ChatMessageActionId.RETRY]: '重新生成',
+  [ChatMessageActionId.EXPORT]: '导出',
 }
 
 /** 提交/排队空窗期的合成思考消息 id；真实 pending 消息出现后由 isThinking 去重替代 */
@@ -165,7 +180,7 @@ export function toChatRunState(runPhase: ChatDetailModel['runPhase']): ChatRunSt
 
 export function resolveChatMessageActions(
   message: ChatMessage,
-  context: { latestAssistantId: string | null; canRetry: boolean },
+  context: { latestAssistantId: string | null; canRetry: boolean; canExport: boolean },
 ): readonly ChatMessageAction[] {
   const actions: ChatMessageAction[] = []
   const canActOnText = message.text.length > 0 && message.isThinking !== true
@@ -175,6 +190,12 @@ export function resolveChatMessageActions(
       { id: ChatMessageActionId.SPEAK, label: MESSAGE_ACTION_LABELS[ChatMessageActionId.SPEAK] },
       { id: ChatMessageActionId.SHARE, label: MESSAGE_ACTION_LABELS[ChatMessageActionId.SHARE] },
     )
+    if (context.canExport) {
+      actions.push({
+        id: ChatMessageActionId.EXPORT,
+        label: MESSAGE_ACTION_LABELS[ChatMessageActionId.EXPORT],
+      })
+    }
     if (message.id === context.latestAssistantId && context.canRetry) {
       actions.push({
         id: ChatMessageActionId.RETRY,

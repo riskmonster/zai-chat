@@ -96,6 +96,7 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
         onMessageAction={actions.handleMessageAction}
         onStop={actions.stopGeneration}
         onSubmit={actions.submitChatText}
+        onAttachFile={model.canAttachFile ? actions.handleAttachFile : undefined}
         onVoiceSubmit={actions.handleVoiceSubmit}
       />
     </View>

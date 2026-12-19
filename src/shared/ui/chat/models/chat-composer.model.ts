@@ -54,8 +54,9 @@ export const CHAT_COMPOSER_COPY = {
   voiceUnavailable: '当前环境不支持语音输入',
   voiceToggleAria: '切换语音输入',
   keyboardToggleAria: '切换键盘输入',
-  maxLength: 2000,
-  charCountThreshold: 1800,
+  attachAria: '添加文档',
+  maxLength: 15000,
+  charCountThreshold: 14000,
 } as const
 
 export const CHAT_VOICE = {

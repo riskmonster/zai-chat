@@ -61,7 +61,7 @@ export type AudioTranscriptionsUsingPostResponses = {
    */
   401: ErrorResponse;
   /**
-   * Uploaded audio exceeds the server size limit
+   * Uploaded file exceeds the server size limit
    */
   413: ErrorResponse;
   /**
@@ -415,6 +415,96 @@ export type ErrorResponse = {
   requestId: string;
 };
 
+export type FileExportRequest = {
+  /** Base filename for the exported attachment */
+  title: string;
+  format?: 'markdown' | 'docx';
+  /** Markdown source to render into the exported file */
+  content: string;
+};
+
+export type FilesExportsUsingPostResponses = {
+  /**
+   * Generated file attachment
+   */
+  200: Blob;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Uploaded file exceeds the server size limit
+   */
+  413: ErrorResponse;
+  /**
+   * File content cannot be parsed or violates content constraints
+   */
+  422: ErrorResponse;
+  /**
+   * Rate limit or token quota exceeded
+   */
+  429: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
+export type FilesParseUsingPostBody = {
+  /** Document file to parse (txt/md/docx/pdf) */
+  file: string;
+};
+
+export type FilesParseUsingPostResponses = {
+  /**
+   * Extracted plain text and metadata
+   */
+  200: ParsedFileResponse;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Uploaded file exceeds the server size limit
+   */
+  413: ErrorResponse;
+  /**
+   * File content cannot be parsed or violates content constraints
+   */
+  422: ErrorResponse;
+  /**
+   * Rate limit or token quota exceeded
+   */
+  429: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
+export enum FormatEnum {
+  markdown = 'markdown',
+  docx = 'docx',
+}
+
+export type IFormatEnum = keyof typeof FormatEnum;
+
 export type FormField = {
   key: string;
   label: string;
@@ -552,6 +642,21 @@ export type MessagesUsingPostResponses = {
    * Internal error without provider or secret details
    */
   500: ErrorResponse;
+};
+
+export type ParsedFileResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: ParsedFileResult;
+  };
+
+export type ParsedFileResult = {
+  /** Sanitized original filename */
+  fileName: string;
+  /** Length of the extracted plain text in characters */
+  charCount: number;
+  /** Extracted plain text content */
+  text: string;
 };
 
 export type PersistedMessage = {

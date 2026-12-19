@@ -2,6 +2,10 @@
 // @ts-ignore
 import * as API from './types';
 
+export function displayFormatEnum(field: API.FormatEnum) {
+  return { markdown: 'markdown', docx: 'docx' }[field];
+}
+
 export function displayRoleEnum(field: API.RoleEnum) {
   return {
     user: 'user',

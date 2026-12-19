@@ -14,7 +14,7 @@ class TextContent(CamelModel):
 
 
 class UserMessageContent(TextContent):
-    text: str = Field(min_length=1, max_length=2000)
+    text: str = Field(min_length=1, max_length=16000)
 
     @field_validator("text")
     @classmethod

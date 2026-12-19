@@ -19,7 +19,7 @@ import { useChatStore } from '../store/chat.store'
 
 const terminalPhases = new Set<ChatRunPhase>(['completed', 'failed', 'cancelled'])
 const busyPhases = new Set<ChatRunPhase>(['submitting', 'queued', 'streaming', 'stopping'])
-const MAX_MESSAGE_TEXT_LENGTH = 2000
+const MAX_MESSAGE_TEXT_LENGTH = 15000
 // 覆盖后端 llm_request_timeout_seconds(60s) + 队列等待的最坏情况
 const RECONCILE_MAX_ATTEMPTS = 80
 const RECONCILE_INTERVAL_MS = 1500
@@ -290,7 +290,7 @@ export function createChatController({
           conversationId: targetConversationId,
           error: new AppError({
             code: 'MESSAGE_TEXT_TOO_LONG',
-            message: '单条消息不能超过 2000 字',
+            message: '单条消息不能超过 15000 字',
           }),
         })
         return { accepted: false, conversationId: targetConversationId }

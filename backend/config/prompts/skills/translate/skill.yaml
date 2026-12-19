@@ -1,0 +1,182 @@
+skill_id: translate
+version: 1.0.0
+name: 文献翻译
+description: Document and literature translation assistant.
+output_types:
+- markdown
+- table
+- form
+params_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    sub_skill:
+      type: string
+      maxLength: 64
+    target_lang:
+      type: string
+      maxLength: 64
+    source_lang:
+      type: string
+      maxLength: 64
+    doc_type:
+      type: string
+      maxLength: 64
+    format:
+      type: string
+      maxLength: 64
+    tone:
+      type: string
+      maxLength: 64
+    specialty:
+      type: string
+      maxLength: 64
+    glossary:
+      type: string
+      maxLength: 500
+    file_name:
+      type: string
+      maxLength: 200
+    focus:
+      type: string
+      maxLength: 200
+ui:
+  visible: true
+  order: 6
+  short_label: 译
+  placeholder: 粘贴文献内容或上传文件，说说目标语言和用途
+  description: 医学文献等专业文本的信达雅翻译，支持术语对照与双语对照输出。
+  suggestions:
+  - 翻译这篇医学论文
+  - 中译英医学摘要
+  - 专业术语怎么翻更准确
+prompts:
+  main:
+    tools:
+    - web.search
+    sop:
+    - id: collect-translate-basics
+      kind: collect
+      when:
+        all:
+        - keyword_any:
+          - 翻译
+          - 译
+          - 文献
+          - 论文
+          - 文档
+          - 文件
+          - 摘要
+          - abstract
+          - translation
+          - 英文
+          - 英语
+          - 中文
+          - 英译中
+          - 中译英
+          - 日文
+          - 韩文
+        - not:
+            param_exists: target_lang
+      form:
+        title: 这次翻译的需求
+        submit_label: 开始翻译
+        fields:
+        - key: target_lang
+          label: 目标语言
+          type: select
+          required: true
+          options:
+          - 中文
+          - English
+          - 日本語
+          - 한국어
+          - Français
+          - Deutsch
+          - Español
+          - 其他语种
+        - key: source_lang
+          label: 源语言（可选）
+          type: select
+          required: false
+          options:
+          - 自动识别
+          - English
+          - 中文
+          - 日本語
+          - 한국어
+          - Français
+          - Deutsch
+          - Español
+        - key: doc_type
+          label: 文档类型
+          type: select
+          required: true
+          options:
+          - 医学文献
+          - 学术论文
+          - 法律合同
+          - 技术文档
+          - 医学说明书/病历
+          - 其他
+        - key: format
+          label: 输出格式
+          type: select
+          required: true
+          options:
+          - 双语对照
+          - 仅译文
+          - 译文+术语表
+    - id: answer
+      kind: answer
+  subs:
+    translate-medical:
+      name: 医学翻译
+      description: 医学文献、摘要、病历与说明书的专业翻译。
+      params:
+        focus: 医学文献、摘要、病历与说明书的专业翻译
+        doc_type: 医学文献
+      ui:
+        placeholder: 上传或粘贴医学文本，说说目标语言与专科方向
+        suggestions:
+        - 翻译这篇医学论文摘要
+        - 病历中译英注意事项
+        - 药品说明书翻译规范
+      tools:
+      - web.search
+      sop:
+      - id: collect-medical-style
+        kind: collect
+        when:
+          all:
+          - param_exists: target_lang
+          - param_exists: doc_type
+          - not:
+              param_exists: specialty
+        form:
+          title: 医学翻译的专项要求
+          submit_label: 开始翻译
+          fields:
+          - key: specialty
+            label: 专科方向
+            type: select
+            required: true
+            options:
+            - 临床医学
+            - 药学
+            - 基础医学
+            - 公共卫生
+            - 医学工程
+            - 不确定
+          - key: tone
+            label: 语言风格
+            type: select
+            required: true
+            options:
+            - 严谨学术
+            - 通俗易懂
+            - 官方规范文本
+          - key: glossary
+            label: 专有名词/缩写对照（可选）
+            type: textarea
+            required: false

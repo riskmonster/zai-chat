@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { Audio, Button, Icon, SafeArea, Text, Textarea, View } from '@/shared/ui/shell'
 
 import micIcon from '@/assets/icons/mic.svg'
+import attachIcon from '@/assets/icons/attach.svg'
 
 import '@/styles/shared/ui/chat/composer.scss'
 
@@ -55,6 +56,28 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
     return null
   }
 
+  const renderAttachButton = (): ReactElement | null => {
+    if (!model.hasAttach) {
+      return null
+    }
+    return (
+      <Button
+        ariaLabel={CHAT_COMPOSER_COPY.attachAria}
+        className='chat-composer__icon-button'
+        disabled={!model.canUseTools}
+        icon={
+          <Icon
+            src={attachIcon}
+            size={40}
+          />
+        }
+        shape='round'
+        variant='text'
+        onClick={actions.handleAttachFile}
+      />
+    )
+  }
+
   const renderVoiceToggle = (): ReactElement | null => {
     if (!model.hasVoiceToggle) {
       return null
@@ -94,6 +117,7 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
   return (
     <View className='chat-composer'>
       <View className='chat-composer__bar'>
+        {renderAttachButton()}
         {renderVoiceToggle()}
         {model.composerMode === 'voice' ? (
           <View
