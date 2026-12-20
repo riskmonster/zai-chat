@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   buildTranslationJobPanelModel,
-  isPdfJobTranslationSupported,
   isTranslationJobTerminal,
-  resolveTranslationDocType,
   shouldFetchTranslationPageDetail,
   translationBlocksToMarkdown,
   translationStatusTone,
@@ -21,6 +19,7 @@ function buildJob(overrides: Partial<ChatTranslationJobDetail> = {}): ChatTransl
     docType: 'paper',
     errorCode: null,
     errorMessage: null,
+    cancelRequested: false,
     pages: [
       { pageNo: 1, status: 'succeeded', attempts: 1 },
       { pageNo: 2, status: 'verifying', attempts: 0 },
@@ -28,51 +27,6 @@ function buildJob(overrides: Partial<ChatTranslationJobDetail> = {}): ChatTransl
     ...overrides,
   }
 }
-
-describe('isPdfJobTranslationSupported', () => {
-  const params = (entries: readonly (readonly [string, string])[]) =>
-    Object.fromEntries(entries) as Record<string, unknown>
-
-  it('only supports Chinese/auto source to Japanese target', () => {
-    expect(isPdfJobTranslationSupported(params([['target_lang', '日本語']]))).toBe(true)
-    expect(
-      isPdfJobTranslationSupported(
-        params([
-          ['target_lang', '日本語'],
-          ['source_lang', '中文'],
-        ]),
-      ),
-    ).toBe(true)
-    expect(
-      isPdfJobTranslationSupported(
-        params([
-          ['target_lang', '日本語'],
-          ['source_lang', '自动识别'],
-        ]),
-      ),
-    ).toBe(true)
-    expect(isPdfJobTranslationSupported(params([['target_lang', 'English']]))).toBe(false)
-    expect(
-      isPdfJobTranslationSupported(
-        params([
-          ['target_lang', '日本語'],
-          ['source_lang', 'English'],
-        ]),
-      ),
-    ).toBe(false)
-  })
-})
-
-describe('resolveTranslationDocType', () => {
-  it('maps chat doc types to job doc types', () => {
-    expect(resolveTranslationDocType('医学文献')).toBe('paper')
-    expect(resolveTranslationDocType('学术论文')).toBe('paper')
-    expect(resolveTranslationDocType('医学说明书')).toBe('guideline')
-    expect(resolveTranslationDocType('病历')).toBe('other')
-    expect(resolveTranslationDocType('未知')).toBe('other')
-    expect(resolveTranslationDocType(undefined)).toBe('other')
-  })
-})
 
 describe('translationBlocksToMarkdown', () => {
   it('mirrors backend block markdown rules', () => {
@@ -110,6 +64,7 @@ describe('buildTranslationJobPanelModel', () => {
       job: buildJob(),
       pageDetails: { 1: pageDetail },
       expandedPages: new Set([1]),
+      isCancelling: false,
       isDownloading: false,
     })
     expect(model.progressPercent).toBe(50)
@@ -126,6 +81,7 @@ describe('buildTranslationJobPanelModel', () => {
         job: buildJob({ status: 'completed' }),
         pageDetails: {},
         expandedPages: new Set(),
+        isCancelling: false,
         isDownloading: false,
       }).canDownload,
     ).toBe(true)
@@ -134,6 +90,7 @@ describe('buildTranslationJobPanelModel', () => {
         job: buildJob({ status: 'failed' }),
         pageDetails: {},
         expandedPages: new Set(),
+        isCancelling: false,
         isDownloading: false,
       }).canDownload,
     ).toBe(false)

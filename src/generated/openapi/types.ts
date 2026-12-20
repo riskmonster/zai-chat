@@ -684,6 +684,8 @@ export type MessageAttachment = {
   fileId: string;
   fileName: string;
   kind: 'pdf' | 'image' | 'document' | 'artifact';
+  /** True when the attachment was inherited from the previous user message (one-hop carry-forward for follow-up messages); inherited attachments never propagate further. */
+  carried?: boolean;
 };
 
 export type MessageContent = Record<string, unknown>;

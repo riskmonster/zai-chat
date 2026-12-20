@@ -262,6 +262,148 @@ async def test_job_events_sse_streams_queued_event(
         await cleanup_user(openid)
 
 
+async def test_unsupported_direction_returns_deterministic_notice(
+    client: httpx.AsyncClient, file_storage: Path
+) -> None:
+    openid = f"test-{uuid4().hex}"
+    try:
+        auth = await login(client, openid)
+        user_id = auth["user"]["id"]
+        headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+        file_id = await _upload_pdf(client, headers)
+
+        accepted = await client.post(
+            f"/api/v1/conversations/{user_id}/messages",
+            headers=headers,
+            json={
+                "clientMessageId": str(uuid4()),
+                "content": {"type": "text", "text": "中译英"},
+                "stream": True,
+                "attachmentIds": [file_id],
+            },
+        )
+        assert accepted.status_code == 201, accepted.text
+        data = accepted.json()["data"]
+        assert data["runId"] is None
+        assert not data.get("translationJobs")
+
+        page = await client.get(
+            f"/api/v1/conversations/{user_id}/messages", headers=headers
+        )
+        items = page.json()["data"]["items"]
+        assert [item["role"] for item in items] == ["user", "assistant"]
+        assistant = items[1]
+        assert assistant["status"] == "completed"
+        assert assistant["content"]["type"] == "markdown"
+        text = assistant["content"]["result"]["text"]
+        assert "仅支持" in text and "中文" in text and "日文" in text
+        assert items[0]["content"]["attachments"][0]["fileId"] == file_id
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_explicit_non_japanese_target_param_returns_notice(
+    client: httpx.AsyncClient, file_storage: Path
+) -> None:
+    openid = f"test-{uuid4().hex}"
+    try:
+        auth = await login(client, openid)
+        user_id = auth["user"]["id"]
+        headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+        file_id = await _upload_pdf(client, headers)
+
+        accepted = await client.post(
+            f"/api/v1/conversations/{user_id}/messages",
+            headers=headers,
+            json={
+                "clientMessageId": str(uuid4()),
+                "content": {"type": "text", "text": "翻译这篇论文"},
+                "stream": True,
+                "skillId": "translate",
+                "params": {"target_lang": "English"},
+                "attachmentIds": [file_id],
+            },
+        )
+        assert accepted.status_code == 201, accepted.text
+        data = accepted.json()["data"]
+        assert data["runId"] is None
+        assert not data.get("translationJobs")
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_carried_attachments_dispatch_job_on_followup(
+    client: httpx.AsyncClient,
+    file_storage: Path,
+    translation_storage: Path,
+) -> None:
+    """Collect-form style follow-up: no attachmentIds on the second message,
+    attachments are inherited one hop from the previous user message."""
+    openid = f"test-{uuid4().hex}"
+    try:
+        auth = await login(client, openid)
+        user_id = auth["user"]["id"]
+        headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+        file_id = await _upload_pdf(client, headers)
+
+        first = await client.post(
+            f"/api/v1/conversations/{user_id}/messages",
+            headers=headers,
+            json={
+                "clientMessageId": str(uuid4()),
+                "content": {"type": "text", "text": "翻译这篇论文"},
+                "stream": True,
+                "attachmentIds": [file_id],
+            },
+        )
+        assert first.status_code == 201, first.text
+        assert first.json()["data"]["runId"] is not None
+
+        # Follow-up without attachmentIds inherits the PDF and dispatches.
+        second = await client.post(
+            f"/api/v1/conversations/{user_id}/messages",
+            headers=headers,
+            json={
+                "clientMessageId": str(uuid4()),
+                "content": {"type": "text", "text": "中译日"},
+                "stream": True,
+            },
+        )
+        assert second.status_code == 201, second.text
+        data = second.json()["data"]
+        assert data["runId"] is None
+        jobs = data["translationJobs"]
+        assert len(jobs) == 1
+        assert jobs[0]["fileId"] == file_id
+
+        page = await client.get(
+            f"/api/v1/conversations/{user_id}/messages", headers=headers
+        )
+        items = page.json()["data"]["items"]
+        user_msg = items[-2]
+        carried = user_msg["content"]["attachments"][0]
+        assert carried["fileId"] == file_id
+        assert carried.get("carried") is True
+
+        # Inheritance is one-hop: the next message sees only carried
+        # attachments, so nothing is inherited again and the run path is used.
+        third = await client.post(
+            f"/api/v1/conversations/{user_id}/messages",
+            headers=headers,
+            json={
+                "clientMessageId": str(uuid4()),
+                "content": {"type": "text", "text": "中译日"},
+                "stream": True,
+            },
+        )
+        assert third.status_code == 201, third.text
+        third_data = third.json()["data"]
+        assert third_data["runId"] is not None
+        assert not third_data.get("translationJobs")
+    finally:
+        await cleanup_user(openid)
+
+
 async def test_upload_rejects_unsupported_and_empty(
     client: httpx.AsyncClient, file_storage: Path
 ) -> None:

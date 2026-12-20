@@ -40,7 +40,22 @@ def test_translate_skill_bound_to_japanese_triggers() -> None:
         params={"target_lang": "日本語"},
     )
     assert dt.is_document_translation_request(
+        text="翻译",
+        skill_id="translate",
+        params={"target_lang": "ja"},
+    )
+
+
+def test_translate_skill_without_explicit_target_does_not_guess() -> None:
+    # target_lang 缺失时不臆造日文目标, 交给技能 SOP 收集参数。
+    assert not dt.is_document_translation_request(
         text="处理一下",
+        skill_id="translate",
+        params=None,
+    )
+    # 但显式日文关键词仍然命中流水线。
+    assert dt.is_document_translation_request(
+        text="中译日",
         skill_id="translate",
         params=None,
     )
@@ -51,6 +66,109 @@ def test_translate_skill_with_non_japanese_target_does_not_trigger() -> None:
         text="翻译",
         skill_id="translate",
         params={"target_lang": "English"},
+    )
+
+
+def test_explicit_params_override_japanese_keywords() -> None:
+    # 本消息显式参数优先于关键词: 表单/调用方本轮声明 English 目标时,
+    # 「中译日」字样不把任务错派到 zh→ja 流水线。
+    assert not dt.is_document_translation_request(
+        text="中译日",
+        skill_id="translate",
+        params={"target_lang": "English"},
+        explicit_params={"target_lang": "English"},
+    )
+    # 非中文源同样不进入日文流水线。
+    assert not dt.is_document_translation_request(
+        text="中译日",
+        skill_id=None,
+        params={"source_lang": "English"},
+        explicit_params={"source_lang": "English"},
+    )
+    # 中文/自动识别源放行。
+    assert dt.is_document_translation_request(
+        text="中译日",
+        skill_id=None,
+        params={"source_lang": "自动识别"},
+    )
+
+
+def test_fresh_japanese_keyword_beats_sticky_conversation_target() -> None:
+    # 会话粘性 target_lang=English 是历史配置; 用户本轮新输入「中译日」
+    # 是更新的显式信号, 应命中日文流水线而不是被旧配置否决。
+    assert dt.is_document_translation_request(
+        text="中译日",
+        skill_id="translate",
+        params={"target_lang": "English"},
+        explicit_params={},
+    )
+    # 但本轮显式 params 里的非日文目标仍然否决。
+    assert not dt.is_document_translation_request(
+        text="中译日",
+        skill_id="translate",
+        params={"target_lang": "English"},
+        explicit_params={"target_lang": "English"},
+    )
+
+
+def test_unsupported_direction_detection() -> None:
+    # 文本显式非日文语向。
+    for text, expected in (
+        ("中译英", "中译英"),
+        ("把这篇论文翻译成英文", "翻译成英文"),
+        ("英译中一下", "英译中"),
+        ("translate this paper to english", "to english"),
+    ):
+        target = dt.unsupported_document_translation_target(
+            text=text, skill_id=None, params=None
+        )
+        assert target is not None and expected in target, (text, target)
+
+    # 本轮显式 target_lang(翻译技能表单提交)。
+    assert (
+        dt.unsupported_document_translation_target(
+            text="目标语言：English；文档类型：医学文献",
+            skill_id="translate",
+            params={"target_lang": "English"},
+            explicit_params={"target_lang": "English"},
+        )
+        == "English"
+    )
+
+    # 粘性会话 target_lang + 泛化翻译措辞。
+    assert (
+        dt.unsupported_document_translation_target(
+            text="翻译这篇论文",
+            skill_id="translate",
+            params={"target_lang": "English"},
+        )
+        == "English"
+    )
+
+    # 不支持方向的判定不得误伤: 日文方向、无翻译意图、非翻译技能。
+    assert (
+        dt.unsupported_document_translation_target(
+            text="中译日",
+            skill_id=None,
+            params=None,
+        )
+        is None
+    )
+    assert (
+        dt.unsupported_document_translation_target(
+            text="这篇论文讲了什么",
+            skill_id="translate",
+            params={"target_lang": "English"},
+        )
+        is None
+    )
+    assert (
+        dt.unsupported_document_translation_target(
+            text="翻译这篇论文",
+            skill_id="chat",
+            params={"target_lang": "English"},
+        )
+        is None
     )
 
 

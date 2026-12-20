@@ -1444,6 +1444,11 @@ components:
         kind:
           type: string
           enum: [pdf, image, document, artifact]
+        carried:
+          type: boolean
+          description: >-
+            True when the attachment was inherited from the previous user message (one-hop
+            carry-forward for follow-up messages); inherited attachments never propagate further.
     MarkdownMessageContent:
       type: object
       additionalProperties: false

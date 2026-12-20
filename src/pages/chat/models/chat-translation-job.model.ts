@@ -239,25 +239,3 @@ export function buildTranslationJobPanelModel(input: {
     errorMessage: job.errorMessage,
   }
 }
-
-const JOB_DOC_TYPE_MAP: Record<string, ChatTranslationDocType> = {
-  学术论文: 'paper',
-  医学文献: 'paper',
-  医学说明书: 'guideline',
-  病历: 'other',
-  其他: 'other',
-}
-
-export function resolveTranslationDocType(docType: unknown): ChatTranslationDocType {
-  return typeof docType === 'string' ? (JOB_DOC_TYPE_MAP[docType] ?? 'other') : 'other'
-}
-
-/** job pipeline 当前仅覆盖「中文/自动识别 → 日语」医学文献链路；其余语言仍走聊天分片翻译 */
-export function isPdfJobTranslationSupported(params: Record<string, unknown>): boolean {
-  const targetLang = params.target_lang
-  const sourceLang = params.source_lang
-  if (targetLang !== '日本語') {
-    return false
-  }
-  return sourceLang === undefined || sourceLang === '自动识别' || sourceLang === '中文'
-}

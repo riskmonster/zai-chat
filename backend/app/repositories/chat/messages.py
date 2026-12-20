@@ -192,6 +192,24 @@ async def list_conversation_history(
     return rows
 
 
+async def get_latest_user_message(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    conversation_id: UUID,
+) -> Message | None:
+    return await session.scalar(
+        select(Message)
+        .where(
+            Message.user_id == user_id,
+            Message.conversation_id == conversation_id,
+            Message.role == "user",
+        )
+        .order_by(Message.created_at.desc(), Message.id.desc())
+        .limit(1)
+    )
+
+
 async def list_user_messages(
     session: AsyncSession,
     *,

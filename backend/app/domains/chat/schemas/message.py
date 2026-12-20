@@ -12,6 +12,7 @@ class MessageAttachment(CamelModel):
     file_id: UUID
     file_name: str = Field(min_length=1, max_length=255)
     kind: Literal["pdf", "image", "document", "artifact"]
+    carried: bool | None = None
 
 
 class TextContent(CamelModel):
