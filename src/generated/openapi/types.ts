@@ -424,14 +424,6 @@ export type ErrorResponse = {
   requestId: string;
 };
 
-export enum ExtractionEnum {
-  text = 'text',
-  ocr = 'ocr',
-  vision = 'vision',
-}
-
-export type IExtractionEnum = keyof typeof ExtractionEnum;
-
 export type FileExportRequest = {
   /** Base filename for the exported attachment */
   title: string;
@@ -492,46 +484,6 @@ export type FilesFileIdDownloadUsingGetResponses = {
    * Resource does not exist or is not owned by the current user
    */
   404: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type FilesParseUsingPostBody = {
-  /** Document file to parse (txt/md/docx/pdf) */
-  file: string;
-};
-
-export type FilesParseUsingPostResponses = {
-  /**
-   * Extracted plain text and metadata
-   */
-  200: ParsedFileResponse;
-  /**
-   * Invalid request
-   */
-  400: ErrorResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Uploaded file exceeds the server size limit
-   */
-  413: ErrorResponse;
-  /**
-   * File content cannot be parsed or violates content constraints
-   */
-  422: ErrorResponse;
-  /**
-   * Rate limit or token quota exceeded
-   */
-  429: ErrorResponse;
   /**
    * Internal error without provider or secret details
    */
@@ -748,23 +700,6 @@ export type MessagesUsingPostResponses = {
    * Internal error without provider or secret details
    */
   500: ErrorResponse;
-};
-
-export type ParsedFileResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: ParsedFileResult;
-  };
-
-export type ParsedFileResult = {
-  /** Sanitized original filename */
-  fileName: string;
-  /** Length of the extracted plain text in characters */
-  charCount: number;
-  /** Extracted plain text content */
-  text: string;
-  /** How the text was produced: `text` = embedded text layer, `ocr` = RapidOCR fallback for scanned PDFs, `vision` = vision-model transcription for image uploads */
-  extraction: 'text' | 'ocr' | 'vision';
 };
 
 export type PersistedMessage = {
@@ -1148,27 +1083,10 @@ export type TranslationJobAcceptedRef = {
   status: string;
 };
 
-export type TranslationJobAcceptedResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: TranslationJob;
-  };
-
 export type TranslationJobDetail =
   // #/components/schemas/TranslationJob
   TranslationJob & {
     pages: TranslationPageStatusEntry[];
-  };
-
-export type TranslationJobList = {
-  items: TranslationJob[];
-  total: number;
-};
-
-export type TranslationJobListResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: TranslationJobList;
   };
 
 export type TranslationJobRef = {
@@ -1379,74 +1297,6 @@ export type TranslationsJobIdUsingGetResponses = {
    * Resource does not exist or is not owned by the current user
    */
   404: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type TranslationsUsingGetParams = {
-  limit?: number;
-  offset?: number;
-};
-
-export type TranslationsUsingGetResponses = {
-  /**
-   * Page of translation jobs
-   */
-  200: TranslationJobListResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type TranslationsUsingPostBody = {
-  /** PDF document to translate */
-  file: string;
-  /** Document genre hint for translation style */
-  docType?: 'paper' | 'guideline' | 'textbook' | 'other';
-  /** Original file name when the upload transport cannot preserve it */
-  filename?: string;
-};
-
-export type TranslationsUsingPostResponses = {
-  /**
-   * Translation job accepted
-   */
-  202: TranslationJobAcceptedResponse;
-  /**
-   * Invalid request
-   */
-  400: ErrorResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Uploaded file exceeds the server size limit
-   */
-  413: ErrorResponse;
-  /**
-   * File content cannot be parsed or violates content constraints
-   */
-  422: ErrorResponse;
-  /**
-   * Rate limit or token quota exceeded
-   */
-  429: ErrorResponse;
   /**
    * Internal error without provider or secret details
    */

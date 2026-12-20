@@ -1,7 +1,5 @@
 /** 聊天附件 PDF 分流到翻译 job pipeline 的领域模型（与传输层 DTO 解耦） */
 
-export type ChatTranslationDocType = 'paper' | 'guideline' | 'textbook' | 'other'
-
 export interface ChatTranslationJob {
   id: string
   filename: string

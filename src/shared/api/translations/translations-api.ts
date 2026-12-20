@@ -11,8 +11,6 @@ import {
   type ApiErrorResponse,
 } from '../openapi-request'
 
-export type TranslationDocType = 'paper' | 'guideline' | 'textbook' | 'other'
-
 export interface TranslationJob {
   id: string
   filename: string
@@ -55,13 +53,6 @@ export interface TranslationPageDetail {
   verifyReport: Record<string, unknown> | null
   errorCode: string | null
   errorMessage: string | null
-}
-
-interface ApiEnvelope {
-  code?: unknown
-  message?: unknown
-  requestId?: unknown
-  data?: unknown
 }
 
 const UPLOAD_TIMEOUT_MS = 600_000
@@ -194,34 +185,8 @@ async function requestJson(path: string) {
   return body
 }
 
-/** 翻译任务传输层：PDF 走 multipart 上传建 job，状态/页详情 JSON 轮询，artifact 走 downloadFile */
+/** 翻译任务传输层：状态/页详情 JSON 轮询，artifact 走 downloadFile；任务由消息派发创建 */
 export const translationsApi = {
-  async createJob(
-    filePath: string,
-    filename: string,
-    docType: TranslationDocType = 'other',
-  ): Promise<TranslationJob> {
-    const token = await ensureApiAccessToken()
-    let response: Awaited<ReturnType<typeof Taro.uploadFile>>
-    try {
-      response = await Taro.uploadFile({
-        url: `${getConfiguredBaseUrl()}/api/v1/translations`,
-        filePath,
-        name: 'file',
-        timeout: UPLOAD_TIMEOUT_MS,
-        formData: { docType, filename },
-        header: authHeader(token),
-      })
-    } catch (error) {
-      throw toAppError(error, 'NETWORK_ERROR')
-    }
-    const body = parseJsonBody(response.data) as ApiEnvelope | undefined
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw toEnvelopeError(response.statusCode, body, response.header)
-    }
-    return toTranslationJob(body?.data)
-  },
-
   async getJob(jobId: string): Promise<TranslationJobDetail> {
     const body = await requestJson(`/api/v1/translations/${jobId}`)
     return toJobDetail(envelopeData(body).data)

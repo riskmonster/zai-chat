@@ -12,7 +12,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import pymupdf
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.capabilities.document import pdf_pages
@@ -190,27 +190,6 @@ async def get_translation_job(
         )
     )
     return result.scalar_one_or_none()
-
-
-async def list_translation_jobs(
-    session: AsyncSession, *, user_id: UUID, limit: int = 20, offset: int = 0
-) -> tuple[list[TranslationJob], int]:
-    base = select(TranslationJob).where(TranslationJob.user_id == user_id)
-    total = (
-        await session.execute(select(func.count()).select_from(base.subquery()))
-    ).scalar_one()
-    rows = (
-        (
-            await session.execute(
-                base.order_by(TranslationJob.created_at.desc())
-                .limit(limit)
-                .offset(offset)
-            )
-        )
-        .scalars()
-        .all()
-    )
-    return list(rows), total
 
 
 _TERMINAL_JOB_STATUSES = frozenset({"completed", "partial", "failed", "cancelled"})

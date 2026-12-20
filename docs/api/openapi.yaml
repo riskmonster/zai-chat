@@ -480,8 +480,8 @@ paths:
         Accepts a multipart document or image (txt/md/docx/pdf/jpg/jpeg/png/webp,
         size limited by server configuration), stores it server-side and returns
         a durable `fileId`. Attachments are referenced from message sends via
-        `attachmentIds`; they are never parsed here — parsing stays on
-        `parseUploadedFile` and translation on the job pipeline.
+        `attachmentIds`; text extraction for run context and document
+        translation are dispatched by the backend.
       requestBody:
         required: true
         content:
@@ -541,56 +541,6 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/files/parse:
-    post:
-      tags: [Files]
-      operationId: parseUploadedFile
-      deprecated: true
-      summary: Parse an uploaded document into plain text
-      description: |
-        Deprecated: chat attachments now persist via `POST /files/upload` and
-        send `attachmentIds` on the message; the backend extracts text into
-        run context (with OCR/vision fallbacks) and translation intent is
-        dispatched to job pipelines. This endpoint is kept for compatibility
-        only. Accepts a multipart document (txt/md/docx/pdf, size limited by
-        server configuration) and returns the extracted plain text plus file
-        metadata. Parsing happens in memory; the file is not persisted.
-        Clients should upload via `Taro.uploadFile`-style multipart transport
-        rather than the JSON request adapter.
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [file]
-              properties:
-                file:
-                  type: string
-                  format: binary
-                  description: Document file to parse (txt/md/docx/pdf)
-      responses:
-        "200":
-          description: Extracted plain text and metadata
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ParsedFileResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
-        "422":
-          $ref: "#/components/responses/UnprocessableEntity"
-        "429":
-          $ref: "#/components/responses/TooManyRequests"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/files/exports:
     post:
       tags: [Files]
@@ -627,85 +577,6 @@ paths:
           $ref: "#/components/responses/UnprocessableEntity"
         "429":
           $ref: "#/components/responses/TooManyRequests"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/translations:
-    post:
-      tags: [Translations]
-      operationId: createTranslationJob
-      summary: Upload a PDF for document translation (zh -> ja)
-      description: |
-        Accepts a multipart PDF document and creates an asynchronous
-        translation job. Pages are processed by a background worker; poll
-        `getTranslationJob` for progress. Source file is persisted server-side
-        for the duration of the job.
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [file]
-              properties:
-                file:
-                  type: string
-                  format: binary
-                  description: PDF document to translate
-                docType:
-                  type: string
-                  enum: [paper, guideline, textbook, other]
-                  default: other
-                  description: Document genre hint for translation style
-                filename:
-                  type: string
-                  maxLength: 255
-                  description: Original file name when the upload transport cannot preserve it
-      responses:
-        "202":
-          description: Translation job accepted
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TranslationJobAcceptedResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
-        "422":
-          $ref: "#/components/responses/UnprocessableEntity"
-        "429":
-          $ref: "#/components/responses/TooManyRequests"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-    get:
-      tags: [Translations]
-      operationId: listTranslationJobs
-      summary: List the current user's translation jobs
-      parameters:
-        - $ref: "#/components/parameters/Limit"
-        - name: offset
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 0
-            default: 0
-      responses:
-        "200":
-          description: Page of translation jobs
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TranslationJobListResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/ServerError"
         "503":
@@ -2112,37 +1983,6 @@ components:
           maxLength: 255
         status:
           type: string
-    ParsedFileResult:
-      type: object
-      additionalProperties: false
-      required: [fileName, charCount, text, extraction]
-      properties:
-        fileName:
-          type: string
-          maxLength: 255
-          description: Sanitized original filename
-        charCount:
-          type: integer
-          minimum: 0
-          description: Length of the extracted plain text in characters
-        text:
-          type: string
-          description: Extracted plain text content
-        extraction:
-          type: string
-          enum: [text, ocr, vision]
-          description: >-
-            How the text was produced: `text` = embedded text layer, `ocr` = RapidOCR fallback for
-            scanned PDFs, `vision` = vision-model transcription for image uploads
-    ParsedFileResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              $ref: "#/components/schemas/ParsedFileResult"
     UploadedFileResult:
       type: object
       additionalProperties: false
@@ -2328,18 +2168,6 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/TranslationPageStatusEntry"
-    TranslationJobList:
-      type: object
-      additionalProperties: false
-      required: [items, total]
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/TranslationJob"
-        total:
-          type: integer
-          minimum: 0
     TranslationBlock:
       type: object
       additionalProperties: false
@@ -2391,15 +2219,6 @@ components:
         errorMessage:
           type: string
           nullable: true
-    TranslationJobAcceptedResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              $ref: "#/components/schemas/TranslationJob"
     TranslationJobResponse:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"
@@ -2409,15 +2228,6 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/TranslationJobDetail"
-    TranslationJobListResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              $ref: "#/components/schemas/TranslationJobList"
     TranslationPageResponse:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"

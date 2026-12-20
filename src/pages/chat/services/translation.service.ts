@@ -6,7 +6,6 @@ import type {
 } from '@/shared/api/translations'
 
 import type {
-  ChatTranslationDocType,
   ChatTranslationJob,
   ChatTranslationJobDetail,
   ChatTranslationPageDetail,
@@ -47,16 +46,8 @@ function toPageDetail(dto: TranslationPageDetailDto): ChatTranslationPageDetail 
   }
 }
 
-/** 翻译 job 薄路由：PDF 上传、状态轮询、页详情与 artifact 下载，不做领域加工 */
+/** 翻译 job 薄路由：状态回读、页详情与 artifact 下载，不做领域加工 */
 export const translationService = {
-  async createJob(
-    filePath: string,
-    filename: string,
-    docType: ChatTranslationDocType,
-  ): Promise<ChatTranslationJob> {
-    return toJob(await translationsApi.createJob(filePath, filename, docType))
-  },
-
   async getJob(jobId: string): Promise<ChatTranslationJobDetail> {
     return toJobDetail(await translationsApi.getJob(jobId))
   },

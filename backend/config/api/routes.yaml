@@ -98,13 +98,6 @@ routes:
     tag: Files
     auth: bearer
     response: raw
-  - id: files.parse
-    method: POST
-    path: /api/v1/files/parse
-    operation_id: parseUploadedFile
-    tag: Files
-    auth: bearer
-    response: envelope
   - id: files.export
     method: POST
     path: /api/v1/files/exports
@@ -114,20 +107,6 @@ routes:
     response: raw
 
   # ---- Translations ----
-  - id: translations.create
-    method: POST
-    path: /api/v1/translations
-    operation_id: createTranslationJob
-    tag: Translations
-    auth: bearer
-    response: envelope
-  - id: translations.list
-    method: GET
-    path: /api/v1/translations
-    operation_id: listTranslationJobs
-    tag: Translations
-    auth: bearer
-    response: envelope
   - id: translations.get
     method: GET
     path: /api/v1/translations/{job_id}

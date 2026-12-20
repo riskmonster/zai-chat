@@ -43,49 +43,7 @@ export function filesExportsUsingPost({
   });
 }
 
-/** Parse an uploaded document into plain text Deprecated: chat attachments now persist via `POST /files/upload` andsend `attachmentIds` on the message; the backend extracts text intorun context (with OCR/vision fallbacks) and translation intent isdispatched to job pipelines. This endpoint is kept for compatibilityonly. Accepts a multipart document (txt/md/docx/pdf, size limited byserver configuration) and returns the extracted plain text plus filemetadata. Parsing happens in memory; the file is not persisted.Clients should upload via `Taro.uploadFile`-style multipart transportrather than the JSON request adapter. POST /api/v1/files/parse */
-export function filesParseUsingPost({
-  body,
-  file,
-  options,
-}: {
-  body: API.FilesParseUsingPostBody;
-  file?: globalThis.File;
-  options?: CustomRequestOptions;
-}) {
-  const formData = new FormData();
-
-  if (file) {
-    formData.append('file', file);
-  }
-
-  Object.keys(body).forEach((ele) => {
-    const item = (body as { [key: string]: any })[ele];
-
-    if (item !== undefined && item !== null) {
-      if (typeof item === 'object' && !(item instanceof globalThis.File)) {
-        if (item instanceof Array) {
-          item.forEach((f) => formData.append(ele, f || ''));
-        } else {
-          formData.append(ele, JSON.stringify(item));
-        }
-      } else {
-        formData.append(ele, item);
-      }
-    }
-  });
-
-  return request<API.ParsedFileResponse>('/api/v1/files/parse', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-    data: formData,
-    ...(options || {}),
-  });
-}
-
-/** Upload a file as a persistent chat attachment Accepts a multipart document or image (txt/md/docx/pdf/jpg/jpeg/png/webp,size limited by server configuration), stores it server-side and returnsa durable `fileId`. Attachments are referenced from message sends via`attachmentIds`; they are never parsed here — parsing stays on`parseUploadedFile` and translation on the job pipeline. POST /api/v1/files/upload */
+/** Upload a file as a persistent chat attachment Accepts a multipart document or image (txt/md/docx/pdf/jpg/jpeg/png/webp,size limited by server configuration), stores it server-side and returnsa durable `fileId`. Attachments are referenced from message sends via`attachmentIds`; text extraction for run context and documenttranslation are dispatched by the backend. POST /api/v1/files/upload */
 export function filesUploadUsingPost({
   body,
   file,

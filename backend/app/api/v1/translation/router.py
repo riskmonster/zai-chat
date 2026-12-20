@@ -1,15 +1,11 @@
-"""Translation job endpoints: ingest, status, page detail, SSE events."""
+"""Translation job endpoints: status, page detail, SSE events, artifact."""
 
-import asyncio
-import contextlib
 import re
-import tempfile
 from collections.abc import AsyncGenerator
-from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, File, Form, Header, Query, Request, UploadFile
+from fastapi import APIRouter, Header, Query, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,9 +16,7 @@ from app.db.models.translation import TranslationJob
 from app.domains.auth.dependencies import CurrentUserDep
 from app.domains.translation import service, storage
 from app.domains.translation.schemas import (
-    TranslationDocType,
     TranslationJobDetailOut,
-    TranslationJobListOut,
     TranslationJobOut,
     TranslationPageOut,
     TranslationPageStatusOut,
@@ -37,14 +31,6 @@ SSE_HEADERS = {
     "X-Accel-Buffering": "no",
 }
 
-_SAFE_FILENAME = re.compile(r"[^\w\-.一-鿿]+")
-
-
-def _safe_filename(name: str, fallback: str) -> str:
-    cleaned = _SAFE_FILENAME.sub("_", name).strip("._ ")
-    return cleaned or fallback
-
-
 def _job_out(job: TranslationJob) -> TranslationJobOut:
     return TranslationJobOut.model_validate(job)
 
@@ -58,75 +44,6 @@ async def _get_owned_job(
     if job is None:
         raise ApiError(404, "NOT_FOUND", "翻译任务不存在")
     return job
-
-
-@router.post(
-    "/translations",
-    status_code=202,
-    response_model=ApiEnvelope[TranslationJobOut],
-    operation_id="createTranslationJob",
-)
-async def create_translation_job_endpoint(
-    request: Request,
-    current_user: CurrentUserDep,
-    session: SessionDep,
-    file: Annotated[UploadFile, File()],
-    doc_type: Annotated[TranslationDocType, Form(alias="docType")] = "other",
-    filename: Annotated[str | None, Form()] = None,
-) -> ApiEnvelope[TranslationJobOut]:
-    # Stream the multipart body to a temp file so large PDFs never sit fully
-    # in memory; the service validates size/pages and copies it into storage.
-    with tempfile.NamedTemporaryFile(
-        prefix="translation-upload-", suffix=".pdf", delete=False
-    ) as tmp:
-        tmp_path = Path(tmp.name)
-        while True:
-            chunk = await file.read(1024 * 1024)
-            if not chunk:
-                break
-            tmp.write(chunk)
-    try:
-        job = await service.create_translation_job(
-            session,
-            user_id=current_user.id,
-            filename=_safe_filename(
-                filename or file.filename or "document.pdf", "document.pdf"
-            ),
-            source_path=tmp_path,
-            doc_type=doc_type,
-            request_id=get_request_id(request),
-        )
-    finally:
-        # Windows can briefly keep the file locked after a failed
-        # pymupdf.open; the OS temp cleaner reclaims it eventually.
-        with contextlib.suppress(OSError):
-            await asyncio.to_thread(tmp_path.unlink, missing_ok=True)
-    return ApiEnvelope(data=_job_out(job), request_id=get_request_id(request))
-
-
-@router.get(
-    "/translations",
-    response_model=ApiEnvelope[TranslationJobListOut],
-    operation_id="listTranslationJobs",
-)
-async def list_translation_jobs_endpoint(
-    request: Request,
-    current_user: CurrentUserDep,
-    session: SessionDep,
-    limit: int = 20,
-    offset: int = 0,
-) -> ApiEnvelope[TranslationJobListOut]:
-    bounded_limit = min(max(limit, 1), 100)
-    bounded_offset = max(offset, 0)
-    jobs, total = await service.list_translation_jobs(
-        session, user_id=current_user.id, limit=bounded_limit, offset=bounded_offset
-    )
-    return ApiEnvelope(
-        data=TranslationJobListOut(
-            items=[_job_out(job) for job in jobs], total=total
-        ),
-        request_id=get_request_id(request),
-    )
 
 
 @router.get(

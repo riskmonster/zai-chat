@@ -1,12 +1,9 @@
 from datetime import datetime
-from typing import Literal
 from uuid import UUID
 
 from pydantic import ConfigDict, Field
 
 from app.schemas.common import CamelModel
-
-TranslationDocType = Literal["paper", "guideline", "textbook", "other"]
 
 
 class TranslationPageStatusOut(CamelModel):
@@ -35,11 +32,6 @@ class TranslationJobOut(CamelModel):
 
 class TranslationJobDetailOut(TranslationJobOut):
     pages: list[TranslationPageStatusOut] = Field(default_factory=lambda: [])
-
-
-class TranslationJobListOut(CamelModel):
-    items: list[TranslationJobOut]
-    total: int
 
 
 class TranslationBlockOut(CamelModel):
