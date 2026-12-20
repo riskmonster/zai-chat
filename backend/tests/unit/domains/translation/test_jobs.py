@@ -392,6 +392,23 @@ async def test_rendering_stage_includes_only_succeeded_pages(
     }
 
 
+def test_page_event_data_inlines_translated_blocks() -> None:
+    page = _page()
+    page.status = "verifying"
+    data = jobs.page_event_data(page)
+    assert data["pageNo"] == 1
+    assert data["status"] == "verifying"
+    assert data["translatedBlocks"] == page.translated_blocks
+    assert data["charCount"] == sum(
+        len(str(block.get("text") or "")) for block in page.translated_blocks or []
+    )
+
+    page.translated_blocks = None
+    data = jobs.page_event_data(page)
+    assert "translatedBlocks" not in data
+    assert "charCount" not in data
+
+
 def test_context_tails_skips_pages_without_source() -> None:
     p1 = _page()
     p1.page_no = 1

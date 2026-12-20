@@ -151,9 +151,17 @@ data: {"sequence":7,"type":"page","jobId":"job_x","data":{"pageNo":12,"status":"
 单页状态迁移（处理完一页即回显一页）。`data` 字段：
 
 - `pageNo`：页码（1 起）；
-- `status`：`translating`（转录完成）/ `verifying`（翻译完成）/ `succeeded` / `needs_review` /
-  `failed` / `cancelled`；
-- `errorCode`：失败时携带。
+- `status`：`transcribing`（转录开始）/ `translating`（转录完成、翻译开始）/
+  `verifying`（翻译完成、校验中）/ `succeeded` / `needs_review` / `failed` / `cancelled`；
+- `errorCode`：失败时携带；
+- `translatedBlocks`（可选）：页原子内容快照，`[{"type","text"}]`，仅当该页 `translated_blocks`
+  非空时携带——覆盖 `verifying`（校验中草稿）与
+  `succeeded`/`needs_review`（终稿）两个时点；同一页后续事件携带更新快照，客户端按 `sequence`
+  最新者生效；
+- `charCount`（可选）：`translatedBlocks` 全部块文本总长度，便于列表预览。
+
+内容回显约定：`translatedBlocks` 为完整可渲染快照（非增量），客户端以页为单位整体替换；
+`GET /api/v1/translations/{jobId}/pages/{pageNo}` 保留为历史任务与兜底回读。
 
 ### heartbeat
 

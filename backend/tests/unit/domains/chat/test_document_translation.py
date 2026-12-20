@@ -188,6 +188,18 @@ def test_resolve_doc_type_maps_skill_params() -> None:
     assert dt.resolve_doc_type(None) == "other"
 
 
+def test_resolve_doc_type_canonical_and_sub_skill_fallback() -> None:
+    # 规范枚举直通, 不再静默归 other
+    assert dt.resolve_doc_type({"doc_type": "paper"}) == "paper"
+    assert dt.resolve_doc_type({"doc_type": "textbook"}) == "textbook"
+    assert dt.resolve_doc_type({"doc_type": "unknown-label"}) == "other"
+    # 无 doc_type 参数时由绑定的翻译子技能给出确定性提示
+    assert dt.resolve_doc_type({}, sub_skill_id="translate-medical") == "paper"
+    assert dt.resolve_doc_type({}, sub_skill_id="translate-general") == "paper"
+    assert dt.resolve_doc_type({}, sub_skill_id="chat") == "other"
+    assert dt.resolve_doc_type({}, sub_skill_id=None) == "other"
+
+
 def test_translation_jobs_content_shape() -> None:
     from uuid import uuid4
 

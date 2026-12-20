@@ -142,6 +142,23 @@ async def _set_status(session: AsyncSession, job: TranslationJob, status: str) -
     await session.commit()
 
 
+def page_event_data(page: TranslationPage) -> dict[str, object]:
+    data: dict[str, object] = {
+        "pageNo": page.page_no,
+        "status": page.status,
+        "errorCode": page.error_code,
+    }
+    blocks = page.translated_blocks
+    if blocks:
+        # Page-atomic content echo: every emitted snapshot is complete and
+        # renderable; later events (verify/proofread) supersede earlier ones.
+        data["translatedBlocks"] = blocks
+        data["charCount"] = sum(
+            len(str(block.get("text") or "")) for block in blocks
+        )
+    return data
+
+
 async def _emit_page_event(
     session: AsyncSession, page: TranslationPage
 ) -> None:
@@ -149,11 +166,7 @@ async def _emit_page_event(
         session,
         job_id=page.job_id,
         event_type="page",
-        data={
-            "pageNo": page.page_no,
-            "status": page.status,
-            "errorCode": page.error_code,
-        },
+        data=page_event_data(page),
     )
 
 
@@ -297,6 +310,8 @@ async def run_transcribing_stage(
                     return
                 page.status = "transcribing"
                 page.attempts += 1
+                page.updated_at = datetime.now(UTC)
+                await _emit_page_event(page_session, page)
                 await page_session.commit()
                 try:
                     if item.kind == "error":
@@ -480,6 +495,8 @@ async def run_translating_stage(
                 return
             page.status = "translating"
             page.attempts += 1
+            page.updated_at = datetime.now(UTC)
+            await _emit_page_event(page_session, page)
             await page_session.commit()
             try:
                 page_text = _page_source_text(page)

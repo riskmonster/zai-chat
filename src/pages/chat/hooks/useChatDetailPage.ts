@@ -148,6 +148,7 @@ export function useChatDetailPage(): ChatDetailPageController {
   const [jobStates, setJobStates] = useState<Record<string, TranslationJobLiveState>>({})
   const jobStatesRef = useRef<Record<string, TranslationJobLiveState>>({})
   const jobConnectionsRef = useRef(new Map<string, StreamConnection>())
+  const pageDetailFetchesRef = useRef(new Set<string>())
   const jobStatesVersionRef = useRef(0)
   let effectiveSkill: { skillId: string | null; subSkillId: string | null }
   if (entry.kind === 'new') {
@@ -269,7 +270,55 @@ export function useChatDetailPage(): ChatDetailPageController {
       }
       const pages = [...detail.pages]
       pages[pageIndex] = { ...currentPage, status: event.data.status }
-      jobStatesRef.current[jobId] = { ...state, detail: { ...detail, pages } }
+      const nextState: TranslationJobLiveState = {
+        ...state,
+        detail: { ...detail, pages },
+      }
+      // 页原子内容快照：事件内联 translatedBlocks 时直接写入详情缓存，
+      // 后续事件（verify/proofread 终稿）按到达顺序覆盖，天然 latest-wins。
+      const blocks = event.data.translatedBlocks
+      if (blocks !== null && blocks !== undefined && blocks.length > 0) {
+        const existingDetail = state.pageDetails[event.data.pageNo]
+        nextState.pageDetails = {
+          ...state.pageDetails,
+          [event.data.pageNo]: {
+            pageNo: event.data.pageNo,
+            status: event.data.status,
+            attempts: existingDetail?.attempts ?? currentPage.attempts,
+            translatedBlocks: blocks,
+            errorCode: event.data.errorCode ?? null,
+            errorMessage: existingDetail?.errorMessage ?? null,
+          },
+        }
+      } else if (
+        // 旧任务/事件缺内容时：终态页回退 getPage 拉取，按页去重
+        (event.data.status === 'succeeded' ||
+          event.data.status === 'needs_review' ||
+          event.data.status === 'failed') &&
+        state.pageDetails[event.data.pageNo]?.status !== event.data.status
+      ) {
+        const fetchKey = `${jobId}:${String(event.data.pageNo)}`
+        if (!pageDetailFetchesRef.current.has(fetchKey)) {
+          pageDetailFetchesRef.current.add(fetchKey)
+          void translationService
+            .getPage(jobId, event.data.pageNo)
+            .then((pageDetail) => {
+              const current = jobStatesRef.current[jobId]
+              if (current === undefined) {
+                return
+              }
+              current.pageDetails = {
+                ...current.pageDetails,
+                [event.data.pageNo]: pageDetail,
+              }
+              bumpJobStates()
+            })
+            .catch(() => {
+              pageDetailFetchesRef.current.delete(fetchKey)
+            })
+        }
+      }
+      jobStatesRef.current[jobId] = nextState
       bumpJobStates()
     },
     [bumpJobStates, finalizeTranslationJob],

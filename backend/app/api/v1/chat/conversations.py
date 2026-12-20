@@ -249,6 +249,11 @@ async def submit_message(
         if payload.skill_id is not None
         else conversation.skill_id
     )
+    effective_sub_skill_id = (
+        payload.sub_skill_id
+        if payload.sub_skill_id is not None
+        else conversation.sub_skill_id
+    )
     effective_params: dict[str, object] = {
         **(conversation.skill_params or {}),
         **(payload.params or {}),
@@ -269,7 +274,9 @@ async def submit_message(
                 client_message_id=payload.client_message_id,
                 text=payload.content.text,
                 files=files,
-                doc_type=resolve_doc_type(effective_params),
+                doc_type=resolve_doc_type(
+                    effective_params, sub_skill_id=effective_sub_skill_id
+                ),
                 request_id=request_id,
                 carried=carried,
             )

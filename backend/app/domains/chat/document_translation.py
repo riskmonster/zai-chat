@@ -82,6 +82,17 @@ _DOC_TYPE_MAP = {
     "医学说明书": "guideline",
     "病历": "other",
     "其他": "other",
+    # Canonical enum values pass through unchanged.
+    "paper": "paper",
+    "guideline": "guideline",
+    "textbook": "textbook",
+    "other": "other",
+}
+
+# Sub-skill fallbacks for bare 「中译日」 sends that carry no doc_type param.
+_SUB_SKILL_DOC_TYPE = {
+    "translate-medical": "paper",
+    "translate-general": "paper",
 }
 
 
@@ -163,9 +174,23 @@ def unsupported_document_translation_target(
     return None
 
 
-def resolve_doc_type(params: Mapping[str, Any] | None) -> str:
-    raw = str((params or {}).get("doc_type") or "")
-    return _DOC_TYPE_MAP.get(raw, "other")
+def resolve_doc_type(
+    params: Mapping[str, Any] | None, *, sub_skill_id: str | None = None
+) -> str:
+    """Resolve the job doc_type without guessing.
+
+    Explicit ``doc_type`` params win (Chinese labels and canonical enum
+    values both accepted); a bound translate sub-skill supplies the next
+    best deterministic hint; anything else stays ``other`` — the pipeline
+    treats it as generic and never invents a type.
+    """
+    raw = str((params or {}).get("doc_type") or "").strip()
+    resolved = _DOC_TYPE_MAP.get(raw)
+    if resolved is not None:
+        return resolved
+    if sub_skill_id is not None:
+        return _SUB_SKILL_DOC_TYPE.get(sub_skill_id, "other")
+    return "other"
 
 
 def translation_jobs_content(jobs: list[TranslationJob]) -> dict[str, Any]:

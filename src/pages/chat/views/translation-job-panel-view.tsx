@@ -5,6 +5,7 @@ import { Markdown } from '@/shared/ui/markdown/Markdown'
 
 import {
   CHAT_TRANSLATION_JOB_COPY,
+  isTranslationPageContentPending,
   type ChatTranslationJobPageRow,
 } from '../models/chat-translation-job.model'
 import type { TranslationJobPanelViewProps } from './translation-job-panel-view.model'
@@ -14,6 +15,13 @@ function renderExpandedContent(row: ChatTranslationJobPageRow): ReactElement {
     return (
       <View className='chat-message__bubble chat-message__bubble--assistant chat-message__bubble--structured'>
         <Markdown text={row.markdown} />
+      </View>
+    )
+  }
+  if (isTranslationPageContentPending(row.status)) {
+    return (
+      <View className='chat-message__bubble chat-message__bubble--assistant chat-message__bubble--structured'>
+        <Text>{CHAT_TRANSLATION_JOB_COPY.pageInProgress}</Text>
       </View>
     )
   }
@@ -42,6 +50,7 @@ export default function TranslationJobPanelView({
             label={false}
             percent={model.progressPercent}
           />
+          {model.stageSummary.length > 0 ? <Text>{model.stageSummary}</Text> : null}
         </Cell>
         <Cell>
           {actions.onDismiss !== undefined ? (
@@ -87,11 +96,15 @@ export default function TranslationJobPanelView({
             <View key={row.pageNo}>
               <Cell
                 clickable
-                brief={
-                  row.attempts > 0
-                    ? `${row.statusLabel} · ${CHAT_TRANSLATION_JOB_COPY.attemptsLabel(row.attempts)}`
-                    : row.statusLabel
-                }
+                brief={[
+                  row.statusLabel,
+                  row.attempts > 0 ? CHAT_TRANSLATION_JOB_COPY.attemptsLabel(row.attempts) : null,
+                  row.charCount !== null && row.charCount > 0
+                    ? CHAT_TRANSLATION_JOB_COPY.charCountLabel(row.charCount)
+                    : null,
+                ]
+                  .filter((part) => part !== null)
+                  .join(' · ')}
                 title={CHAT_TRANSLATION_JOB_COPY.pageLabel(row.pageNo)}
                 onClick={() => {
                   actions.onTogglePage(row.pageNo)
@@ -102,7 +115,7 @@ export default function TranslationJobPanelView({
           ))}
         </CellGroup>
       ) : (
-        <Text className='chat-list-status'>{CHAT_TRANSLATION_JOB_COPY.emptyPages}</Text>
+        <Text className='chat-list-status'>{CHAT_TRANSLATION_JOB_COPY.panelLoading}</Text>
       )}
 
       {model.errorMessage !== null && model.errorMessage.length > 0 ? (

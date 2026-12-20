@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildTranslationJobPanelModel,
   isTranslationJobTerminal,
+  isTranslationPageContentPending,
   shouldFetchTranslationPageDetail,
   translationBlocksToMarkdown,
   translationStatusTone,
@@ -71,8 +72,34 @@ describe('buildTranslationJobPanelModel', () => {
     expect(model.pageCount).toBe(2)
     expect(model.succeededCount).toBe(1)
     expect(model.canDownload).toBe(false)
+    expect(model.stageSummary).toBe('校验 1')
     expect(model.pageRows[0]?.markdown).toBe('译文')
     expect(model.pageRows[0]?.tone).toBe('success')
+    expect(model.pageRows[0]?.status).toBe('succeeded')
+    expect(model.pageRows[0]?.charCount).toBe(2)
+  })
+
+  it('aggregates stage counts and marks in-progress pages', () => {
+    const model = buildTranslationJobPanelModel({
+      job: buildJob({
+        pages: [
+          { pageNo: 1, status: 'succeeded', attempts: 0 },
+          { pageNo: 2, status: 'transcribing', attempts: 0 },
+          { pageNo: 3, status: 'transcribing', attempts: 0 },
+          { pageNo: 4, status: 'needs_review', attempts: 1 },
+        ],
+      }),
+      pageDetails: {},
+      expandedPages: new Set(),
+      isCancelling: false,
+      isDownloading: false,
+    })
+    expect(model.stageSummary).toBe('转录 2 · 待复核 1')
+    expect(isTranslationPageContentPending('transcribing')).toBe(true)
+    expect(isTranslationPageContentPending('verifying')).toBe(true)
+    expect(isTranslationPageContentPending('succeeded')).toBe(false)
+    expect(isTranslationPageContentPending('needs_review')).toBe(false)
+    expect(isTranslationPageContentPending('failed')).toBe(false)
   })
 
   it('allows download only for completed/partial jobs', () => {

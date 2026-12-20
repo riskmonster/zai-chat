@@ -41,9 +41,11 @@ export type TranslationStatusTone = 'default' | 'primary' | 'success' | 'warning
 
 export interface ChatTranslationJobPageRow {
   pageNo: number
+  status: string
   statusLabel: string
   tone: TranslationStatusTone
   attempts: number
+  charCount: number | null
   isExpanded: boolean
   markdown: string | null
   errorMessage: string | null
@@ -55,6 +57,7 @@ export interface ChatTranslationJobPanelModel {
   progressPercent: number
   pageCount: number
   succeededCount: number
+  stageSummary: string
   pageRows: ChatTranslationJobPageRow[]
   canDownload: boolean
   canCancel: boolean
@@ -70,9 +73,12 @@ export const CHAT_TRANSLATION_JOB_COPY = {
   cancel: '取消任务',
   cancelling: '取消中',
   dismiss: '关闭',
-  emptyPages: '暂无页面进度',
+  emptyPages: '暂无页面内容',
+  panelLoading: '任务加载中…',
+  pageInProgress: '翻译进行中，完成后可查看译文',
   pageLabel: (pageNo: number) => `第 ${String(pageNo)} 页`,
   attemptsLabel: (attempts: number) => `校对 ${String(attempts)} 次`,
+  charCountLabel: (charCount: number) => `已产出 ${charCount.toLocaleString('zh-CN')} 字`,
 } as const
 
 export const TERMINAL_TRANSLATION_JOB_STATUSES: ReadonlySet<string> = new Set([
@@ -96,7 +102,14 @@ export type ChatTranslationJobEvent =
       sequence: number
       type: 'page'
       jobId: string
-      data: { pageNo: number; status: string; errorCode?: string | null }
+      data: {
+        pageNo: number
+        status: string
+        errorCode?: string | null
+        /** 页原子内容快照：translated_blocks 非空时随事件内联，最新 sequence 生效 */
+        translatedBlocks?: ChatTranslationBlock[] | null
+        charCount?: number | null
+      }
     }
 
 export function isTranslationJobTerminal(status: string): boolean {
@@ -183,6 +196,17 @@ export function translationBlocksToMarkdown(
 }
 
 /** 终态/待复核页需要拉取详情；进行中的页只看 job.pages 状态，避免逐页刷请求 */
+const PAGE_CONTENT_READY_STATUSES: ReadonlySet<string> = new Set([
+  'succeeded',
+  'needs_review',
+  'failed',
+])
+
+/** 进行中的页没有可展示内容；终态页才可能拉到译文/错误详情 */
+export function isTranslationPageContentPending(status: string): boolean {
+  return !PAGE_CONTENT_READY_STATUSES.has(status)
+}
+
 export function shouldFetchTranslationPageDetail(
   status: string,
   detailStatus: string | undefined,
@@ -191,6 +215,32 @@ export function shouldFetchTranslationPageDetail(
     return false
   }
   return detailStatus !== status
+}
+
+const PAGE_STAGE_ORDER: readonly (readonly [string, string])[] = [
+  ['pending', '排队'],
+  ['transcribing', '转录'],
+  ['translating', '翻译'],
+  ['verifying', '校验'],
+  ['needs_review', '待复核'],
+  ['failed', '失败'],
+]
+
+function buildStageSummary(pages: readonly { status: string }[]): string {
+  const counts = new Map<string, number>()
+  for (const page of pages) {
+    counts.set(page.status, (counts.get(page.status) ?? 0) + 1)
+  }
+  return PAGE_STAGE_ORDER.filter(([status]) => (counts.get(status) ?? 0) > 0)
+    .map(([status, label]) => `${label} ${String(counts.get(status) ?? 0)}`)
+    .join(' · ')
+}
+
+function countChars(blocks: readonly ChatTranslationBlock[] | null): number | null {
+  if (blocks === null || blocks.length === 0) {
+    return null
+  }
+  return blocks.reduce((total, block) => total + block.text.length, 0)
 }
 
 export function buildTranslationJobPanelModel(input: {
@@ -216,9 +266,11 @@ export function buildTranslationJobPanelModel(input: {
           : null
       return {
         pageNo: page.pageNo,
+        status: page.status,
         statusLabel: translationStatusLabel(page.status),
         tone: translationStatusTone(page.status),
         attempts: page.attempts,
+        charCount: countChars(translatedBlocks ?? null),
         isExpanded,
         markdown,
         errorMessage: detail?.errorMessage ?? null,
@@ -230,6 +282,7 @@ export function buildTranslationJobPanelModel(input: {
     progressPercent,
     pageCount: job.pageCount,
     succeededCount,
+    stageSummary: buildStageSummary(job.pages),
     pageRows,
     canDownload:
       isTranslationJobTerminal(job.status) && job.status !== 'failed' && job.status !== 'cancelled',

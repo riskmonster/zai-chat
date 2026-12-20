@@ -138,10 +138,17 @@ const jobEventDataSchema = v.object({
   artifactFileId: optionalString,
 })
 
+const translationBlockSchema = v.object({
+  type: v.string(),
+  text: v.string(),
+})
+
 const pageEventDataSchema = v.object({
   pageNo: v.pipe(v.number(), v.integer(), v.minValue(1)),
   status: nonEmptyString,
   errorCode: optionalString,
+  translatedBlocks: v.optional(v.nullable(v.array(translationBlockSchema))),
+  charCount: v.optional(v.nullable(v.pipe(v.number(), v.integer(), v.minValue(0)))),
 })
 
 const jobEventSchema = v.variant('type', [
@@ -191,6 +198,8 @@ export function parseJobEvent(payload: string): ChatTranslationJobEvent {
       pageNo: event.data.pageNo,
       status: event.data.status,
       errorCode: event.data.errorCode ?? null,
+      translatedBlocks: event.data.translatedBlocks ?? null,
+      charCount: event.data.charCount ?? null,
     },
   }
 }
