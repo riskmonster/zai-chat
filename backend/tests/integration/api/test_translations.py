@@ -191,6 +191,61 @@ async def test_translation_artifact_download(
         await cleanup_user(openid)
 
 
+async def test_cancel_translation_job_sets_flag_idempotently(
+    client: httpx.AsyncClient, translation_storage: Path
+) -> None:
+    openid = f"test-{uuid4().hex}"
+    try:
+        headers = await _login_headers(client, openid)
+        created = await client.post(
+            "/api/v1/translations",
+            headers=headers,
+            files={"file": ("doc.pdf", _pdf_bytes(), "application/pdf")},
+        )
+        assert created.status_code == 202, created.text
+        job_id = created.json()["data"]["id"]
+
+        cancelled = await client.post(
+            f"/api/v1/translations/{job_id}/cancel", headers=headers
+        )
+        assert cancelled.status_code == 200, cancelled.text
+        data = cancelled.json()["data"]
+        assert data["cancelRequested"] is True
+        assert data["status"] == "queued"
+
+        again = await client.post(
+            f"/api/v1/translations/{job_id}/cancel", headers=headers
+        )
+        assert again.status_code == 200, again.text
+        assert again.json()["data"]["cancelRequested"] is True
+
+        detail = await client.get(f"/api/v1/translations/{job_id}", headers=headers)
+        assert detail.json()["data"]["cancelRequested"] is True
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_cancel_translation_job_not_found(
+    client: httpx.AsyncClient,
+) -> None:
+    openid = f"test-{uuid4().hex}"
+    try:
+        headers = await _login_headers(client, openid)
+        missing = await client.post(
+            f"/api/v1/translations/{uuid4()}/cancel", headers=headers
+        )
+        assert missing.status_code == 404
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_cancel_translation_job_requires_auth(
+    client: httpx.AsyncClient,
+) -> None:
+    response = await client.post(f"/api/v1/translations/{uuid4()}/cancel")
+    assert response.status_code == 401
+
+
 async def test_translations_require_auth(client: httpx.AsyncClient) -> None:
     response = await client.post(
         "/api/v1/translations",

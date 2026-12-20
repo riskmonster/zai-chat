@@ -475,6 +475,33 @@ export type FilesExportsUsingPostResponses = {
   503: ErrorResponse;
 };
 
+export type FilesFileIdDownloadUsingGetParams = {
+  fileId: string;
+};
+
+export type FilesFileIdDownloadUsingGetResponses = {
+  /**
+   * File attachment
+   */
+  200: Blob;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Resource does not exist or is not owned by the current user
+   */
+  404: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
 export type FilesParseUsingPostBody = {
   /** Document file to parse (txt/md/docx/pdf) */
   file: string;
@@ -501,6 +528,42 @@ export type FilesParseUsingPostResponses = {
    * File content cannot be parsed or violates content constraints
    */
   422: ErrorResponse;
+  /**
+   * Rate limit or token quota exceeded
+   */
+  429: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
+export type FilesUploadUsingPostBody = {
+  /** File to store as an attachment */
+  file: string;
+};
+
+export type FilesUploadUsingPostResponses = {
+  /**
+   * Stored attachment metadata
+   */
+  201: UploadedFileResponse;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Uploaded file exceeds the server size limit
+   */
+  413: ErrorResponse;
   /**
    * Rate limit or token quota exceeded
    */
@@ -568,6 +631,24 @@ export type HealthUsingGetResponses = {
   500: HealthUsingGetResponse;
 };
 
+export enum KindEnum {
+  pdf = 'pdf',
+  image = 'image',
+  document = 'document',
+  artifact = 'artifact',
+}
+
+export type IKindEnum = keyof typeof KindEnum;
+
+export enum KindEnum2 {
+  pdf = 'pdf',
+  image = 'image',
+  document = 'document',
+  artifact = 'artifact',
+}
+
+export type IKindEnum2 = keyof typeof KindEnum2;
+
 export type ListBlock = {
   type: 'list';
   items: string[];
@@ -597,6 +678,12 @@ export type Message = {
   errorCode?: string | null;
   createdAt: string;
   completedAt?: string;
+};
+
+export type MessageAttachment = {
+  fileId: string;
+  fileName: string;
+  kind: 'pdf' | 'image' | 'document' | 'artifact';
 };
 
 export type MessageContent = Record<string, unknown>;
@@ -844,7 +931,10 @@ export type RunsRunIdUsingGetResponses = {
 export type SendMessageAccepted = {
   userMessage: Message;
   assistantMessageId: string;
-  runId: string;
+  /** Generation run id; null when the send dispatched translation jobs instead */
+  runId?: string | null;
+  /** Present when the send created document translation jobs */
+  translationJobs?: TranslationJobAcceptedRef[];
 };
 
 export type SendMessageRequest = {
@@ -857,6 +947,8 @@ export type SendMessageRequest = {
   subSkillId?: string;
   /** Optional skill parameters validated against the skill's declaredparamsSchema. Scalar values only in the MVP contract. */
   params?: Record<string, unknown>;
+  /** `fileId`s returned by `uploadFile`, attached to this message inorder. When the message requests a Chinese→Japanese documenttranslation (explicit keyword or translate skill bound to`target_lang=日本語`), each PDF/image attachment spawns atranslation job instead of a generation run; progress streams via`streamTranslationJobEvents` and the assistant message carries a`translation_jobs` content card. */
+  attachmentIds?: string[];
 };
 
 export type SendMessageResponse =
@@ -991,6 +1083,8 @@ export type TextMessageContent = {
   type: 'text';
   /** Message text. Responses are not length-capped because assistant output may exceed the user input limit. */
   text: string;
+  /** Files uploaded via `uploadFile` and referenced by `attachmentIds`on send. Present on user messages only. */
+  attachments?: MessageAttachment[];
 };
 
 export type ToolHealth = {
@@ -1038,9 +1132,18 @@ export type TranslationJob = {
   counters: Record<string, unknown>;
   errorCode: string;
   errorMessage: string;
+  /** Cancellation was requested; the worker finalizes at the next stage boundary */
+  cancelRequested: boolean;
   createdAt: string;
   updatedAt: string;
   completedAt: string;
+};
+
+export type TranslationJobAcceptedRef = {
+  jobId: string;
+  fileId?: string | null;
+  fileName: string;
+  status: string;
 };
 
 export type TranslationJobAcceptedResponse =
@@ -1066,11 +1169,30 @@ export type TranslationJobListResponse =
     data: TranslationJobList;
   };
 
+export type TranslationJobRef = {
+  jobId: string;
+  fileId?: string | null;
+  fileName: string;
+  /** Current translation job status (same enum as TranslationJob) */
+  status: string;
+  /** Present once the translated docx is registered as a file artifact */
+  artifactFileId?: string | null;
+};
+
 export type TranslationJobResponse =
   // #/components/schemas/ApiResponseBase
   ApiResponseBase & {
     data: TranslationJobDetail;
   };
+
+export type TranslationJobsMessageContent = {
+  type: 'translation_jobs';
+  result: TranslationJobsResult;
+};
+
+export type TranslationJobsResult = {
+  jobs: TranslationJobRef[];
+};
 
 export enum TranslationJobStatus {
   queued = 'queued',
@@ -1133,6 +1255,65 @@ export type TranslationsJobIdArtifactUsingGetResponses = {
    * Translated document attachment
    */
   200: string;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Resource does not exist or is not owned by the current user
+   */
+  404: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
+export type TranslationsJobIdCancelUsingPostParams = {
+  jobId: string;
+};
+
+export type TranslationsJobIdCancelUsingPostResponses = {
+  /**
+   * Translation job with cancel requested
+   */
+  200: TranslationJobResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Resource does not exist or is not owned by the current user
+   */
+  404: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
+export type TranslationsJobIdEventsUsingGetParams = {
+  after?: number;
+  jobId: string;
+};
+
+export type TranslationsJobIdEventsUsingGetResponses = {
+  /**
+   * SSE event stream (`text/event-stream`)
+   */
+  200: string;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
   /**
    * Missing, invalid, or expired authentication
    */
@@ -1314,49 +1495,70 @@ export enum TypeEnum6 {
 export type ITypeEnum6 = keyof typeof TypeEnum6;
 
 export enum TypeEnum7 {
-  doc = 'doc',
+  translation_jobs = 'translation_jobs',
 }
 
 export type ITypeEnum7 = keyof typeof TypeEnum7;
 
 export enum TypeEnum8 {
-  markdown = 'markdown',
+  doc = 'doc',
 }
 
 export type ITypeEnum8 = keyof typeof TypeEnum8;
 
 export enum TypeEnum9 {
-  card = 'card',
+  markdown = 'markdown',
 }
 
 export type ITypeEnum9 = keyof typeof TypeEnum9;
 
 export enum TypeEnum10 {
-  list = 'list',
+  card = 'card',
 }
 
 export type ITypeEnum10 = keyof typeof TypeEnum10;
 
 export enum TypeEnum11 {
-  table = 'table',
+  list = 'list',
 }
 
 export type ITypeEnum11 = keyof typeof TypeEnum11;
 
 export enum TypeEnum12 {
-  source = 'source',
+  table = 'table',
 }
 
 export type ITypeEnum12 = keyof typeof TypeEnum12;
 
 export enum TypeEnum13 {
-  text = 'text',
+  source = 'source',
 }
 
 export type ITypeEnum13 = keyof typeof TypeEnum13;
 
+export enum TypeEnum14 {
+  text = 'text',
+}
+
+export type ITypeEnum14 = keyof typeof TypeEnum14;
+
 export type UpdateConversationRequest = {
   title: string;
+};
+
+export type UploadedFileResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: UploadedFileResult;
+  };
+
+export type UploadedFileResult = {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  kind: 'pdf' | 'image' | 'document' | 'artifact';
+  pageCount?: number | null;
 };
 
 export type User = {

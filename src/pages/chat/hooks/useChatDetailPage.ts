@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
-import { AppError } from '@/shared/lib/errors'
 import { useRequireAuth } from '@/shared/auth/auth-hooks'
 import { resolveChatSkillPreset } from '@/shared/config/chat-skills'
 import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
@@ -11,19 +10,16 @@ import type { ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.mod
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
 
 import {
-  composeDocumentMessage,
   DOCUMENT_PICK_EXTENSIONS,
   FILE_ATTACH_SKILL_IDS,
   imageFileNameFromPath,
-  splitDocumentText,
 } from '../models/chat-document.model'
 import {
   buildTranslationJobPanelModel,
-  isPdfJobTranslationSupported,
   isTranslationJobTerminal,
-  resolveTranslationDocType,
   shouldFetchTranslationPageDetail,
   type ChatTranslationJobDetail,
+  type ChatTranslationJobEvent,
   type ChatTranslationPageDetail,
 } from '../models/chat-translation-job.model'
 import {
@@ -32,9 +28,12 @@ import {
   type ChatPanelEntryContext,
 } from '../models/chat-entry.model'
 import { composeFormSubmitText, pickSkillParams } from '../models/chat-params.model'
+import { selectMessages } from '../models/chat-selectors'
+import type { ChatTranslationJobRef, MessageAttachmentRef } from '../models/chat-types'
 import { chatService } from '../services/chat.service'
 import { fileService } from '../services/file.service'
 import { translationService } from '../services/translation.service'
+import { streamJobEvents, type StreamConnection } from '../services/translation-stream.service'
 import type { DocumentExportFormat } from '../services/file.service'
 import { voiceService } from '../services/voice.service'
 import {
@@ -47,6 +46,7 @@ import {
   toChatMessages,
   toChatRunState,
   type ChatDetailPageController,
+  type ChatMessageExtra,
 } from '../models/chat-detail-page.model'
 import { createChatDetailPageStore } from '../store/chat-detail-page.store'
 import { useChatStore } from '../store/chat.store'
@@ -59,14 +59,24 @@ const SPEAK_ACTION_ID: string = ChatMessageActionId.SPEAK
 const SHARE_ACTION_ID: string = ChatMessageActionId.SHARE
 const EXPORT_ACTION_ID: string = ChatMessageActionId.EXPORT
 
-const FILE_NAME_PARAM_KEY = 'file_name'
-const RUN_SETTLE_POLL_MS = 1500
-const RUN_SETTLE_TIMEOUT_MS = 8 * 60_000
-const RUN_TERMINAL_PHASES: ReadonlySet<string> = new Set(['completed', 'failed', 'cancelled'])
+const MAX_PENDING_ATTACHMENTS = 10
 
 interface PickedAttachment {
   path: string
   name: string
+}
+
+/** 翻译任务在页面内的实时状态：SSE 事件 + getJob 回读合并 */
+interface TranslationJobLiveState {
+  fileName: string
+  status: string
+  artifactFileId: string | null
+  errorMessage: string | null
+  detail: ChatTranslationJobDetail | null
+  pageDetails: Record<number, ChatTranslationPageDetail>
+  expandedPages: Record<number, boolean>
+  isCancelling: boolean
+  isDownloading: boolean
 }
 
 /** 附件来源二选一：微信聊天文件（文档）或本地相册/拍摄（图片，后端视觉转录） */
@@ -104,26 +114,6 @@ async function pickAttachmentFile(): Promise<PickedAttachment | null> {
   }
 }
 
-/** 轮询会话 run 状态直到终态；超时返回 'timeout'，终态返回该 phase */
-function waitConversationRunSettled(conversationId: string): Promise<string> {
-  return new Promise((resolve) => {
-    const startedAt = Date.now()
-    const poll = () => {
-      const phase = useChatStore.getState().runsByConversation[conversationId]?.phase
-      if (phase !== undefined && RUN_TERMINAL_PHASES.has(phase)) {
-        resolve(phase)
-        return
-      }
-      if (Date.now() - startedAt >= RUN_SETTLE_TIMEOUT_MS) {
-        resolve('timeout')
-        return
-      }
-      setTimeout(poll, RUN_SETTLE_POLL_MS)
-    }
-    poll()
-  })
-}
-
 export function useChatDetailPage(): ChatDetailPageController {
   const user = useRequireAuth()
   const chatController = useChatController()
@@ -141,6 +131,8 @@ export function useChatDetailPage(): ChatDetailPageController {
   const isAwaitingReply = useStore(pageStore, (state) => state.isAwaitingReply)
   const conversationId = entry.kind === 'new' ? sessionConversationId : baseConversationId
   const detailModel = useChatDetailModel(conversationId)
+  // 领域消息原文：附件/翻译任务卡片的 content 只在领域层可见
+  const domainMessages = useChatStore((state) => selectMessages(state, conversationId))
   // history 入口的技能上下文由会话记录解析（会话维度持久化 skillId/subSkillId）；
   // 加载完成前按 null 处理，发送时由后端按会话绑定兜底。
   const [historySkill, setHistorySkill] = useState<{
@@ -149,16 +141,14 @@ export function useChatDetailPage(): ChatDetailPageController {
     subSkillId: string | null
     params: Record<string, unknown>
   } | null>(null)
-  const [translationJobId, setTranslationJobId] = useState<string | null>(null)
-  const [translationJob, setTranslationJob] = useState<ChatTranslationJobDetail | null>(null)
-  const [translationPageDetails, setTranslationPageDetails] = useState<
-    Record<number, ChatTranslationPageDetail>
-  >({})
-  const [translationExpandedPages, setTranslationExpandedPages] = useState<Record<number, boolean>>(
-    {},
-  )
-  const [isTranslationDownloading, setIsTranslationDownloading] = useState(false)
-  const translationPageDetailsRef = useRef<Record<number, ChatTranslationPageDetail>>({})
+  // 待发送附件：选择后先 upload 拿 fileId，发送时随消息 attachmentIds 提交
+  const [pendingAttachments, setPendingAttachments] = useState<MessageAttachmentRef[]>([])
+  const [isUploadingAttachment, setIsUploadingAttachment] = useState(false)
+  // 翻译任务实时状态：jobId → 详情/页详情/展开态；SSE 驱动，历史消息回读时懒加载
+  const [jobStates, setJobStates] = useState<Record<string, TranslationJobLiveState>>({})
+  const jobStatesRef = useRef<Record<string, TranslationJobLiveState>>({})
+  const jobConnectionsRef = useRef(new Map<string, StreamConnection>())
+  const jobStatesVersionRef = useRef(0)
   let effectiveSkill: { skillId: string | null; subSkillId: string | null }
   if (entry.kind === 'new') {
     effectiveSkill = { skillId: entry.skillId, subSkillId: entry.subSkillId }
@@ -206,84 +196,172 @@ export function useChatDetailPage(): ChatDetailPageController {
     chatController.startNewConversation()
   })
 
-  const resetTranslationJobState = useCallback(() => {
-    translationPageDetailsRef.current = {}
-    setTranslationJobId(null)
-    setTranslationJob(null)
-    setTranslationPageDetails({})
-    setTranslationExpandedPages({})
-    setIsTranslationDownloading(false)
+  const bumpJobStates = useCallback(() => {
+    jobStatesVersionRef.current += 1
+    setJobStates({ ...jobStatesRef.current })
   }, [])
 
-  useEffect(() => {
-    if (translationJobId === null) {
-      return
-    }
-    const pollState = { isCancelled: false }
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const poll = async () => {
+  const patchJobState = useCallback(
+    (jobId: string, patch: Partial<TranslationJobLiveState>) => {
+      const current = jobStatesRef.current[jobId]
+      if (current === undefined) {
+        return
+      }
+      jobStatesRef.current[jobId] = { ...current, ...patch }
+      bumpJobStates()
+    },
+    [bumpJobStates],
+  )
+
+  const finalizeTranslationJob = useCallback(
+    async (jobId: string) => {
+      jobConnectionsRef.current.get(jobId)?.abort()
+      jobConnectionsRef.current.delete(jobId)
       try {
-        const job = await translationService.getJob(translationJobId)
-        const neededPageNos = job.pages
-          .filter((page) =>
-            shouldFetchTranslationPageDetail(
-              page.status,
-              translationPageDetailsRef.current[page.pageNo]?.status,
-            ),
-          )
-          .map((page) => page.pageNo)
-        const details =
-          neededPageNos.length > 0
-            ? await Promise.all(
-                neededPageNos.map(async (pageNo) => {
-                  try {
-                    return await translationService.getPage(translationJobId, pageNo)
-                  } catch {
-                    return null
-                  }
-                }),
-              )
-            : []
-        if (pollState.isCancelled) {
-          return
-        }
-        setTranslationJob(job)
-        if (details.length > 0) {
-          const next = { ...translationPageDetailsRef.current }
-          for (const detail of details) {
-            if (detail !== null) {
-              next[detail.pageNo] = detail
-            }
+        const detail = await translationService.getJob(jobId)
+        const current = jobStatesRef.current[jobId]
+        if (current !== undefined) {
+          jobStatesRef.current[jobId] = {
+            ...current,
+            detail,
+            status: detail.status,
+            errorMessage: detail.errorMessage,
           }
-          translationPageDetailsRef.current = next
-          setTranslationPageDetails(next)
+          bumpJobStates()
         }
-        if (!isTranslationJobTerminal(job.status)) {
-          timer = setTimeout(() => {
-            void poll()
-          }, 2000)
+      } catch {
+        // 终态回读失败不阻断；消息内容里的状态由后端回写兜底
+      }
+      if (conversationId !== null) {
+        void chatController.loadMessages(conversationId)
+      }
+    },
+    [bumpJobStates, chatController, conversationId],
+  )
+
+  const handleJobEvent = useCallback(
+    (jobId: string, event: ChatTranslationJobEvent) => {
+      const state = jobStatesRef.current[jobId]
+      if (state === undefined) {
+        return
+      }
+      if (event.type === 'job') {
+        const patch: Partial<TranslationJobLiveState> = { status: event.data.status }
+        if (event.data.artifactFileId !== undefined && event.data.artifactFileId !== null) {
+          patch.artifactFileId = event.data.artifactFileId
         }
-      } catch (error) {
-        if (pollState.isCancelled) {
+        jobStatesRef.current[jobId] = { ...state, ...patch }
+        bumpJobStates()
+        if (isTranslationJobTerminal(event.data.status)) {
+          void finalizeTranslationJob(jobId)
+        }
+        return
+      }
+      // page 事件：就地更新页状态，避免整任务回读
+      const detail = state.detail
+      if (detail === null) {
+        return
+      }
+      const pageIndex = detail.pages.findIndex((page) => page.pageNo === event.data.pageNo)
+      const currentPage = pageIndex >= 0 ? detail.pages[pageIndex] : undefined
+      if (currentPage === undefined) {
+        return
+      }
+      const pages = [...detail.pages]
+      pages[pageIndex] = { ...currentPage, status: event.data.status }
+      jobStatesRef.current[jobId] = { ...state, detail: { ...detail, pages } }
+      bumpJobStates()
+    },
+    [bumpJobStates, finalizeTranslationJob],
+  )
+
+  const openJobEventStream = useCallback(
+    (jobId: string) => {
+      if (jobConnectionsRef.current.has(jobId)) {
+        return
+      }
+      const connection = streamJobEvents({
+        jobId,
+        onEvent: (event) => {
+          handleJobEvent(jobId, event)
+        },
+        onError: () => {
+          jobConnectionsRef.current.delete(jobId)
+          void finalizeTranslationJob(jobId)
+        },
+        onComplete: () => {
+          jobConnectionsRef.current.delete(jobId)
+        },
+      })
+      jobConnectionsRef.current.set(jobId, connection)
+    },
+    [finalizeTranslationJob, handleJobEvent],
+  )
+
+  const ensureTranslationJob = useCallback(
+    async (jobRef: ChatTranslationJobRef) => {
+      if (jobStatesRef.current[jobRef.jobId] !== undefined) {
+        return
+      }
+      jobStatesRef.current[jobRef.jobId] = {
+        fileName: jobRef.fileName,
+        status: jobRef.status,
+        artifactFileId: jobRef.artifactFileId ?? null,
+        errorMessage: null,
+        detail: null,
+        pageDetails: {},
+        expandedPages: {},
+        isCancelling: false,
+        isDownloading: false,
+      }
+      bumpJobStates()
+      try {
+        const detail = await translationService.getJob(jobRef.jobId)
+        const current = jobStatesRef.current[jobRef.jobId]
+        if (current === undefined) {
           return
         }
-        if (error instanceof AppError && error.statusCode === 404) {
-          resetTranslationJobState()
-          return
+        jobStatesRef.current[jobRef.jobId] = {
+          ...current,
+          detail,
+          status: detail.status,
+          errorMessage: detail.errorMessage,
         }
-        timer = setTimeout(() => {
-          void poll()
-        }, 5000)
+        bumpJobStates()
+        if (!isTranslationJobTerminal(detail.status)) {
+          openJobEventStream(jobRef.jobId)
+        }
+      } catch {
+        patchJobState(jobRef.jobId, {
+          errorMessage: CHAT_DETAIL_PAGE_COPY.translationJobCreateFailed,
+        })
+      }
+    },
+    [bumpJobStates, openJobEventStream, patchJobState],
+  )
+
+  // 消息里的 translation_jobs 卡片驱动任务加载：历史回读与新发送统一入口
+  useEffect(() => {
+    for (const message of domainMessages) {
+      if (message.content.type !== 'translation_jobs') {
+        continue
+      }
+      for (const job of message.content.result.jobs) {
+        void ensureTranslationJob(job)
       }
     }
-    void poll()
+  }, [domainMessages, ensureTranslationJob])
+
+  // 离开页面时关闭全部 job SSE 连接；重进由消息扫描重新建立
+  useEffect(() => {
+    const connections = jobConnectionsRef.current
     return () => {
-      pollState.isCancelled = true
-      if (timer !== undefined) {
-        clearTimeout(timer)
+      for (const connection of connections.values()) {
+        connection.abort()
       }
+      connections.clear()
     }
-  }, [resetTranslationJobState, translationJobId])
+  }, [])
 
   const latestAssistant = [...detailModel.messages]
     .reverse()
@@ -316,10 +394,18 @@ export function useChatDetailPage(): ChatDetailPageController {
     })
     pageStore.getState().setAwaitingReply(true)
     try {
+      const attachmentIds =
+        pendingAttachments.length > 0
+          ? pendingAttachments.map((attachment) => attachment.fileId)
+          : undefined
       const result = await chatController.sendText(scopeId, text, effectiveSkill.skillId, {
         subSkillId: effectiveSkill.subSkillId,
         params: Object.keys(mergedParams).length > 0 ? mergedParams : undefined,
+        attachmentIds,
       })
+      if (result.accepted) {
+        setPendingAttachments([])
+      }
       if (
         entry.kind === 'new' &&
         result.conversationId !== null &&
@@ -364,34 +450,8 @@ export function useChatDetailPage(): ChatDetailPageController {
     })()
   }
 
-  const startTranslationJob = async (picked: PickedAttachment, params: Record<string, unknown>) => {
-    const docType =
-      params.doc_type ??
-      (effectiveSkill.subSkillId === 'translate-medical' ? '医学文献' : undefined)
-    try {
-      await Taro.showLoading({
-        title: CHAT_DETAIL_PAGE_COPY.translationJobCreating,
-        mask: true,
-      })
-      const job = await translationService.createJob(
-        picked.path,
-        picked.name,
-        resolveTranslationDocType(docType),
-      )
-      Taro.hideLoading()
-      resetTranslationJobState()
-      setTranslationJobId(job.id)
-      void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.translationJobCreated, icon: 'none' })
-    } catch (error) {
-      Taro.hideLoading()
-      const message =
-        error instanceof Error ? error.message : CHAT_DETAIL_PAGE_COPY.translationJobCreateFailed
-      void Taro.showToast({ title: message, icon: 'none' })
-    }
-  }
-
   const handleAttachFile = () => {
-    if (user === null || isChatRunBusy(detailModel.runPhase)) {
+    if (user === null || isChatRunBusy(detailModel.runPhase) || isUploadingAttachment) {
       return
     }
     void (async () => {
@@ -399,68 +459,38 @@ export function useChatDetailPage(): ChatDetailPageController {
       if (picked === null) {
         return
       }
-      const persistedParams =
-        entry.kind === 'history' && historySkill?.conversationId === entry.conversationId
-          ? historySkill.params
-          : {}
-      const mergedSkillParams = {
-        ...persistedParams,
-        ...pageStore.getState().confirmedParams,
-      }
-      if (/\.pdf$/i.test(picked.name) && isPdfJobTranslationSupported(mergedSkillParams)) {
-        await startTranslationJob(picked, mergedSkillParams)
+      if (pendingAttachments.length >= MAX_PENDING_ATTACHMENTS) {
+        void Taro.showToast({
+          title: CHAT_DETAIL_PAGE_COPY.attachLimitReached,
+          icon: 'none',
+        })
         return
       }
-      let parsed: Awaited<ReturnType<typeof fileService.parseDocument>>
+      setIsUploadingAttachment(true)
       try {
-        await Taro.showLoading({ title: CHAT_DETAIL_PAGE_COPY.docParsing, mask: true })
-        parsed = await fileService.parseDocument(picked.path, picked.name)
+        await Taro.showLoading({
+          title: CHAT_DETAIL_PAGE_COPY.attachUploading,
+          mask: true,
+        })
+        const uploaded = await fileService.uploadAttachment(picked.path, picked.name)
+        Taro.hideLoading()
+        setPendingAttachments((current) => [
+          ...current,
+          { fileId: uploaded.id, fileName: uploaded.fileName, kind: uploaded.kind },
+        ])
       } catch (error) {
         Taro.hideLoading()
         const message =
-          error instanceof Error ? error.message : CHAT_DETAIL_PAGE_COPY.docParseFailed
+          error instanceof Error ? error.message : CHAT_DETAIL_PAGE_COPY.attachUploadFailed
         void Taro.showToast({ title: message, icon: 'none' })
-        return
-      }
-      Taro.hideLoading()
-      if (parsed.extraction === 'ocr') {
-        void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.docOcrNotice, icon: 'none' })
-      }
-      const chunks = splitDocumentText(parsed.text)
-      if (chunks.length === 0) {
-        void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.docEmpty, icon: 'none' })
-        return
-      }
-      for (let index = 0; index < chunks.length; index += 1) {
-        const isAccepted = await sendText(
-          composeDocumentMessage(parsed.fileName, chunks[index] ?? '', index + 1, chunks.length),
-          { [FILE_NAME_PARAM_KEY]: parsed.fileName },
-        )
-        if (!isAccepted) {
-          void Taro.showToast({
-            title: CHAT_DETAIL_PAGE_COPY.sendErrorFallback,
-            icon: 'none',
-          })
-          return
-        }
-        const targetConversationId =
-          entry.kind === 'new' ? pageStore.getState().sessionConversationId : conversationId
-        if (targetConversationId === null) {
-          return
-        }
-        const settledPhase = await waitConversationRunSettled(targetConversationId)
-        if (settledPhase !== 'completed') {
-          void Taro.showToast({
-            title:
-              settledPhase === 'timeout'
-                ? CHAT_DETAIL_PAGE_COPY.sendErrorFallback
-                : CHAT_DETAIL_PAGE_COPY.retryFallback,
-            icon: 'none',
-          })
-          return
-        }
+      } finally {
+        setIsUploadingAttachment(false)
       }
     })()
+  }
+
+  const removePendingAttachment = (index: number) => {
+    setPendingAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index))
   }
 
   const exportTranslations = () => {
@@ -575,21 +605,75 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
   }
 
-  const toggleTranslationPage = (pageNo: number) => {
-    setTranslationExpandedPages((current) => ({
-      ...current,
-      [pageNo]: current[pageNo] !== true,
-    }))
+  const toggleTranslationJobPage = (jobId: string, pageNo: number) => {
+    const state = jobStatesRef.current[jobId]
+    if (state === undefined) {
+      return
+    }
+    const isExpanded = state.expandedPages[pageNo] !== true
+    state.expandedPages = { ...state.expandedPages, [pageNo]: isExpanded }
+    const page = state.detail?.pages.find((item) => item.pageNo === pageNo)
+    if (
+      isExpanded &&
+      page !== undefined &&
+      shouldFetchTranslationPageDetail(page.status, state.pageDetails[pageNo]?.status)
+    ) {
+      void translationService
+        .getPage(jobId, pageNo)
+        .then((detail) => {
+          const current = jobStatesRef.current[jobId]
+          if (current === undefined) {
+            return
+          }
+          current.pageDetails = { ...current.pageDetails, [pageNo]: detail }
+          bumpJobStates()
+        })
+        .catch(() => {
+          // 页详情拉取失败保留状态行，展开区回退错误文案
+        })
+    }
+    bumpJobStates()
   }
 
-  const downloadTranslationArtifact = () => {
-    if (translationJob === null) {
+  const cancelTranslationJob = (jobId: string) => {
+    const state = jobStatesRef.current[jobId]
+    if (state === undefined || state.isCancelling) {
       return
     }
     void (async () => {
-      setIsTranslationDownloading(true)
+      state.isCancelling = true
+      bumpJobStates()
       try {
-        const tempPath = await translationService.downloadArtifact(translationJob.id)
+        const job = await translationService.cancelJob(jobId)
+        state.status = job.status
+        if (state.detail !== null) {
+          state.detail = { ...state.detail, cancelRequested: job.cancelRequested }
+        }
+      } catch {
+        void Taro.showToast({
+          title: CHAT_DETAIL_PAGE_COPY.translationJobCancelFailed,
+          icon: 'none',
+        })
+      } finally {
+        state.isCancelling = false
+        bumpJobStates()
+      }
+    })()
+  }
+
+  const downloadTranslationJob = (jobId: string) => {
+    const state = jobStatesRef.current[jobId]
+    if (state === undefined || state.isDownloading) {
+      return
+    }
+    void (async () => {
+      state.isDownloading = true
+      bumpJobStates()
+      try {
+        const tempPath =
+          state.artifactFileId !== null
+            ? await fileService.downloadFile(state.artifactFileId)
+            : await translationService.downloadArtifact(jobId)
         await Taro.openDocument({ filePath: tempPath, fileType: 'docx', showMenu: true })
         void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.exportOpened, icon: 'none' })
       } catch {
@@ -598,13 +682,10 @@ export function useChatDetailPage(): ChatDetailPageController {
           icon: 'none',
         })
       } finally {
-        setIsTranslationDownloading(false)
+        state.isDownloading = false
+        bumpJobStates()
       }
     })()
-  }
-
-  const dismissTranslationJob = () => {
-    resetTranslationJobState()
   }
 
   const activityLabel = resolveChatActivityLabel(detailModel.runPhase, detailModel.isRunToolActive)
@@ -613,22 +694,61 @@ export function useChatDetailPage(): ChatDetailPageController {
     isAwaitingReply || detailModel.runPhase === 'submitting' || detailModel.runPhase === 'queued',
     activityLabel,
   )
-  const translationJobPanel = useMemo(
-    () =>
-      translationJob === null
-        ? null
-        : buildTranslationJobPanelModel({
-            job: translationJob,
-            pageDetails: translationPageDetails,
-            expandedPages: new Set(
-              Object.entries(translationExpandedPages)
-                .filter(([, expanded]) => expanded)
-                .map(([pageNo]) => Number(pageNo)),
-            ),
-            isDownloading: isTranslationDownloading,
-          }),
-    [isTranslationDownloading, translationExpandedPages, translationJob, translationPageDetails],
-  )
+  const messageExtras = useMemo(() => {
+    const extras: Record<string, ChatMessageExtra> = {}
+    for (const message of domainMessages) {
+      if (message.content.type === 'text') {
+        const attachments = message.content.attachments ?? []
+        if (attachments.length > 0) {
+          extras[message.id] = {
+            kind: 'attachments',
+            items: attachments.map((attachment) => ({ fileName: attachment.fileName })),
+          }
+        }
+        continue
+      }
+      if (message.content.type !== 'translation_jobs') {
+        continue
+      }
+      extras[message.id] = {
+        kind: 'translationJobs',
+        jobs: message.content.result.jobs.map((jobRef) => {
+          const state = jobStates[jobRef.jobId]
+          const baseDetail: ChatTranslationJobDetail = state?.detail ?? {
+            id: jobRef.jobId,
+            filename: state?.fileName ?? jobRef.fileName,
+            pageCount: 0,
+            status: state?.status ?? jobRef.status,
+            docType: 'other',
+            errorCode: null,
+            errorMessage: state?.errorMessage ?? null,
+            cancelRequested: state?.detail?.cancelRequested ?? false,
+            pages: [],
+          }
+          const panelJob: ChatTranslationJobDetail = {
+            ...baseDetail,
+            status: state?.status ?? baseDetail.status,
+            errorMessage: state?.errorMessage ?? baseDetail.errorMessage,
+          }
+          return {
+            jobId: jobRef.jobId,
+            panel: buildTranslationJobPanelModel({
+              job: panelJob,
+              pageDetails: state?.pageDetails ?? {},
+              expandedPages: new Set(
+                Object.entries(state?.expandedPages ?? {})
+                  .filter(([, expanded]) => expanded)
+                  .map(([pageNo]) => Number(pageNo)),
+              ),
+              isCancelling: state?.isCancelling ?? false,
+              isDownloading: state?.isDownloading ?? false,
+            }),
+          }
+        }),
+      }
+    }
+    return extras
+  }, [domainMessages, jobStates])
 
   return {
     model: {
@@ -640,7 +760,10 @@ export function useChatDetailPage(): ChatDetailPageController {
       composerPlaceholder: presetSkill?.placeholder,
       isSkillEntry,
       canAttachFile,
-      translationJobPanel,
+      pendingAttachments: pendingAttachments.map((attachment) => ({
+        fileName: attachment.fileName,
+      })),
+      messageExtras,
       composerNotice:
         detailModel.messages.length === 0 &&
         detailModel.runPhase !== 'failed' &&
@@ -660,9 +783,10 @@ export function useChatDetailPage(): ChatDetailPageController {
       resolveMessageActions,
       handleMessageAction,
       stopGeneration,
-      toggleTranslationPage,
-      downloadTranslationArtifact,
-      dismissTranslationJob,
+      removePendingAttachment,
+      toggleTranslationJobPage,
+      cancelTranslationJob,
+      downloadTranslationJob,
     },
   }
 }

@@ -104,3 +104,39 @@ def extract_text_blocks(document: PdfDocument, page_index: int) -> list[PdfTextB
             )
         )
     return result
+
+
+class PdfPixmapSize(Protocol):
+    width: int
+    height: int
+
+
+class PdfImagePage(Protocol):
+    def insert_image(self, rect: object, *, stream: bytes) -> object: ...
+
+
+class PdfWriterDocument(Protocol):
+    def new_page(self, *, width: float, height: float) -> PdfImagePage: ...
+
+    def tobytes(self, **kwargs: object) -> bytes: ...
+
+    def close(self) -> None: ...
+
+
+def image_to_pdf_bytes(image_data: bytes) -> bytes:
+    """Wrap a single raster image into a one-page PDF document.
+
+    Point dimensions assume 96dpi so the page aspect matches the pixels;
+    the vision transcription stage only needs a faithful page render.
+    """
+    pixmap = cast(PdfPixmapSize, pymupdf.Pixmap(image_data))
+    width = float(pixmap.width) * 72.0 / 96.0
+    height = float(pixmap.height) * 72.0 / 96.0
+    document = cast(PdfWriterDocument, pymupdf.open())
+    try:
+        page = document.new_page(width=width, height=height)
+        rect = cast("object", pymupdf.Rect(0, 0, width, height))
+        page.insert_image(rect, stream=image_data)
+        return document.tobytes(garbage=4, deflate=True)
+    finally:
+        document.close()

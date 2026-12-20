@@ -68,3 +68,22 @@ def test_render_page_png_produces_png_bytes() -> None:
 def test_open_pdf_rejects_non_pdf() -> None:
     with pytest.raises(pymupdf.FileDataError):
         open_pdf(b"not a pdf")
+
+
+def test_image_to_pdf_bytes_wraps_single_page() -> None:
+    from app.capabilities.document.pdf_pages import image_to_pdf_bytes
+
+    document = cast(Any, pymupdf.open())
+    page = document.new_page(width=200, height=100)
+    pixmap = page.get_pixmap(dpi=96)
+    png = pixmap.tobytes("png")
+    document.close()
+
+    pdf_bytes = image_to_pdf_bytes(cast(bytes, png))
+    assert pdf_bytes.startswith(b"%PDF")
+
+    wrapped = open_pdf(pdf_bytes)
+    assert page_count(wrapped) == 1
+    rendered = render_page_png(wrapped, 0, dpi=72)
+    assert rendered[:8] == b"\x89PNG\r\n\x1a\n"
+    wrapped.close()

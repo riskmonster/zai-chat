@@ -27,6 +27,7 @@ interface SendMessageInput {
   skillId?: string | null | undefined
   subSkillId?: string | null | undefined
   params?: Record<string, unknown> | undefined
+  attachmentIds?: string[] | undefined
 }
 
 interface StreamRunInput extends Omit<StreamRunEventsOptions, 'runId'> {

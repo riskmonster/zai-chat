@@ -24,6 +24,13 @@ class MessagePageOut(CamelModel):
     next_cursor: str | None = None
 
 
+class TranslationJobAcceptedOut(CamelModel):
+    job_id: UUID
+    file_id: UUID | None = None
+    file_name: str
+    status: str
+
+
 class SendMessageRequest(CamelModel):
     client_message_id: UUID
     content: UserMessageContent
@@ -31,12 +38,14 @@ class SendMessageRequest(CamelModel):
     skill_id: str | None = Field(default=None, min_length=1, max_length=64)
     sub_skill_id: str | None = Field(default=None, min_length=1, max_length=64)
     params: dict[str, Any] | None = None
+    attachment_ids: list[UUID] | None = Field(default=None, max_length=10)
 
 
 class SendMessageAcceptedOut(CamelModel):
     user_message: MessageOut
     assistant_message_id: UUID
-    run_id: UUID
+    run_id: UUID | None = None
+    translation_jobs: list[TranslationJobAcceptedOut] | None = None
 
 
 class RunOut(CamelModel):

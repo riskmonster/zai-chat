@@ -17,6 +17,7 @@ export function ChatMessageList(props: ChatMessageListPropsWithRender): ReactEle
     <ChatMessageListView
       {...controller}
       renderers={props.renderers}
+      renderMessageExtra={props.renderMessageExtra}
       onFormSubmit={props.onFormSubmit}
     />
   )

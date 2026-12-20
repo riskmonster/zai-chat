@@ -10,6 +10,7 @@ export interface ChatTranslationJob {
   docType: string
   errorCode: string | null
   errorMessage: string | null
+  cancelRequested: boolean
 }
 
 interface ChatTranslationPageStatus {
@@ -56,6 +57,8 @@ export interface ChatTranslationJobPanelModel {
   succeededCount: number
   pageRows: ChatTranslationJobPageRow[]
   canDownload: boolean
+  canCancel: boolean
+  isCancelling: boolean
   isDownloading: boolean
   errorMessage: string | null
 }
@@ -64,18 +67,37 @@ export const CHAT_TRANSLATION_JOB_COPY = {
   title: '文献翻译任务',
   download: '下载译文',
   downloading: '下载中',
+  cancel: '取消任务',
+  cancelling: '取消中',
   dismiss: '关闭',
   emptyPages: '暂无页面进度',
   pageLabel: (pageNo: number) => `第 ${String(pageNo)} 页`,
   attemptsLabel: (attempts: number) => `校对 ${String(attempts)} 次`,
 } as const
 
-const JOB_TERMINAL_STATUSES: ReadonlySet<string> = new Set([
+export const TERMINAL_TRANSLATION_JOB_STATUSES: ReadonlySet<string> = new Set([
   'completed',
   'partial',
   'failed',
   'cancelled',
 ])
+
+const JOB_TERMINAL_STATUSES: ReadonlySet<string> = TERMINAL_TRANSLATION_JOB_STATUSES
+
+/** job_events SSE 事件：job 携带任务状态，page 携带单页状态迁移 */
+export type ChatTranslationJobEvent =
+  | {
+      sequence: number
+      type: 'job'
+      jobId: string
+      data: { status: string; errorCode?: string | null; artifactFileId?: string | null }
+    }
+  | {
+      sequence: number
+      type: 'page'
+      jobId: string
+      data: { pageNo: number; status: string; errorCode?: string | null }
+    }
 
 export function isTranslationJobTerminal(status: string): boolean {
   return JOB_TERMINAL_STATUSES.has(status)
@@ -175,9 +197,10 @@ export function buildTranslationJobPanelModel(input: {
   job: ChatTranslationJobDetail
   pageDetails: Readonly<Record<number, ChatTranslationPageDetail>>
   expandedPages: ReadonlySet<number>
+  isCancelling: boolean
   isDownloading: boolean
 }): ChatTranslationJobPanelModel {
-  const { job, pageDetails, expandedPages, isDownloading } = input
+  const { job, pageDetails, expandedPages, isCancelling, isDownloading } = input
   const succeededCount = job.pages.filter((page) => page.status === 'succeeded').length
   const progressPercent =
     job.pageCount > 0 ? Math.min(100, Math.round((succeededCount / job.pageCount) * 100)) : 0
@@ -210,6 +233,8 @@ export function buildTranslationJobPanelModel(input: {
     pageRows,
     canDownload:
       isTranslationJobTerminal(job.status) && job.status !== 'failed' && job.status !== 'cancelled',
+    canCancel: !isTranslationJobTerminal(job.status) && !job.cancelRequested && !isCancelling,
+    isCancelling: isCancelling || job.cancelRequested,
     isDownloading,
     errorMessage: job.errorMessage,
   }

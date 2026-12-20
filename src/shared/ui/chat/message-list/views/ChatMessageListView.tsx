@@ -65,6 +65,7 @@ export default function ChatMessageListView(props: ChatMessageListViewProps): Re
                       message={message}
                       thinkingPercent={model.thinkingPercent}
                       renderers={props.renderers}
+                      renderMessageExtra={props.renderMessageExtra}
                       onFormSubmit={props.onFormSubmit}
                       onLongPress={() => {
                         actions.handleMessageLongPress(message)

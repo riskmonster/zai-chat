@@ -27,6 +27,7 @@ class TranslationJobOut(CamelModel):
     counters: dict[str, object] | None
     error_code: str | None
     error_message: str | None
+    cancel_requested: bool = False
     created_at: datetime
     updated_at: datetime
     completed_at: datetime | None

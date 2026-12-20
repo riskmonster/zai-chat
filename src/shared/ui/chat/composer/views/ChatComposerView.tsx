@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { Audio, Button, Icon, SafeArea, Text, Textarea, View } from '@/shared/ui/shell'
+import { Audio, Button, Icon, SafeArea, Tag, Text, Textarea, View } from '@/shared/ui/shell'
 
 import micIcon from '@/assets/icons/mic.svg'
 import plusIcon from '@/assets/icons/plus.svg'
@@ -78,6 +78,29 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
     )
   }
 
+  const renderAttachmentChips = (): ReactElement | null => {
+    if (model.attachments.length === 0) {
+      return null
+    }
+    return (
+      <View className='chat-composer__attachments'>
+        {model.attachments.map((attachment, index) => (
+          <Tag
+            key={`${attachment.fileName}-${String(index)}`}
+            closeable={model.canUseTools}
+            variant='outlined'
+            size='medium'
+            onClose={() => {
+              actions.handleRemoveAttachment(index)
+            }}
+          >
+            {attachment.fileName}
+          </Tag>
+        ))}
+      </View>
+    )
+  }
+
   const renderVoiceToggle = (): ReactElement | null => {
     if (!model.hasVoiceToggle) {
       return null
@@ -116,6 +139,7 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
 
   return (
     <View className='chat-composer'>
+      {renderAttachmentChips()}
       <View className='chat-composer__bar'>
         {renderVoiceToggle()}
         {model.composerMode === 'voice' ? (

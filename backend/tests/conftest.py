@@ -55,6 +55,7 @@ os.environ.setdefault("APP_ENV", "test")
 from app.capabilities.tools import Context7Tool, DesignReferenceTool, ToolHost  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.core.events import RunEventBroker, RunEventPublisher  # noqa: E402
+from app.core.job_events import JobEventBroker  # noqa: E402
 from app.domains.auth.wechat import get_wechat_client  # noqa: E402
 from app.domains.chat.generation import (  # noqa: E402
     execute_run,
@@ -100,6 +101,7 @@ def _build_dispatcher() -> InlineRunDispatcher:
 async def client(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[httpx.AsyncClient]:
     app.dependency_overrides[get_wechat_client] = lambda: FakeWechatSessionClient()
     app.state.run_event_broker = RunEventBroker()
+    app.state.job_event_broker = JobEventBroker()
     app.state.run_dispatcher = _build_dispatcher()
     monkeypatch.setattr(
         executor,
@@ -125,6 +127,12 @@ async def client(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[httpx.AsyncCl
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as http_client:
         yield http_client
     app.dependency_overrides.clear()
-    for attr in ("context7_client", "tool_host", "run_event_broker", "run_dispatcher"):
+    for attr in (
+        "context7_client",
+        "tool_host",
+        "run_event_broker",
+        "job_event_broker",
+        "run_dispatcher",
+    ):
         with contextlib.suppress(AttributeError):
             delattr(app.state, attr)

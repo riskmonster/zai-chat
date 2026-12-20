@@ -25,6 +25,7 @@ export interface TranslationJob {
   counters: Record<string, unknown> | null
   errorCode: string | null
   errorMessage: string | null
+  cancelRequested: boolean
   createdAt: string
   updatedAt: string
   completedAt: string | null
@@ -124,6 +125,7 @@ function toTranslationJob(raw: unknown): TranslationJob {
         : null,
     errorCode: typeof data.errorCode === 'string' ? data.errorCode : null,
     errorMessage: typeof data.errorMessage === 'string' ? data.errorMessage : null,
+    cancelRequested: data.cancelRequested === true,
     createdAt: typeof data.createdAt === 'string' ? data.createdAt : '',
     updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : '',
     completedAt: typeof data.completedAt === 'string' ? data.completedAt : null,
@@ -223,6 +225,26 @@ export const translationsApi = {
   async getJob(jobId: string): Promise<TranslationJobDetail> {
     const body = await requestJson(`/api/v1/translations/${jobId}`)
     return toJobDetail(envelopeData(body).data)
+  },
+
+  async cancelJob(jobId: string): Promise<TranslationJob> {
+    const token = await ensureApiAccessToken()
+    let response: Awaited<ReturnType<typeof Taro.request>>
+    try {
+      response = await Taro.request({
+        url: `${getConfiguredBaseUrl()}/api/v1/translations/${jobId}/cancel`,
+        method: 'POST',
+        header: authHeader(token),
+        timeout: UPLOAD_TIMEOUT_MS,
+      })
+    } catch (error) {
+      throw toAppError(error, 'NETWORK_ERROR')
+    }
+    const body = parseJsonBody(typeof response.data === 'string' ? response.data : '')
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw toEnvelopeError(response.statusCode, body, response.header)
+    }
+    return toTranslationJob(envelopeData(body).data)
   },
 
   async getPage(jobId: string, pageNo: number): Promise<TranslationPageDetail> {

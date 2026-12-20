@@ -108,3 +108,61 @@ queued -> streaming -> completed
 - 所有终止路径都必须落最终状态；
 - 客户端断开后按产品策略继续完成生成或取消，不能不更新 run；
 - SSE 事件与最终数据库内容必须一致。
+
+---
+
+# 翻译任务事件（job_events）
+
+文档翻译任务（`translation_jobs`）使用独立的 SSE 通道，传输约定与 run 事件一致（chunked、heartbeat、`Last-Event-ID`/`?after=`
+恢复）。
+
+- Endpoint：`GET /api/v1/translations/{jobId}/events`
+- 事件表：`job_events`（`job_id` + `sequence` 唯一递增），`pg_notify`
+  仅作唤醒，丢失通知只影响延迟不丢数据。
+
+## Wire Format
+
+```text
+id: 7
+event: page
+data: {"sequence":7,"type":"page","jobId":"job_x","data":{"pageNo":12,"status":"succeeded","errorCode":null}}
+
+```
+
+约束与 run 事件相同：`id` 等于 `sequence`、`data` 单行 JSON、客户端按 `sequence` 去重。
+
+## 事件类型
+
+仅两种业务事件；终止语义由任务状态承载（流在终态后服务端主动关闭）：
+
+### job
+
+任务级状态迁移。`data` 字段：
+
+- `status`：`queued` / `scanning` / `transcribing` / `glossaring` / `translating` / `verifying` /
+  `rendering` / `completed` / `partial` / `failed` / `cancelled`；
+- `filename`、`pageCount`：仅 `queued` 事件携带；
+- `errorCode`：`failed` 时携带稳定错误码；
+- `artifactFileId`：产物 docx 注册为 `files` 附件后的 fileId，客户端经
+  `GET /api/v1/files/{fileId}/download` 下载。
+
+### page
+
+单页状态迁移（处理完一页即回显一页）。`data` 字段：
+
+- `pageNo`：页码（1 起）；
+- `status`：`translating`（转录完成）/ `verifying`（翻译完成）/ `succeeded` / `needs_review` /
+  `failed` / `cancelled`；
+- `errorCode`：失败时携带。
+
+### heartbeat
+
+保活事件，payload 含 `jobId` 与 `serverTime`，不改变任务状态。
+
+## 终止与恢复
+
+- 任务进入 `completed`/`partial`/`failed`/`cancelled` 且所有事件已回放后，服务端关闭流；
+- 断线重连用 `Last-Event-ID` 或 `?after=`，历史事件从 `job_events` 表完整回放，无需种子事件；
+- 任务与消息的关联：发送消息（`submitMessage` 携带 `attachmentIds` 且命中中译日意图）创建的助手消息
+  `content.type=translation_jobs`，其中 `result.jobs[]` 随任务终态回写
+  `status`/`artifactFileId`，历史会话可直接回读最终状态。

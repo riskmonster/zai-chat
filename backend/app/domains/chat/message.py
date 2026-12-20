@@ -1,5 +1,6 @@
 import base64
 import json
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -146,8 +147,11 @@ async def persist_message(
     client_message_id: UUID,
     text: str,
     request_id: str,
+    attachments: Sequence[Mapping[str, object]] | None = None,
 ) -> tuple[Message, bool]:
-    content = {"type": "text", "text": text}
+    content: dict[str, object] = {"type": "text", "text": text}
+    if attachments:
+        content["attachments"] = attachments
     message, is_created = await insert_user_message(
         session,
         user_id=user_id,

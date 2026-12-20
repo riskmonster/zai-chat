@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.capabilities.tools import ToolHost
 from app.core.events import RunEventBroker
+from app.core.job_events import JobEventBroker
 from app.db.session import get_session
 from app.domains.chat.run_dispatch import RunDispatcher
 
@@ -23,6 +24,13 @@ def get_run_event_broker(request: Request) -> RunEventBroker:
 
 
 RunEventBrokerDep = Annotated[RunEventBroker, Depends(get_run_event_broker)]
+
+
+def get_job_event_broker(request: Request) -> JobEventBroker:
+    return cast("JobEventBroker", request.app.state.job_event_broker)
+
+
+JobEventBrokerDep = Annotated[JobEventBroker, Depends(get_job_event_broker)]
 
 
 def get_run_dispatcher(request: Request) -> RunDispatcher:

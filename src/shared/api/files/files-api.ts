@@ -22,21 +22,23 @@ const UPLOAD_TIMEOUT_MS = 300_000
 const EXPORT_TIMEOUT_MS = 120_000
 const DEFAULT_DOCUMENT_FILENAME = 'document'
 
-export type DocumentExtraction = 'text' | 'ocr' | 'vision'
-
-export interface ParsedDocument {
-  fileName: string
-  charCount: number
-  text: string
-  extraction: DocumentExtraction
-}
-
 export type DocumentExportFormat = 'markdown' | 'docx'
 
 export interface DocumentExportInput {
   title: string
   format: DocumentExportFormat
   content: string
+}
+
+export type UploadedFileKind = 'pdf' | 'image' | 'document' | 'artifact'
+
+export interface UploadedFile {
+  id: string
+  fileName: string
+  mimeType: string
+  sizeBytes: number
+  kind: UploadedFileKind
+  pageCount: number | null
 }
 
 function parseJsonBody(raw: string): unknown {
@@ -94,17 +96,33 @@ function sanitizeFileStem(name: string): string {
   return cleaned.length > 0 ? cleaned : 'document'
 }
 
+function toUploadedFile(raw: unknown): UploadedFile {
+  const data = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+  const kind = data.kind
+  return {
+    id: typeof data.id === 'string' ? data.id : '',
+    fileName: typeof data.fileName === 'string' ? data.fileName : DEFAULT_DOCUMENT_FILENAME,
+    mimeType: typeof data.mimeType === 'string' ? data.mimeType : '',
+    sizeBytes: typeof data.sizeBytes === 'number' ? data.sizeBytes : 0,
+    kind:
+      kind === 'pdf' || kind === 'image' || kind === 'document' || kind === 'artifact'
+        ? kind
+        : 'document',
+    pageCount: typeof data.pageCount === 'number' ? data.pageCount : null,
+  }
+}
+
 /**
- * 文件传输层：multipart 上传解析走 Taro.uploadFile；导出为 JSON POST +
- * arraybuffer 响应，经 FileSystemManager 落盘到用户目录后返回本地路径。
+ * 文件传输层：multipart 上传走 Taro.uploadFile；附件持久化、下载与导出
+ * 分别对应 /files/upload、/files/{id}/download、/files/exports。
  */
 export const filesApi = {
-  async parseDocument(filePath: string, filename?: string): Promise<ParsedDocument> {
+  async uploadFile(filePath: string, filename?: string): Promise<UploadedFile> {
     const token = await ensureApiAccessToken()
     let response: Awaited<ReturnType<typeof Taro.uploadFile>>
     try {
       response = await Taro.uploadFile({
-        url: `${getConfiguredBaseUrl()}/api/v1/files/parse`,
+        url: `${getConfiguredBaseUrl()}/api/v1/files/upload`,
         filePath,
         name: 'file',
         timeout: UPLOAD_TIMEOUT_MS,
@@ -114,23 +132,38 @@ export const filesApi = {
     } catch (error) {
       throw toAppError(error, 'NETWORK_ERROR')
     }
-
     const body = parseJsonBody(response.data) as ApiEnvelope | undefined
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw toEnvelopeError(response.statusCode, body, response.header)
     }
-    const data =
-      typeof body?.data === 'object' && body.data !== null
-        ? (body.data as Record<string, unknown>)
-        : {}
-    const extraction = data.extraction
-    return {
-      fileName:
-        typeof data.fileName === 'string' ? data.fileName : (filename ?? DEFAULT_DOCUMENT_FILENAME),
-      charCount: typeof data.charCount === 'number' ? data.charCount : 0,
-      text: typeof data.text === 'string' ? data.text : '',
-      extraction: extraction === 'ocr' || extraction === 'vision' ? extraction : 'text',
+    return toUploadedFile(body?.data)
+  },
+
+  async downloadFile(fileId: string): Promise<string> {
+    const token = await ensureApiAccessToken()
+    let response: Awaited<ReturnType<typeof Taro.downloadFile>>
+    try {
+      response = await Taro.downloadFile({
+        url: `${getConfiguredBaseUrl()}/api/v1/files/${encodeURIComponent(fileId)}/download`,
+        header: authHeader(token),
+        timeout: UPLOAD_TIMEOUT_MS,
+      })
+    } catch (error) {
+      throw toAppError(error, 'NETWORK_ERROR')
     }
+    if (response.statusCode === 401) {
+      notifyUnauthorized()
+      throw new AppError({ code: 'AUTH_EXPIRED', message: '登录已过期', statusCode: 401 })
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw new AppError({
+        code: 'REQUEST_FAILED',
+        message: '文件下载失败',
+        statusCode: response.statusCode,
+        retryable: response.statusCode >= 500,
+      })
+    }
+    return response.tempFilePath
   },
 
   async exportDocument(input: DocumentExportInput): Promise<string> {

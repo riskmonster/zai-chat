@@ -1,5 +1,7 @@
-﻿import type { ChatRenderers } from '../../models/chat-content.model'
-import type { ChatMessageView } from '../../models/chat-message.model'
+﻿import type { ReactNode } from 'react'
+
+import type { ChatRenderers } from '../../models/chat-content.model'
+import type { ChatMessage, ChatMessageView } from '../../models/chat-message.model'
 
 export type ChatFormSubmitForMessage = (
   messageId: string,
@@ -10,6 +12,7 @@ export interface ChatMessageItemViewProps {
   message: ChatMessageView
   thinkingPercent: number
   renderers?: ChatRenderers | undefined
+  renderMessageExtra?: ((message: ChatMessage) => ReactNode) | undefined
   onFormSubmit?: ChatFormSubmitForMessage | undefined
   onLongPress: () => void
 }

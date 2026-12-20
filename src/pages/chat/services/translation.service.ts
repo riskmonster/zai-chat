@@ -21,6 +21,7 @@ function toJob(dto: TranslationJobDto): ChatTranslationJob {
     docType: dto.docType,
     errorCode: dto.errorCode,
     errorMessage: dto.errorMessage,
+    cancelRequested: dto.cancelRequested,
   }
 }
 
@@ -58,6 +59,10 @@ export const translationService = {
 
   async getJob(jobId: string): Promise<ChatTranslationJobDetail> {
     return toJobDetail(await translationsApi.getJob(jobId))
+  },
+
+  async cancelJob(jobId: string): Promise<ChatTranslationJob> {
+    return toJob(await translationsApi.cancelJob(jobId))
   },
 
   async getPage(jobId: string, pageNo: number): Promise<ChatTranslationPageDetail> {

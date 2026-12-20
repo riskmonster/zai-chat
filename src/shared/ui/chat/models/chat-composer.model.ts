@@ -39,6 +39,11 @@ export type ChatFormSubmitHandler = (
   values: Record<string, string>,
 ) => void | Promise<void>
 
+/** 输入栏待发送附件的展示模型；上传与移除由业务层实现 */
+export interface ChatComposerAttachment {
+  fileName: string
+}
+
 export const CHAT_COMPOSER_COPY = {
   sendAria: '发送消息',
   stopAria: '停止生成',

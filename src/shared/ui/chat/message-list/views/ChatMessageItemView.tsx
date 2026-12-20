@@ -106,6 +106,7 @@ export function ChatMessageItemView(props: ChatMessageItemViewProps): ReactEleme
               <Text className='chat-message__bubble-time'>{message.timeLabel}</Text>
             ) : null}
           </View>
+          {props.renderMessageExtra?.(message)}
           {(message.stateLabel?.length ?? 0) > 0 ? (
             <Text
               className={`chat-message__state${

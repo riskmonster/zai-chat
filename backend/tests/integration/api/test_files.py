@@ -1,13 +1,18 @@
 """文件解析/导出接口的集成测试: multipart 上传、envelope、附件下载。"""
 
+from pathlib import Path
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from sqlalchemy import select
 
 from app.capabilities.llm import UserLlmCredential
-from tests.helpers import cleanup_user, login
+from app.core.config import get_settings
+from app.db.models.file import File
+from app.db.session import async_session_factory
+from tests.helpers import LAST_LLM_MESSAGES, cleanup_user, login
 
 pytestmark = pytest.mark.integration
 
@@ -107,6 +112,62 @@ async def test_parse_image_without_model_credential(
         )
         assert response.status_code == 400
         assert response.json()["code"] == "MODEL_NOT_CONFIGURED"
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_message_attachment_text_injected_into_run_prompt(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(get_settings(), "file_storage_dir", str(tmp_path / "files"))
+    openid = f"test-{uuid4().hex}"
+    try:
+        auth = await login(client, openid)
+        headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+        user_id = auth["user"]["id"]
+
+        upload = await client.post(
+            "/api/v1/files/upload",
+            headers=headers,
+            files={"file": ("paper.txt", TXT_BYTES, "text/plain")},
+        )
+        assert upload.status_code == 201, upload.text
+        file_id = upload.json()["data"]["id"]
+
+        accepted = await client.post(
+            f"/api/v1/conversations/{user_id}/messages",
+            headers=headers,
+            json={
+                "clientMessageId": str(uuid4()),
+                "content": {"type": "text", "text": "总结这份文件"},
+                "attachmentIds": [file_id],
+            },
+        )
+        assert accepted.status_code == 201, accepted.text
+
+        question = next(
+            (m.content for m in reversed(LAST_LLM_MESSAGES) if m.role == "user"), ""
+        )
+        assert "总结这份文件" in question
+        assert "【附件：paper.txt】" in question
+        assert "第一段内容" in question
+
+        page = await client.get(
+            f"/api/v1/conversations/{user_id}/messages", headers=headers
+        )
+        items = page.json()["data"]["items"]
+        user_item = next(item for item in items if item["role"] == "user")
+        assert user_item["content"]["text"] == "总结这份文件"
+        assert user_item["content"]["attachments"][0]["fileId"] == file_id
+        assert "第一段内容" not in user_item["content"]["text"]
+
+        async with async_session_factory() as session:
+            record = await session.execute(
+                select(File).where(File.id == UUID(file_id))
+            )
+            stored = record.scalar_one()
+            assert stored.extracted_text is not None
+            assert "第一段内容" in stored.extracted_text
     finally:
         await cleanup_user(openid)
 

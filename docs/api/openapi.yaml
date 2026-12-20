@@ -471,17 +471,92 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/files/upload:
+    post:
+      tags: [Files]
+      operationId: uploadFile
+      summary: Upload a file as a persistent chat attachment
+      description: |
+        Accepts a multipart document or image (txt/md/docx/pdf/jpg/jpeg/png/webp,
+        size limited by server configuration), stores it server-side and returns
+        a durable `fileId`. Attachments are referenced from message sends via
+        `attachmentIds`; they are never parsed here — parsing stays on
+        `parseUploadedFile` and translation on the job pipeline.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: File to store as an attachment
+      responses:
+        "201":
+          description: Stored attachment metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadedFileResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/files/{fileId}/download:
+    parameters:
+      - $ref: "#/components/parameters/FileId"
+    get:
+      tags: [Files]
+      operationId: downloadFile
+      summary: Download a stored file or generated artifact
+      description: |
+        Returns the raw bytes of an attachment or artifact (e.g. a translated
+        docx registered by a finished translation job) with `Content-Disposition`
+        attachment headers. Only the owning user can download.
+      responses:
+        "200":
+          description: File attachment
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/files/parse:
     post:
       tags: [Files]
       operationId: parseUploadedFile
+      deprecated: true
       summary: Parse an uploaded document into plain text
       description: |
-        Accepts a multipart document (txt/md/docx/pdf, size limited by server
-        configuration) and returns the extracted plain text plus file metadata.
-        Parsing happens in memory; the file is not persisted. Clients should
-        upload via `Taro.uploadFile`-style multipart transport rather than the
-        JSON request adapter.
+        Deprecated: chat attachments now persist via `POST /files/upload` and
+        send `attachmentIds` on the message; the backend extracts text into
+        run context (with OCR/vision fallbacks) and translation intent is
+        dispatched to job pipelines. This endpoint is kept for compatibility
+        only. Accepts a multipart document (txt/md/docx/pdf, size limited by
+        server configuration) and returns the extracted plain text plus file
+        metadata. Parsing happens in memory; the file is not persisted.
+        Clients should upload via `Taro.uploadFile`-style multipart transport
+        rather than the JSON request adapter.
       requestBody:
         required: true
         content:
@@ -657,6 +732,33 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/translations/{jobId}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/JobId"
+    post:
+      tags: [Translations]
+      operationId: cancelTranslationJob
+      summary: Request cancellation of a translation job
+      description: |
+        Sets the job's `cancelRequested` flag; the worker checks it at every
+        pipeline stage boundary and finalizes the job as `cancelled`
+        (emitting a `job` SSE event and syncing the bound message). The call
+        is idempotent: terminal jobs are returned unchanged.
+      responses:
+        "200":
+          description: Translation job with cancel requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationJobResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/translations/{jobId}/artifact:
     parameters:
       - $ref: "#/components/parameters/JobId"
@@ -695,6 +797,53 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TranslationPageResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/translations/{jobId}/events:
+    parameters:
+      - $ref: "#/components/parameters/JobId"
+    get:
+      tags: [Translations]
+      operationId: streamTranslationJobEvents
+      summary: Stream translation job progress events (SSE)
+      description: |
+        Server-Sent Events feed mirroring `streamRunEvents`: durable
+        `job_events` rows are replayed by `sequence` cursor, `Last-Event-ID`
+        or `?after=` resumes an interrupted stream, and heartbeat events keep
+        the connection alive during long stages. Event types are `job`
+        (stage/status transitions, payload carries `status`, `pageCount`,
+        `artifactFileId`) and `page` (per-page transitions, payload carries
+        `pageNo`, `status`, `errorCode`). The stream closes after the job
+        reaches a terminal status (`completed`/`partial`/`failed`/`cancelled`).
+        See `docs/api/sse-events.md` for the wire format.
+      parameters:
+        - name: after
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: Last-Event-ID
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: SSE event stream (`text/event-stream`)
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
@@ -882,6 +1031,13 @@ components:
       schema:
         type: integer
         minimum: 1
+    FileId:
+      name: fileId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -1250,6 +1406,7 @@ components:
         - $ref: "#/components/schemas/TableMessageContent"
         - $ref: "#/components/schemas/FormMessageContent"
         - $ref: "#/components/schemas/BlocksMessageContent"
+        - $ref: "#/components/schemas/TranslationJobsMessageContent"
         - $ref: "#/components/schemas/DocMessageContent"
       discriminator:
         propertyName: type
@@ -1266,6 +1423,27 @@ components:
           description:
             Message text. Responses are not length-capped because assistant output may exceed the
             user input limit.
+        attachments:
+          type: array
+          description: |
+            Files uploaded via `uploadFile` and referenced by `attachmentIds`
+            on send. Present on user messages only.
+          items:
+            $ref: "#/components/schemas/MessageAttachment"
+    MessageAttachment:
+      type: object
+      additionalProperties: false
+      required: [fileId, fileName, kind]
+      properties:
+        fileId:
+          type: string
+          format: uuid
+        fileName:
+          type: string
+          maxLength: 255
+        kind:
+          type: string
+          enum: [pdf, image, document, artifact]
     MarkdownMessageContent:
       type: object
       additionalProperties: false
@@ -1384,6 +1562,51 @@ components:
           description: Ordered heterogeneous blocks rendered by the client.
           items:
             $ref: "#/components/schemas/ChatBlock"
+    TranslationJobsMessageContent:
+      type: object
+      additionalProperties: false
+      required: [type, result]
+      properties:
+        type:
+          type: string
+          enum: [translation_jobs]
+        result:
+          $ref: "#/components/schemas/TranslationJobsResult"
+    TranslationJobsResult:
+      type: object
+      additionalProperties: false
+      required: [jobs]
+      properties:
+        jobs:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/TranslationJobRef"
+    TranslationJobRef:
+      type: object
+      additionalProperties: false
+      required: [jobId, fileName, status]
+      properties:
+        jobId:
+          type: string
+          format: uuid
+        fileId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+        fileName:
+          type: string
+          maxLength: 255
+        status:
+          type: string
+          description: Current translation job status (same enum as TranslationJob)
+        artifactFileId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+          description: Present once the translated docx is registered as a file artifact
     DocMessageContent:
       deprecated: true
       description: Legacy multi-block document content; read-only compatibility for historical rows.
@@ -1669,10 +1892,24 @@ components:
           description: |
             Optional skill parameters validated against the skill's declared
             paramsSchema. Scalar values only in the MVP contract.
+        attachmentIds:
+          type: array
+          maxItems: 10
+          description: |
+            `fileId`s returned by `uploadFile`, attached to this message in
+            order. When the message requests a Chinese→Japanese document
+            translation (explicit keyword or translate skill bound to
+            `target_lang=日本語`), each PDF/image attachment spawns a
+            translation job instead of a generation run; progress streams via
+            `streamTranslationJobEvents` and the assistant message carries a
+            `translation_jobs` content card.
+          items:
+            type: string
+            format: uuid
     SendMessageAccepted:
       type: object
       additionalProperties: false
-      required: [userMessage, assistantMessageId, runId]
+      required: [userMessage, assistantMessageId]
       properties:
         userMessage:
           $ref: "#/components/schemas/Message"
@@ -1680,8 +1917,16 @@ components:
           type: string
           format: uuid
         runId:
-          type: string
-          format: uuid
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+          description: Generation run id; null when the send dispatched translation jobs instead
+        translationJobs:
+          type: array
+          description: Present when the send created document translation jobs
+          items:
+            $ref: "#/components/schemas/TranslationJobAcceptedRef"
     SendMessageResponse:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"
@@ -1844,6 +2089,24 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/SkillList"
+    TranslationJobAcceptedRef:
+      type: object
+      additionalProperties: false
+      required: [jobId, fileName, status]
+      properties:
+        jobId:
+          type: string
+          format: uuid
+        fileId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+        fileName:
+          type: string
+          maxLength: 255
+        status:
+          type: string
     ParsedFileResult:
       type: object
       additionalProperties: false
@@ -1875,6 +2138,39 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/ParsedFileResult"
+    UploadedFileResult:
+      type: object
+      additionalProperties: false
+      required: [id, fileName, mimeType, sizeBytes, kind]
+      properties:
+        id:
+          type: string
+          format: uuid
+        fileName:
+          type: string
+          maxLength: 255
+        mimeType:
+          type: string
+        sizeBytes:
+          type: integer
+          minimum: 0
+        kind:
+          type: string
+          enum: [pdf, image, document, artifact]
+        pageCount:
+          anyOf:
+            - type: integer
+              minimum: 0
+            - type: "null"
+    UploadedFileResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/UploadedFileResult"
     FileExportRequest:
       type: object
       additionalProperties: false
@@ -1951,6 +2247,7 @@ components:
         - counters
         - errorCode
         - errorMessage
+        - cancelRequested
         - createdAt
         - updatedAt
         - completedAt
@@ -1989,6 +2286,9 @@ components:
         errorMessage:
           type: string
           nullable: true
+        cancelRequested:
+          type: boolean
+          description: Cancellation was requested; the worker finalizes at the next stage boundary
         createdAt:
           type: string
           format: date-time

@@ -14,9 +14,11 @@ import type {
 } from '@/shared/ui/chat/models/chat-content.model'
 
 import type {
+  ChatTranslationJobRef,
   Conversation,
   ConversationPage,
   Message,
+  MessageAttachmentRef,
   MessageContent,
   MessagePage,
   Run,
@@ -101,9 +103,70 @@ function toFormField(raw: unknown): ChatFormField | undefined {
   }
 }
 
+function toAttachmentRefs(raw: unknown): MessageAttachmentRef[] | undefined {
+  if (!Array.isArray(raw)) {
+    return undefined
+  }
+  const items = raw.flatMap((item) => {
+    if (!isRecord(item)) {
+      return []
+    }
+    const fileId = item.fileId
+    const fileName = item.fileName
+    if (typeof fileId !== 'string' || typeof fileName !== 'string') {
+      return []
+    }
+    return [
+      {
+        fileId,
+        fileName,
+        kind: typeof item.kind === 'string' ? item.kind : 'document',
+      },
+    ]
+  })
+  return items.length === raw.length ? items : undefined
+}
+
+function toTranslationJobRefs(raw: unknown): ChatTranslationJobRef[] {
+  if (!isRecord(raw) || !Array.isArray(raw.jobs)) {
+    return []
+  }
+  return raw.jobs.flatMap((item) => {
+    if (!isRecord(item)) {
+      return []
+    }
+    const jobId = item.jobId
+    const fileName = item.fileName
+    const status = item.status
+    if (typeof jobId !== 'string' || typeof fileName !== 'string' || typeof status !== 'string') {
+      return []
+    }
+    return [
+      {
+        jobId,
+        fileId: typeof item.fileId === 'string' ? item.fileId : null,
+        fileName,
+        status,
+        artifactFileId: typeof item.artifactFileId === 'string' ? item.artifactFileId : null,
+      },
+    ]
+  })
+}
+
 function toMessageContent(raw: MessageDto['content']): MessageContent {
   if (raw.type === 'text' && typeof raw.text === 'string') {
-    return { type: 'text', text: raw.text }
+    const attachments = toAttachmentRefs(raw.attachments)
+    return {
+      type: 'text',
+      text: raw.text,
+      ...(attachments !== undefined ? { attachments } : {}),
+    }
+  }
+  if (raw.type === 'translation_jobs' && isRecord(raw.result)) {
+    return {
+      type: 'translation_jobs',
+      result: { jobs: toTranslationJobRefs(raw.result) },
+    }
   }
   if (raw.type === 'markdown' && isRecord(raw.result) && typeof raw.result.text === 'string') {
     return { type: 'markdown', result: { text: raw.result.text } }
@@ -221,9 +284,12 @@ export function toRun(dto: RunDto): Run {
 }
 
 export function toSendMessageAccepted(dto: SendMessageAcceptedDto): SendMessageAccepted {
+  const translationJobs =
+    dto.translationJobs !== undefined ? toTranslationJobRefs({ jobs: dto.translationJobs }) : []
   return {
     userMessage: toMessage(dto.userMessage),
     assistantMessageId: dto.assistantMessageId,
-    runId: dto.runId,
+    runId: dto.runId ?? null,
+    ...(translationJobs.length > 0 ? { translationJobs } : {}),
   }
 }

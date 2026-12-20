@@ -8,9 +8,16 @@ from pydantic import Field, ValidationError, field_validator
 from app.schemas.common import CamelModel
 
 
+class MessageAttachment(CamelModel):
+    file_id: UUID
+    file_name: str = Field(min_length=1, max_length=255)
+    kind: Literal["pdf", "image", "document", "artifact"]
+
+
 class TextContent(CamelModel):
     type: Literal["text"] = "text"
     text: str
+    attachments: list[MessageAttachment] | None = None
 
 
 class UserMessageContent(TextContent):
@@ -117,6 +124,23 @@ class BlocksMessageContent(CamelModel):
     result: BlocksResult
 
 
+class TranslationJobRef(CamelModel):
+    job_id: UUID
+    file_id: UUID | None = None
+    file_name: str = Field(min_length=1, max_length=255)
+    status: str = Field(min_length=1, max_length=32)
+    artifact_file_id: UUID | None = None
+
+
+class TranslationJobsResult(CamelModel):
+    jobs: list[TranslationJobRef] = Field(min_length=1)
+
+
+class TranslationJobsMessageContent(CamelModel):
+    type: Literal["translation_jobs"] = "translation_jobs"
+    result: TranslationJobsResult
+
+
 EnvelopeOutputType = Literal["markdown", "table", "form", "blocks"]
 OUTPUT_TYPES: tuple[str, ...] = ("markdown", "table", "form", "blocks")
 
@@ -131,6 +155,7 @@ MessageContent = Annotated[
     | TableMessageContent
     | FormMessageContent
     | BlocksMessageContent
+    | TranslationJobsMessageContent
     | DocContent,
     Field(discriminator="type"),
 ]
@@ -211,6 +236,13 @@ def message_content_to_text(content: Mapping[str, object]) -> str:
         except ValidationError:
             return ""
         return _doc_blocks_to_text(doc.blocks)
+    if content_type == "translation_jobs":
+        try:
+            jobs_content = TranslationJobsMessageContent.model_validate(content)
+        except ValidationError:
+            return ""
+        names = "、".join(job.file_name for job in jobs_content.result.jobs)
+        return f"[文档翻译任务] {names}"
     return ""
 
 

@@ -30,11 +30,28 @@ export interface ConversationPage {
   nextCursor?: string
 }
 
+/** 随消息持久化的附件引用（files 表行），仅元数据不含内容 */
+export interface MessageAttachmentRef {
+  fileId: string
+  fileName: string
+  kind: string
+}
+
+/** 翻译任务卡片引用：消息 content 与发送回执共用 */
+export interface ChatTranslationJobRef {
+  jobId: string
+  fileId?: string | null
+  fileName: string
+  status: string
+  artifactFileId?: string | null
+}
+
 /** 消息内容领域契约：block/form 字段类型复用 shared/ui/chat 渲染协议，避免双轨定义 */
 export type MessageContent =
   | {
       type: 'text'
       text: string
+      attachments?: MessageAttachmentRef[]
     }
   | {
       type: 'markdown'
@@ -61,6 +78,11 @@ export type MessageContent =
       type: 'doc'
       blocks: ChatBlock[]
     }
+  | {
+      /** 文档翻译任务卡片：jobs 由 worker 回写 status/artifactFileId */
+      type: 'translation_jobs'
+      result: { jobs: ChatTranslationJobRef[] }
+    }
 
 export function toMessageRender(content: MessageContent): ChatRender {
   if (content.type === 'markdown') {
@@ -84,7 +106,16 @@ export function toMessageRender(content: MessageContent): ChatRender {
   if (content.type === 'doc') {
     return { kind: 'doc', blocks: content.blocks }
   }
+  if (content.type === 'translation_jobs') {
+    return { kind: 'markdown', text: translationJobsToText(content.result.jobs) }
+  }
   return { kind: 'markdown', text: content.text }
+}
+
+/** 翻译任务卡片的纯文本投影：会话列表预览、复制、兜底渲染共用 */
+export function translationJobsToText(jobs: readonly ChatTranslationJobRef[]): string {
+  const names = jobs.map((job) => job.fileName).filter((name) => name.length > 0)
+  return names.length > 0 ? `翻译任务：${names.join('、')}` : '翻译任务'
 }
 
 function chatBlockToText(block: ChatBlock): string {
@@ -142,6 +173,9 @@ export function messageContentToText(content: MessageContent): string {
   if (content.type === 'blocks') {
     return chatBlocksToText(content.result.blocks)
   }
+  if (content.type === 'translation_jobs') {
+    return translationJobsToText(content.result.jobs)
+  }
   return chatBlocksToText(content.blocks)
 }
 
@@ -176,7 +210,10 @@ export interface Run {
 export interface SendMessageAccepted {
   userMessage: Message
   assistantMessageId: string
-  runId: string
+  /** 翻译任务派发时为 null（无 generation run） */
+  runId: string | null
+  /** 发送即创建翻译任务时返回的任务引用 */
+  translationJobs?: ChatTranslationJobRef[]
 }
 
 export interface RunToolActivity {

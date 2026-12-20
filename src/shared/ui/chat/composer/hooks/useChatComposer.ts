@@ -25,6 +25,8 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     composerNotice,
     isMinimal = false,
     onAttachFile,
+    attachments = [],
+    onRemoveAttachment,
     onSubmit,
     onStop,
     onVoiceSubmit,
@@ -80,6 +82,10 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
       return
     }
     onAttachFile()
+  }
+
+  const handleRemoveAttachment = (index: number) => {
+    onRemoveAttachment?.(index)
   }
 
   const handlePrimaryAction = () => {
@@ -266,6 +272,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     composerNotice,
     hasVoiceToggle,
     hasAttach,
+    attachments,
     composerMode: effectiveComposerMode,
     isVoiceRecording,
     isVoiceCancelHint,
@@ -275,6 +282,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
   const actions: ChatComposerActions = {
     handleInput,
     handleAttachFile,
+    handleRemoveAttachment,
     handlePrimaryAction,
     handleToggleVoiceMode,
     handleVoiceTouchStart,

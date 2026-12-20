@@ -84,6 +84,20 @@ routes:
     response: envelope
 
   # ---- Files ----
+  - id: files.upload
+    method: POST
+    path: /api/v1/files/upload
+    operation_id: uploadFile
+    tag: Files
+    auth: bearer
+    response: envelope
+  - id: files.download
+    method: GET
+    path: /api/v1/files/{file_id}/download
+    operation_id: downloadFile
+    tag: Files
+    auth: bearer
+    response: raw
   - id: files.parse
     method: POST
     path: /api/v1/files/parse
@@ -121,6 +135,13 @@ routes:
     tag: Translations
     auth: bearer
     response: envelope
+  - id: translations.cancel
+    method: POST
+    path: /api/v1/translations/{job_id}/cancel
+    operation_id: cancelTranslationJob
+    tag: Translations
+    auth: bearer
+    response: envelope
   - id: translations.get_artifact
     method: GET
     path: /api/v1/translations/{job_id}/artifact
@@ -135,6 +156,13 @@ routes:
     tag: Translations
     auth: bearer
     response: envelope
+  - id: translations.stream_events
+    method: GET
+    path: /api/v1/translations/{job_id}/events
+    operation_id: streamTranslationJobEvents
+    tag: Translations
+    auth: bearer
+    response: sse
 
   # ---- Chat: conversations ----
   - id: chat.list_conversations

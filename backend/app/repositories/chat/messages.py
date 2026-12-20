@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -15,7 +16,7 @@ async def insert_user_message(
     user_id: UUID,
     conversation_id: UUID,
     client_message_id: UUID,
-    content: dict[str, str],
+    content: Mapping[str, object],
     request_id: str,
     now: datetime,
 ) -> tuple[Message, bool]:
@@ -63,7 +64,7 @@ async def insert_assistant_message(
     user_id: UUID,
     conversation_id: UUID,
     client_message_id: UUID,
-    content: dict[str, str],
+    content: Mapping[str, object],
     status: str,
     request_id: str,
     now: datetime,

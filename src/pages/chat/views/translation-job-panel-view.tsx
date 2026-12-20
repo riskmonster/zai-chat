@@ -44,13 +44,27 @@ export default function TranslationJobPanelView({
           />
         </Cell>
         <Cell>
-          <Button
-            size='small'
-            variant='text'
-            onClick={actions.onDismiss}
-          >
-            {CHAT_TRANSLATION_JOB_COPY.dismiss}
-          </Button>
+          {actions.onDismiss !== undefined ? (
+            <Button
+              size='small'
+              variant='text'
+              onClick={actions.onDismiss}
+            >
+              {CHAT_TRANSLATION_JOB_COPY.dismiss}
+            </Button>
+          ) : null}
+          {model.canCancel && actions.onCancel !== undefined ? (
+            <Button
+              disabled={model.isCancelling}
+              size='small'
+              variant='text'
+              onClick={actions.onCancel}
+            >
+              {model.isCancelling
+                ? CHAT_TRANSLATION_JOB_COPY.cancelling
+                : CHAT_TRANSLATION_JOB_COPY.cancel}
+            </Button>
+          ) : null}
           {model.canDownload ? (
             <Button
               color='primary'

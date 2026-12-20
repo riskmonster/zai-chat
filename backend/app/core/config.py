@@ -57,6 +57,7 @@ class Settings(BaseSettings):
     file_parse_ocr_time_budget_seconds: float = Field(default=120.0, gt=0, le=600)
     file_parse_llm_timeout_seconds: float = Field(default=180.0, gt=0, le=600)
     file_export_max_chars: int = Field(default=200_000, ge=1000, le=1_000_000)
+    file_storage_dir: str = "data/files"
     translation_upload_max_bytes: int = Field(
         default=150 * 1024 * 1024, ge=1024 * 1024, le=500 * 1024 * 1024
     )

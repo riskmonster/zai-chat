@@ -363,9 +363,20 @@ async def test_rendering_stage_includes_only_succeeded_pages(
     def fake_write_artifact(relative_path: str, data: bytes) -> None:
         written[relative_path] = data
 
+    async def fake_publish(
+        session: Any, *, job_id: Any, event_type: str, data: Any = None
+    ) -> None:
+        return None
+
+    async def fake_finalize(session: Any, job: Any) -> None:
+        return None
+
     monkeypatch.setattr(jobs, "_load_pages", fake_load_pages)
     monkeypatch.setattr(jobs.rendering, "render_translated_docx", fake_render)
     monkeypatch.setattr(jobs, "_write_artifact", fake_write_artifact)
+    monkeypatch.setattr(jobs, "publish_job_event", fake_publish)
+    monkeypatch.setattr(jobs, "_register_artifact_file", fake_finalize)
+    monkeypatch.setattr(jobs, "_sync_bound_message", fake_finalize)
 
     await jobs.run_rendering_stage(cast(AsyncSession, _Session()), job, _ctx())
 

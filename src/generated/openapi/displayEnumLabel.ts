@@ -19,6 +19,24 @@ export function displayFormatEnum(field: API.FormatEnum) {
   return { markdown: 'markdown', docx: 'docx' }[field];
 }
 
+export function displayKindEnum(field: API.KindEnum) {
+  return {
+    pdf: 'pdf',
+    image: 'image',
+    document: 'document',
+    artifact: 'artifact',
+  }[field];
+}
+
+export function displayKindEnum2(field: API.KindEnum2) {
+  return {
+    pdf: 'pdf',
+    image: 'image',
+    document: 'document',
+    artifact: 'artifact',
+  }[field];
+}
+
 export function displayRoleEnum(field: API.RoleEnum) {
   return {
     user: 'user',
@@ -145,29 +163,33 @@ export function displayTypeEnum6(field: API.TypeEnum6) {
 }
 
 export function displayTypeEnum7(field: API.TypeEnum7) {
-  return { doc: 'doc' }[field];
+  return { translation_jobs: 'translation_jobs' }[field];
 }
 
 export function displayTypeEnum8(field: API.TypeEnum8) {
-  return { markdown: 'markdown' }[field];
+  return { doc: 'doc' }[field];
 }
 
 export function displayTypeEnum9(field: API.TypeEnum9) {
-  return { card: 'card' }[field];
+  return { markdown: 'markdown' }[field];
 }
 
 export function displayTypeEnum10(field: API.TypeEnum10) {
-  return { list: 'list' }[field];
+  return { card: 'card' }[field];
 }
 
 export function displayTypeEnum11(field: API.TypeEnum11) {
-  return { table: 'table' }[field];
+  return { list: 'list' }[field];
 }
 
 export function displayTypeEnum12(field: API.TypeEnum12) {
-  return { source: 'source' }[field];
+  return { table: 'table' }[field];
 }
 
 export function displayTypeEnum13(field: API.TypeEnum13) {
+  return { source: 'source' }[field];
+}
+
+export function displayTypeEnum14(field: API.TypeEnum14) {
   return { text: 'text' }[field];
 }

@@ -1,18 +1,19 @@
-"""Translation job endpoints: PDF ingest, status polling, page detail."""
+"""Translation job endpoints: ingest, status, page detail, SSE events."""
 
 import asyncio
 import contextlib
 import re
 import tempfile
+from collections.abc import AsyncGenerator
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, File, Form, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, File, Form, Header, Query, Request, UploadFile
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import SessionDep
+from app.api.deps import JobEventBrokerDep, SessionDep
 from app.core.errors import ApiError
 from app.core.request_context import get_request_id
 from app.db.models.translation import TranslationJob
@@ -29,6 +30,12 @@ from app.domains.translation.schemas import (
 from app.schemas.common import ApiEnvelope
 
 router = APIRouter(tags=["Translations"])
+
+SSE_HEADERS = {
+    "Cache-Control": "no-cache",
+    "Connection": "keep-alive",
+    "X-Accel-Buffering": "no",
+}
 
 _SAFE_FILENAME = re.compile(r"[^\w\-.一-鿿]+")
 
@@ -169,6 +176,63 @@ async def download_translation_artifact_endpoint(
         path=artifact,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         filename=filename,
+    )
+
+
+@router.post(
+    "/translations/{job_id}/cancel",
+    response_model=ApiEnvelope[TranslationJobOut],
+    operation_id="cancelTranslationJob",
+)
+async def cancel_translation_job_endpoint(
+    request: Request,
+    current_user: CurrentUserDep,
+    session: SessionDep,
+    job_id: UUID,
+) -> ApiEnvelope[TranslationJobOut]:
+    job = await service.request_translation_job_cancel(
+        session, user_id=current_user.id, job_id=job_id
+    )
+    if job is None:
+        raise ApiError(404, "NOT_FOUND", "翻译任务不存在")
+    return ApiEnvelope(data=_job_out(job), request_id=get_request_id(request))
+
+
+@router.get(
+    "/translations/{job_id}/events",
+    operation_id="streamTranslationJobEvents",
+)
+async def stream_translation_job_events(
+    request: Request,
+    current_user: CurrentUserDep,
+    session: SessionDep,
+    broker: JobEventBrokerDep,
+    job_id: UUID,
+    after: Annotated[int, Query(ge=0)] = 0,
+    last_event_id: Annotated[str | None, Header()] = None,
+) -> StreamingResponse:
+    await _get_owned_job(session, user_id=current_user.id, job_id=job_id)
+    resume_after = after
+    if last_event_id is not None:
+        try:
+            resume_after = max(after, int(last_event_id))
+        except ValueError as error:
+            raise ApiError(
+                400, "LAST_EVENT_ID_INVALID", "Last-Event-ID 无效"
+            ) from error
+
+    async def generate() -> AsyncGenerator[str, None]:
+        channel = broker.channel(job_id)
+        async for event in channel.subscribe(after=resume_after):
+            if event is None:
+                yield broker.heartbeat_event(job_id).to_sse()
+                continue
+            yield event.to_sse()
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers=SSE_HEADERS,
     )
 
 

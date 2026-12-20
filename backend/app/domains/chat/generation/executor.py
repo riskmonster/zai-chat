@@ -189,5 +189,8 @@ def _build_messages(
         # 否则会诱导模型继续输出空响应, 形成会话级退化循环。
         if text.strip():
             messages.append(LlmChatMessage(role=role, content=text))
-    messages.append(LlmChatMessage(role="user", content=prepared.question))
+    question = prepared.question
+    if prepared.attachment_context:
+        question = f"{question}\n\n{prepared.attachment_context}"
+    messages.append(LlmChatMessage(role="user", content=question))
     return messages

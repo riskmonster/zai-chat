@@ -7,6 +7,7 @@ worker. All page-level pipeline stages run inside ``jobs.py``.
 
 import asyncio
 import hashlib
+import tempfile
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -17,7 +18,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.capabilities.document import pdf_pages
 from app.core.config import get_settings
 from app.core.errors import ApiError
+from app.core.job_events import publish_job_event
+from app.db.models.file import File
 from app.db.models.translation import TranslationJob, TranslationPage
+from app.domains.files import storage as file_storage
 from app.domains.translation import storage
 from app.domains.translation.jobs import enqueue_translation_job
 
@@ -55,6 +59,9 @@ async def create_translation_job(
     source_path: Path,
     doc_type: str,
     request_id: str,
+    file_id: UUID | None = None,
+    message_id: UUID | None = None,
+    conversation_id: UUID | None = None,
 ) -> TranslationJob:
     """Ingest an uploaded PDF staged on local disk (streamed by the router)."""
     settings = get_settings()
@@ -90,14 +97,87 @@ async def create_translation_job(
         has_text_layer=text_layer,
         status="queued",
         request_id=request_id,
+        file_id=file_id,
+        message_id=message_id,
+        conversation_id=conversation_id,
     )
     session.add(job)
     session.add_all(
         TranslationPage(job_id=job_id, page_no=page_no, status="pending")
         for page_no in range(1, page_total + 1)
     )
+    await publish_job_event(
+        session,
+        job_id=job_id,
+        event_type="job",
+        data={
+            "status": "queued",
+            "filename": filename[:255],
+            "pageCount": page_total,
+        },
+    )
     await session.commit()
     await enqueue_translation_job(job_id)
+    return job
+
+
+def _image_to_pdf(source: Path) -> Path:
+    """Wrap a single image into a one-page PDF so it can reuse the pipeline."""
+    pdf_bytes = pdf_pages.image_to_pdf_bytes(source.read_bytes())
+    with tempfile.NamedTemporaryFile(
+        prefix="translation-image-", suffix=".pdf", delete=False
+    ) as tmp:
+        tmp.write(pdf_bytes)
+        return Path(tmp.name)
+
+
+async def create_translation_job_for_file(
+    session: AsyncSession,
+    *,
+    file: File,
+    user_id: UUID,
+    doc_type: str,
+    request_id: str,
+    message_id: UUID | None = None,
+    conversation_id: UUID | None = None,
+) -> TranslationJob:
+    """Create a translation job from a persisted files row.
+
+    PDFs ingest directly; images are wrapped into a one-page PDF first.
+    Other kinds are rejected — they have no page pipeline.
+    """
+    if file.kind not in ("pdf", "image"):
+        raise ApiError(
+            400, "FILE_KIND_UNSUPPORTED", "仅支持 PDF 或图片文件创建翻译任务"
+        )
+    try:
+        source = file_storage.resolve_path(file.storage_path)
+    except ValueError as error:
+        raise ApiError(404, "NOT_FOUND", "文件不存在") from error
+    if not source.is_file():
+        raise ApiError(404, "NOT_FOUND", "文件不存在")
+
+    tmp_path: Path | None = None
+    if file.kind == "image":
+        tmp_path = await asyncio.to_thread(_image_to_pdf, source)
+        ingest_path = tmp_path
+    else:
+        ingest_path = source
+    try:
+        job = await create_translation_job(
+            session,
+            user_id=user_id,
+            filename=file.filename,
+            source_path=ingest_path,
+            doc_type=doc_type,
+            request_id=request_id,
+            file_id=file.id,
+            message_id=message_id,
+            conversation_id=conversation_id,
+        )
+    finally:
+        if tmp_path is not None:
+            await asyncio.to_thread(tmp_path.unlink, missing_ok=True)
     return job
 
 
@@ -131,6 +211,27 @@ async def list_translation_jobs(
         .all()
     )
     return list(rows), total
+
+
+_TERMINAL_JOB_STATUSES = frozenset({"completed", "partial", "failed", "cancelled"})
+
+
+async def request_translation_job_cancel(
+    session: AsyncSession, *, user_id: UUID, job_id: UUID
+) -> TranslationJob | None:
+    """Flag a job for cancellation at the next stage boundary.
+
+    The worker checks ``cancel_requested`` before every pipeline stage and
+    finalizes ``cancelled`` itself (status event + bound-message sync), so
+    this endpoint only persists the flag. Terminal jobs are returned
+    unchanged, making the call idempotent.
+    """
+    job = await get_translation_job(session, user_id=user_id, job_id=job_id)
+    if job is None or job.status in _TERMINAL_JOB_STATUSES:
+        return job
+    job.cancel_requested = True
+    await session.commit()
+    return job
 
 
 async def get_translation_page(

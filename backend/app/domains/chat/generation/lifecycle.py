@@ -1,5 +1,6 @@
 """Run lifecycle: create, retry and cancel generation runs."""
 
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
@@ -45,6 +46,7 @@ async def create_generation_run(
     sub_skill_id: str | None = None,
     params: dict[str, object] | None = None,
     request_id: str,
+    attachments: Sequence[Mapping[str, object]] | None = None,
 ) -> tuple[GenerationRun, Message, UUID, bool]:
     conversation = await require_conversation(
         session,
@@ -111,6 +113,7 @@ async def create_generation_run(
         client_message_id=client_message_id,
         text=text,
         request_id=request_id,
+        attachments=attachments,
     )
     existing_run = await get_latest_run_for_user_message(
         session,

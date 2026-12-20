@@ -58,8 +58,10 @@ export const chatApi = {
     skillId?: string | null | undefined
     subSkillId?: string | null | undefined
     params?: Record<string, unknown> | undefined
+    attachmentIds?: string[] | undefined
   }): ReturnType<typeof conversationsConversationIdMessagesUsingPost> {
-    const { conversationId, clientMessageId, text, skillId, subSkillId, params } = input
+    const { conversationId, clientMessageId, text, skillId, subSkillId, params, attachmentIds } =
+      input
     return conversationsConversationIdMessagesUsingPost({
       params: { conversationId },
       body: {
@@ -72,6 +74,7 @@ export const chatApi = {
         ...(skillId !== undefined && skillId !== null ? { skillId } : {}),
         ...(subSkillId !== undefined && subSkillId !== null ? { subSkillId } : {}),
         ...(params !== undefined ? { params } : {}),
+        ...(attachmentIds !== undefined && attachmentIds.length > 0 ? { attachmentIds } : {}),
       },
     })
   },

@@ -23,6 +23,8 @@ export interface ChatMessageListProps {
   emptyContent?: ReactNode
   /** 长按消息返回的操作项；缺省返回空数组 */
   resolveMessageActions?: ((message: ChatMessage) => readonly ChatMessageAction[]) | undefined
+  /** 消息气泡下方的业务注入位（如附件卡片、任务卡片） */
+  renderMessageExtra?: ((message: ChatMessage) => ReactNode) | undefined
   onMessageAction?: ((messageId: string, actionId: string) => void) | undefined
 }
 

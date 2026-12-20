@@ -10,6 +10,12 @@ from app.api.deps import (
 )
 from app.core.request_context import get_request_id
 from app.domains.auth.dependencies import CurrentUserDep
+from app.domains.chat.document_translation import (
+    dispatch_document_translation,
+    is_document_translation_request,
+    load_attachment_files,
+    resolve_doc_type,
+)
 from app.domains.chat.generation import create_generation_run
 from app.domains.chat.message import (
     create_new_conversation,
@@ -30,6 +36,7 @@ from app.domains.chat.schemas.run import (
     MessagePageOut,
     SendMessageAcceptedOut,
     SendMessageRequest,
+    TranslationJobAcceptedOut,
 )
 from app.schemas.common import ApiEnvelope
 
@@ -202,12 +209,82 @@ async def submit_message(
     session: SessionDep,
     dispatcher: RunDispatcherDep,
 ) -> JSONResponse:
-    await require_conversation(
+    conversation = await require_conversation(
         session,
         conversation_id=conversation_id,
         user_id=current_user.id,
     )
     request_id = get_request_id(request)
+
+    attachment_ids = payload.attachment_ids or []
+    files = (
+        await load_attachment_files(
+            session, user_id=current_user.id, file_ids=attachment_ids
+        )
+        if attachment_ids
+        else []
+    )
+    attachment_dicts = [
+        {
+            "fileId": str(file.id),
+            "fileName": file.filename,
+            "kind": file.kind,
+        }
+        for file in files
+    ]
+
+    effective_skill_id = (
+        payload.skill_id
+        if payload.skill_id is not None
+        else conversation.skill_id
+    )
+    effective_params: dict[str, object] = {
+        **(conversation.skill_params or {}),
+        **(payload.params or {}),
+    }
+    eligible_files = [file for file in files if file.kind in ("pdf", "image")]
+    if eligible_files and is_document_translation_request(
+        text=payload.content.text,
+        skill_id=effective_skill_id,
+        params=effective_params,
+    ):
+        user_message, assistant_message, jobs, user_created = (
+            await dispatch_document_translation(
+                session,
+                user_id=current_user.id,
+                openid=current_user.openid,
+                conversation_id=conversation_id,
+                client_message_id=payload.client_message_id,
+                text=payload.content.text,
+                files=files,
+                doc_type=resolve_doc_type(effective_params),
+                request_id=request_id,
+            )
+        )
+        envelope = ApiEnvelope(
+            data=SendMessageAcceptedOut(
+                user_message=MessageOut.model_validate(user_message),
+                assistant_message_id=assistant_message.id,
+                run_id=None,
+                translation_jobs=[
+                    TranslationJobAcceptedOut(
+                        job_id=job.id,
+                        file_id=job.file_id,
+                        file_name=job.filename,
+                        status=job.status,
+                    )
+                    for job in jobs
+                ],
+            ),
+            request_id=request_id,
+        )
+        return JSONResponse(
+            status_code=(
+                status.HTTP_201_CREATED if user_created else status.HTTP_200_OK
+            ),
+            content=envelope.model_dump(mode="json", by_alias=True),
+        )
+
     run, user_message, assistant_message_id, is_created = await create_generation_run(
         session,
         user_id=current_user.id,
@@ -219,6 +296,7 @@ async def submit_message(
         sub_skill_id=payload.sub_skill_id,
         params=payload.params,
         request_id=request_id,
+        attachments=attachment_dicts or None,
     )
     await session.commit()
 

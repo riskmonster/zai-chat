@@ -1,13 +1,16 @@
 import { filesApi } from '@/shared/api/files'
 
-import type { DocumentExportFormat, ParsedDocument } from '@/shared/api/files'
+import type { DocumentExportFormat, UploadedFile } from '@/shared/api/files'
 
-export type { DocumentExportFormat, ParsedDocument } from '@/shared/api/files'
+export type { DocumentExportFormat, UploadedFile } from '@/shared/api/files'
 
-/** 文档薄路由：文件选择后的解析上传与译文导出下载，不做领域映射以外的加工 */
+/** 文档薄路由：附件上传下载与译文导出，不做领域映射以外的加工 */
 export const fileService = {
-  async parseDocument(filePath: string, filename?: string): Promise<ParsedDocument> {
-    return filesApi.parseDocument(filePath, filename)
+  async uploadAttachment(filePath: string, filename?: string): Promise<UploadedFile> {
+    return filesApi.uploadFile(filePath, filename)
+  },
+  async downloadFile(fileId: string): Promise<string> {
+    return filesApi.downloadFile(fileId)
   },
   async exportDocument(input: {
     title: string

@@ -1,5 +1,9 @@
 import { formatChatDayLabel } from '@/shared/lib/datetime'
-import type { ChatRunState, ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
+import type {
+  ChatComposerAttachment,
+  ChatRunState,
+  ChatVoiceMessage,
+} from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage, ChatMessageAction } from '@/shared/ui/chat/models/chat-message.model'
 import type { ChatDetailModel, ChatMessageView } from './chat-view-model'
 import type { ChatTranslationJobPanelModel } from './chat-translation-job.model'
@@ -11,6 +15,14 @@ export enum ChatMessageActionId {
   RETRY = 'retry',
   EXPORT = 'export',
 }
+
+/** 消息气泡下方的业务附加内容：用户附件标签 或 助手翻译任务卡片 */
+export type ChatMessageExtra =
+  | { kind: 'attachments'; items: readonly { fileName: string }[] }
+  | {
+      kind: 'translationJobs'
+      jobs: readonly { jobId: string; panel: ChatTranslationJobPanelModel }[]
+    }
 
 interface ChatDetailPageModel extends ChatDetailModel {
   chatMessages: readonly ChatMessage[]
@@ -24,8 +36,10 @@ interface ChatDetailPageModel extends ChatDetailModel {
   isSkillEntry: boolean
   /** 当前会话技能支持文档附件入口（translate 等） */
   canAttachFile: boolean
-  /** PDF 分流到翻译 job pipeline 的进度面板；无活动任务时为 null */
-  translationJobPanel: ChatTranslationJobPanelModel | null
+  /** 待发送附件（已上传拿到 fileId），输入栏上方展示可移除标签 */
+  pendingAttachments: readonly ChatComposerAttachment[]
+  /** messageId → 气泡下方附加内容（附件标签/翻译任务卡片） */
+  messageExtras: Readonly<Record<string, ChatMessageExtra>>
   composerNotice: string | undefined
 }
 
@@ -40,9 +54,10 @@ interface ChatDetailPageActions {
   resolveMessageActions: (message: ChatMessage) => readonly ChatMessageAction[]
   handleMessageAction: (messageId: string, actionId: string) => void
   stopGeneration: () => void
-  toggleTranslationPage: (pageNo: number) => void
-  downloadTranslationArtifact: () => void
-  dismissTranslationJob: () => void
+  removePendingAttachment: (index: number) => void
+  toggleTranslationJobPage: (jobId: string, pageNo: number) => void
+  cancelTranslationJob: (jobId: string) => void
+  downloadTranslationJob: (jobId: string) => void
 }
 
 export interface ChatDetailPageController {
@@ -73,6 +88,9 @@ export const CHAT_DETAIL_PAGE_COPY = {
   docSending: '正在发送文档内容',
   attachFromWeChat: '从微信聊天选择文件',
   attachFromAlbum: '从相册或拍摄选择图片',
+  attachUploading: '附件上传中',
+  attachUploadFailed: '附件上传失败，请重试',
+  attachLimitReached: '附件最多 10 个',
   exportChooseTitle: '导出译文',
   exportDocxLabel: 'Word 文档',
   exportMarkdownLabel: 'Markdown 文件',
@@ -83,6 +101,7 @@ export const CHAT_DETAIL_PAGE_COPY = {
   translationJobCreated: '已创建翻译任务',
   translationJobCreateFailed: '翻译任务创建失败，请重试',
   translationJobDownloadFailed: '译文下载失败，请重试',
+  translationJobCancelFailed: '取消任务失败，请重试',
 } as const
 
 const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {
