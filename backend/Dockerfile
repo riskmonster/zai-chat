@@ -25,7 +25,9 @@ COPY alembic ./alembic
 COPY alembic.ini ./
 COPY config ./config
 RUN pip install --no-cache-dir --no-deps --index-url "${PIP_INDEX_URL}" . \
-    && useradd --create-home --uid 10001 appuser
+    && useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/data/files /app/data/translations \
+    && chown -R appuser:appuser /app/data
 
 USER appuser
 

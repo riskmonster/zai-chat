@@ -61,6 +61,8 @@ services:
         condition: service_started
     ports:
       - 127.0.0.1:8000:8000
+    volumes:
+      - zai-chat-data:/app/data
     healthcheck:
       test:
         [
@@ -97,12 +99,15 @@ services:
       search-mcp:
         condition: service_started
     command: ["python", "-m", "app.worker"]
+    volumes:
+      - zai-chat-data:/app/data
     networks:
       - zai-chat
 
 volumes:
   zai-chat-postgres:
   zai-chat-search-mcp:
+  zai-chat-data:
 
 networks:
   zai-chat:
