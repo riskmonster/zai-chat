@@ -4,6 +4,11 @@ import { Markdown } from '@/shared/ui/markdown/Markdown'
 
 import type { MarkdownRenderProps } from './markdown-render.model'
 
-export function MarkdownRender({ render }: MarkdownRenderProps): ReactElement {
-  return <Markdown text={render.text} />
+export function MarkdownRender({ render, isStreaming }: MarkdownRenderProps): ReactElement {
+  return (
+    <Markdown
+      isStreaming={isStreaming}
+      text={render.text}
+    />
+  )
 }

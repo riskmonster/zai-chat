@@ -50,6 +50,7 @@ function renderBubbleContent(props: ChatMessageItemViewProps): ReactElement | nu
     const content = (
       <ChatRender
         context={context}
+        isStreaming={message.isStreaming === true}
         render={message.render}
         renderers={props.renderers}
       />

@@ -67,6 +67,8 @@ export interface ChatRenderContext {
 export interface ChatRendererProps {
   render: ChatRender
   context?: ChatRenderContext | undefined
+  /** 消息流式输出中：markdown 渲染开启语法修复与平滑 */
+  isStreaming?: boolean | undefined
 }
 
 /** kind → 渲染组件；未知 kind 由分发器回退 markdown */

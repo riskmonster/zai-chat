@@ -10,10 +10,11 @@ import type { ChatBlock } from '../../models/chat-content.model'
 
 import type { BlocksRenderProps } from './blocks-render.model'
 
-function renderBlock(block: ChatBlock, index: number): ReactElement {
+function renderBlock(block: ChatBlock, index: number, isStreaming: boolean): ReactElement {
   if (block.type === 'markdown') {
     return (
       <Markdown
+        isStreaming={isStreaming}
         key={index}
         text={block.text}
       />
@@ -51,6 +52,7 @@ function renderBlock(block: ChatBlock, index: number): ReactElement {
   )
 }
 
-export function BlocksRender({ render }: BlocksRenderProps): ReactElement {
-  return <>{render.blocks.map(renderBlock)}</>
+export function BlocksRender({ render, isStreaming }: BlocksRenderProps): ReactElement {
+  const isMarkdownStreaming = isStreaming === true
+  return <>{render.blocks.map((block, index) => renderBlock(block, index, isMarkdownStreaming))}</>
 }
