@@ -601,6 +601,46 @@ export enum KindEnum2 {
 
 export type IKindEnum2 = keyof typeof KindEnum2;
 
+export enum KindEnum3 {
+  textbook = 'textbook',
+  guideline = 'guideline',
+  paper = 'paper',
+  'drug-label' = 'drug-label',
+  surveillance = 'surveillance',
+  wiki = 'wiki',
+  other = 'other',
+}
+
+export type IKindEnum3 = keyof typeof KindEnum3;
+
+export enum KindEnum4 {
+  textbook = 'textbook',
+  guideline = 'guideline',
+  paper = 'paper',
+  'drug-label' = 'drug-label',
+  surveillance = 'surveillance',
+  wiki = 'wiki',
+  other = 'other',
+}
+
+export type IKindEnum4 = keyof typeof KindEnum4;
+
+export enum LangEnum {
+  zh = 'zh',
+  ja = 'ja',
+  en = 'en',
+}
+
+export type ILangEnum = keyof typeof LangEnum;
+
+export enum LangEnum2 {
+  zh = 'zh',
+  ja = 'ja',
+  en = 'en',
+}
+
+export type ILangEnum2 = keyof typeof LangEnum2;
+
 export type ListBlock = {
   type: 'list';
   items: string[];
@@ -619,6 +659,179 @@ export type MarkdownMessageContent = {
 export type MarkdownResult = {
   /** Markdown source rendered by the client. */
   text: string;
+};
+
+export type MedragDocument = {
+  id: string;
+  corpusPath: string;
+  discipline: string;
+  lang: 'zh' | 'ja' | 'en';
+  kind:
+    | 'textbook'
+    | 'guideline'
+    | 'paper'
+    | 'drug-label'
+    | 'surveillance'
+    | 'wiki'
+    | 'other';
+  bookTitle: string;
+  edition?: string;
+  semester?: number;
+  course?: string;
+  sourceUrl?: string;
+  license?: string;
+  pageCount?: number;
+  charCount?: number;
+  status: 'pending' | 'parsed' | 'embedded' | 'failed' | 'stale';
+  error?: string;
+  parsedAt?: string;
+  embeddedAt?: string;
+};
+
+export type MedragDocumentListResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: MedragDocument[];
+  };
+
+export type MedragDocumentsUsingGetParams = {
+  discipline?: string;
+  status?: 'pending' | 'parsed' | 'embedded' | 'failed' | 'stale';
+  kind?:
+    | 'textbook'
+    | 'guideline'
+    | 'paper'
+    | 'drug-label'
+    | 'surveillance'
+    | 'wiki'
+    | 'other';
+  limit?: number;
+  offset?: number;
+};
+
+export type MedragDocumentsUsingGetResponses = {
+  /**
+   * Document list
+   */
+  200: MedragDocumentListResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
+export type MedragIngestResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: {
+      enqueued: boolean;
+    };
+  };
+
+export type MedragIngestUsingPostResponses = {
+  /**
+   * Ingest job enqueued
+   */
+  200: MedragIngestResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
+export type MedragSearchHit = {
+  chunkId: string;
+  documentId: string;
+  bookTitle: string;
+  discipline: string;
+  lang: 'zh' | 'ja' | 'en';
+  kind:
+    | 'textbook'
+    | 'guideline'
+    | 'paper'
+    | 'drug-label'
+    | 'surveillance'
+    | 'wiki'
+    | 'other';
+  parentPath: string;
+  pageNo?: number;
+  citation: string;
+  score: number;
+  content: string;
+};
+
+export type MedragSearchResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: MedragSearchHit[];
+  };
+
+export type MedragSearchUsingGetParams = {
+  q: string;
+  discipline?: string;
+  lang?: 'zh' | 'ja' | 'en';
+  kind?:
+    | 'textbook'
+    | 'guideline'
+    | 'paper'
+    | 'drug-label'
+    | 'surveillance'
+    | 'wiki'
+    | 'other';
+  top_k?: number;
+};
+
+export type MedragSearchUsingGetResponses = {
+  /**
+   * Ranked chunks with citations
+   */
+  200: MedragSearchResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
+export type MedragStats = {
+  documents: number;
+  chunks: number;
+  documentsByStatus: Record<string, number>;
+  chunksByKind: Record<string, number>;
+  chunksByLang: Record<string, number>;
+  chunksByDiscipline: Record<string, number>;
+};
+
+export type MedragStatsResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: MedragStats;
+  };
+
+export type MedragStatsUsingGetResponses = {
+  /**
+   * Corpus stats
+   */
+  200: MedragStatsResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
 };
 
 export type Message = {
@@ -999,6 +1212,16 @@ export enum StatusEnum5 {
 }
 
 export type IStatusEnum5 = keyof typeof StatusEnum5;
+
+export enum StatusEnum6 {
+  pending = 'pending',
+  parsed = 'parsed',
+  embedded = 'embedded',
+  failed = 'failed',
+  stale = 'stale',
+}
+
+export type IStatusEnum6 = keyof typeof StatusEnum6;
 
 export type TableBlock = {
   type: 'table';
