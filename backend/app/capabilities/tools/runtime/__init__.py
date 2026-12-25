@@ -2,6 +2,7 @@
 
 from app.capabilities.tools.runtime.dispatcher import (
     PLACEHOLDER_PATTERN,
+    DispatchResult,
     ToolRegistry,
     converge_tool_notes,
     dispatch_run_tools,
@@ -21,6 +22,7 @@ from app.capabilities.tools.runtime.rules import (
 
 __all__ = [
     "PLACEHOLDER_PATTERN",
+    "DispatchResult",
     "RouteConfigError",
     "RouteTableCache",
     "RouteTableSnapshot",

@@ -28,6 +28,7 @@ const syncExcludes = [
   'deploy/backend.env.production',
   'deploy/production.local.json',
   'backend/config/tools/*.local.yaml',
+  '*/.venv',
 ]
 
 const tarArgs = [

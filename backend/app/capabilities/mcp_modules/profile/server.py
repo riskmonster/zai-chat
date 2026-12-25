@@ -1,8 +1,10 @@
-"""User profile MCP module — pilot for the ``kind: remote_mcp`` chain.
+"""User profile MCP module.
 
 Exposes read-only user profile lookups to the tool orchestration layer.
-Mounted at ``/mcp/profile`` by ``app.main``; consumed via
-``config/tools/profile/user-profile.yaml`` + ``RemoteMcpTool``.
+Mounted at ``/mcp/profile`` by ``app.main`` for remote consumers; the
+orchestration chain calls it in-process via the ``local_mcp`` tool
+``profile.get_user_profile`` (args_map override in
+``config/tools/profile/user-profile.yaml``).
 """
 
 from uuid import UUID

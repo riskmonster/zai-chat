@@ -4,6 +4,7 @@ from app.capabilities.tools.design import DesignReferenceTool
 from app.capabilities.tools.host import ToolHost, ToolProbeResult
 from app.capabilities.tools.registry import ToolConfig, ToolConfigError, get_tool_configs
 from app.capabilities.tools.runtime import (
+    DispatchResult,
     RouteConfigError,
     RouteTableCache,
     RouteTableSnapshot,
@@ -22,6 +23,7 @@ from app.capabilities.tools.web import WebSearchTool
 __all__ = [
     "Context7Tool",
     "DesignReferenceTool",
+    "DispatchResult",
     "RouteConfigError",
     "RouteTableCache",
     "RouteTableSnapshot",

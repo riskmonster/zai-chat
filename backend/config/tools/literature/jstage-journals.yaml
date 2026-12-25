@@ -1,0 +1,18 @@
+tool_id: literature.jstage_search_journals
+enabled: true
+kind: remote_mcp
+# J-STAGE 期刊检索（按刊名/ISSN 找 cdjournal 代码）。
+endpoint: ${LITERATURE_JSTAGE_MCP_URL:-http://jstage-mcp:3011/mcp}
+remote_tool: jstage_search_journals
+transport_security: private_only
+args_map:
+  journal_name: "query"
+  count: "count"
+result:
+  mode: auto
+  max_chars: 8000
+timeout_seconds: 45
+connect_timeout: 5
+read_timeout: 30
+max_retries: 1
+retry_base_delay: 0.3

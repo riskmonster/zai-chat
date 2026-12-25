@@ -123,21 +123,27 @@ class RemoteMcpClient:
         self._endpoint = endpoint
         self._max_retries = max_retries
         self._retry_base_delay = retry_base_delay
-        self._owns_client = http_client is None and transport_factory is None
-        self._http = http_client or httpx2.AsyncClient(
-            headers=dict(headers or {}),
-            timeout=httpx2.Timeout(
-                connect=connect_timeout,
-                read=read_timeout,
-                write=10.0,
-                pool=5.0,
-            ),
-        )
+        self._http: httpx2.AsyncClient | None
         if transport_factory is not None:
+            # In-memory/alternate transports never touch httpx; skip client
+            # creation so nothing leaks an unclosed connection pool.
+            self._owns_client = False
+            self._http = http_client
             self._transport_factory: TransportFactory = transport_factory
         else:
+            self._owns_client = http_client is None
+            http = http_client or httpx2.AsyncClient(
+                headers=dict(headers or {}),
+                timeout=httpx2.Timeout(
+                    connect=connect_timeout,
+                    read=read_timeout,
+                    write=10.0,
+                    pool=5.0,
+                ),
+            )
+            self._http = http
             self._transport_factory = lambda: streamable_http_client(
-                endpoint, http_client=self._http
+                endpoint, http_client=http
             )
 
     async def call_tool(
@@ -212,7 +218,7 @@ class RemoteMcpClient:
         )
 
     async def close(self) -> None:
-        if self._owns_client:
+        if self._owns_client and self._http is not None:
             await self._http.aclose()
 
 

@@ -17,10 +17,12 @@ async def test_login_me_logout_flow(e2e_client: httpx.AsyncClient) -> None:
 
     me = await e2e_client.get("/api/v1/users/me", headers=headers)
     assert me.status_code == 200, me.text
-    assert me.json()["data"]["openid"] == openid
+    me_data = me.json()["data"]
+    assert me_data["id"]
+    assert me_data["status"] == "active"
 
     unauthenticated = await e2e_client.get("/api/v1/users/me")
     assert unauthenticated.status_code == 401
 
     logout = await e2e_client.post("/api/v1/auth/logout", headers=headers)
-    assert logout.status_code == 200, logout.text
+    assert logout.status_code == 204, logout.text

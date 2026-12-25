@@ -239,3 +239,33 @@ routes:
     tag: Runs
     auth: bearer
     response: envelope
+
+  # ---- MedRag knowledge base ----
+  - id: medrag.list_documents
+    method: GET
+    path: /api/v1/medrag/documents
+    operation_id: listMedragDocuments
+    tag: MedRag
+    auth: bearer
+    response: envelope
+  - id: medrag.get_stats
+    method: GET
+    path: /api/v1/medrag/stats
+    operation_id: getMedragStats
+    tag: MedRag
+    auth: bearer
+    response: envelope
+  - id: medrag.search
+    method: GET
+    path: /api/v1/medrag/search
+    operation_id: searchMedrag
+    tag: MedRag
+    auth: bearer
+    response: envelope
+  - id: medrag.trigger_ingest
+    method: POST
+    path: /api/v1/medrag/ingest
+    operation_id: triggerMedragIngest
+    tag: MedRag
+    auth: bearer
+    response: envelope

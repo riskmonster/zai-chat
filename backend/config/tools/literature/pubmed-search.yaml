@@ -1,17 +1,17 @@
 tool_id: literature.search_pubmed
-enabled: false
+enabled: true
 kind: remote_mcp
-# NLM PubMed 官方 MCP（Anthropic 托管 streamable-HTTP，无鉴权）。
-# 2026-12 实测 pubmed.mcp.claude.com/mcp 全端点 403（Cloudflare 拒绝），
-# 工具暂时禁用；路由规则命中时按 error_note 降级。恢复时改回 enabled: true，
-# 或改用 NCBI E-utilities 直连实现。
-endpoint: https://pubmed.mcp.claude.com/mcp
-remote_tool: search_articles
-transport_security: public_https
+# pubmed-cinii-mcp sidecar（deploy/mcp-servers/pubmed-cinii）：PubMed 搜索 + CiNii。
+# NCBI API key 可选（无 key 3 req/s）；本地覆盖见 *.local.yaml。
+endpoint: ${LITERATURE_PUBMED_CINII_MCP_URL:-http://pubmed-cinii-mcp:8000/mcp/}
+remote_tool: search
+transport_security: private_only
 auth:
   type: none
-# 不声明 args_map：invoke args 原样透传给远端 schema
-# （query/max_results/sort/date_from/date_to/retstart/datetype）。
+# 远端 search(query, retmax, sort)；编排层传入 query/max_results。
+args_map:
+  query: "query"
+  retmax: "max_results"
 result:
   mode: auto
   max_chars: 8000

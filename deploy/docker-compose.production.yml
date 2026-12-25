@@ -42,6 +42,35 @@ services:
     networks:
       - zai-chat
 
+  jstage-mcp:
+    build:
+      context: ./mcp-servers/jstage
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      MCP_TRANSPORT_TYPE: http
+      PORT: "3011"
+    expose:
+      - "3011"
+    networks:
+      - zai-chat
+
+  pubmed-cinii-mcp:
+    build:
+      context: ./mcp-servers/pubmed-cinii
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NCBI_API_KEY: ${NCBI_API_KEY:-}
+      NCBI_EMAIL: ${NCBI_EMAIL:-}
+      CINII_APP_ID: ${CINII_APP_ID:-}
+      HOST: 0.0.0.0
+      PORT: "8000"
+    expose:
+      - "8000"
+    networks:
+      - zai-chat
+
   api:
     build:
       context: ../backend
@@ -58,6 +87,10 @@ services:
       postgres:
         condition: service_healthy
       search-mcp:
+        condition: service_started
+      jstage-mcp:
+        condition: service_started
+      pubmed-cinii-mcp:
         condition: service_started
     ports:
       - 127.0.0.1:8000:8000
@@ -97,6 +130,10 @@ services:
       api:
         condition: service_healthy
       search-mcp:
+        condition: service_started
+      jstage-mcp:
+        condition: service_started
+      pubmed-cinii-mcp:
         condition: service_started
     command: ["python", "-m", "app.worker"]
     volumes:

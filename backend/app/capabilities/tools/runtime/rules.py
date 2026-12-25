@@ -183,6 +183,7 @@ class InvokeAction:
     args: Mapping[str, object]
     note_template: str | None
     error_note: str | None
+    direct: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,6 +201,7 @@ class InvokeSpec(BaseModel):
     args: dict[str, object] = Field(default_factory=dict)
     note_template: str | None = Field(default=None, max_length=4000)
     error_note: str | None = Field(default=None, max_length=2000)
+    direct: bool = False
 
 
 class RuleSpec(BaseModel):
@@ -237,6 +239,7 @@ def _compile_actions(raw: object, *, source: str) -> tuple[InvokeAction, ...]:
                 args=spec.args,
                 note_template=spec.note_template,
                 error_note=spec.error_note,
+                direct=spec.direct,
             )
         )
     return tuple(actions)

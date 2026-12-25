@@ -35,7 +35,10 @@ from app.domains.chat.generation.stream import (
     finalize_stream_completed,
     stream_llm_answer,
 )
-from app.domains.chat.schemas.message import message_content_to_text
+from app.domains.chat.schemas.message import (
+    markdown_message_content,
+    message_content_to_text,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -140,7 +143,7 @@ async def execute_run(
         },
     )
 
-    context_notes = await dispatch_run_tools(
+    dispatch = await dispatch_run_tools(
         tool_ctx,
         registry=tools,
         publisher=publisher,
@@ -149,7 +152,20 @@ async def execute_run(
         await finalize_stream_cancelled(run_id, prepared, publisher)
         return
 
-    messages = _build_messages(prepared, context_notes)
+    if dispatch.direct_answer is not None:
+        # direct: true invoke actions produce a finished answer (e.g. local
+        # knowledge-base excerpts) — persist it without an LLM call.
+        await stamp_model_alias(run_id, "tool-direct")
+        await finalize_stream_completed(
+            run_id=run_id,
+            prepared=prepared,
+            publisher=publisher,
+            answer=dispatch.direct_answer,
+            content=markdown_message_content(dispatch.direct_answer),
+        )
+        return
+
+    messages = _build_messages(prepared, dispatch.notes)
 
     await stream_llm_answer(
         run_id=run_id,

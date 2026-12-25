@@ -3,6 +3,7 @@ from uuid import UUID
 
 from procrastinate.exceptions import AlreadyEnqueued
 
+from app.capabilities.mcp_modules import ensure_mcp_modules
 from app.capabilities.tools import ToolHost
 from app.core.config import get_settings
 from app.core.events import RunEventPublisher
@@ -32,6 +33,7 @@ def _host() -> ToolHost:
 )
 async def execute_generation_run_job(run_id: str) -> None:
     publisher = RunEventPublisher()
+    await ensure_mcp_modules()
     await execute_run(UUID(run_id), _host().registry(), publisher)
 
 

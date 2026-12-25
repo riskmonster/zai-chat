@@ -160,7 +160,7 @@ def testnormalize_note_prefers_structured() -> None:
         text="plain text",
         structured={"nickname": "张三", "found": True},
     )
-    note = normalize_note(payload, settings)
+    note = normalize_note(payload, settings.result)
     assert note is not None
     data = json.loads(note)
     assert data["nickname"] == "张三"
@@ -177,7 +177,7 @@ def testnormalize_note_text_path() -> None:
         text="",
         structured={"data": {"summary": "概要内容"}},
     )
-    assert normalize_note(payload, settings) == "概要内容"
+    assert normalize_note(payload, settings.result) == "概要内容"
 
 
 def testnormalize_note_text_mode_and_truncation() -> None:
@@ -185,14 +185,14 @@ def testnormalize_note_text_mode_and_truncation() -> None:
         dict(_settings(result={"mode": "text", "max_chars": 100})), source="t"
     )
     payload = RemoteMcpPayload(text="x" * 500, structured={"a": 1})
-    note = normalize_note(payload, settings)
+    note = normalize_note(payload, settings.result)
     assert note is not None
     assert len(note) == 100
 
 
 def testnormalize_note_empty_returns_none() -> None:
     settings = parse_remote_mcp_settings(dict(_settings()), source="t")
-    assert normalize_note(RemoteMcpPayload(text="", structured=None), settings) is None
+    assert normalize_note(RemoteMcpPayload(text="", structured=None), settings.result) is None
 
 
 # ---------------------------------------------------------------------------

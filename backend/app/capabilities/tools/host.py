@@ -8,7 +8,7 @@ Owns shared downstream clients for every enabled tool declared in
 import logging
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from app.capabilities.tools.base import Tool
 from app.capabilities.tools.context7 import Context7Tool
@@ -19,6 +19,7 @@ from app.capabilities.tools.literature.factories import (
     create_cinii_tool,
     create_jstage_tool,
 )
+from app.capabilities.tools.local_mcp.config_schema import LOCAL_MCP_KIND
 from app.capabilities.tools.registry import ToolConfig, get_tool_configs
 from app.capabilities.tools.remote_mcp import REMOTE_MCP_KIND, create_remote_mcp_tool
 from app.capabilities.tools.runtime import ToolRegistry
@@ -27,6 +28,9 @@ from app.capabilities.tools.tavily.factory import create_tavily_client
 from app.capabilities.tools.web import WebSearchTool
 from app.capabilities.tools.web.factory import create_web_search_client
 from app.core.config import Settings
+
+if TYPE_CHECKING:
+    from app.capabilities.mcp_modules import McpModuleRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -71,26 +75,73 @@ class ToolHost:
         settings: Settings,
         *,
         factories: Mapping[str, ToolFactory] | None = None,
+        mcp_registry: "McpModuleRegistry | None" = None,
     ) -> None:
         self._settings = settings
         self._factories = dict(factories) if factories is not None else default_tool_factories()
+        self._mcp_registry_override = mcp_registry
+        self._mcp: McpModuleRegistry | None = None
         self._tools: dict[str, Tool] = {}
         self._closed = False
 
-    def _enabled_configs(self) -> dict[str, ToolConfig]:
-        return {config.tool_id: config for config in get_tool_configs() if config.enabled}
+    def _mcp_registry(self) -> "McpModuleRegistry":
+        if self._mcp_registry_override is not None:
+            return self._mcp_registry_override
+        if self._mcp is None:
+            from app.capabilities.mcp_modules import get_mcp_registry
+
+            self._mcp = get_mcp_registry()
+        return self._mcp
+
+    def _is_auto_mcp_tool(self, tool_id: str) -> bool:
+        """True when ``tool_id`` is ``<module>.<tool>`` in the loaded manifest."""
+        module_name, sep, remote_tool = tool_id.partition(".")
+        if not sep:
+            return False
+        return self._mcp_registry().has_tool(module_name, remote_tool)
+
+    def _build_local_mcp_tool(
+        self, tool_id: str, config: ToolConfig | None
+    ) -> Tool | None:
+        from app.capabilities.tools.local_mcp import create_local_mcp_tool
+
+        try:
+            values = dict(config.values) if config is not None else {}
+            tool = create_local_mcp_tool(
+                tool_id=tool_id,
+                values=values,
+                registry=self._mcp_registry(),
+            )
+        except Exception:
+            logger.exception("local_mcp tool construction failed: %s", tool_id)
+            return None
+        self._tools[tool_id] = tool
+        return tool
+
+    @staticmethod
+    def _config_map() -> dict[str, ToolConfig]:
+        return {config.tool_id: config for config in get_tool_configs()}
 
     def _ensure_tool(self, tool_id: str) -> Tool | None:
         tool = self._tools.get(tool_id)
         if tool is not None:
             return tool
-        factory = self._factories.get(tool_id)
-        config = self._enabled_configs().get(tool_id)
-        if factory is None and config is not None and config.values.get("kind") == REMOTE_MCP_KIND:
-            factory = _remote_mcp_tool_factory
-
-        if factory is None or config is None:
+        config = self._config_map().get(tool_id)
+        if config is not None and not config.enabled:
             return None
+        factory = self._factories.get(tool_id)
+        if factory is not None:
+            if config is None:
+                return None
+        elif config is not None and config.values.get("kind") == REMOTE_MCP_KIND:
+            factory = _remote_mcp_tool_factory
+        elif (config is not None and config.values.get("kind") == LOCAL_MCP_KIND) or (
+            config is None and self._is_auto_mcp_tool(tool_id)
+        ):
+            return self._build_local_mcp_tool(tool_id, config)
+        else:
+            return None
+
         try:
             tool = factory(self._settings, config)
         except Exception:
@@ -100,14 +151,24 @@ class ToolHost:
         return tool
 
     def registry(self) -> ToolRegistry:
+        configs = self._config_map()
         tool_ids = set(self._factories)
-        for config in self._enabled_configs().values():
-            if config.values.get("kind") == REMOTE_MCP_KIND:
-                tool_ids.add(config.tool_id)
+        for tool_id, config in configs.items():
+            if not config.enabled:
+                continue
+            if config.values.get("kind") in (REMOTE_MCP_KIND, LOCAL_MCP_KIND):
+                tool_ids.add(tool_id)
+        # Auto-register every tool exposed by the MCP module manifests; YAML
+        # is only an optional override (disable / args_map / budgets).
+        for entry in self._mcp_registry().entries():
+            for remote_name in entry.tools:
+                tool_id = f"{entry.name}.{remote_name}"
+                config = configs.get(tool_id)
+                if config is not None and not config.enabled:
+                    continue
+                tool_ids.add(tool_id)
         tools: list[Tool] = []
         for tool_id in tool_ids:
-            if tool_id not in self._enabled_configs():
-                continue
             tool = self._ensure_tool(tool_id)
             if tool is not None:
                 tools.append(tool)

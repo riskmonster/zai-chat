@@ -38,3 +38,8 @@ backend/data/
 # 本地测试文档
 docs/template/
 backend/tests/e2e/*.png
+
+# 本地语料库与测试产物（不入库）
+docs/textbooks/
+.tmp-e2e/
+.venv/

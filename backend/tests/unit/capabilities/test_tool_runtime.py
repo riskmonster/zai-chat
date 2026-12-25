@@ -168,7 +168,7 @@ async def test_dispatch_invokes_matched_tool_and_templates_note() -> None:
     registry = ToolRegistry([tool])
     publisher = _CollectingPublisher()
 
-    notes = await dispatch_run_tools(
+    result = await dispatch_run_tools(
         _ctx(),
         registry=registry,
         publisher=cast("RunEventPublisher", publisher),
@@ -177,7 +177,8 @@ async def test_dispatch_invokes_matched_tool_and_templates_note() -> None:
     assert len(tool.calls) == 1
     _, args = tool.calls[0]
     assert args["query"] == "如何使用 FastAPI 的依赖注入？"
-    assert notes == ["以下是相关技术文档摘录，请据此回答：\n\n文档内容"]
+    assert result.notes == ["以下是相关技术文档摘录，请据此回答：\n\n文档内容"]
+    assert result.direct_answer is None
     assert len(publisher.events) == 1
     data = publisher.events[0]["data"]
     assert isinstance(data, dict)
@@ -191,14 +192,15 @@ async def test_dispatch_skips_when_skill_not_allowed() -> None:
     registry = ToolRegistry([tool])
     publisher = _CollectingPublisher()
 
-    notes = await dispatch_run_tools(
+    result = await dispatch_run_tools(
         _ctx(skill_id="food", params={"library_hint": "fastapi"}),
         registry=registry,
         publisher=cast("RunEventPublisher", publisher),
     )
 
     assert tool.calls == []
-    assert notes == []
+    assert result.notes == []
+    assert result.direct_answer is None
     assert publisher.events[0]["data"]["code"] == "TOOL_NOT_ALLOWED"  # type: ignore[index]
 
 
@@ -215,13 +217,14 @@ async def test_dispatch_failed_tool_returns_error_note() -> None:
     registry = ToolRegistry([tool])
     publisher = _CollectingPublisher()
 
-    notes = await dispatch_run_tools(
+    result = await dispatch_run_tools(
         _ctx(),
         registry=registry,
         publisher=cast("RunEventPublisher", publisher),
     )
 
-    assert notes == ["文档检索服务暂时不可用，以下回答不包含最新文档依据。"]
+    assert result.notes == ["文档检索服务暂时不可用，以下回答不包含最新文档依据。"]
+    assert result.direct_answer is None
     data = publisher.events[0]["data"]
     assert isinstance(data, dict)
     assert data["status"] == "failed"
@@ -240,13 +243,14 @@ async def test_dispatch_tool_timeout() -> None:
     registry = ToolRegistry([_SlowTool()])
     publisher = _CollectingPublisher()
 
-    notes = await dispatch_run_tools(
+    result = await dispatch_run_tools(
         _ctx(),
         registry=registry,
         publisher=cast("RunEventPublisher", publisher),
     )
 
-    assert notes == ["文档检索服务暂时不可用，以下回答不包含最新文档依据。"]
+    assert result.notes == ["文档检索服务暂时不可用，以下回答不包含最新文档依据。"]
+    assert result.direct_answer is None
     data = publisher.events[0]["data"]
     assert isinstance(data, dict)
     assert data["code"] == "TOOL_TIMEOUT"
@@ -288,3 +292,63 @@ def test_converge_tool_notes_budget_drops_tail(monkeypatch: pytest.MonkeyPatch) 
         [("tool.a", "a" * 10), ("tool.b", "b" * 10), ("tool.c", "c" * 10)]
     )
     assert notes == ["a" * 10, "b" * 10]
+
+
+def test_compile_invoke_direct_flag() -> None:
+    rules = compile_route_table(
+        "version: 1\n"
+        "rules:\n"
+        "  - id: direct\n"
+        "    when: {skill_in: [chat]}\n"
+        "    then: [{invoke: {tool: t, direct: true}}]\n",
+        source="test",
+    )
+    assert rules[0].actions[0].direct is True
+
+
+@pytest.mark.asyncio
+async def test_dispatch_direct_action_returns_direct_answer() -> None:
+    tool = _FakeTool()
+    tool.tool_id = "medrag.search"
+    registry = ToolRegistry([tool])
+    publisher = _CollectingPublisher()
+
+    result = await dispatch_run_tools(
+        _ctx(
+            skill_id="translate",
+            sub_skill_id="translate-medical",
+            question="请把高血压的原文内容给我看",
+        ),
+        registry=registry,
+        publisher=cast("RunEventPublisher", publisher),
+    )
+
+    assert result.direct_answer == "文档内容"
+    assert result.notes == []
+    assert len(tool.calls) == 1
+    _, args = tool.calls[0]
+    assert args["format"] == "markdown"
+
+
+@pytest.mark.asyncio
+async def test_dispatch_direct_action_failure_returns_error_note() -> None:
+    tool = _FakeTool(
+        ToolResult(note=None, status="failed", error_code="TOOL_INVOKE_FAILED")
+    )
+    tool.tool_id = "medrag.search"
+    registry = ToolRegistry([tool])
+    publisher = _CollectingPublisher()
+
+    result = await dispatch_run_tools(
+        _ctx(
+            skill_id="translate",
+            sub_skill_id="translate-medical",
+            params={"medrag_excerpt": True},
+            question="普通问答",
+        ),
+        registry=registry,
+        publisher=cast("RunEventPublisher", publisher),
+    )
+
+    assert result.direct_answer == "本地知识库检索暂时不可用，请稍后再试。"
+    assert result.notes == []

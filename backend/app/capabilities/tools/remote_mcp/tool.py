@@ -19,7 +19,10 @@ from app.capabilities.tools.remote_mcp.client import (
     RemoteMcpError,
     RemoteMcpPayload,
 )
-from app.capabilities.tools.remote_mcp.config_schema import RemoteMcpSettings
+from app.capabilities.tools.remote_mcp.config_schema import (
+    RemoteMcpResultSpec,
+    RemoteMcpSettings,
+)
 from app.capabilities.tools.runtime import PLACEHOLDER_PATTERN, resolve_template
 
 logger = logging.getLogger(__name__)
@@ -50,7 +53,7 @@ class RemoteMcpTool:
                 status="failed",
                 error_code=error.code,
             )
-        note = normalize_note(payload, self._settings)
+        note = normalize_note(payload, self._settings.result)
         if note is None:
             return ToolResult(
                 note=None,
@@ -68,25 +71,9 @@ class RemoteMcpTool:
         ctx: ToolContext,
         args: Mapping[str, object],
     ) -> dict[str, object]:
-        arg_map = self._settings.args_map
-        if not arg_map:
-            return dict(args)
-        resolved: dict[str, object] = {}
-        for remote_name, spec in arg_map.items():
-            if PLACEHOLDER_PATTERN.search(spec):
-                value = resolve_template(spec, ctx)
-            else:
-                value = args.get(spec)
-            if value is not None:
-                resolved[remote_name] = value
-            else:
-                logger.warning(
-                    "remote_mcp %s: arg %r resolved to None (spec %r)",
-                    self.tool_id,
-                    remote_name,
-                    spec,
-                )
-        return resolved
+        return resolve_mcp_arguments(
+            self._settings.args_map, ctx, args, tool_id=self.tool_id
+        )
 
     async def probe(self) -> dict[str, object]:
         try:
@@ -105,8 +92,41 @@ class RemoteMcpTool:
         await self._client.close()
 
 
-def normalize_note(payload: RemoteMcpPayload, settings: RemoteMcpSettings) -> str | None:
-    spec = settings.result
+def resolve_mcp_arguments(
+    arg_map: Mapping[str, str],
+    ctx: ToolContext,
+    args: Mapping[str, object],
+    *,
+    tool_id: str,
+) -> dict[str, object]:
+    """Map orchestration args onto remote tool argument names.
+
+    Specs containing ``{{...}}`` are resolved against the tool context;
+    plain specs are looked up in ``args`` by name. Shared by the
+    ``remote_mcp`` and ``local_mcp`` adapters.
+    """
+    if not arg_map:
+        return dict(args)
+    resolved: dict[str, object] = {}
+    for remote_name, spec in arg_map.items():
+        value = (
+            resolve_template(spec, ctx)
+            if PLACEHOLDER_PATTERN.search(spec)
+            else args.get(spec)
+        )
+        if value is not None:
+            resolved[remote_name] = value
+        else:
+            logger.warning(
+                "mcp tool %s: arg %r resolved to None (spec %r)",
+                tool_id,
+                remote_name,
+                spec,
+            )
+    return resolved
+
+
+def normalize_note(payload: RemoteMcpPayload, spec: RemoteMcpResultSpec) -> str | None:
     note: str | None = None
     if spec.mode in ("auto", "structured") and payload.structured is not None:
         rendered = render_structured(payload.structured, spec.text_path)

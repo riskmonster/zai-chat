@@ -35,7 +35,7 @@ class DholeMcpSearchClient:
                 retryable=error.retryable,
                 provider_status=error.provider_status,
             ) from error
-        note = normalize_note(payload, self._settings)
+        note = normalize_note(payload, self._settings.result)
         if note is None:
             raise TavilyUnavailableError(
                 code="SEARCH_EMPTY",

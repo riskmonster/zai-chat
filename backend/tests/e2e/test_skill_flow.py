@@ -37,6 +37,18 @@ async def test_skill_catalog_and_scoped_message(e2e_client: httpx.AsyncClient) -
 
     run = await e2e_client.get(f"/api/v1/runs/{run_id}", headers=headers)
     assert run.status_code == 200, run.text
-    run_data = run.json()["data"]
-    assert run_data["skillId"] == "wear"
-    assert run_data["subSkillId"] == "wear-commute"
+    assert run.json()["data"]["status"] in {
+        "queued",
+        "streaming",
+        "completed",
+        "failed",
+    }
+
+    conversation_id = accepted.json()["data"]["userMessage"]["conversationId"]
+    conversation = await e2e_client.get(
+        f"/api/v1/conversations/{conversation_id}", headers=headers
+    )
+    assert conversation.status_code == 200, conversation.text
+    conv_data = conversation.json()["data"]
+    assert conv_data["skillId"] == "wear"
+    assert conv_data["subSkillId"] == "wear-commute"

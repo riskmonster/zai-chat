@@ -2,6 +2,7 @@ from app.db.models.conversation import Conversation
 from app.db.models.file import File
 from app.db.models.generation_run import GenerationRun
 from app.db.models.job_event import JobEvent
+from app.db.models.medrag import RagChunk, RagDocument
 from app.db.models.message import Message
 from app.db.models.run_dispatch_outbox import RunDispatchOutbox
 from app.db.models.run_event import RunEvent
@@ -15,6 +16,8 @@ __all__ = [
     "GenerationRun",
     "JobEvent",
     "Message",
+    "RagChunk",
+    "RagDocument",
     "RunDispatchOutbox",
     "RunEvent",
     "ToolInvocation",

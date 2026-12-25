@@ -19,22 +19,13 @@ params_schema:
       - 中文
       - English
       - 日本語
-      - 한국어
-      - Français
-      - Deutsch
-      - Español
-      - 其他语种
     source_lang:
       type: string
       enum:
       - 自动识别
-      - English
       - 中文
+      - English
       - 日本語
-      - 한국어
-      - Français
-      - Deutsch
-      - Español
     doc_type:
       type: string
       enum:
@@ -69,14 +60,32 @@ params_schema:
     file_name:
       type: string
       maxLength: 200
-    pubmed_query:
+    medrag_query:
       type: string
       maxLength: 500
-      description: PubMed 文献检索式（字段语法），如 "asthma AND Clinical Trial[Publication Type]"
-    literature_query:
+      description: 本地医学知识库检索词，填了会先查本地指南/教材/文献库
+    medrag_discipline:
       type: string
-      maxLength: 500
-      description: 多源文献联邦检索词（J-STAGE+CiNii+PubMed），日文或中文关键词均可
+      maxLength: 64
+      description: 知识库学科过滤（内科学/外科学/传染病学等）
+    medrag_lang:
+      type: string
+      enum: [zh, ja, en]
+    medrag_kind:
+      type: string
+      enum: [textbook, guideline, paper, drug-label, surveillance, wiki, other]
+    medrag_top_k:
+      type: integer
+      minimum: 1
+      maximum: 50
+    medrag_excerpt:
+      type: boolean
+      default: false
+      description: 为 true 时直接返回知识库命中片段（markdown），不经模型改写
+    textbook:
+      type: string
+      maxLength: 200
+      description: 正在研读的教材/书名（如 医学免疫学、病理学），用于知识库检索范围锚定
     focus:
       type: string
       maxLength: 200
@@ -93,10 +102,7 @@ ui:
 prompts:
   main:
     tools:
-    - web.search
-    - literature.search_pubmed
-    - literature.search_jstage
-    - literature.search_cinii
+    - medrag.search
     sop:
     - id: collect-translate-basics
       kind: collect
@@ -133,24 +139,15 @@ prompts:
           - 中文
           - English
           - 日本語
-          - 한국어
-          - Français
-          - Deutsch
-          - Español
-          - 其他语种
         - key: source_lang
           label: 源语言（可选）
           type: select
           required: false
           options:
           - 自动识别
-          - English
           - 中文
+          - English
           - 日本語
-          - 한국어
-          - Français
-          - Deutsch
-          - Español
         - key: doc_type
           label: 文档类型
           type: select
@@ -173,66 +170,24 @@ prompts:
       kind: answer
   subs:
     translate-medical:
-      name: 医学翻译
-      description: 医学文献、摘要、病历与说明书的专业翻译。
+      name: 医学知识库
+      description: 基于本地医学知识库的临床医学问答与教材研读，不做翻译。
       params:
-        focus: 医学文献、摘要、病历与说明书的专业翻译
-        doc_type: 医学文献
+        focus: 基于本地医学知识库的临床医学问答，围绕教材/指南/文献内容作答与研读
+        specialty: 临床医学
       ui:
-        placeholder: 上传或粘贴医学文本，说说目标语言与专科方向
+        placeholder: 提问临床医学问题，或输入教材/书名锚定检索范围
         suggestions:
-        - 翻译这篇医学论文摘要
-        - 病历中译英注意事项
-        - 药品说明书翻译规范
+        - 医学免疫学 第7版 免疫应答机制
+        - 高血压的降压药物选择依据
+        - 糖尿病診療ガイドライン 生活習慣病の管理
       tools:
-      - web.search
-      - literature.search_pubmed
-      - literature.search_jstage
-      - literature.search_cinii
-      sop:
-      - id: collect-medical-style
-        kind: collect
-        when:
-          all:
-          - param_exists: target_lang
-          - param_exists: doc_type
-          - not:
-              param_exists: specialty
-        form:
-          title: 医学翻译的专项要求
-          submit_label: 开始翻译
-          fields:
-          - key: specialty
-            label: 专科方向
-            type: select
-            required: true
-            options:
-            - 临床医学
-            - 药学
-            - 基础医学
-            - 公共卫生
-            - 医学工程
-          - key: tone
-            label: 语言风格
-            type: select
-            required: true
-            options:
-            - 严谨学术
-            - 通俗易懂
-            - 官方规范文本
-          - key: glossary
-            label: 专有名词/缩写对照（可选）
-            type: textarea
-            required: false
-          - key: literature_query
-            label: 文献检索式（可选，填了会先检索 J-STAGE/CiNii/PubMed 校准术语）
-            type: text
-            required: false
+      - medrag.search
     translate-general:
       name: 通用文献翻译
-      description: 论文、综述、学位论文等非医学领域学术文献的专业翻译。
+      description: 论文、综述、学位论文、医学文献等各类学术文献的专业翻译。
       params:
-        focus: 论文、综述、学位论文等非医学领域学术文献的专业翻译
+        focus: 论文、综述、学位论文、医学文献等各类学术文献的专业翻译
       ui:
         placeholder: 上传或粘贴文献文本，说说目标语言与文体要求
         suggestions:
@@ -240,7 +195,4 @@ prompts:
         - 英文摘要中译文
         - 文献综述翻译注意事项
       tools:
-      - web.search
-      - literature.search_pubmed
-      - literature.search_jstage
-      - literature.search_cinii
+      - medrag.search

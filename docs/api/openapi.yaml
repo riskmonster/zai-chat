@@ -850,6 +850,120 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/ServerError"
+
+  # ---- MedRag knowledge base ----
+  /api/v1/medrag/documents:
+    get:
+      tags: [MedRag]
+      operationId: listMedragDocuments
+      summary: List corpus documents with ingestion status
+      parameters:
+        - name: discipline
+          in: query
+          required: false
+          schema: { type: string }
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, parsed, embedded, failed, stale]
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [textbook, guideline, paper, drug-label, surveillance, wiki, other]
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 200 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        "200":
+          description: Document list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedragDocumentListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/v1/medrag/stats:
+    get:
+      tags: [MedRag]
+      operationId: getMedragStats
+      summary: Corpus statistics by status/kind/lang/discipline
+      responses:
+        "200":
+          description: Corpus stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedragStatsResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/v1/medrag/search:
+    get:
+      tags: [MedRag]
+      operationId: searchMedrag
+      summary: BM25 search over the local medical knowledge base
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 500 }
+        - name: discipline
+          in: query
+          required: false
+          schema: { type: string }
+        - name: lang
+          in: query
+          required: false
+          schema: { type: string, enum: [zh, ja, en] }
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [textbook, guideline, paper, drug-label, surveillance, wiki, other]
+        - name: top_k
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 8 }
+      responses:
+        "200":
+          description: Ranked chunks with citations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedragSearchResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/v1/medrag/ingest:
+    post:
+      tags: [MedRag]
+      operationId: triggerMedragIngest
+      summary: Trigger corpus catalog sync + ingestion (async worker)
+      responses:
+        "200":
+          description: Ingest job enqueued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedragIngestResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
 components:
   securitySchemes:
     bearerAuth:
@@ -2237,3 +2351,133 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/TranslationPage"
+    MedragDocument:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - corpusPath
+        - discipline
+        - lang
+        - kind
+        - bookTitle
+        - status
+      properties:
+        id: { type: string, format: uuid }
+        corpusPath: { type: string }
+        discipline: { type: string }
+        lang: { type: string, enum: [zh, ja, en] }
+        kind:
+          type: string
+          enum: [textbook, guideline, paper, drug-label, surveillance, wiki, other]
+        bookTitle: { type: string }
+        edition: { type: string, nullable: true }
+        semester: { type: integer, nullable: true }
+        course: { type: string, nullable: true }
+        sourceUrl: { type: string, nullable: true }
+        license: { type: string, nullable: true }
+        pageCount: { type: integer, nullable: true }
+        charCount: { type: integer, nullable: true }
+        status:
+          type: string
+          enum: [pending, parsed, embedded, failed, stale]
+        error: { type: string, nullable: true }
+        parsedAt: { type: string, format: date-time, nullable: true }
+        embeddedAt: { type: string, format: date-time, nullable: true }
+    MedragDocumentListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/MedragDocument"
+    MedragStats:
+      type: object
+      additionalProperties: false
+      required:
+        - documents
+        - chunks
+        - documentsByStatus
+        - chunksByKind
+        - chunksByLang
+        - chunksByDiscipline
+      properties:
+        documents: { type: integer }
+        chunks: { type: integer }
+        documentsByStatus:
+          type: object
+          additionalProperties: { type: integer }
+        chunksByKind:
+          type: object
+          additionalProperties: { type: integer }
+        chunksByLang:
+          type: object
+          additionalProperties: { type: integer }
+        chunksByDiscipline:
+          type: object
+          additionalProperties: { type: integer }
+    MedragStatsResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/MedragStats"
+    MedragSearchHit:
+      type: object
+      additionalProperties: false
+      required:
+        - chunkId
+        - documentId
+        - bookTitle
+        - discipline
+        - lang
+        - kind
+        - parentPath
+        - citation
+        - score
+        - content
+      properties:
+        chunkId: { type: string, format: uuid }
+        documentId: { type: string, format: uuid }
+        bookTitle: { type: string }
+        discipline: { type: string }
+        lang: { type: string, enum: [zh, ja, en] }
+        kind:
+          type: string
+          enum: [textbook, guideline, paper, drug-label, surveillance, wiki, other]
+        parentPath: { type: string }
+        pageNo: { type: integer, nullable: true }
+        citation: { type: string }
+        score: { type: number }
+        content: { type: string }
+    MedragSearchResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/MedragSearchHit"
+    MedragIngestResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              type: object
+              additionalProperties: true
+              required: [enqueued]
+              properties:
+                enqueued: { type: boolean }

@@ -3,6 +3,7 @@ import logging
 import sys
 from collections.abc import AsyncGenerator
 from contextlib import AsyncExitStack, asynccontextmanager
+from secrets import compare_digest
 from uuid import UUID
 
 from fastapi import FastAPI, Request
@@ -13,7 +14,7 @@ from starlette.responses import Response
 
 from app.api.manifest import compile_route_manifest, validate_app_routes
 from app.api.v1.router import router as v1_router
-from app.capabilities.mcp_modules import build_mcp_apps
+from app.capabilities.mcp_modules import build_mcp_apps, ensure_mcp_modules
 from app.capabilities.tools import ToolHost
 from app.core.config import get_settings
 from app.core.errors import ApiError
@@ -42,6 +43,8 @@ logger = logging.getLogger(__name__)
 async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
     settings = get_settings()
     tool_host = ToolHost(settings)
+    # Load MCP module manifests so local_mcp tools resolve <module>.<tool> ids.
+    await ensure_mcp_modules()
     broker = RunEventBroker()
     job_broker = JobEventBroker()
     publisher = RunEventPublisher()
@@ -97,6 +100,22 @@ def create_app() -> FastAPI:
         response = await call_next(request)
         response.headers["X-Request-ID"] = get_request_id(request)
         return response
+
+    @application.middleware("http")
+    async def mcp_auth_middleware(
+        request: Request,
+        call_next: RequestResponseEndpoint,
+    ) -> Response:
+        token = get_settings().mcp_internal_token.get_secret_value()
+        if token and request.url.path.startswith("/mcp/"):
+            auth = request.headers.get("authorization", "")
+            expected = f"Bearer {token}"
+            if not compare_digest(auth, expected):
+                return JSONResponse(
+                    status_code=401,
+                    content={"code": "MCP_UNAUTHORIZED", "message": "Unauthorized"},
+                )
+        return await call_next(request)
 
     @application.exception_handler(ApiError)
     async def api_error_handler(request: Request, error: ApiError) -> JSONResponse:

@@ -4,9 +4,15 @@ import asyncio
 import logging
 import re
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 from uuid import UUID
 
-from app.capabilities.prompts import SkillManifest, get_skill_manifest
+from app.capabilities.prompts import (
+    SkillManifest,
+    SkillParamsError,
+    get_skill_manifest,
+    validate_skill_params,
+)
 from app.capabilities.tools.base import Tool, ToolContext, ToolResult
 from app.capabilities.tools.runtime.rules import (
     InvokeAction,
@@ -15,6 +21,8 @@ from app.capabilities.tools.runtime.rules import (
 )
 from app.core.config import get_settings
 from app.core.events import RunEventPublisher
+from app.db.models.conversation import Conversation
+from app.db.models.generation_run import GenerationRun
 from app.db.session import async_session_factory
 from app.repositories.chat.tool_invocations import (
     finish_tool_invocation,
@@ -136,6 +144,25 @@ async def _record_invocation(
         )
 
 
+@dataclass(frozen=True, slots=True)
+class DispatchResult:
+    """Outcome of route-rule evaluation.
+
+    ``notes`` are prompt context injected into the system message;
+    ``direct_answer`` — when set — is a finished assistant answer produced
+    by a ``direct: true`` invoke action and bypasses the LLM entirely.
+    """
+
+    notes: list[str]
+    direct_answer: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class _InvokeOutput:
+    note: str | None
+    direct: bool
+
+
 async def _execute_invoke(
     action: InvokeAction,
     *,
@@ -143,7 +170,8 @@ async def _execute_invoke(
     manifest: SkillManifest | None,
     registry: ToolRegistry,
     publisher: RunEventPublisher,
-) -> str | None:
+    param_updates: dict[str, object],
+) -> _InvokeOutput | None:
     tool = registry.get(action.tool_id)
     message_id = ctx.assistant_message_id
     if tool is None:
@@ -154,7 +182,7 @@ async def _execute_invoke(
             message_id=message_id,
             data={"tool": action.tool_id, "status": "failed", "code": "TOOL_NOT_FOUND"},
         )
-        return action.error_note
+        return _InvokeOutput(note=action.error_note, direct=action.direct)
     if not tool_allowed(manifest, action.tool_id, ctx.sub_skill_id):
         logger.warning(
             "tool %s not declared by skill %s prompt tools (sub_skill=%s)",
@@ -219,12 +247,20 @@ async def _execute_invoke(
     )
 
     if result.status == "failed":
-        return action.error_note
+        return _InvokeOutput(note=action.error_note, direct=action.direct)
+    raw_updates = result.summary.get("param_updates")
+    if isinstance(raw_updates, Mapping):
+        for key, value in raw_updates.items():
+            if isinstance(key, str):
+                param_updates[key] = value
     if result.note is None:
         return None
     if action.note_template is None:
-        return result.note
-    return _render_note_template(action.note_template, ctx, result.note)
+        return _InvokeOutput(note=result.note, direct=action.direct)
+    return _InvokeOutput(
+        note=_render_note_template(action.note_template, ctx, result.note),
+        direct=action.direct,
+    )
 
 
 def _render_note_template(template: str, ctx: ToolContext, result_note: str) -> str:
@@ -273,15 +309,67 @@ def converge_tool_notes(collected: list[tuple[str, str]]) -> list[str]:
     return notes
 
 
+async def _persist_param_updates(
+    ctx: ToolContext,
+    updates: Mapping[str, object],
+    manifest: SkillManifest | None,
+) -> None:
+    """Merge tool-suggested param updates into the conversation's skill_params.
+
+    Only keys declared in the skill's ``params_schema`` survive; the merged
+    map is re-validated so tools can never inject undeclared or malformed
+    params. Updates take effect on the next turn (this turn's prompt was
+    already rendered).
+    """
+    if manifest is None or not updates:
+        return
+    schema = manifest.params_schema or {}
+    properties = schema.get("properties")
+    declared = (
+        {key for key in properties if isinstance(key, str)}
+        if isinstance(properties, dict)
+        else set()
+    )
+    clean = {key: value for key, value in updates.items() if key in declared}
+    if not clean:
+        return
+    try:
+        async with async_session_factory() as session, session.begin():
+            run = await session.get(GenerationRun, ctx.run_id)
+            if run is None or run.conversation_id is None:
+                return
+            conversation = await session.get(Conversation, run.conversation_id)
+            if conversation is None:
+                return
+            merged = dict(conversation.skill_params or {})
+            merged.update(clean)
+            try:
+                validate_skill_params(manifest, merged)
+            except SkillParamsError as error:
+                logger.warning(
+                    "param_updates rejected by schema run_id=%s: %s",
+                    ctx.run_id,
+                    error,
+                )
+                return
+            conversation.skill_params = merged
+            if isinstance(run.skill_params, dict):
+                run.skill_params = dict(merged)
+    except Exception:
+        logger.exception("param_updates persist failed run_id=%s", ctx.run_id)
+
+
 async def dispatch_run_tools(
     ctx: ToolContext,
     *,
     registry: ToolRegistry,
     publisher: RunEventPublisher,
-) -> list[str]:
-    """Evaluate route rules and return context notes for matched tools."""
+) -> DispatchResult:
+    """Evaluate route rules and collect context notes / direct answers."""
     manifest = get_skill_manifest(ctx.skill_id)
     collected: list[tuple[str, str]] = []
+    direct_answers: list[str] = []
+    param_updates: dict[str, object] = {}
     for rule in get_route_table().rules:
         try:
             matched = rule.when.matches(ctx)
@@ -291,13 +379,23 @@ async def dispatch_run_tools(
         if not matched:
             continue
         for action in rule.actions:
-            note = await _execute_invoke(
+            output = await _execute_invoke(
                 action,
                 ctx=ctx,
                 manifest=manifest,
                 registry=registry,
                 publisher=publisher,
+                param_updates=param_updates,
             )
-            if note:
-                collected.append((action.tool_id, note))
-    return converge_tool_notes(collected)
+            if output is None or output.note is None:
+                continue
+            if output.direct:
+                direct_answers.append(output.note)
+            else:
+                collected.append((action.tool_id, output.note))
+    await _persist_param_updates(ctx, param_updates, manifest)
+    direct_answer = "\n\n".join(direct_answers) if direct_answers else None
+    return DispatchResult(
+        notes=converge_tool_notes(collected),
+        direct_answer=direct_answer,
+    )

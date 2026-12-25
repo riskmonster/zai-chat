@@ -23,7 +23,7 @@ async def run_worker() -> None:
         for run_id in await recover_stalled_runs():
             await enqueue_generation_run(run_id)
         await task_app.run_worker_async(
-            queues=["generation", "maintenance", "translation"],
+            queues=["generation", "maintenance", "translation", "medrag-ingest"],
             concurrency=2,
             delete_jobs="successful",
             shutdown_graceful_timeout=30,

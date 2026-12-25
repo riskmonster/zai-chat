@@ -1,0 +1,17 @@
+tool_id: literature.pubmed_fulltext
+enabled: true
+kind: remote_mcp
+# PubMed Central 全文获取（需 PMCID）。
+endpoint: ${LITERATURE_PUBMED_CINII_MCP_URL:-http://pubmed-cinii-mcp:8000/mcp/}
+remote_tool: get_full_text
+transport_security: private_only
+args_map:
+  pmcid: "pmcid"
+result:
+  mode: auto
+  max_chars: 20000
+timeout_seconds: 60
+connect_timeout: 5
+read_timeout: 45
+max_retries: 1
+retry_base_delay: 0.3

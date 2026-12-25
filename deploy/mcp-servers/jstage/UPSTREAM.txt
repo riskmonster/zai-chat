@@ -1,0 +1,2 @@
+upstream: https://github.com/Groshan67/jstage-mcp-server
+commit: 52b3573e870b5d70cec24345d40cc77962d0d39b
