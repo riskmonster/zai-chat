@@ -111,6 +111,8 @@ services:
   # 对象存储增量物化到 zai-chat-corpus 卷；deploy 时在 up 前执行
   # `docker compose run --rm corpus-sync`。
   corpus-sync:
+    profiles:
+      - corpus-tools
     build:
       context: ../backend
       dockerfile: Dockerfile

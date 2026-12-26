@@ -51,6 +51,8 @@ attrs==26.1.0
     #   jsonschema
     #   procrastinate
     #   referencing
+beautifulsoup4==4.15.0
+    # via markdownify
 boto3==1.44.23
     # via
     #   -c requirements.lock
@@ -89,7 +91,9 @@ colorama==0.4.6 ; sys_platform == 'win32'
     #   pytest
     #   tqdm
 colorlog==6.12.0
-    # via rapidocr
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 croniter==7.0.0
     # via
     #   -c requirements.lock
@@ -121,7 +125,9 @@ filelock==4.5.0
     #   huggingface-hub
     #   litellm
 flatbuffers==26.12.11
-    # via onnxruntime
+    # via
+    #   -c requirements.lock
+    #   onnxruntime
 frozenlist==1.8.0
     # via
     #   -c requirements.lock
@@ -241,6 +247,8 @@ mako==1.4.3
     # via
     #   -c requirements.lock
     #   alembic
+markdownify==1.2.4
+    # via zai-wp-chat-backend (pyproject.toml)
 markupsafe==3.0.4
     # via
     #   -c requirements.lock
@@ -259,26 +267,38 @@ multidict==7.2.1
     #   -c requirements.lock
     #   aiohttp
     #   yarl
+networkx==3.7
+    # via pymupdf-layout
 nodeenv==1.12.0
     # via
     #   -c requirements.lock
     #   pyright
 numpy==2.5.5
     # via
+    #   -c requirements.lock
     #   onnxruntime
     #   opencv-python-headless
+    #   pymupdf-layout
+    #   rank-bm25
     #   rapidocr
     #   shapely
 omegaconf==2.4.0
-    # via rapidocr
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 onnxruntime==1.32.0
-    # via zai-wp-chat-backend (pyproject.toml)
+    # via
+    #   -c requirements.lock
+    #   zai-wp-chat-backend (pyproject.toml)
+    #   pymupdf-layout
 openai==3.68.0
     # via
     #   -c requirements.lock
     #   litellm
 opencv-python-headless==5.1.0.95
-    # via rapidocr
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 opentelemetry-api==1.45.2
     # via
     #   -c requirements.lock
@@ -293,7 +313,9 @@ packaging==26.3
     #   procrastinate
     #   pytest
 pillow==13.0.0
-    # via rapidocr
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 pluggy==1.7.0
     # via
     #   -c requirements.lock
@@ -312,7 +334,11 @@ propcache==0.5.4
     #   aiohttp
     #   yarl
 protobuf==7.37.1
-    # via onnxruntime
+    # via
+    #   -c requirements.lock
+    #   onnxruntime
+psutil==7.2.2
+    # via pymupdf4llm
 psycopg==3.3.9
     # via
     #   -c requirements.lock
@@ -322,7 +348,9 @@ psycopg-pool==3.3.3
     #   -c requirements.lock
     #   psycopg
 pyclipper==1.4.0
-    # via rapidocr
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via
     #   -c requirements.lock
@@ -358,6 +386,12 @@ pymupdf==1.28.2
     # via
     #   -c requirements.lock
     #   zai-wp-chat-backend (pyproject.toml)
+    #   pymupdf-layout
+    #   pymupdf4llm
+pymupdf-layout==1.28.2
+    # via pymupdf4llm
+pymupdf4llm==1.28.2
+    # via zai-wp-chat-backend (pyproject.toml)
 pypdf==6.21.4
     # via
     #   -c requirements.lock
@@ -407,10 +441,15 @@ pyyaml==6.0.3
     #   huggingface-hub
     #   litellm
     #   omegaconf
+    #   pymupdf-layout
     #   rapidocr
     #   uvicorn
-rapidocr==3.10.1
+rank-bm25==0.2.2
     # via zai-wp-chat-backend (pyproject.toml)
+rapidocr==3.10.1
+    # via
+    #   -c requirements.lock
+    #   zai-wp-chat-backend (pyproject.toml)
 referencing==0.37.0
     # via
     #   -c requirements.lock
@@ -439,7 +478,9 @@ s3transfer==0.19.3
     #   -c requirements.lock
     #   boto3
 shapely==2.2.0
-    # via rapidocr
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 six==1.17.0
     # via
     #   -c requirements.lock
@@ -449,6 +490,8 @@ sniffio==1.3.1
     # via
     #   -c requirements.lock
     #   openai
+soupsieve==4.1.6
+    # via beautifulsoup4
 sqlalchemy==2.1.8
     # via
     #   -c requirements.lock
@@ -465,6 +508,8 @@ starlette==1.10.0
     #   fastapi
     #   mcp
     #   sse-starlette
+tabulate==0.10.0
+    # via pymupdf4llm
 tenacity==9.2.1
     # via
     #   -c requirements.lock
@@ -494,6 +539,7 @@ typing-extensions==4.16.0
     #   aiosignal
     #   alembic
     #   anyio
+    #   beautifulsoup4
     #   fastapi
     #   httpx2
     #   huggingface-hub
