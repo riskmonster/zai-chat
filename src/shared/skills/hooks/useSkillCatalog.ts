@@ -1,5 +1,6 @@
 import { useStore } from 'zustand'
 
+import { filterVisibleChatSkills } from '@/shared/config/chat-skills'
 import { useSkillCatalogStore, type SkillCatalogStatus } from '@/shared/skills/skill-catalog.store'
 
 import { fetchSkillCatalog } from '../skill-catalog.service'
@@ -19,7 +20,7 @@ async function refreshSkillCatalog(): Promise<void> {
   useSkillCatalogStore.getState().beginRefresh()
   const operation = fetchSkillCatalog()
     .then((skills) => {
-      useSkillCatalogStore.getState().applyCatalog(skills)
+      useSkillCatalogStore.getState().applyCatalog(filterVisibleChatSkills(skills))
     })
     .catch(() => {
       useSkillCatalogStore.getState().markRefreshFailed()

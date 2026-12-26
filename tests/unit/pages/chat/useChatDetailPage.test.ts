@@ -95,19 +95,19 @@ vi.mock('@/shared/skills/skill-catalog.service', () => ({
   fetchSkillCatalog: vi.fn(() =>
     Promise.resolve([
       {
-        id: 'wear',
-        shortLabel: '衣',
-        name: '穿搭',
-        description: '按场合、天气和风格，给你能直接照着穿的搭配方案。',
-        placeholder: '描述场合、天气，或上传想搭配的单品',
-        suggestions: ['今天通勤怎么穿'],
+        id: 'literature',
+        shortLabel: '文献',
+        name: '文献解答',
+        description: '基于医学文献库的临床问答，给出有出处、有证据等级的循证解答。',
+        placeholder: '提出临床问题，说说学科与想了解的深度',
+        suggestions: ['高血压一线用药怎么选'],
         subSkills: [
           {
-            id: 'wear-commute',
-            name: '通勤穿搭',
-            description: '写字楼、通勤路上与差旅场合的得体搭配。',
-            placeholder: '说说通勤场景、公司着装要求和天气',
-            suggestions: ['通勤一周穿搭计划'],
+            id: 'translate-clinical',
+            name: '临床医学',
+            description: '临床指南、共识、教材与论文支撑的临床医学文献问答。',
+            placeholder: '描述你的临床问题，说说学科与想了解的深度',
+            suggestions: ['这个病的发病机制和诊疗要点'],
           },
         ],
       },
@@ -189,7 +189,7 @@ describe('useChatDetailPage', () => {
 
   it('new entry with skill resets scope and presets skillId lazily', async () => {
     routerParams.entry = 'new'
-    routerParams.skill = 'wear'
+    routerParams.skill = 'literature'
 
     const { result } = renderHook(() => useChatDetailPage())
 
@@ -201,23 +201,23 @@ describe('useChatDetailPage', () => {
       expect(controllerMock.startNewConversation).toHaveBeenCalled()
     })
     expect(controllerMock.openConversation).not.toHaveBeenCalled()
-    expect(result.current.model.sessionKey).toBe('new:skill:wear')
+    expect(result.current.model.sessionKey).toBe('new:skill:literature')
     await waitFor(() => {
-      expect(result.current.model.composerPlaceholder).toBe('描述场合、天气，或上传想搭配的单品')
+      expect(result.current.model.composerPlaceholder).toBe('提出临床问题，说说学科与想了解的深度')
     })
 
     await act(async () => {
-      await result.current.actions.sendText('通勤穿搭')
+      await result.current.actions.sendText('高血压一线用药')
     })
-    expect(controllerMock.sendText).toHaveBeenCalledWith(null, '通勤穿搭', 'wear', {
+    expect(controllerMock.sendText).toHaveBeenCalledWith(null, '高血压一线用药', 'literature', {
       subSkillId: null,
     })
   })
 
   it('new entry with sub skill extends session key and keeps level-1 skillId', async () => {
     routerParams.entry = 'new'
-    routerParams.skill = 'wear'
-    routerParams.sub = 'wear-commute'
+    routerParams.skill = 'literature'
+    routerParams.sub = 'translate-clinical'
 
     const { result } = renderHook(() => useChatDetailPage())
 
@@ -228,19 +228,19 @@ describe('useChatDetailPage', () => {
     await waitFor(() => {
       expect(controllerMock.startNewConversation).toHaveBeenCalled()
     })
-    expect(result.current.model.sessionKey).toBe('new:skill:wear:wear-commute')
+    expect(result.current.model.sessionKey).toBe('new:skill:literature:translate-clinical')
 
     await act(async () => {
-      await result.current.actions.sendText('通勤怎么穿')
+      await result.current.actions.sendText('这个病的诊疗要点')
     })
-    expect(controllerMock.sendText).toHaveBeenCalledWith(null, '通勤怎么穿', 'wear', {
-      subSkillId: 'wear-commute',
+    expect(controllerMock.sendText).toHaveBeenCalledWith(null, '这个病的诊疗要点', 'literature', {
+      subSkillId: 'translate-clinical',
     })
   })
 
   it('skill entry marks isSkillEntry and shows pending thinking while awaiting reply', async () => {
     routerParams.entry = 'new'
-    routerParams.skill = 'wear'
+    routerParams.skill = 'literature'
 
     let resolveSend: ((value: { accepted: boolean; conversationId: string }) => void) | undefined
     controllerMock.sendText.mockImplementation(
@@ -263,7 +263,7 @@ describe('useChatDetailPage', () => {
 
     let sendPromise: Promise<boolean> | undefined
     act(() => {
-      sendPromise = result.current.actions.sendText('通勤穿搭')
+      sendPromise = result.current.actions.sendText('高血压一线用药')
     })
 
     await waitFor(() => {

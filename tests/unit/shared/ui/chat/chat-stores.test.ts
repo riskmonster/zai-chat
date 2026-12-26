@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createChatComposerStore } from '@/shared/ui/chat/stores/chat-composer.store'
 import {
   CHAT_THINKING,
+  resolveChatMessageLayoutMode,
   thinkingPercentForElapsed,
 } from '@/shared/ui/chat/models/chat-message.model'
 import { createChatMessageListStore } from '@/shared/ui/chat/stores/chat-message-list.store'
@@ -77,5 +78,21 @@ describe('thinkingPercentForElapsed', () => {
     expect(mid).toBeGreaterThan(CHAT_THINKING.initialPercent)
     expect(mid).toBeLessThan(CHAT_THINKING.maxPercent)
     expect(thinkingPercentForElapsed(10 * 60 * 1000)).toBe(CHAT_THINKING.maxPercent)
+  })
+})
+
+describe('resolveChatMessageLayoutMode', () => {
+  it('renders structured assistant messages as full-width documents', () => {
+    expect(
+      resolveChatMessageLayoutMode({
+        role: 'assistant',
+        render: { kind: 'markdown', text: '## 标题' },
+      }),
+    ).toBe('document')
+  })
+
+  it('keeps user and plain assistant text in bubbles', () => {
+    expect(resolveChatMessageLayoutMode({ role: 'user' })).toBe('bubble')
+    expect(resolveChatMessageLayoutMode({ role: 'assistant' })).toBe('bubble')
   })
 })

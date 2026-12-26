@@ -1,34 +1,44 @@
+.chat-blocks {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--app-space-4);
+}
+
 .chat-block {
   display: flex;
+  width: 100%;
+  min-width: 0;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--app-space-4);
 }
 
 .chat-block__card {
-  padding: 20px 24px;
+  padding: var(--app-space-4) var(--app-space-5);
   border: 1px solid var(--app-border);
-  border-radius: 16px;
-  background: var(--app-bg);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface-subtle);
 }
 
 .chat-block__card-title {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: var(--app-space-2);
   color: var(--app-text);
-  font-size: 30px;
-  font-weight: 600;
+  font-size: var(--app-font-size-md);
+  font-weight: var(--app-font-weight-semibold);
 }
 
 .chat-block__list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--app-space-2);
 }
 
 .chat-block__list-item {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--app-space-2);
 }
 
 .chat-block__list-marker {
@@ -38,8 +48,8 @@
 .chat-block__list-text {
   flex: 1;
   color: var(--app-text);
-  font-size: 28px;
-  line-height: 1.6;
+  font-size: var(--app-font-size-sm);
+  line-height: var(--app-line-height-relaxed);
 }
 
 .chat-block__table {
@@ -47,7 +57,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--app-radius-md);
 }
 
 .chat-block__table-row {
@@ -60,19 +70,20 @@
 }
 
 .chat-block__table-row--header {
-  background: var(--app-bg);
+  background: var(--app-surface-subtle);
 }
 
 .chat-block__table-cell {
   flex: 1;
   min-width: 0;
-  padding: 12px 16px;
+  padding: var(--app-space-3) var(--app-space-4);
   color: var(--app-text);
-  font-size: 26px;
-  line-height: 1.5;
-  word-break: break-all;
+  font-size: var(--app-font-size-sm);
+  line-height: var(--app-line-height-normal);
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .chat-block__table-cell--header {
-  font-weight: 600;
+  font-weight: var(--app-font-weight-semibold);
 }

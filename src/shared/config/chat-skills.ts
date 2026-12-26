@@ -30,6 +30,14 @@ export interface ChatSkillPreset {
   suggestions: readonly string[]
 }
 
+/** 前端新会话入口暂时只开放文献技能；后端目录仍保留其他技能以便灰度恢复。 */
+const FRONTEND_VISIBLE_SKILL_IDS = ['literature'] as const
+
+export function filterVisibleChatSkills(skills: readonly ChatSkill[]): readonly ChatSkill[] {
+  const visibleIds = new Set<string>(FRONTEND_VISIBLE_SKILL_IDS)
+  return skills.filter((skill) => visibleIds.has(skill.id))
+}
+
 /**
  * 解析路由入口的技能预设：skillId 为一级分类，subSkillId 为可选二级分类。
  * 二级命中时覆盖 placeholder/suggestions，否则回退一级默认值。

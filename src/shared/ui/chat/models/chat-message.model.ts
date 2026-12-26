@@ -22,6 +22,15 @@ export interface ChatMessage {
 
 export interface ChatMessageView extends ChatMessage {
   showAvatar: boolean
+  layoutMode: ChatMessageLayoutMode
+}
+
+export type ChatMessageLayoutMode = 'bubble' | 'document'
+
+export function resolveChatMessageLayoutMode(
+  message: Pick<ChatMessage, 'role' | 'render'>,
+): ChatMessageLayoutMode {
+  return message.role === 'assistant' && message.render !== undefined ? 'document' : 'bubble'
 }
 
 export interface ChatMessageAction {
@@ -30,6 +39,7 @@ export interface ChatMessageAction {
 }
 
 export const CHAT_MESSAGE_LIST_COPY = {
+  assistantName: 'AI 助手',
   thinking: '正在思考',
   jumpToLatest: '回到最新',
   messageSheetTitle: '消息操作',

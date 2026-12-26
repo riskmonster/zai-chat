@@ -32,7 +32,18 @@ describe('useSkillCatalog', () => {
   })
 
   it('refreshes and replaces the catalog on success', async () => {
-    fetchSkillCatalogMock.mockResolvedValue(SKILLS)
+    fetchSkillCatalogMock.mockResolvedValue([
+      {
+        id: 'wear',
+        shortLabel: '穿',
+        name: '穿搭',
+        description: '穿搭建议',
+        placeholder: '说说穿搭需求',
+        suggestions: [],
+        subSkills: [],
+      },
+      ...SKILLS,
+    ])
     const { result } = renderHook(() => useSkillCatalog())
 
     await act(async () => {
@@ -41,6 +52,7 @@ describe('useSkillCatalog', () => {
 
     expect(result.current.status).toBe('ready')
     expect(result.current.skills).toEqual(SKILLS)
+    expect(result.current.skills.map((skill) => skill.id)).toEqual(['literature'])
     expect(fetchSkillCatalogMock).toHaveBeenCalledTimes(1)
   })
 

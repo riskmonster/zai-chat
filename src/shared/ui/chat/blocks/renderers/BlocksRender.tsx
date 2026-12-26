@@ -1,6 +1,7 @@
 ﻿import type { ReactElement } from 'react'
 
 import { Markdown } from '@/shared/ui/markdown/Markdown'
+import { View } from '@/shared/ui/shell'
 
 import { ChatCardBlock } from '../atoms/ChatCardBlock'
 import { ChatListBlock } from '../atoms/ChatListBlock'
@@ -54,5 +55,9 @@ function renderBlock(block: ChatBlock, index: number, isStreaming: boolean): Rea
 
 export function BlocksRender({ render, isStreaming }: BlocksRenderProps): ReactElement {
   const isMarkdownStreaming = isStreaming === true
-  return <>{render.blocks.map((block, index) => renderBlock(block, index, isMarkdownStreaming))}</>
+  return (
+    <View className='chat-blocks'>
+      {render.blocks.map((block, index) => renderBlock(block, index, isMarkdownStreaming))}
+    </View>
+  )
 }

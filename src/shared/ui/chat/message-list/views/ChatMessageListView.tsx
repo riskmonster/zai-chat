@@ -15,6 +15,7 @@ export default function ChatMessageListView(props: ChatMessageListViewProps): Re
     <View className='chat-message-list'>
       <ScrollView
         className='chat-message-list__scroll'
+        enableFlex
         enhanced
         scrollIntoView={model.scrollIntoView}
         scrollWithAnimation
@@ -23,7 +24,9 @@ export default function ChatMessageListView(props: ChatMessageListViewProps): Re
         onScroll={actions.handleScroll}
       >
         <View className='chat-message-list__messages'>
-          {model.notice}
+          {model.notice !== null && model.notice !== undefined ? (
+            <View className='chat-message-list__notice'>{model.notice}</View>
+          ) : null}
 
           {model.isLoading && model.isEmpty ? (
             <View className='chat-message-list__loading'>
@@ -54,7 +57,11 @@ export default function ChatMessageListView(props: ChatMessageListViewProps): Re
                 return (
                   <View
                     key={message.id}
-                    className={`chat-message-list__item${isGrouped ? ' chat-message-list__item--grouped' : ''}`}
+                    className={`chat-message-list__item${
+                      isGrouped ? ' chat-message-list__item--grouped' : ''
+                    }${
+                      message.layoutMode === 'document' ? ' chat-message-list__item--document' : ''
+                    }`}
                   >
                     {message.dayLabel !== undefined && message.dayLabel.length > 0 ? (
                       <View className='chat-message-list__day'>
@@ -76,7 +83,9 @@ export default function ChatMessageListView(props: ChatMessageListViewProps): Re
               })
             : null}
 
-          {model.listFooter}
+          {model.listFooter !== null && model.listFooter !== undefined ? (
+            <View className='chat-message-list__footer'>{model.listFooter}</View>
+          ) : null}
 
           <View
             key={model.scrollIntoView}

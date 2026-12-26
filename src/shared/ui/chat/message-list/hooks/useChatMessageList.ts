@@ -11,7 +11,7 @@ import type {
   ChatMessageListModel,
   ChatMessageListProps,
 } from '../models/chat-message-list.model'
-import { CHAT_THINKING } from '../../models/chat-message.model'
+import { CHAT_THINKING, resolveChatMessageLayoutMode } from '../../models/chat-message.model'
 
 const SCROLL_UNFOLLOW_THRESHOLD = 8
 
@@ -54,6 +54,7 @@ export function useChatMessageList(props: ChatMessageListProps): ChatMessageList
     return {
       ...message,
       showAvatar: message.role === 'assistant' && previous?.role !== 'assistant',
+      layoutMode: resolveChatMessageLayoutMode(message),
     }
   })
 

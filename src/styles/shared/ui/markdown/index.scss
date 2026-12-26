@@ -1,0 +1,11 @@
+.chat-markdown {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--app-text);
+  font-family: var(--app-font-sans);
+  font-size: var(--app-font-size-lg);
+  line-height: var(--app-line-height-relaxed);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}

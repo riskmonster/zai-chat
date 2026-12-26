@@ -4,6 +4,7 @@ import type { ChatFormField } from '@/shared/ui/chat/models/chat-content.model'
 import {
   CHAT_FORM_COPY,
   collectChatFormValues,
+  resolveChatSelectPresentation,
   validateChatForm,
 } from '@/shared/ui/chat/form/models/chat-form.model'
 
@@ -42,5 +43,21 @@ describe('collectChatFormValues', () => {
     const values = collectChatFormValues(fields, { name: '小翟' })
     expect(values.note).toBe('')
     expect(values.level).toBe('')
+  })
+})
+
+describe('resolveChatSelectPresentation', () => {
+  it('uses chips for a small option set', () => {
+    expect(resolveChatSelectPresentation(['中文', '日本語'])).toBe('chips')
+  })
+
+  it('uses a two-column grid for medium option sets', () => {
+    expect(resolveChatSelectPresentation(['一', '二', '三', '四', '五'])).toBe('grid')
+  })
+
+  it('uses a collapsible picker for large option sets', () => {
+    expect(
+      resolveChatSelectPresentation(Array.from({ length: 18 }, (_, index) => String(index))),
+    ).toBe('picker')
   })
 })

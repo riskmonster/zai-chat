@@ -1,14 +1,17 @@
 .chat-composer {
   position: relative;
+  width: 100%;
   flex-shrink: 0;
   border-top: 1px solid var(--app-border);
   background: var(--app-surface);
+  box-shadow: var(--app-shadow-composer);
 }
 
 .chat-composer__bar {
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  width: 100%;
+  gap: var(--app-space-3);
   padding: 14px 20px 10px;
 }
 
@@ -25,8 +28,8 @@
   flex: 1;
   align-items: center;
   padding: 12px 12px 12px 24px;
-  border-radius: 18px;
-  background: #f2f5f4;
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface-code);
 }
 
 .chat-composer__input {
@@ -37,8 +40,8 @@
   padding: 0;
   background: transparent;
   color: var(--app-text);
-  font-size: 30px;
-  line-height: 1.55;
+  font-size: var(--app-font-size-md);
+  line-height: var(--app-line-height-normal);
 }
 
 .chat-composer__action {
@@ -46,9 +49,9 @@
   --button-padding-small: 0 28px;
 
   flex-shrink: 0;
-  border-radius: 999px;
-  font-size: 26px;
-  font-weight: 600;
+  border-radius: var(--app-radius-pill);
+  font-size: var(--app-font-size-sm);
+  font-weight: var(--app-font-weight-semibold);
 }
 
 .chat-composer__voice-field {
@@ -59,16 +62,16 @@
   justify-content: center;
   height: 80px;
   padding: 0 24px;
-  border-radius: 18px;
-  background: #f2f5f4;
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface-code);
   color: var(--app-text);
-  font-size: 30px;
+  font-size: var(--app-font-size-md);
   user-select: none;
 }
 
 .chat-composer__voice-field--active {
   background: var(--app-primary);
-  color: #fff;
+  color: var(--app-surface);
 }
 
 .chat-composer__voice-field-text {
@@ -89,7 +92,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--app-overlay);
 }
 
 .chat-composer__voice-card {
@@ -99,12 +102,12 @@
   align-items: center;
   gap: 16px;
   padding: 48px 32px;
-  border-radius: 28px;
+  border-radius: var(--app-radius-xl);
   background: var(--app-surface);
 }
 
 .chat-composer__voice-card--cancel {
-  background: #d92d20;
+  background: var(--app-danger);
 }
 
 .chat-composer__voice-time {
@@ -115,7 +118,7 @@
 
 .chat-composer__voice-card--cancel .chat-composer__voice-time,
 .chat-composer__voice-card--cancel .chat-composer__voice-hint {
-  color: #fff;
+  color: var(--app-surface);
 }
 
 .chat-composer__voice-hint {
@@ -134,6 +137,6 @@
 .chat-composer__notice {
   display: block;
   padding: 0 28px 6px;
-  color: #b42318;
+  color: var(--app-danger);
   font-size: 22px;
 }

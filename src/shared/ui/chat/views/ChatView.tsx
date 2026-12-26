@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { View } from '@/shared/ui/shell'
+import { Flex } from '@/shared/ui/shell'
 
 import '@/styles/shared/ui/chat/index.scss'
 
@@ -17,9 +17,12 @@ export default function ChatView({
   const rootClassName =
     className !== undefined && className.length > 0 ? `chat ${className}` : 'chat'
   return (
-    <View className={rootClassName}>
+    <Flex
+      className={rootClassName}
+      direction='column'
+    >
       <ChatMessageList {...listProps} />
       <ChatComposer {...composerProps} />
-    </View>
+    </Flex>
   )
 }

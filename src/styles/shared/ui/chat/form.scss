@@ -1,67 +1,164 @@
+.chat-form__form {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
 .chat-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 24px;
-  border: 1px solid var(--app-border);
-  border-radius: 16px;
-  background: var(--app-surface);
+  --cell-background-color: transparent;
+  --cell-border-color: transparent;
+  --cell-horizontal-padding: 0;
+  --cell-vertical-padding: 0;
+  --form-control-color: var(--app-text);
+  --form-control-min-height: var(--app-touch-target);
+  --form-feedback-font-size: var(--app-font-size-xs);
+  --form-feedback-invalid-color: var(--app-danger);
+  --form-label-color: var(--app-text-secondary);
+  --form-label-required-color: var(--app-danger);
+  --form-label-top-margin-bottom: var(--app-space-2);
+  --input-color: var(--app-text);
+  --input-font-size: var(--app-font-size-md);
+  --input-height: var(--app-touch-target);
+  --input-placeholder-color: var(--app-muted);
+  --textarea-color: var(--app-text);
+  --textarea-font-size: var(--app-font-size-md);
+  --textarea-line-height: var(--app-line-height-relaxed);
+  --textarea-placeholder-color: var(--app-muted);
+
+  width: 100%;
+  min-width: 0;
+  gap: var(--app-space-5);
+  background: transparent;
+}
+
+.chat-form__header {
+  width: 100%;
+  gap: var(--app-space-3);
+  flex-wrap: wrap;
 }
 
 .chat-form__title {
-  display: block;
   color: var(--app-text);
-  font-size: 30px;
-  font-weight: 600;
+  font-size: var(--app-font-size-lg);
+  font-weight: var(--app-font-weight-semibold);
+  line-height: var(--app-line-height-tight);
+}
+
+.chat-form__required-hint {
+  color: var(--app-muted);
+  font-size: var(--app-font-size-xs);
+  line-height: var(--app-line-height-normal);
+}
+
+.chat-form__fields {
+  width: 100%;
+  min-width: 0;
+  gap: 20px;
 }
 
 .chat-form__field {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.chat-form__field.taroify-form-item {
+  margin: 0;
+  padding: 0;
+  background: transparent;
 }
 
 .chat-form__label {
-  color: var(--app-text);
-  font-size: 28px;
+  color: var(--app-text-secondary);
+  font-size: var(--app-font-size-sm);
+  font-weight: var(--app-font-weight-medium);
+  line-height: var(--app-line-height-normal);
 }
 
 .chat-form__required {
-  color: var(--app-danger, #ee0a24);
+  margin-left: var(--app-space-1);
+  color: var(--app-danger);
 }
 
 .chat-form__input,
 .chat-form__textarea {
   width: 100%;
-  padding: 14px 20px;
+  min-width: 0;
+  min-height: var(--app-touch-target);
+  padding: 16px 20px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
-  background: var(--app-bg);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface-subtle);
   color: var(--app-text);
-  font-size: 28px;
-  box-sizing: border-box;
+  font-size: var(--app-font-size-md);
+  line-height: var(--app-line-height-normal);
+}
+
+.chat-form__textarea {
+  min-height: 144px;
 }
 
 .chat-form__options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  width: 100%;
+  gap: var(--app-space-3);
 }
 
 .chat-form__option {
+  min-height: 72px;
   flex-shrink: 0;
+  border-radius: var(--app-radius-md);
+  font-size: var(--app-font-size-sm);
+}
+
+.chat-form__option--chips {
+  padding: 0 var(--app-space-4);
+}
+
+.chat-form__option--grid,
+.chat-form__option--picker {
+  flex: 0 0 calc(50% - 6px);
+  justify-content: center;
+  padding: 0 var(--app-space-3);
+  text-align: center;
+}
+
+.chat-form__option--selected {
+  background: var(--app-primary-soft);
+  font-weight: var(--app-font-weight-semibold);
+}
+
+.chat-form__picker-trigger {
+  width: 100%;
+  min-height: var(--app-touch-target);
+  justify-content: space-between;
+  padding: 0 var(--app-space-4);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface-subtle);
+  font-size: var(--app-font-size-md);
+}
+
+.chat-form__picker-value {
+  max-width: 100%;
+  color: inherit;
+  font-size: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chat-form__hint {
   color: var(--app-muted);
-  font-size: 24px;
+  font-size: var(--app-font-size-xs);
 }
 
 .chat-form__error {
-  color: var(--app-danger, #ee0a24);
-  font-size: 24px;
+  color: var(--app-danger);
+  font-size: var(--app-font-size-xs);
 }
 
 .chat-form__submit {
-  margin-top: 4px;
+  min-height: var(--app-touch-target);
+  margin-top: var(--app-space-1);
+  border-radius: var(--app-radius-pill);
+  font-size: var(--app-font-size-md);
+  font-weight: var(--app-font-weight-semibold);
 }

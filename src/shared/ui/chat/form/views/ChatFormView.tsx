@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { Button, Text, View } from '@/shared/ui/shell'
+import { Button, Flex, Form, Text } from '@/shared/ui/shell'
 
 import { ChatNumberField } from '../fields/ChatNumberField'
 import { ChatSelectField } from '../fields/ChatSelectField'
@@ -10,13 +10,15 @@ import { CHAT_FORM_COPY } from '../models/chat-form.model'
 
 import type { ChatFormViewProps } from './chat-form-view.model'
 
-function renderField(props: ChatFormViewProps, field: ChatFormViewProps['form']['fields'][number]) {
+function renderField(
+  props: ChatFormViewProps,
+  field: ChatFormViewProps['form']['fields'][number],
+): ReactElement {
   const controlProps = {
     field,
-    value: props.controller.values[field.key] ?? '',
     error: props.controller.errors[field.key] ?? '',
     disabled: props.disabled === true || props.controller.isSubmitting,
-    onChange: props.controller.setValue,
+    isFocused: props.controller.focusFieldKey === field.key,
   }
   if (field.type === 'textarea') {
     return (
@@ -39,6 +41,12 @@ function renderField(props: ChatFormViewProps, field: ChatFormViewProps['form'][
       <ChatSelectField
         key={field.key}
         {...controlProps}
+        isExpanded={props.controller.activeSelectKey === field.key}
+        value={props.controller.values[field.key] ?? ''}
+        onChange={props.controller.setValue}
+        onToggleExpand={() => {
+          props.controller.toggleSelect(field.key)
+        }}
       />
     )
   }
@@ -52,22 +60,47 @@ function renderField(props: ChatFormViewProps, field: ChatFormViewProps['form'][
 
 export default function ChatFormView(props: ChatFormViewProps): ReactElement {
   const { form, controller } = props
+  const handleValuesChange = (
+    _changedValues: Record<string, unknown>,
+    allValues: Record<string, unknown>,
+  ): void => {
+    controller.setValues(allValues)
+  }
   return (
-    <View className='chat-form'>
-      {form.title !== undefined && form.title.length > 0 ? (
-        <Text className='chat-form__title'>{form.title}</Text>
-      ) : null}
-      {form.fields.map((field) => renderField(props, field))}
-      <Button
-        block
-        className='chat-form__submit'
-        disabled={props.disabled === true}
-        loading={controller.isSubmitting}
-        size='small'
-        onClick={controller.submit}
+    <Form
+      className='chat-form__form'
+      labelAlign='top'
+      values={controller.values}
+      onValuesChange={handleValuesChange}
+    >
+      <Flex
+        className='chat-form'
+        direction='column'
       >
-        {form.submitLabel ?? CHAT_FORM_COPY.submitLabel}
-      </Button>
-    </View>
+        <Flex
+          align='center'
+          className='chat-form__header'
+          justify='space-between'
+        >
+          <Text className='chat-form__title'>{form.title ?? CHAT_FORM_COPY.defaultTitle}</Text>
+          <Text className='chat-form__required-hint'>{CHAT_FORM_COPY.requiredHint}</Text>
+        </Flex>
+        <Flex
+          className='chat-form__fields'
+          direction='column'
+        >
+          {form.fields.map((field) => renderField(props, field))}
+        </Flex>
+        <Button
+          block
+          className='chat-form__submit'
+          disabled={props.disabled === true || controller.isSubmitting}
+          loading={controller.isSubmitting}
+          onClick={controller.submit}
+        >
+          {form.submitLabel ?? CHAT_FORM_COPY.submitLabel}
+        </Button>
+      </Flex>
+    </Form>
   )
 }

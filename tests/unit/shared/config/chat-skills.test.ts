@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveChatSkillPreset, type ChatSkill } from '@/shared/config/chat-skills'
+import {
+  filterVisibleChatSkills,
+  resolveChatSkillPreset,
+  type ChatSkill,
+} from '@/shared/config/chat-skills'
 
 const SKILLS: readonly ChatSkill[] = [
   {
@@ -59,5 +63,24 @@ describe('resolveChatSkillPreset', () => {
 
     expect(preset?.name).toBe('穿搭')
     expect(preset?.placeholder).toContain('场合')
+  })
+})
+
+describe('filterVisibleChatSkills', () => {
+  it('keeps only the literature skill during the staged rollout', () => {
+    const skills: readonly ChatSkill[] = [
+      ...SKILLS,
+      {
+        id: 'literature',
+        shortLabel: '文献',
+        name: '文献解答',
+        description: '基于医学文献库的临床问答。',
+        placeholder: '提出临床问题',
+        suggestions: [],
+        subSkills: [],
+      },
+    ]
+
+    expect(filterVisibleChatSkills(skills).map((skill) => skill.id)).toEqual(['literature'])
   })
 })

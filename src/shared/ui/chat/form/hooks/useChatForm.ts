@@ -14,7 +14,11 @@ export interface ChatFormController {
   values: ChatFormValues
   errors: ChatFormErrors
   isSubmitting: boolean
+  focusFieldKey: string | null
+  activeSelectKey: string | null
   setValue: (key: string, value: string) => void
+  setValues: (values: Record<string, unknown>) => void
+  toggleSelect: (key: string) => void
   submit: () => void
 }
 
@@ -24,9 +28,19 @@ export function useChatForm(props: ChatFormProps): ChatFormController {
   const values = useStore(formStore, (state) => state.values)
   const errors = useStore(formStore, (state) => state.errors)
   const isSubmitting = useStore(formStore, (state) => state.isSubmitting)
+  const focusFieldKey = useStore(formStore, (state) => state.focusFieldKey)
+  const activeSelectKey = useStore(formStore, (state) => state.activeSelectKey)
 
   const setValue = (key: string, value: string) => {
     formStore.getState().setValue(key, value)
+  }
+
+  const setValues = (nextValues: Record<string, unknown>) => {
+    formStore.getState().setValues(nextValues)
+  }
+
+  const toggleSelect = (key: string) => {
+    formStore.getState().setActiveSelectKey(activeSelectKey === key ? null : key)
   }
 
   const submit = () => {
@@ -36,6 +50,8 @@ export function useChatForm(props: ChatFormProps): ChatFormController {
     }
     const nextErrors = validateChatForm(form.fields, store.values)
     store.setErrors(nextErrors)
+    const firstInvalidField = form.fields.find((field) => nextErrors[field.key] !== undefined)
+    store.setFocusFieldKey(firstInvalidField?.key ?? null)
     if (Object.keys(nextErrors).length > 0) {
       return
     }
@@ -49,5 +65,15 @@ export function useChatForm(props: ChatFormProps): ChatFormController {
     })()
   }
 
-  return { values, errors, isSubmitting, setValue, submit }
+  return {
+    values,
+    errors,
+    isSubmitting,
+    focusFieldKey,
+    activeSelectKey,
+    setValue,
+    setValues,
+    toggleSelect,
+    submit,
+  }
 }

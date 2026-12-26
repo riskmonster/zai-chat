@@ -1,6 +1,6 @@
-﻿import type { ReactElement } from 'react'
+import type { ReactElement } from 'react'
 
-import { Chat as ChatIcon, Progress, Text, View } from '@/shared/ui/shell'
+import { Chat as ChatIcon, Flex, Progress, Text, View } from '@/shared/ui/shell'
 
 import '@/styles/shared/ui/chat/message-list.scss'
 
@@ -70,13 +70,19 @@ function renderBubbleContent(props: ChatMessageItemViewProps): ReactElement | nu
 
 export function ChatMessageItemView(props: ChatMessageItemViewProps): ReactElement {
   const { message } = props
+  const isDocument = message.layoutMode === 'document'
+  const extra = props.renderMessageExtra?.(message)
+  let roleClass = 'chat-message__row--user'
+  if (message.role === 'assistant') {
+    roleClass = isDocument ? 'chat-message__row--document' : 'chat-message__row--assistant'
+  }
   return (
     <View
-      className='chat-message__row-wrap'
+      className={`chat-message__row-wrap${isDocument ? ' chat-message__row-wrap--document' : ''}`}
       onLongPress={props.onLongPress}
     >
-      <View className={`chat-message__row chat-message__row--${message.role}`}>
-        {message.role === 'assistant' ? (
+      <View className={`chat-message__row ${roleClass}`}>
+        {message.role === 'assistant' && !isDocument ? (
           <View className='chat-message__avatar'>
             {message.showAvatar ? (
               <ChatIcon
@@ -87,27 +93,47 @@ export function ChatMessageItemView(props: ChatMessageItemViewProps): ReactEleme
           </View>
         ) : null}
         <View
-          className={`chat-message__body${
-            message.render !== undefined && message.role === 'assistant'
-              ? ' chat-message__body--structured'
-              : ''
+          className={`chat-message__body ${
+            isDocument ? 'chat-message__body--document' : 'chat-message__body--bubble'
           }`}
         >
+          {isDocument && message.showAvatar ? (
+            <Flex
+              align='center'
+              className='chat-message__document-header'
+            >
+              <View className='chat-message__avatar chat-message__avatar--document'>
+                <ChatIcon
+                  color='#ffffff'
+                  size={30}
+                />
+              </View>
+              <Text className='chat-message__document-author'>
+                {CHAT_MESSAGE_LIST_COPY.assistantName}
+              </Text>
+            </Flex>
+          ) : null}
           <View
             className={`chat-message__bubble chat-message__bubble--${message.role}${
               message.isErrorState === true ? ' chat-message__bubble--error' : ''
-            }${
-              message.render !== undefined && message.role === 'assistant'
-                ? ' chat-message__bubble--structured'
-                : ''
-            }`}
+            }${isDocument ? ' chat-message__bubble--document' : ' chat-message__bubble--bubble'}`}
           >
-            {renderBubbleContent(props)}
+            {isDocument ? (
+              <View className='chat-message__document-content'>{renderBubbleContent(props)}</View>
+            ) : (
+              renderBubbleContent(props)
+            )}
             {message.timeLabel !== undefined && message.timeLabel.length > 0 ? (
               <Text className='chat-message__bubble-time'>{message.timeLabel}</Text>
             ) : null}
           </View>
-          {props.renderMessageExtra?.(message)}
+          {extra !== null && extra !== undefined ? (
+            <View
+              className={`chat-message__extra${isDocument ? ' chat-message__extra--document' : ''}`}
+            >
+              {extra}
+            </View>
+          ) : null}
           {(message.stateLabel?.length ?? 0) > 0 ? (
             <Text
               className={`chat-message__state${

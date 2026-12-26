@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { Audio, Button, Icon, SafeArea, Text, Textarea, View } from '@/shared/ui/shell'
+import { Audio, Button, Flex, Icon, SafeArea, Text, Textarea, View } from '@/shared/ui/shell'
 
 import micIcon from '@/assets/icons/mic.svg'
 import plusIcon from '@/assets/icons/plus.svg'
@@ -116,7 +116,10 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
 
   return (
     <View className='chat-composer'>
-      <View className='chat-composer__bar'>
+      <Flex
+        align='end'
+        className='chat-composer__bar'
+      >
         {renderVoiceToggle()}
         {model.composerMode === 'voice' ? (
           <View
@@ -156,7 +159,7 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
         )}
         {renderPickDocumentButton()}
         {renderPrimaryAction()}
-      </View>
+      </Flex>
 
       {model.shouldShowCount ? (
         <Text className='chat-composer__count'>{`${String(model.draft.length)}/${String(CHAT_COMPOSER_COPY.maxLength)}`}</Text>
