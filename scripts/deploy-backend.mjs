@@ -176,6 +176,7 @@ async function main() {
   const args = process.argv.slice(2)
   const skipBuild = args.includes('--sync-only')
   const skipHealth = args.includes('--skip-health')
+  const skipCorpusSync = args.includes('--skip-corpus-sync')
 
   syncCode()
 
@@ -184,8 +185,11 @@ async function main() {
     const compose =
       'docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml'
     // 先构建镜像并物化语料卷（manifest 增量下载），再启动 api/worker。
+    const corpusSync = skipCorpusSync
+      ? ''
+      : ` && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} run --rm corpus-sync`
     remote(
-      `cd ${deployDirectory} && ${compose} build && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} run --rm corpus-sync && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} up -d`,
+      `cd ${deployDirectory} && ${compose} build${corpusSync} && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} up -d`,
     )
   }
 

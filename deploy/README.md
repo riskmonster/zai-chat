@@ -38,6 +38,7 @@ $secret | ssh root@host "python3 /opt/zai-chat/deploy/update-context7-secret.py 
 ```bash
 pnpm deploy:backend          # 完整部署
 pnpm deploy:backend -- --sync-only   # 仅同步代码
+pnpm deploy:backend -- --skip-corpus-sync   # 语料卷已预热并校验后跳过 OSS 同步
 ```
 
 服务器上手动构建（语料分发见下节）：
