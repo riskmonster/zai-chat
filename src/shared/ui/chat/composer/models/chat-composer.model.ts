@@ -1,13 +1,10 @@
 import type {
-  ChatComposerAttachment,
   ChatComposerMode,
   ChatInputEvent,
   ChatRunState,
   ChatTouchEvent,
   ChatVoiceMessage,
 } from '../../models/chat-composer.model'
-
-export type { ChatComposerAttachment } from '../../models/chat-composer.model'
 
 export interface ChatComposerProps {
   runState?: ChatRunState | undefined
@@ -17,12 +14,8 @@ export interface ChatComposerProps {
   composerNotice?: string | undefined
   /** 极简模式：隐藏语音切换，仅保留文本输入与发送/停止 */
   isMinimal?: boolean | undefined
-  /** 提供时展示附件入口（文档上传/解析由业务层实现） */
-  onAttachFile?: (() => void) | undefined
-  /** 待发送附件列表；非空时在输入栏上方展示可移除的文件标签 */
-  attachments?: readonly ChatComposerAttachment[] | undefined
-  /** 移除指定下标的待发送附件 */
-  onRemoveAttachment?: ((index: number) => void) | undefined
+  /** 提供时展示文档选择入口（文件选择/上传由业务层实现） */
+  onPickDocument?: (() => void) | undefined
   onVoiceSubmit?: ((voice: ChatVoiceMessage) => void) | undefined
   onSubmit: (text: string) => boolean | undefined | Promise<boolean | undefined>
   onStop?: (() => void) | undefined
@@ -39,8 +32,7 @@ export interface ChatComposerModel {
   shouldShowCount: boolean
   composerNotice: string | undefined
   hasVoiceToggle: boolean
-  hasAttach: boolean
-  attachments: readonly ChatComposerAttachment[]
+  hasDocumentPicker: boolean
   composerMode: ChatComposerMode
   isVoiceRecording: boolean
   isVoiceCancelHint: boolean
@@ -49,8 +41,7 @@ export interface ChatComposerModel {
 
 export interface ChatComposerActions {
   handleInput: (event: ChatInputEvent) => void
-  handleAttachFile: () => void
-  handleRemoveAttachment: (index: number) => void
+  handlePickDocument: () => void
   handlePrimaryAction: () => void
   handleToggleVoiceMode: () => void
   handleVoiceTouchStart: (event: ChatTouchEvent) => void

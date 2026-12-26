@@ -1,0 +1,1465 @@
+{
+  "meta": {
+    "title": "南京医科大学临床医学（中文授课）2023级教材结构化目录",
+    "grade": "2023",
+    "major": "临床医学（中文授课）",
+    "generated_by": "tools/build_textbook_catalog.py",
+    "sources": [
+      "catalog/textbooks/第01-08学期.md（教务处教材选用计划，普通班口径）",
+      "catalog/textbooks/中日教材对照表.md（Amazon.co.jp 实测日文对应）",
+      "attachments/textbooks-2026-2027-sem2.xls（SIE 留学生官方公示）"
+    ],
+    "notes": [
+      "第05学期无官网公开教材计划，条目为推断（inferred_no_official_plan）",
+      "第01-04、06-07学期为教务处普通班口径，留学生实际版次以发放为准",
+      "ja_counterparts 为参考对应，非我校指定用书"
+    ]
+  },
+  "semesters": {
+    "01": {
+      "academic_year": "2023-2024",
+      "term": 1,
+      "entries": [
+        {
+          "course": "基础化学B",
+          "zh_textbooks": [
+            {
+              "title": "基础化学",
+              "isbn": "9787040540956",
+              "author": "胡琴",
+              "edition": "4",
+              "publisher": "高等教育出版社"
+            },
+            {
+              "title": "基础化学学习指导与习题解析",
+              "isbn": "9787040541854",
+              "author": "胡琴",
+              "edition": "4",
+              "publisher": "高等教育出版社"
+            }
+          ],
+          "matched_course_names": ["基础化学B"],
+          "matched_semesters": ["01"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "医学部の化学[化学基礎・化学]"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "基础化学实验",
+          "zh_textbooks": [
+            {
+              "title": "大学化学实验",
+              "isbn": "9787122226822",
+              "author": "胡琴、许贯虹",
+              "edition": "1",
+              "publisher": "化学工业出版社"
+            }
+          ],
+          "matched_course_names": ["基础化学实验"],
+          "matched_semesters": ["01"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "化学実験系教科書",
+              "note": "无统一对应"
+            }
+          ],
+          "flags": ["no_standard_textbook"]
+        },
+        {
+          "course": "细胞生物学（B）",
+          "zh_textbooks": [
+            {
+              "title": "医学细胞生物学",
+              "isbn": "9787040517118",
+              "author": "胡以平",
+              "edition": "4",
+              "publisher": "高等教育出版社"
+            },
+            {
+              "title": "医学细胞生物学实验教程",
+              "isbn": "9787040533132",
+              "author": "朱海英",
+              "edition": "2",
+              "publisher": "高等教育出版社"
+            }
+          ],
+          "matched_course_names": ["细胞生物学（B）"],
+          "matched_semesters": ["01"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "医学生物学／細胞生物学 系教科書"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "医药信息检索",
+          "zh_textbooks": [
+            {
+              "title": "医药信息检索与利用",
+              "isbn": "9787030540225",
+              "author": "周晓政",
+              "edition": "1",
+              "publisher": "科学出版社"
+            }
+          ],
+          "matched_course_names": ["医药信息检索"],
+          "matched_semesters": ["01"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "医学文献検索",
+              "note": "PubMed/医中誌，工具课无固定教科书"
+            }
+          ],
+          "flags": ["no_standard_textbook"]
+        },
+        {
+          "course": "大学生心理健康",
+          "zh_textbooks": [
+            {
+              "title": "自我探索与成长——大学生心理健康教育",
+              "isbn": "9787564791025",
+              "author": "杨雪花、郑爱明",
+              "edition": "1",
+              "publisher": "电子科技大学出版社"
+            }
+          ],
+          "matched_course_names": ["大学生心理健康"],
+          "matched_semesters": ["01"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "心理教育系教材",
+              "note": "非医学教科书"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "形势与政策",
+          "zh_textbooks": [
+            {
+              "title": "形势与政策",
+              "isbn": "9787305264870",
+              "author": "江苏省高校形势与政策教学指导委员会",
+              "edition": "2023秋季版",
+              "publisher": "南京大学出版社"
+            }
+          ],
+          "matched_course_names": ["形势与政策"],
+          "matched_semesters": ["01"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        },
+        {
+          "course": "现代信息技术01",
+          "zh_textbooks": [
+            {
+              "title": "Python编程基础与数据分析",
+              "isbn": "9787305222320",
+              "author": "王娟、华东",
+              "edition": "1",
+              "publisher": "南京大学出版社"
+            }
+          ],
+          "matched_course_names": ["现代信息技术01"],
+          "matched_semesters": ["01"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        },
+        {
+          "course": "医学高等数学",
+          "zh_textbooks": [
+            {
+              "title": "医学高等数学",
+              "isbn": "9787313269270",
+              "author": "吴静、蔡奇慧",
+              "edition": "2",
+              "publisher": "上海交通大学出版社"
+            },
+            {
+              "title": "医学高等数学习题详解",
+              "isbn": "9787313284457",
+              "author": "吴静",
+              "edition": "2",
+              "publisher": "上海交通大学出版社"
+            }
+          ],
+          "matched_course_names": ["医学高等数学"],
+          "matched_semesters": ["01"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "医療系数学",
+              "note": "无统一标准教科书"
+            }
+          ],
+          "flags": ["no_standard_textbook"]
+        },
+        {
+          "course": "医用物理学（B）",
+          "zh_textbooks": [
+            {
+              "title": "医用物理学（第4版）",
+              "isbn": "9787040508512",
+              "author": "洪洋",
+              "edition": "4",
+              "publisher": "高等教育出版社"
+            },
+            {
+              "title": "医用物理学学习指导",
+              "isbn": "9787040510782",
+              "author": "洪洋 吴晓波",
+              "edition": "2",
+              "publisher": "高等教育出版社"
+            }
+          ],
+          "matched_course_names": ["医用物理学（B）"],
+          "matched_semesters": ["01"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "医学物理学教科書シリーズ：放射線物理学 等"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "大学英语1",
+          "zh_textbooks": [
+            {
+              "title": "全新版大学高阶英语综合教程1学生用书",
+              "isbn": "9787544666138",
+              "author": "李荫华，夏国佐，吴晓真",
+              "edition": "3",
+              "publisher": "上海外语教育出版社"
+            }
+          ],
+          "matched_course_names": ["大学英语1"],
+          "matched_semesters": ["01"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        }
+      ]
+    },
+    "02": {
+      "academic_year": "2023-2024",
+      "term": 2,
+      "entries": [
+        {
+          "course": "有机化学B",
+          "zh_textbooks": [
+            {
+              "title": "医用有机化学",
+              "isbn": null,
+              "author": "周健民 杨丽珠",
+              "edition": "1",
+              "publisher": "高等教育出版社"
+            }
+          ],
+          "matched_course_names": ["有机化学B"],
+          "matched_semesters": ["02"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "有機化学",
+              "edition": "第3版",
+              "note": "ベーシック薬学教科書シリーズ 第3版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "组织胚胎学",
+          "zh_textbooks": [
+            {
+              "title": null,
+              "isbn": null,
+              "author": null,
+              "edition": null,
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["组织胚胎学"],
+          "matched_semesters": ["02"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "標準組織学・発生学 系"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "系统解剖学（A+）",
+          "zh_textbooks": [
+            {
+              "title": "人体解剖学",
+              "isbn": null,
+              "author": "顾晓松",
+              "edition": "4",
+              "publisher": "科学出版社"
+            },
+            {
+              "title": "人体解剖学理论与实验学习指导",
+              "isbn": null,
+              "author": "张露青",
+              "edition": "3",
+              "publisher": "科学出版社"
+            }
+          ],
+          "matched_course_names": ["系统解剖学(A+)"],
+          "matched_semesters": ["02"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "標準解剖学",
+              "publisher": "医学書院"
+            },
+            {
+              "title": "グレイ解剖学 原著第5版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "思想道德与法治",
+          "zh_textbooks": [
+            {
+              "title": "思想道德与法治",
+              "isbn": null,
+              "author": "本书编写组",
+              "edition": "2023年版",
+              "publisher": "高等教育出版社"
+            }
+          ],
+          "matched_course_names": ["思想道德与法治"],
+          "matched_semesters": ["02"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        },
+        {
+          "course": "形势与政策",
+          "zh_textbooks": [
+            {
+              "title": "《形势与政策》",
+              "isbn": null,
+              "author": "《形势与政策》编写组",
+              "edition": "2024春季版",
+              "publisher": "南京大学出版社"
+            }
+          ],
+          "matched_course_names": ["《形势与政策》"],
+          "matched_semesters": ["02"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        },
+        {
+          "course": "大学英语02",
+          "zh_textbooks": [
+            {
+              "title": "全新版大学高阶英语综合教程2学生用书",
+              "isbn": null,
+              "author": "夏国佐，吴晓真",
+              "edition": "2023年6月第3版",
+              "publisher": "上海外语教育出版社"
+            }
+          ],
+          "matched_course_names": ["英语02"],
+          "matched_semesters": ["02"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        },
+        {
+          "course": "初级临床实践",
+          "zh_textbooks": [
+            {
+              "title": "临床实践导引",
+              "isbn": null,
+              "author": "王晓伟 黄华",
+              "edition": null,
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["初级临床实践"],
+          "matched_semesters": ["02"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "臨床実習ガイド／OSCE 系材料"
+            }
+          ],
+          "flags": []
+        }
+      ]
+    },
+    "03": {
+      "academic_year": "2024-2025",
+      "term": 1,
+      "entries": [
+        {
+          "course": "形势与政策",
+          "zh_textbooks": [
+            {
+              "title": "《时事报告（大学生版）》“形势与政策”",
+              "isbn": "114677",
+              "author": "《形势与政策》编写组",
+              "edition": "2024秋季版",
+              "publisher": "中宣部时事报告杂志社"
+            }
+          ],
+          "matched_course_names": ["《形势与政策》"],
+          "matched_semesters": ["03"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        },
+        {
+          "course": "毛泽东思想和中国特色社会主义理论体系概论",
+          "zh_textbooks": [
+            {
+              "title": "毛泽东思想和中国特色社会主义理论体系概论（2023年版）",
+              "isbn": "9787040599039",
+              "author": "秦宣、肖贵清、郑传芳、孙蚌珠、刘先春、韩喜平",
+              "edition": null,
+              "publisher": "高等教育出版社"
+            }
+          ],
+          "matched_course_names": ["毛泽东思想和中国特色社会主义理论体系概论（2023年版）"],
+          "matched_semesters": ["03"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        },
+        {
+          "course": "习近平新时代中国特色社会主义思想概论",
+          "zh_textbooks": [
+            {
+              "title": "习近平新时代中国特色社会主义思想概论（2023年版）",
+              "isbn": "9787040610536",
+              "author": "编写组",
+              "edition": "2023版",
+              "publisher": "高等教育出版社"
+            }
+          ],
+          "matched_course_names": ["习近平新时代中国特色社会主义思想概论"],
+          "matched_semesters": ["03"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        },
+        {
+          "course": "生理学",
+          "zh_textbooks": [
+            {
+              "title": "生理学",
+              "isbn": "9787117364256",
+              "author": "罗自强",
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "机能实验学",
+              "isbn": "9787030287090",
+              "author": "高兴亚",
+              "edition": "3",
+              "publisher": "科学出版社"
+            }
+          ],
+          "matched_course_names": ["生理学"],
+          "matched_semesters": ["03"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "標準生理学 第10版"
+            },
+            {
+              "title": "ガイトン生理学 原著第13版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "生物化学与分子生物学",
+          "zh_textbooks": [
+            {
+              "title": "生物化学与分子生物学",
+              "isbn": "9787117363365",
+              "author": "高国全、汤其群",
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["生物化学与分子生物学"],
+          "matched_semesters": ["03"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "標準生化学"
+            },
+            {
+              "title": "はじめの一歩の生化学・分子生物学 第3版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "大学英语03",
+          "zh_textbooks": [
+            {
+              "title": "学术英语（医学）",
+              "isbn": "9787521312218",
+              "author": "孙庆祥、季佩英",
+              "edition": "第二版",
+              "publisher": "外语教学与研究出版社"
+            }
+          ],
+          "matched_course_names": ["大学英语03"],
+          "matched_semesters": ["03"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        }
+      ]
+    },
+    "04": {
+      "academic_year": "2024-2025",
+      "term": 2,
+      "entries": [
+        {
+          "course": "马克思主义基本原理",
+          "zh_textbooks": [
+            {
+              "title": "马克思主义基本原理（2023年版）",
+              "isbn": null,
+              "author": "刘建军、郝立新、寇清杰",
+              "edition": "2023版",
+              "publisher": "高等教育出版社"
+            }
+          ],
+          "matched_course_names": ["马克思主义基本原理"],
+          "matched_semesters": ["04"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [],
+          "flags": ["no_ja_counterpart"]
+        },
+        {
+          "course": "医学与伦理",
+          "zh_textbooks": [
+            {
+              "title": "医学伦理学",
+              "isbn": null,
+              "author": "李勇、田芳",
+              "edition": "3",
+              "publisher": "科学出版社"
+            }
+          ],
+          "matched_course_names": ["医学与伦理"],
+          "matched_semesters": ["04"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "生命倫理の教科書［第2版］"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "医学微生物学",
+          "zh_textbooks": [
+            {
+              "title": "医学微生物学",
+              "isbn": null,
+              "author": "郭晓奎，彭宜红",
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "医学微生物学实验教程",
+              "isbn": null,
+              "author": "刘水平",
+              "edition": "1",
+              "publisher": "华中科技大学出版社"
+            }
+          ],
+          "matched_course_names": ["医学微生物学"],
+          "matched_semesters": ["04"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "微生物学・感染症学",
+              "edition": "第3版",
+              "note": "ベーシック薬学教科書 第3版"
+            },
+            {
+              "title": "はじめの一歩のイラスト感染症・微生物学"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "医学遗传学",
+          "zh_textbooks": [
+            {
+              "title": "医学遗传学",
+              "isbn": null,
+              "author": "陈竺",
+              "edition": "4",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "医学遗传学自编实验讲义",
+              "isbn": null,
+              "author": null,
+              "edition": null,
+              "publisher": null
+            }
+          ],
+          "matched_course_names": ["医学遗传学"],
+          "matched_semesters": ["04"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "遺伝医学への招待",
+              "edition": "改訂第7版",
+              "note": "改訂第7版"
+            },
+            {
+              "title": "分子遺伝学概論"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "医学免疫学A",
+          "zh_textbooks": [
+            {
+              "title": "医学免疫学",
+              "isbn": null,
+              "author": "曹雪涛",
+              "edition": "8",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "医学生实用免疫学技术",
+              "isbn": null,
+              "author": "王慧娟",
+              "edition": "1",
+              "publisher": "东南大学出版社"
+            }
+          ],
+          "matched_course_names": ["医学免疫学A"],
+          "matched_semesters": ["04"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "免疫学",
+              "edition": "第2版",
+              "note": "第2版増補版）（ベーシック薬学教科書シリーズ"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "病理生理学",
+          "zh_textbooks": [
+            {
+              "title": "病理生理学",
+              "isbn": null,
+              "author": "陈国强、钱睿哲",
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "机能实验学",
+              "isbn": null,
+              "author": "高兴亚",
+              "edition": "3",
+              "publisher": "科学出版社"
+            }
+          ],
+          "matched_course_names": ["病理生理学"],
+          "matched_semesters": ["04"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "ハマー&マクフィー 疾患の病態生理"
+            },
+            {
+              "title": "つなげてみたらドンドンわかる!病態生理学"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "病理学",
+          "zh_textbooks": [
+            {
+              "title": "病理学",
+              "isbn": null,
+              "author": "卞修武,李一雷",
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "病理学实验指导",
+              "isbn": null,
+              "author": null,
+              "edition": null,
+              "publisher": null
+            }
+          ],
+          "matched_course_names": ["病理学"],
+          "matched_semesters": ["04"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "標準病理学 第7版"
+            },
+            {
+              "title": "はじめの一歩のイラスト病理学"
+            }
+          ],
+          "flags": []
+        }
+      ]
+    },
+    "05": {
+      "academic_year": "2025-2026",
+      "term": 1,
+      "entries": [
+        {
+          "course": "局部解剖学",
+          "zh_textbooks": [],
+          "matched_course_names": [],
+          "zh_source_rows": 0,
+          "ja_counterparts": [
+            {
+              "title": "解剖学・薬理学・診断学・寄生虫学 系教科書"
+            }
+          ],
+          "flags": ["inferred_no_official_plan"]
+        },
+        {
+          "course": "药理学",
+          "zh_textbooks": [],
+          "matched_course_names": [],
+          "zh_source_rows": 0,
+          "ja_counterparts": [
+            {
+              "title": "解剖学・薬理学・診断学・寄生虫学 系教科書"
+            }
+          ],
+          "flags": ["inferred_no_official_plan"]
+        },
+        {
+          "course": "医学诊断学",
+          "zh_textbooks": [],
+          "matched_course_names": [],
+          "zh_source_rows": 0,
+          "ja_counterparts": [
+            {
+              "title": "解剖学・薬理学・診断学・寄生虫学 系教科書"
+            }
+          ],
+          "flags": ["inferred_no_official_plan"]
+        },
+        {
+          "course": "中医学",
+          "zh_textbooks": [],
+          "matched_course_names": [],
+          "zh_source_rows": 0,
+          "ja_counterparts": [
+            {
+              "title": "解剖学・薬理学・診断学・寄生虫学 系教科書"
+            }
+          ],
+          "flags": ["inferred_no_official_plan"]
+        },
+        {
+          "course": "人体寄生虫学",
+          "zh_textbooks": [],
+          "matched_course_names": [],
+          "zh_source_rows": 0,
+          "ja_counterparts": [
+            {
+              "title": "解剖学・薬理学・診断学・寄生虫学 系教科書"
+            }
+          ],
+          "flags": ["inferred_no_official_plan"]
+        },
+        {
+          "course": "康复",
+          "zh_textbooks": [],
+          "matched_course_names": [],
+          "zh_source_rows": 0,
+          "ja_counterparts": [
+            {
+              "title": "解剖学・薬理学・診断学・寄生虫学 系教科書"
+            }
+          ],
+          "flags": ["inferred_no_official_plan"]
+        }
+      ]
+    },
+    "06": {
+      "academic_year": "2025-2026",
+      "term": 2,
+      "entries": [
+        {
+          "course": "流行病学与循证医学",
+          "zh_textbooks": [
+            {
+              "title": "流行病学",
+              "isbn": "9787117371803",
+              "author": "沈洪兵",
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["流行病学与循证医学"],
+          "matched_semesters": ["06"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "はじめて学ぶやさしい疫学",
+              "edition": "改訂第4版",
+              "note": "改訂第4版・日本疫学会標準テキスト"
+            },
+            {
+              "title": "疫学のデザイン入門"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "医学统计学（C）",
+          "zh_textbooks": [
+            {
+              "title": "医学统计学(第四版)",
+              "isbn": "9787503795374",
+              "author": "于浩、柏建岭",
+              "edition": "4",
+              "publisher": "中国统计出版社"
+            }
+          ],
+          "matched_course_names": ["医学统计学（C）"],
+          "matched_semesters": ["06"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "基礎医学統計学",
+              "edition": "改訂第7版",
+              "note": "改訂第7版"
+            },
+            {
+              "title": "医学への統計学"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "预防医学（A）",
+          "zh_textbooks": [
+            {
+              "title": "预防医学",
+              "isbn": "9787117366151",
+              "author": "胡志斌",
+              "edition": "8",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["预防医学（A）"],
+          "matched_semesters": ["06"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "コンパクト公衆衛生学 第8版"
+            },
+            {
+              "title": "シンプル衛生公衆衛生学2026"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "外科学基础（A）",
+          "zh_textbooks": [
+            {
+              "title": "外科学",
+              "isbn": "9787117365925",
+              "author": "陈孝平,张英泽,兰平",
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "外科学基础实践",
+              "isbn": "9787553778457",
+              "author": "王水、肇毅、沈历宗",
+              "edition": "2",
+              "publisher": "江苏凤凰科学技术出版社"
+            }
+          ],
+          "matched_course_names": ["外科学基础（A）"],
+          "matched_semesters": ["06"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "標準外科学 第17版"
+            },
+            {
+              "title": "外科実習・OSCE 系材料"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "医学影像学（A）",
+          "zh_textbooks": [
+            {
+              "title": "医学影像学",
+              "isbn": "9787117367318",
+              "author": "龚启勇、刘士远",
+              "edition": "9",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["医学影像学（A）"],
+          "matched_semesters": ["06"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "基本がわかる放射線医学講義"
+            },
+            {
+              "title": "放射線診断物理学"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "核医学（A）",
+          "zh_textbooks": [
+            {
+              "title": "核医学",
+              "isbn": "9787117368490",
+              "author": "田梅，石洪成",
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["核医学（A）"],
+          "matched_semesters": ["06"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "新 核医学テキスト"
+            },
+            {
+              "title": "わかりやすい核医学"
+            }
+          ],
+          "flags": []
+        }
+      ]
+    },
+    "07": {
+      "academic_year": "2026-2027",
+      "term": 1,
+      "entries": [
+        {
+          "course": "内科学（A）01/02",
+          "zh_textbooks": [
+            {
+              "title": "内科学",
+              "isbn": null,
+              "author": null,
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["内科学（A）01", "内科学（A）01、02"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "内科学 第12版",
+              "price_jpy": 31900,
+              "publisher": "南江堂"
+            },
+            {
+              "title": "ハリソン内科学 第5版",
+              "price_jpy": 32050
+            },
+            {
+              "title": "國松の内科学",
+              "price_jpy": 11000
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "外科学01/02",
+          "zh_textbooks": [
+            {
+              "title": "外科学",
+              "isbn": "9787117365925",
+              "author": "陈孝平,张英泽,兰平",
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "外科学基础实践",
+              "isbn": "9787553778457",
+              "author": "王水、肇毅、沈历宗",
+              "edition": "2",
+              "publisher": "江苏凤凰科学技术出版社"
+            }
+          ],
+          "matched_course_names": ["外科学基础（A）"],
+          "matched_semesters": ["06"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "標準外科学 第17版"
+            },
+            {
+              "title": "標準整形外科学 第15版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "妇产科学（A）",
+          "zh_textbooks": [
+            {
+              "title": "妇产科学",
+              "isbn": null,
+              "author": null,
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["妇产科学（A）"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "標準産科婦人科学 第6版",
+              "publisher": "医学書院"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "儿科学（A）",
+          "zh_textbooks": [
+            {
+              "title": "儿科学",
+              "isbn": null,
+              "author": null,
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["儿科学", "儿科学（A）"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "標準小児科学 第9版",
+              "publisher": "医学書院"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "全科医学概论（A）",
+          "zh_textbooks": [
+            {
+              "title": "全科医学概论",
+              "isbn": null,
+              "author": null,
+              "edition": "6",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["全科医学概论", "全科医学概论（A）"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "総合診療専門研修公式テキストブック"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "眼科学（A）",
+          "zh_textbooks": [
+            {
+              "title": "眼科学",
+              "isbn": null,
+              "author": null,
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["眼科学（A）"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "眼科学 第3版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "口腔科学（A）",
+          "zh_textbooks": [
+            {
+              "title": "口腔科学",
+              "isbn": null,
+              "author": null,
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["口腔科学", "口腔科学（A）"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "口腔外科学 第4版"
+            },
+            {
+              "title": "最新口腔外科学 第5版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "医学心理学（A）",
+          "zh_textbooks": [
+            {
+              "title": "医学心理学",
+              "isbn": null,
+              "author": null,
+              "edition": "8",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "医学心理学",
+              "isbn": null,
+              "author": null,
+              "edition": "第8版",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["医学心理学", "医学心理学（A）"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "臨床心理学〔改訂版〕"
+            },
+            {
+              "title": "よくわかる臨床心理学［改訂新版］"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "传染病学（A）",
+          "zh_textbooks": [
+            {
+              "title": "传染病学",
+              "isbn": null,
+              "author": null,
+              "edition": "10",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["传染病学（A）"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "微生物学・感染症学"
+            },
+            {
+              "title": "感染症学: Essential Knowledge and Skills"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "急诊医学（A）",
+          "zh_textbooks": [
+            {
+              "title": "急诊与灾难医学",
+              "isbn": null,
+              "author": null,
+              "edition": "4",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["急诊医学", "急诊医学（A）"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "標準救急医学 第5版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "老年医学与慢病管理",
+          "zh_textbooks": [
+            {
+              "title": "老年医学",
+              "isbn": null,
+              "author": null,
+              "edition": "3",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["老年医学与慢病管理"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "老年医学ケースディスカッション:総合診療編"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "临床技能训练03",
+          "zh_textbooks": [
+            {
+              "title": "临床技能训练导引",
+              "isbn": null,
+              "author": null,
+              "edition": "1",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "临床技能训练导引",
+              "isbn": null,
+              "author": null,
+              "edition": null,
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["临床技能训练03"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "OSCE/技能実習 系材料",
+              "note": "无统一教科书"
+            }
+          ],
+          "flags": ["no_standard_textbook"]
+        },
+        {
+          "course": "医患沟通学",
+          "zh_textbooks": [
+            {
+              "title": "医患沟通",
+              "isbn": null,
+              "author": null,
+              "edition": "3",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["医患沟通学"],
+          "matched_semesters": ["07"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "医療コミュニケーションガイドブック"
+            },
+            {
+              "title": "チームで学ぶ医療コミュニケーション"
+            }
+          ],
+          "flags": []
+        }
+      ]
+    },
+    "08": {
+      "academic_year": "2026-2027",
+      "term": 2,
+      "entries": [
+        {
+          "course": "精神病学",
+          "zh_textbooks": [
+            {
+              "title": "精神病学",
+              "isbn": "9787117367738",
+              "author": "陆林、李涛",
+              "edition": "第9版",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["精神病学"],
+          "matched_semesters": ["08"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "標準精神医学 第9版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "神经病学",
+          "zh_textbooks": [
+            {
+              "title": "神经病学",
+              "isbn": "9787117365796",
+              "author": "郝峻巍、罗本燕",
+              "edition": "第9版",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["神经病学"],
+          "matched_semesters": ["08"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "神経局在診断 第7版"
+            },
+            {
+              "title": "なるほどなっとく!脳神経内科学"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "皮肤病与性病学",
+          "zh_textbooks": [
+            {
+              "title": "皮肤性病学",
+              "isbn": "9787117266703",
+              "author": "张学军、郑捷",
+              "edition": "第9版",
+              "publisher": "人民卫生出版社"
+            }
+          ],
+          "matched_course_names": ["皮肤病与性病学"],
+          "matched_semesters": ["08"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "標準皮膚科学 第12版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "耳鼻咽喉科学",
+          "zh_textbooks": [
+            {
+              "title": "耳鼻咽喉头颈外科学",
+              "isbn": "9787565918735",
+              "author": "韩德民",
+              "edition": "第3版",
+              "publisher": "北京大学医学出版社"
+            }
+          ],
+          "matched_course_names": ["耳鼻咽喉科学"],
+          "matched_semesters": ["08"],
+          "zh_source_rows": 1,
+          "ja_counterparts": [
+            {
+              "title": "標準耳鼻咽喉科・頭頸部外科学 第5版"
+            }
+          ],
+          "flags": []
+        },
+        {
+          "course": "医患沟通学",
+          "zh_textbooks": [
+            {
+              "title": "医患沟通",
+              "isbn": "9787117361835",
+              "author": "尹梅、唐宏宇",
+              "edition": "第3版",
+              "publisher": "人民卫生出版社"
+            },
+            {
+              "title": "医患沟通学（案例版）",
+              "isbn": null,
+              "author": "王锦帆",
+              "edition": "第1版",
+              "publisher": "科学出版社"
+            }
+          ],
+          "matched_course_names": ["医患沟通学"],
+          "matched_semesters": ["08"],
+          "zh_source_rows": 2,
+          "ja_counterparts": [
+            {
+              "title": "医療コミュニケーションガイドブック"
+            }
+          ],
+          "flags": []
+        }
+      ]
+    }
+  },
+  "unreferenced_zh_rows": [
+    {
+      "semester": "02",
+      "academic_year": "2023-2024",
+      "term": 2,
+      "seq": null,
+      "college": "药学院",
+      "course": "有机化学实验",
+      "textbook": {
+        "title": "有机化学实验",
+        "isbn": null,
+        "author": "姜慧君 厉廷有",
+        "edition": "1",
+        "publisher": "江苏凤凰科学技术出版社"
+      },
+      "coverage": "5+3临床1-4班(120人)，临床1-11班(390人)，医检(35人)",
+      "source": "教务处教材选用计划（普通班口径）"
+    },
+    {
+      "semester": "02",
+      "academic_year": "2023-2024",
+      "term": 2,
+      "seq": null,
+      "college": "药学院",
+      "course": "有机化学学习指导",
+      "textbook": {
+        "title": "有机化学学习指导",
+        "isbn": null,
+        "author": "姜慧君 张振琴",
+        "edition": "1",
+        "publisher": "江苏凤凰科学技术出版社"
+      },
+      "coverage": "5+3临床1-4班(120人)，临床1-11班(390人)，医检(35人)",
+      "source": "教务处教材选用计划（普通班口径）"
+    }
+  ]
+}

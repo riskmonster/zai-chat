@@ -1,0 +1,147 @@
+discipline: 全科医学
+lang: jp
+entries:
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_00_前付け.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 00 前付け
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_maeduke.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_00_前付け
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_01_第1章.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 01 第1章
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_01.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_01_第1章
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_02_第2章.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 02 第2章
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_02.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_02_第2章
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_03_第3章.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 03 第3章
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_03.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_03_第3章
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_04_第4章.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 04 第4章
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_04.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_04_第4章
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_05_第5章.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 05 第5章
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_05.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_05_第5章
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_06_第6章.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 06 第6章
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_06.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_06_第6章
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_07_第7章.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 07 第7章
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_07.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_07_第7章
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_08_第8章.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 08 第8章
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_08.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_08_第8章
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_09_第9章.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 09 第9章
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_09.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_09_第9章
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_10_第10章.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 10 第10章
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_10.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_10_第10章
+- corpus_path: jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_11_索引.pdf
+  kind: guideline
+  title: 急性腹症診療ガイドライン2025 第2版 11 索引
+  source_url: https://www.jsum.or.jp/uploads_files/guideline/shindankijun/kyuuseihukusyou2025/kyuuseihukusyou2025_sakuin.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本腹部救急医学会・日本医学放射線学会・日本プライマリ・ケア連合学会・日本産科婦人科学会・日本血管外科学会・日本病院総合診療医学会・日本超音波医学会・日本超音波検査学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00901.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 関連8学会_急性腹症診療ガイドライン2025第2版_11_索引

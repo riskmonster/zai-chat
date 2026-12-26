@@ -1,0 +1,805 @@
+discipline: 内科学
+lang: jp
+entries:
+- corpus_path: jp/内科学/guideline/JSH2025_高血圧管理治療ガイドライン_改訂ポイント_日大医誌.pdf
+  kind: guideline
+  title: 高血圧管理・治療ガイドライン2025 改訂ポイント
+  source_url: https://www.jstage.jst.go.jp/article/numa/84/6/84_257/_article/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本大学医学部（JSH2025 解説）
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00890.html
+  note: 仅为 5 页改訂ポイント解説；JSH2025 全文为付费书（ライフサイエンス出版 ¥3,800+）
+  book_title: JSH2025_高血圧管理治療ガイドライン_改訂ポイント_日大医誌
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_01_診断の指針.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 第1章 糖尿病診断の指針
+  source_url: https://www.jds.or.jp/modules/publication/index.php?content_id=40
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_01_診断の指針
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_02_治療の目標と指針.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 第2章 糖尿病治療の目標と指針
+  source_url: https://www.jds.or.jp/modules/publication/index.php?content_id=40
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_02_治療の目標と指針
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_05_血糖降下薬.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 第5章 血糖降下薬による治療
+  source_url: https://www.jds.or.jp/modules/publication/index.php?content_id=40
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_05_血糖降下薬
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_06_インスリン.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 第6章 インスリンによる治療
+  source_url: https://www.jds.or.jp/modules/publication/index.php?content_id=40
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_06_インスリン
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_19_高齢者.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 第19章 高齢者の糖尿病
+  source_url: https://www.jds.or.jp/modules/publication/index.php?content_id=40
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_19_高齢者
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_20_急性代謝失調.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 第20章 糖尿病における急性代謝失調・シックデイ
+  source_url: https://www.jds.or.jp/modules/publication/index.php?content_id=40
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 本体为南江堂付费书 ¥4,500；官网公开各章 PDF（共41个），仅供个人学习；需更多章节可照此模式补下
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_20_急性代謝失調
+- corpus_path: jp/内科学/guideline/日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_1.pdf
+  kind: guideline
+  title: 原発性アルドステロン症診療ガイドライン2021 1
+  source_url: https://minds.jcqhc.or.jp/summary/c00677/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本内分泌学会
+    year: 2021
+    summary_html_path: _derived/guideline-summary/c00677.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_1
+- corpus_path: jp/内科学/guideline/日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_2.pdf
+  kind: guideline
+  title: 原発性アルドステロン症診療ガイドライン2021 2
+  source_url: https://minds.jcqhc.or.jp/summary/c00677/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本内分泌学会
+    year: 2021
+    summary_html_path: _derived/guideline-summary/c00677.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_2
+- corpus_path: jp/内科学/guideline/日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_3.pdf
+  kind: guideline
+  title: 原発性アルドステロン症診療ガイドライン2021 3
+  source_url: https://minds.jcqhc.or.jp/summary/c00677/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本内分泌学会
+    year: 2021
+    summary_html_path: _derived/guideline-summary/c00677.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_3
+- corpus_path: jp/内科学/guideline/日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_4.pdf
+  kind: guideline
+  title: 原発性アルドステロン症診療ガイドライン2021 4
+  source_url: https://minds.jcqhc.or.jp/summary/c00677/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本内分泌学会
+    year: 2021
+    summary_html_path: _derived/guideline-summary/c00677.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_4
+- corpus_path: jp/内科学/guideline/日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_5.pdf
+  kind: guideline
+  title: 原発性アルドステロン症診療ガイドライン2021 5
+  source_url: https://minds.jcqhc.or.jp/summary/c00677/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本内分泌学会
+    year: 2021
+    summary_html_path: _derived/guideline-summary/c00677.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_5
+- corpus_path: jp/内科学/guideline/日本痛風・尿酸核酸学会(第3版時点・日本痛風・核酸代謝学会)_高尿酸血症・痛風の治療ガイドライン 第3版_digest.pdf
+  kind: guideline
+  title: 高尿酸血症・痛風の治療ガイドライン 第3版 digest
+  source_url: https://minds.jcqhc.or.jp/summary/c00476/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・尿酸核酸学会(第3版時点・日本痛風・核酸代謝学会)
+    year: 2018
+    summary_html_path: _derived/guideline-summary/c00476.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・尿酸核酸学会(第3版時点・日本痛風・核酸代謝学会)_高尿酸血症・痛風の治療ガイドライン 第3版_digest
+- corpus_path: jp/内科学/guideline/日本痛風・尿酸核酸学会(第3版時点・日本痛風・核酸代謝学会)_高尿酸血症・痛風の治療ガイドライン 第3版_supplementary.pdf
+  kind: guideline
+  title: 高尿酸血症・痛風の治療ガイドライン 第3版 supplementary
+  source_url: https://minds.jcqhc.or.jp/summary/c00476/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・尿酸核酸学会(第3版時点・日本痛風・核酸代謝学会)
+    year: 2018
+    summary_html_path: _derived/guideline-summary/c00476.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・尿酸核酸学会(第3版時点・日本痛風・核酸代謝学会)_高尿酸血症・痛風の治療ガイドライン 第3版_supplementary
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter1.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン chapter1
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter1
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter2.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン chapter2
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter2
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter3.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン chapter3
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter3
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter4.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン chapter4
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter4
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter5.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン chapter5
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter5
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter6.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン chapter6
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter6
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter7.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン chapter7
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter7
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_essence.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン essence
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_essence
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_huroku.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン huroku
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_huroku
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_jyobun.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン jyobun
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_jyobun
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_sakuseiiin_list.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_sakuseiiin_list
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_syogen.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン syogen
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_syogen
+- corpus_path: jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_yougo_touitsu.pdf
+  kind: guideline
+  title: 腎性低尿酸血症診療ガイドライン
+  source_url: https://minds.jcqhc.or.jp/summary/c00377/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等
+    year: 2017
+    summary_html_path: _derived/guideline-summary/c00377.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_yougo_touitsu
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_00_表紙.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 00 表紙
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_00_表紙
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_01_本ガイドラインの読み方.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 01 本ガイドラインの読み方
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_01_本ガイドラインの読み方
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_02_「糖尿病診療ガイドライン2024」策定に関する委員会.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 02 「糖尿病診療ガイドライン2024」策定に関する委員会
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_02_「糖尿病診療ガイドライン2024」策定に関する委員会
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_03_序文.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 03 序文
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_03_序文
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_04_「糖尿病診療ガイドライン2024」の策定にあたって.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 04 「糖尿病診療ガイドライン2024」の策定にあたって
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_04_「糖尿病診療ガイドライン2024」の策定にあたって
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_05_本書の構成.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 05 本書の構成
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_05_本書の構成
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_06_CQ・Q一覧.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 06 CQ・Q一覧
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_06_CQ・Q一覧
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_07_CQ・ステートメント・推奨グレード一覧.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 07 CQ・ステートメント・推奨グレード一覧
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_07_CQ・ステートメント・推奨グレード一覧
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_08_略語一覧.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 08 略語一覧
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_08_略語一覧
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_09_旧版序文［2019〜初版］.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 09 旧版序文［2019〜初版］
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_09_旧版序文［2019〜初版］
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_10_旧版委員会一覧［2019〜初版］.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 10 旧版委員会一覧［2019〜初版］
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_10_旧版委員会一覧［2019〜初版］
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_11_診療ガイドライン策定の方法論.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 11 診療ガイドライン策定の方法論
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/00.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_00_11_診療ガイドライン策定の方法論
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_03_1_食事療法.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 1 食事療法
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/03.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_03_1_食事療法
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_03_2_アブストラクトテーブル［3章 すべて］.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 2 アブストラクトテーブル［3章 すべて］
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/03.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_03_2_アブストラクトテーブル［3章 すべて］
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_04_1_運動療法.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 1 運動療法
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/04.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_04_1_運動療法
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_04_2_アブストラクトテーブル［4章 すべて］.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 2 アブストラクトテーブル［4章 すべて］
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/04.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_04_2_アブストラクトテーブル［4章 すべて］
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_07_糖尿病の自己管理教育と治療支援.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 糖尿病の自己管理教育と治療支援
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/07.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_07_糖尿病の自己管理教育と治療支援
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_08_糖尿病網膜症.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 糖尿病網膜症
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/08.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_08_糖尿病網膜症
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_09_糖尿病性腎症.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 糖尿病性腎症
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/09.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_09_糖尿病性腎症
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_10_糖尿病性神経障害.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 糖尿病性神経障害
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/10.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_10_糖尿病性神経障害
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_11_1_糖尿病性足病変.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 1 糖尿病性足病変
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/11.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_11_1_糖尿病性足病変
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_11_2_アブストラクトテーブル［11章 すべて］.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 2 アブストラクトテーブル［11章 すべて］
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/11.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_11_2_アブストラクトテーブル［11章 すべて］
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_12_糖尿病性大血管症.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 糖尿病性大血管症
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/12.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_12_糖尿病性大血管症
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_13_1_肥満を伴う糖尿病.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 1 肥満を伴う糖尿病
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/13.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_13_1_肥満を伴う糖尿病
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_13_2_アブストラクトテーブル［13章 すべて］.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 2 アブストラクトテーブル［13章 すべて］
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/13.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_13_2_アブストラクトテーブル［13章 すべて］
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_14_1_糖尿病に合併した高血圧.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 1 糖尿病に合併した高血圧
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/14.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_14_1_糖尿病に合併した高血圧
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_14_2_アブストラクトテーブル［14章 すべて］.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 2 アブストラクトテーブル［14章 すべて］
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/14.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_14_2_アブストラクトテーブル［14章 すべて］
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_15_1_糖尿病に合併した脂質異常症.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 1 糖尿病に合併した脂質異常症
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/15.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_15_1_糖尿病に合併した脂質異常症
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_15_2_アブストラクトテーブル［15章 すべて］.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 2 アブストラクトテーブル［15章 すべて］
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/15.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_15_2_アブストラクトテーブル［15章 すべて］
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_16_糖尿病と歯周病.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 糖尿病と歯周病
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/16.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_16_糖尿病と歯周病
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_17_妊婦の糖代謝異常.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 妊婦の糖代謝異常
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/17.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_17_妊婦の糖代謝異常
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_18_小児・思春期における糖尿病.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 小児・思春期における糖尿病
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/18.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_18_小児・思春期における糖尿病
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_21_2型糖尿病の発症予防.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 2型糖尿病の発症予防
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/21.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_21_2型糖尿病の発症予防
+- corpus_path: jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_22_トピックス.pdf
+  kind: guideline
+  title: 糖尿病診療ガイドライン2024 トピックス
+  source_url: https://www.jds.or.jp/uploads/files/publications/gl2024/22.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本糖尿病学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00864.html
+  note: 付费书公开章节PDF（学会官网）
+  book_title: 日本糖尿病学会_糖尿病診療ガイドライン2024_22_トピックス
+- corpus_path: jp/内科学/paper/阿部_圭志_総説_腎性高血圧の病態・治療・予後_2003.pdf
+  kind: paper
+  title: 総説 腎性高血圧の病態・治療・予後
+  source_url: https://www.jstage.jst.go.jp/article/jpnjnephrol1959/45/1/45_1_1/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 阿部 圭志
+    journal: 日本腎臓学会誌
+    year: 2003
+  book_title: 阿部_圭志_総説_腎性高血圧の病態・治療・予後_2003
+- corpus_path: jp/内科学/paper/大泉_耕太郎他_慢性気道感染症に対するTazobactam_Piperacillinの用量検討試験成績_1994.pdf
+  kind: paper
+  title: 慢性気道感染症に対するTazobactam/Piperacillinの用量検討試験成績
+  source_url: https://www.jstage.jst.go.jp/article/chemotherapy1953/42/Supplement2/42_Supplement2_482/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 大泉 耕太郎他
+    journal: CHEMOTHERAPY
+    year: 1994
+  book_title: 大泉_耕太郎他_慢性気道感染症に対するTazobactam_Piperacillinの用量検討試験成績_1994
+- corpus_path: jp/内科学/paper/―2005年冬の入院症例から―_新ガイドラインからみた東京医療センターの市中肺炎治療_2008.pdf
+  kind: paper
+  title: 新ガイドラインからみた東京医療センターの市中肺炎治療
+  source_url: https://www.jstage.jst.go.jp/article/iryo1946/62/7/62_7_386/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: ―2005年冬の入院症例から―
+    journal: 医療
+    year: 2008
+  book_title: ―2005年冬の入院症例から―_新ガイドラインからみた東京医療センターの市中肺炎治療_2008
+- corpus_path: jp/内科学/wiki/リウマチ学.md
+  kind: wiki
+  title: リウマチ学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/リウマチ学
+- corpus_path: jp/内科学/wiki/内分泌学.md
+  kind: wiki
+  title: 内分泌学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/内分泌学
+- corpus_path: jp/内科学/wiki/内科学.md
+  kind: wiki
+  title: 内科学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/内科学
+- corpus_path: jp/内科学/wiki/呼吸器学.md
+  kind: wiki
+  title: 呼吸器学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/呼吸器学
+- corpus_path: jp/内科学/wiki/循環器学.md
+  kind: wiki
+  title: 循環器学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/循環器学
+- corpus_path: jp/内科学/wiki/消化器学.md
+  kind: wiki
+  title: 消化器学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/消化器学

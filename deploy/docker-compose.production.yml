@@ -42,37 +42,6 @@ services:
     networks:
       - zai-chat
 
-  jstage-mcp:
-    build:
-      context: ./mcp-servers/jstage
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    environment:
-      MCP_TRANSPORT_TYPE: http
-      PORT: "3011"
-    expose:
-      - "3011"
-    networks:
-      - zai-chat
-
-  pubmed-cinii-mcp:
-    build:
-      context: ./mcp-servers/pubmed-cinii
-      dockerfile: Dockerfile
-      args:
-        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
-    restart: unless-stopped
-    environment:
-      NCBI_API_KEY: ${NCBI_API_KEY:-}
-      NCBI_EMAIL: ${NCBI_EMAIL:-}
-      CINII_APP_ID: ${CINII_APP_ID:-}
-      HOST: 0.0.0.0
-      PORT: "8000"
-    expose:
-      - "8000"
-    networks:
-      - zai-chat
-
   api:
     build:
       context: ../backend
@@ -90,14 +59,12 @@ services:
         condition: service_healthy
       search-mcp:
         condition: service_started
-      jstage-mcp:
-        condition: service_started
-      pubmed-cinii-mcp:
-        condition: service_started
     ports:
       - 127.0.0.1:8000:8000
     volumes:
       - zai-chat-data:/app/data
+      # 语料库由 corpus-sync 服务按 manifest 从对象存储物化到命名卷，容器只读挂载。
+      - zai-chat-corpus:/app/shared_documents:ro
     healthcheck:
       test:
         [
@@ -133,13 +100,30 @@ services:
         condition: service_healthy
       search-mcp:
         condition: service_started
-      jstage-mcp:
-        condition: service_started
-      pubmed-cinii-mcp:
-        condition: service_started
     command: ["python", "-m", "app.worker"]
     volumes:
       - zai-chat-data:/app/data
+      - zai-chat-corpus:/app/shared_documents:ro
+    networks:
+      - zai-chat
+
+  # 一次性语料同步：按 app/domains/rag_document/corpus-manifest.json 从
+  # 对象存储增量物化到 zai-chat-corpus 卷；deploy 时在 up 前执行
+  # `docker compose run --rm corpus-sync`。
+  corpus-sync:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    restart: "no"
+    env_file:
+      - ./backend.env.production
+    environment:
+      APP_ENV: production
+    command: ["python", "-m", "app.domains.rag_document.distribution", "sync"]
+    volumes:
+      - zai-chat-corpus:/app/shared_documents
     networks:
       - zai-chat
 
@@ -147,6 +131,7 @@ volumes:
   zai-chat-postgres:
   zai-chat-search-mcp:
   zai-chat-data:
+  zai-chat-corpus:
 
 networks:
   zai-chat:

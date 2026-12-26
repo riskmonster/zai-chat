@@ -1,8 +1,7 @@
 """Integration tests for translation job endpoints.
 
-Jobs are no longer created over HTTP (the legacy upload path was removed);
-they are dispatched from chat messages or built via
-``service.create_translation_job``, which these tests call directly.
+Jobs are created via ``POST /api/v1/translations/upload`` (direct upload) or
+``service.create_translation_job`` for pipeline-level tests.
 """
 
 import asyncio
@@ -236,6 +235,34 @@ async def test_translation_endpoints_require_auth(
     assert page.status_code == 401
     artifact = await client.get(f"/api/v1/translations/{job_id}/artifact")
     assert artifact.status_code == 401
+
+
+async def test_upload_translation_document_creates_job(
+    client: httpx.AsyncClient, translation_storage: Path
+) -> None:
+    openid = f"test-{uuid4().hex}"
+    try:
+        headers, _ = await _login(client, openid)
+        response = await client.post(
+            "/api/v1/translations/upload",
+            headers=headers,
+            files={"file": ("paper.pdf", _pdf_bytes(2), "application/pdf")},
+            data={"docType": "paper"},
+        )
+        assert response.status_code == 200, response.text
+        data = response.json()["data"]
+        assert data["filename"] == "paper.pdf"
+        assert data["docType"] == "paper"
+        assert data["status"] in {"queued", "scanning"}
+
+        unsupported = await client.post(
+            "/api/v1/translations/upload",
+            headers=headers,
+            files={"file": ("notes.txt", b"text", "text/plain")},
+        )
+        assert unsupported.status_code == 400
+    finally:
+        await cleanup_user(openid)
 
 
 async def test_removed_legacy_endpoints_return_404(

@@ -40,15 +40,52 @@ pnpm deploy:backend          # 完整部署
 pnpm deploy:backend -- --sync-only   # 仅同步代码
 ```
 
-服务器上手动构建：
+服务器上手动构建（语料分发见下节）：
 
 ```bash
 cd /opt/zai-chat
 docker compose \
   --env-file deploy/backend.env.production \
   -f deploy/docker-compose.production.yml \
-  up -d --build
+  build
+docker compose \
+  --env-file deploy/backend.env.production \
+  -f deploy/docker-compose.production.yml \
+  run --rm corpus-sync
+docker compose \
+  --env-file deploy/backend.env.production \
+  -f deploy/docker-compose.production.yml \
+  up -d
 ```
+
+## 语料库分发（ADR-0011）
+
+`backend/shared_documents`（约 1.6GB）不进代码部署包、不进镜像。分发链路：
+
+1. **Manifest**：`app/domains/rag_document/corpus-manifest.json` 随代码打包，登记每个语料文件的
+   `path + sha256 + size`（792 个文件）。语料变更后在 `backend/` 下重新生成：
+
+   ```bash
+   .venv/Scripts/python.exe -m app.domains.rag_document.distribution manifest
+   ```
+
+2. **上传 OSS**（一次性/语料更新时，本机执行，需 OSS 写权限 AK）：
+
+   ```bash
+   set OSS_BUCKET=... && set OSS_ENDPOINT=... && set OSS_ACCESS_KEY_ID=... && set OSS_ACCESS_KEY_SECRET=...
+   .venv/Scripts/python.exe -m app.domains.rag_document.distribution push
+   ```
+
+   对象键为 `<OSS_CORPUS_PREFIX><corpus_path>`（默认
+   `corpus/`），私有 bucket 通过 V1 签名 URL 读写。
+
+3. **服务器物化**：`deploy-backend.mjs` 在 `up -d` 前自动执行
+   `docker compose run --rm corpus-sync`——按 manifest 校验 `zai-chat-corpus`
+   卷内文件（size+sha256），缺失/不一致的从 OSS 增量下载，api/worker 以只读方式挂载该卷到
+   `/app/shared_documents`。
+
+服务器 `backend.env.production` 需配置 `OSS_BUCKET`、`OSS_ENDPOINT`、
+`OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`（建议只读 AK 供 sync；push 用另行持有的写 AK 在本机执行）。
 
 Nginx 必须在现有 `flumenflow.net` server block 中加入 `/api/` 反代，然后执行：
 

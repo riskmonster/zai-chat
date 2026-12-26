@@ -1,9 +1,5 @@
 import { formatChatDayLabel } from '@/shared/lib/datetime'
-import type {
-  ChatComposerAttachment,
-  ChatRunState,
-  ChatVoiceMessage,
-} from '@/shared/ui/chat/models/chat-composer.model'
+import type { ChatRunState, ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage, ChatMessageAction } from '@/shared/ui/chat/models/chat-message.model'
 import type { ChatDetailModel, ChatMessageView } from './chat-view-model'
 import type { ChatTranslationJobPanelModel } from './chat-translation-job.model'
@@ -13,16 +9,13 @@ export enum ChatMessageActionId {
   SPEAK = 'speak',
   SHARE = 'share',
   RETRY = 'retry',
-  EXPORT = 'export',
 }
 
-/** 消息气泡下方的业务附加内容：用户附件标签 或 助手翻译任务卡片 */
-export type ChatMessageExtra =
-  | { kind: 'attachments'; items: readonly { fileName: string }[] }
-  | {
-      kind: 'translationJobs'
-      jobs: readonly { jobId: string; panel: ChatTranslationJobPanelModel }[]
-    }
+/** 消息气泡下方的业务附加内容：助手翻译任务卡片（历史消息回读） */
+export interface ChatMessageExtra {
+  kind: 'translationJobs'
+  jobs: readonly { jobId: string; panel: ChatTranslationJobPanelModel }[]
+}
 
 interface ChatDetailPageModel extends ChatDetailModel {
   chatMessages: readonly ChatMessage[]
@@ -34,11 +27,9 @@ interface ChatDetailPageModel extends ChatDetailModel {
   composerPlaceholder: string | undefined
   /** 技能模块新建入口：空态不渲染欢迎区，输入栏进入极简模式 */
   isSkillEntry: boolean
-  /** 当前会话技能支持文档附件入口（translate 等） */
-  canAttachFile: boolean
-  /** 待发送附件（已上传拿到 fileId），输入栏上方展示可移除标签 */
-  pendingAttachments: readonly ChatComposerAttachment[]
-  /** messageId → 气泡下方附加内容（附件标签/翻译任务卡片） */
+  /** 消息区底部的独立翻译任务卡片（直传创建，不绑定消息） */
+  translationJobPanels: readonly { jobId: string; panel: ChatTranslationJobPanelModel }[]
+  /** messageId → 气泡下方附加内容（翻译任务卡片） */
   messageExtras: Readonly<Record<string, ChatMessageExtra>>
   composerNotice: string | undefined
 }
@@ -49,12 +40,12 @@ interface ChatDetailPageActions {
   sendText: (text: string) => Promise<boolean>
   submitChatText: (text: string) => Promise<boolean>
   handleVoiceSubmit: (voice: ChatVoiceMessage) => void
-  handleAttachFile: () => void
+  handleTranslateDocument: () => void
   handleFormSubmit: (messageId: string, values: Record<string, string>) => void
   resolveMessageActions: (message: ChatMessage) => readonly ChatMessageAction[]
   handleMessageAction: (messageId: string, actionId: string) => void
   stopGeneration: () => void
-  removePendingAttachment: (index: number) => void
+  dismissTranslationJob: (jobId: string) => void
   toggleTranslationJobPage: (jobId: string, pageNo: number) => void
   cancelTranslationJob: (jobId: string) => void
   downloadTranslationJob: (jobId: string) => void
@@ -81,22 +72,11 @@ export const CHAT_DETAIL_PAGE_COPY = {
   stoppingActivity: '正在停止',
   sendErrorFallback: '发送失败',
   sendErrorHint: '请检查网络后重试',
-  docParsing: '文档解析中',
-  docParseFailed: '文档解析失败，请重试',
-  docEmpty: '未能从文档中提取到文本',
-  docOcrNotice: '扫描件已通过 OCR 识别，个别字符可能有误',
-  docSending: '正在发送文档内容',
-  attachFromWeChat: '从微信聊天选择文件',
+  attachFromWeChat: '从微信聊天选择 PDF 文档',
   attachFromAlbum: '从相册或拍摄选择图片',
-  attachUploading: '附件上传中',
-  attachUploadFailed: '附件上传失败，请重试',
-  attachLimitReached: '附件最多 10 个',
-  exportChooseTitle: '导出译文',
-  exportDocxLabel: 'Word 文档',
-  exportMarkdownLabel: 'Markdown 文件',
+  attachUploading: '文档上传中',
+  attachUploadFailed: '文档上传失败，请重试',
   exportOpened: '译文文件已生成',
-  exportSaved: '译文已保存到本地',
-  exportFailed: '导出失败，请重试',
   translationJobCreating: '创建翻译任务中',
   translationJobCreated: '已创建翻译任务',
   translationJobCreateFailed: '翻译任务创建失败，请重试',
@@ -109,7 +89,6 @@ const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {
   [ChatMessageActionId.SPEAK]: '朗读',
   [ChatMessageActionId.SHARE]: '分享',
   [ChatMessageActionId.RETRY]: '重新生成',
-  [ChatMessageActionId.EXPORT]: '导出',
 }
 
 /** 提交/排队空窗期的合成思考消息 id；真实 pending 消息出现后由 isThinking 去重替代 */
@@ -212,7 +191,7 @@ export function toChatRunState(runPhase: ChatDetailModel['runPhase']): ChatRunSt
 
 export function resolveChatMessageActions(
   message: ChatMessage,
-  context: { latestAssistantId: string | null; canRetry: boolean; canExport: boolean },
+  context: { latestAssistantId: string | null; canRetry: boolean },
 ): readonly ChatMessageAction[] {
   const actions: ChatMessageAction[] = []
   const canActOnText = message.text.length > 0 && message.isThinking !== true
@@ -222,12 +201,6 @@ export function resolveChatMessageActions(
       { id: ChatMessageActionId.SPEAK, label: MESSAGE_ACTION_LABELS[ChatMessageActionId.SPEAK] },
       { id: ChatMessageActionId.SHARE, label: MESSAGE_ACTION_LABELS[ChatMessageActionId.SHARE] },
     )
-    if (context.canExport) {
-      actions.push({
-        id: ChatMessageActionId.EXPORT,
-        label: MESSAGE_ACTION_LABELS[ChatMessageActionId.EXPORT],
-      })
-    }
     if (message.id === context.latestAssistantId && context.canRetry) {
       actions.push({
         id: ChatMessageActionId.RETRY,

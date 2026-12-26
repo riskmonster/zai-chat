@@ -1,0 +1,66 @@
+discipline: 眼科学
+lang: jp
+entries:
+- corpus_path: jp/眼科学/guideline/日本眼科学会_ウイルス性結膜炎診療ガイドライン2025年版.pdf
+  kind: guideline
+  title: ウイルス性結膜炎診療ガイドライン（2025年版）
+  source_url: https://www.nichigan.or.jp/Portals/0/resources/member/guideline/viralconjunctivitis.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本眼科学会
+    year: 2025
+  book_title: 日本眼科学会_ウイルス性結膜炎診療ガイドライン2025年版
+- corpus_path: jp/眼科学/guideline/日本眼科学会_眼瞼けいれん診療ガイドライン第3版2026.pdf
+  kind: guideline
+  title: 眼瞼けいれん診療ガイドライン 第3版（2026）
+  source_url: https://www.nichigan.or.jp/Portals/0/resources/member/guideline/blepharospasm_guideline.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本眼科学会
+    year: 2026
+  book_title: 日本眼科学会_眼瞼けいれん診療ガイドライン第3版2026
+- corpus_path: jp/眼科学/guideline/日本網膜硝子体学会_日本眼科学会_新生血管型加齢黄斑変性の診療ガイドライン.pdf
+  kind: guideline
+  title: 新生血管型加齢黄斑変性の診療ガイドライン
+  source_url: https://www.nichigan.or.jp/Portals/0/resources/member/guideline/nvAMD.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本網膜硝子体学会・日本眼科学会
+    year: 2024
+  book_title: 日本網膜硝子体学会_日本眼科学会_新生血管型加齢黄斑変性の診療ガイドライン
+- corpus_path: jp/眼科学/paper/山本_昇吾_原発開放隅角緑内障に対する漢方治療の有用性_2015.pdf
+  kind: paper
+  title: 原発開放隅角緑内障に対する漢方治療の有用性
+  source_url: https://www.jstage.jst.go.jp/article/kampomed/66/1/66_13/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 山本 昇吾
+    journal: 日本東洋医学雑誌
+    year: 2015
+  book_title: 山本_昇吾_原発開放隅角緑内障に対する漢方治療の有用性_2015
+- corpus_path: jp/眼科学/paper/市川_翔_Implantable_Collamer_Lens挿入術後白内障の病型_2016.pdf
+  kind: paper
+  title: Implantable Collamer Lens挿入術後白内障の病型
+  source_url: https://www.jstage.jst.go.jp/article/cataract/28/1/28_08-003/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 市川 翔
+    journal: J-STAGE
+    year: 2016
+  book_title: 市川_翔_Implantable_Collamer_Lens挿入術後白内障の病型_2016
+- corpus_path: jp/眼科学/paper/中山_真紀子_早期発見で視力を守る─加齢黄斑変性の診断・治療の現況_2026.pdf
+  kind: paper
+  title: 早期発見で視力を守る─加齢黄斑変性の診断・治療の現況
+  source_url: https://www.jstage.jst.go.jp/article/kyorinmed/57/1/57_55/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 中山 真紀子
+    journal: 杏林医学会雑誌
+    year: 2026
+  book_title: 中山_真紀子_早期発見で視力を守る─加齢黄斑変性の診断・治療の現況_2026

@@ -1,0 +1,8 @@
+tool_id: corpus.read_discipline_documents
+enabled: true
+kind: local_mcp
+# 进程内 MCP 模块工具：tool_id 命名空间 <module>.<tool> 由注册表解析。
+# 语料解析为 CPU 密集操作（PDF→markdown），放宽超时与返回预算。
+timeout_seconds: 180
+result:
+  max_chars: 20000

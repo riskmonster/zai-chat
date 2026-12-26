@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type {
-  ChatComposerAttachment,
-  ChatFormSubmitHandler,
-  ChatRunState,
-  ChatVoiceMessage,
-} from './chat-composer.model'
+import type { ChatFormSubmitHandler, ChatRunState, ChatVoiceMessage } from './chat-composer.model'
 import type { ChatRenderers } from './chat-content.model'
 import type { ChatMessage, ChatMessageAction } from './chat-message.model'
 
@@ -31,12 +26,8 @@ export interface ChatProps {
   onFormSubmit?: ChatFormSubmitHandler | undefined
   /** 语音消息回调：按住说话松开且时长达标时触发，携带录音文件与时长 */
   onVoiceSubmit?: ((voice: ChatVoiceMessage) => void) | undefined
-  /** 附件入口回调：提供时输入栏展示附件按钮，文件选择/解析由业务层实现 */
-  onAttachFile?: (() => void) | undefined
-  /** 待发送附件列表；非空时输入栏上方展示可移除标签 */
-  attachments?: readonly ChatComposerAttachment[] | undefined
-  /** 移除指定下标的待发送附件 */
-  onRemoveAttachment?: ((index: number) => void) | undefined
+  /** 文档选择入口回调：提供时输入栏展示文档按钮，文件选择/上传由业务层实现 */
+  onPickDocument?: (() => void) | undefined
   /** 长按消息返回的操作项；缺省返回空数组 */
   resolveMessageActions?: ((message: ChatMessage) => readonly ChatMessageAction[]) | undefined
   /** 消息气泡下方的业务注入位（如附件卡片、任务卡片）；返回 null/undefined 不渲染 */

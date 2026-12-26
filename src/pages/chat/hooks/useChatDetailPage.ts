@@ -9,11 +9,7 @@ import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
 import type { ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
 
-import {
-  DOCUMENT_PICK_EXTENSIONS,
-  FILE_ATTACH_SKILL_IDS,
-  imageFileNameFromPath,
-} from '../models/chat-document.model'
+import { imageFileNameFromPath, TRANSLATION_PICK_EXTENSIONS } from '../models/chat-document.model'
 import {
   buildTranslationJobPanelModel,
   isTranslationJobTerminal,
@@ -29,12 +25,10 @@ import {
 } from '../models/chat-entry.model'
 import { composeFormSubmitText, pickSkillParams } from '../models/chat-params.model'
 import { selectMessages } from '../models/chat-selectors'
-import type { ChatTranslationJobRef, MessageAttachmentRef } from '../models/chat-types'
+import type { ChatTranslationJobRef } from '../models/chat-types'
 import { chatService } from '../services/chat.service'
-import { fileService } from '../services/file.service'
 import { translationService } from '../services/translation.service'
 import { streamJobEvents, type StreamConnection } from '../services/translation-stream.service'
-import type { DocumentExportFormat } from '../services/file.service'
 import { voiceService } from '../services/voice.service'
 import {
   appendPendingThinkingMessage,
@@ -57,11 +51,8 @@ const RETRY_ACTION_ID: string = ChatMessageActionId.RETRY
 const COPY_ACTION_ID: string = ChatMessageActionId.COPY
 const SPEAK_ACTION_ID: string = ChatMessageActionId.SPEAK
 const SHARE_ACTION_ID: string = ChatMessageActionId.SHARE
-const EXPORT_ACTION_ID: string = ChatMessageActionId.EXPORT
 
-const MAX_PENDING_ATTACHMENTS = 10
-
-interface PickedAttachment {
+interface PickedTranslationFile {
   path: string
   name: string
 }
@@ -70,7 +61,6 @@ interface PickedAttachment {
 interface TranslationJobLiveState {
   fileName: string
   status: string
-  artifactFileId: string | null
   errorMessage: string | null
   detail: ChatTranslationJobDetail | null
   pageDetails: Record<number, ChatTranslationPageDetail>
@@ -79,8 +69,8 @@ interface TranslationJobLiveState {
   isDownloading: boolean
 }
 
-/** 附件来源二选一：微信聊天文件（文档）或本地相册/拍摄（图片，后端视觉转录） */
-async function pickAttachmentFile(): Promise<PickedAttachment | null> {
+/** 翻译文档来源二选一：微信聊天文件（PDF）或本地相册/拍摄（图片，后端转 PDF 复用管线） */
+async function pickTranslationFile(): Promise<PickedTranslationFile | null> {
   let tapIndex: number
   try {
     const sheet = await Taro.showActionSheet({
@@ -95,7 +85,7 @@ async function pickAttachmentFile(): Promise<PickedAttachment | null> {
       const chosen = await Taro.chooseMessageFile({
         count: 1,
         type: 'file',
-        extension: DOCUMENT_PICK_EXTENSIONS,
+        extension: [...TRANSLATION_PICK_EXTENSIONS],
       })
       const file = chosen.tempFiles[0]
       return file === undefined ? null : { path: file.path, name: file.name }
@@ -141,9 +131,9 @@ export function useChatDetailPage(): ChatDetailPageController {
     subSkillId: string | null
     params: Record<string, unknown>
   } | null>(null)
-  // 待发送附件：选择后先 upload 拿 fileId，发送时随消息 attachmentIds 提交
-  const [pendingAttachments, setPendingAttachments] = useState<MessageAttachmentRef[]>([])
-  const [isUploadingAttachment, setIsUploadingAttachment] = useState(false)
+  // 直传翻译任务：独立于消息的页面级任务列表；历史消息卡片仍走 messageExtras
+  const [standaloneJobIds, setStandaloneJobIds] = useState<string[]>([])
+  const [isUploadingDocument, setIsUploadingDocument] = useState(false)
   // 翻译任务实时状态：jobId → 详情/页详情/展开态；SSE 驱动，历史消息回读时懒加载
   const [jobStates, setJobStates] = useState<Record<string, TranslationJobLiveState>>({})
   const jobStatesRef = useRef<Record<string, TranslationJobLiveState>>({})
@@ -159,9 +149,6 @@ export function useChatDetailPage(): ChatDetailPageController {
     effectiveSkill = { skillId: null, subSkillId: null }
   }
   const isSkillEntry = entry.kind === 'new' && entry.skillId !== null
-  // 通用聊天（无技能绑定）与文档类技能允许附件；其余技能会话隐藏入口
-  const canAttachFile =
-    effectiveSkill.skillId === null || FILE_ATTACH_SKILL_IDS.includes(effectiveSkill.skillId)
   const presetSkill = resolveChatSkillPreset(
     catalogSkills,
     effectiveSkill.skillId,
@@ -248,9 +235,6 @@ export function useChatDetailPage(): ChatDetailPageController {
       }
       if (event.type === 'job') {
         const patch: Partial<TranslationJobLiveState> = { status: event.data.status }
-        if (event.data.artifactFileId !== undefined && event.data.artifactFileId !== null) {
-          patch.artifactFileId = event.data.artifactFileId
-        }
         jobStatesRef.current[jobId] = { ...state, ...patch }
         bumpJobStates()
         if (isTranslationJobTerminal(event.data.status)) {
@@ -347,15 +331,14 @@ export function useChatDetailPage(): ChatDetailPageController {
     [finalizeTranslationJob, handleJobEvent],
   )
 
-  const ensureTranslationJob = useCallback(
-    async (jobRef: ChatTranslationJobRef) => {
-      if (jobStatesRef.current[jobRef.jobId] !== undefined) {
+  const bootstrapTranslationJob = useCallback(
+    async (jobId: string, fileName: string, status: string) => {
+      if (jobStatesRef.current[jobId] !== undefined) {
         return
       }
-      jobStatesRef.current[jobRef.jobId] = {
-        fileName: jobRef.fileName,
-        status: jobRef.status,
-        artifactFileId: jobRef.artifactFileId ?? null,
+      jobStatesRef.current[jobId] = {
+        fileName,
+        status,
         errorMessage: null,
         detail: null,
         pageDetails: {},
@@ -365,12 +348,14 @@ export function useChatDetailPage(): ChatDetailPageController {
       }
       bumpJobStates()
       try {
-        const detail = await translationService.getJob(jobRef.jobId)
-        const current = jobStatesRef.current[jobRef.jobId]
+        const detail = await translationService.getJob(jobId)
+        // 经别名读取：避免 TS 将上方赋值的元素访问窄化为永不 undefined
+        const states = jobStatesRef.current
+        const current = states[jobId]
         if (current === undefined) {
           return
         }
-        jobStatesRef.current[jobRef.jobId] = {
+        jobStatesRef.current[jobId] = {
           ...current,
           detail,
           status: detail.status,
@@ -378,10 +363,10 @@ export function useChatDetailPage(): ChatDetailPageController {
         }
         bumpJobStates()
         if (!isTranslationJobTerminal(detail.status)) {
-          openJobEventStream(jobRef.jobId)
+          openJobEventStream(jobId)
         }
       } catch {
-        patchJobState(jobRef.jobId, {
+        patchJobState(jobId, {
           errorMessage: CHAT_DETAIL_PAGE_COPY.translationJobCreateFailed,
         })
       }
@@ -389,14 +374,21 @@ export function useChatDetailPage(): ChatDetailPageController {
     [bumpJobStates, openJobEventStream, patchJobState],
   )
 
-  // 消息里的 translation_jobs 卡片驱动任务加载：历史回读与新发送统一入口
+  const ensureTranslationJob = useCallback(
+    (jobRef: ChatTranslationJobRef) => {
+      void bootstrapTranslationJob(jobRef.jobId, jobRef.fileName, jobRef.status)
+    },
+    [bootstrapTranslationJob],
+  )
+
+  // 消息里的 translation_jobs 卡片驱动任务加载：历史会话回读入口
   useEffect(() => {
     for (const message of domainMessages) {
       if (message.content.type !== 'translation_jobs') {
         continue
       }
       for (const job of message.content.result.jobs) {
-        void ensureTranslationJob(job)
+        ensureTranslationJob(job)
       }
     }
   }, [domainMessages, ensureTranslationJob])
@@ -443,19 +435,12 @@ export function useChatDetailPage(): ChatDetailPageController {
     })
     pageStore.getState().setAwaitingReply(true)
     try {
-      const attachmentIds =
-        pendingAttachments.length > 0
-          ? pendingAttachments.map((attachment) => attachment.fileId)
-          : undefined
       const result = await chatController.sendText(scopeId, text, effectiveSkill.skillId, {
         subSkillId: effectiveSkill.subSkillId,
         params: Object.keys(mergedParams).length > 0 ? mergedParams : undefined,
-        attachmentIds,
       })
-      if (result.accepted) {
-        setPendingAttachments([])
-      }
       if (
+        result.accepted &&
         entry.kind === 'new' &&
         result.conversationId !== null &&
         pageStore.getState().sessionConversationId === null
@@ -499,89 +484,52 @@ export function useChatDetailPage(): ChatDetailPageController {
     })()
   }
 
-  const handleAttachFile = () => {
-    if (user === null || isChatRunBusy(detailModel.runPhase) || isUploadingAttachment) {
+  // 翻译文档直传：不发送聊天消息，上传后注册独立翻译任务，
+  // 任务卡片渲染在消息区底部（translationJobPanels），SSE 驱动进度。
+  const handleTranslateDocument = () => {
+    if (user === null || isChatRunBusy(detailModel.runPhase) || isUploadingDocument) {
       return
     }
     void (async () => {
-      const picked = await pickAttachmentFile()
+      const picked = await pickTranslationFile()
       if (picked === null) {
         return
       }
-      if (pendingAttachments.length >= MAX_PENDING_ATTACHMENTS) {
-        void Taro.showToast({
-          title: CHAT_DETAIL_PAGE_COPY.attachLimitReached,
-          icon: 'none',
-        })
-        return
-      }
-      setIsUploadingAttachment(true)
+      setIsUploadingDocument(true)
       try {
         await Taro.showLoading({
-          title: CHAT_DETAIL_PAGE_COPY.attachUploading,
+          title: CHAT_DETAIL_PAGE_COPY.translationJobCreating,
           mask: true,
         })
-        const uploaded = await fileService.uploadAttachment(picked.path, picked.name)
+        const job = await translationService.uploadDocument({
+          filePath: picked.path,
+          filename: picked.name,
+        })
         Taro.hideLoading()
-        setPendingAttachments((current) => [
-          ...current,
-          { fileId: uploaded.id, fileName: uploaded.fileName, kind: uploaded.kind },
-        ])
+        setStandaloneJobIds((current) => [...current, job.id])
+        void bootstrapTranslationJob(job.id, job.filename, job.status)
       } catch (error) {
         Taro.hideLoading()
         const message =
-          error instanceof Error ? error.message : CHAT_DETAIL_PAGE_COPY.attachUploadFailed
+          error instanceof Error ? error.message : CHAT_DETAIL_PAGE_COPY.translationJobCreateFailed
         void Taro.showToast({ title: message, icon: 'none' })
       } finally {
-        setIsUploadingAttachment(false)
+        setIsUploadingDocument(false)
       }
     })()
   }
 
-  const removePendingAttachment = (index: number) => {
-    setPendingAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index))
-  }
-
-  const exportTranslations = () => {
-    const texts = detailModel.messages
-      .filter((message) => message.role === 'assistant' && message.text.trim().length > 0)
-      .map((message) => message.text)
-    if (texts.length === 0) {
-      return
+  const dismissTranslationJob = (jobId: string) => {
+    setStandaloneJobIds((current) => current.filter((id) => id !== jobId))
+    const state = jobStatesRef.current[jobId]
+    if (state !== undefined && !isTranslationJobTerminal(state.status)) {
+      void translationService.cancelJob(jobId).catch(() => {
+        // 关闭卡片时静默取消非终态任务，失败不阻塞 UI
+      })
     }
-    void (async () => {
-      let format: DocumentExportFormat
-      try {
-        const sheet = await Taro.showActionSheet({
-          itemList: [
-            CHAT_DETAIL_PAGE_COPY.exportDocxLabel,
-            CHAT_DETAIL_PAGE_COPY.exportMarkdownLabel,
-          ],
-        })
-        format = sheet.tapIndex === 0 ? 'docx' : 'markdown'
-      } catch {
-        return
-      }
-      try {
-        await Taro.showLoading({ title: CHAT_DETAIL_PAGE_COPY.exportChooseTitle, mask: true })
-        const tempPath = await fileService.exportDocument({
-          title: `translation-${new Date().toISOString().slice(0, 10)}`,
-          format,
-          content: texts.join('\n\n'),
-        })
-        Taro.hideLoading()
-        if (format === 'docx') {
-          await Taro.openDocument({ filePath: tempPath, fileType: 'docx', showMenu: true })
-          void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.exportOpened, icon: 'none' })
-        } else {
-          await Taro.saveFile({ tempFilePath: tempPath })
-          void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.exportSaved, icon: 'none' })
-        }
-      } catch {
-        Taro.hideLoading()
-        void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.exportFailed, icon: 'none' })
-      }
-    })()
+    const { [jobId]: _dismissed, ...remaining } = jobStatesRef.current
+    jobStatesRef.current = remaining
+    bumpJobStates()
   }
 
   const handleFormSubmit = (messageId: string, values: Record<string, string>) => {
@@ -601,7 +549,6 @@ export function useChatDetailPage(): ChatDetailPageController {
     resolveChatMessageActions(message, {
       latestAssistantId: latestAssistant?.id ?? null,
       canRetry: detailModel.canRetry,
-      canExport: canAttachFile,
     })
 
   const copyMessageText = (text: string) => {
@@ -641,10 +588,6 @@ export function useChatDetailPage(): ChatDetailPageController {
         }
         await Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.shareHint, icon: 'none' })
       })()
-      return
-    }
-    if (actionId === EXPORT_ACTION_ID) {
-      exportTranslations()
     }
   }
 
@@ -719,10 +662,7 @@ export function useChatDetailPage(): ChatDetailPageController {
       state.isDownloading = true
       bumpJobStates()
       try {
-        const tempPath =
-          state.artifactFileId !== null
-            ? await fileService.downloadFile(state.artifactFileId)
-            : await translationService.downloadArtifact(jobId)
+        const tempPath = await translationService.downloadArtifact(jobId)
         await Taro.openDocument({ filePath: tempPath, fileType: 'docx', showMenu: true })
         void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.exportOpened, icon: 'none' })
       } catch {
@@ -743,61 +683,67 @@ export function useChatDetailPage(): ChatDetailPageController {
     isAwaitingReply || detailModel.runPhase === 'submitting' || detailModel.runPhase === 'queued',
     activityLabel,
   )
+  const buildJobPanel = useCallback(
+    (jobId: string, fallbackFileName: string, fallbackStatus: string) => {
+      const state = jobStates[jobId]
+      const baseDetail: ChatTranslationJobDetail = state?.detail ?? {
+        id: jobId,
+        filename: state?.fileName ?? fallbackFileName,
+        pageCount: 0,
+        status: state?.status ?? fallbackStatus,
+        docType: 'other',
+        errorCode: null,
+        errorMessage: state?.errorMessage ?? null,
+        cancelRequested: state?.detail?.cancelRequested ?? false,
+        pages: [],
+      }
+      const panelJob: ChatTranslationJobDetail = {
+        ...baseDetail,
+        status: state?.status ?? baseDetail.status,
+        errorMessage: state?.errorMessage ?? baseDetail.errorMessage,
+      }
+      return {
+        jobId,
+        panel: buildTranslationJobPanelModel({
+          job: panelJob,
+          pageDetails: state?.pageDetails ?? {},
+          expandedPages: new Set(
+            Object.entries(state?.expandedPages ?? {})
+              .filter(([, expanded]) => expanded)
+              .map(([pageNo]) => Number(pageNo)),
+          ),
+          isCancelling: state?.isCancelling ?? false,
+          isDownloading: state?.isDownloading ?? false,
+        }),
+      }
+    },
+    [jobStates],
+  )
+
   const messageExtras = useMemo(() => {
     const extras: Record<string, ChatMessageExtra> = {}
     for (const message of domainMessages) {
-      if (message.content.type === 'text') {
-        const attachments = message.content.attachments ?? []
-        if (attachments.length > 0) {
-          extras[message.id] = {
-            kind: 'attachments',
-            items: attachments.map((attachment) => ({ fileName: attachment.fileName })),
-          }
-        }
-        continue
-      }
       if (message.content.type !== 'translation_jobs') {
         continue
       }
       extras[message.id] = {
         kind: 'translationJobs',
-        jobs: message.content.result.jobs.map((jobRef) => {
-          const state = jobStates[jobRef.jobId]
-          const baseDetail: ChatTranslationJobDetail = state?.detail ?? {
-            id: jobRef.jobId,
-            filename: state?.fileName ?? jobRef.fileName,
-            pageCount: 0,
-            status: state?.status ?? jobRef.status,
-            docType: 'other',
-            errorCode: null,
-            errorMessage: state?.errorMessage ?? null,
-            cancelRequested: state?.detail?.cancelRequested ?? false,
-            pages: [],
-          }
-          const panelJob: ChatTranslationJobDetail = {
-            ...baseDetail,
-            status: state?.status ?? baseDetail.status,
-            errorMessage: state?.errorMessage ?? baseDetail.errorMessage,
-          }
-          return {
-            jobId: jobRef.jobId,
-            panel: buildTranslationJobPanelModel({
-              job: panelJob,
-              pageDetails: state?.pageDetails ?? {},
-              expandedPages: new Set(
-                Object.entries(state?.expandedPages ?? {})
-                  .filter(([, expanded]) => expanded)
-                  .map(([pageNo]) => Number(pageNo)),
-              ),
-              isCancelling: state?.isCancelling ?? false,
-              isDownloading: state?.isDownloading ?? false,
-            }),
-          }
-        }),
+        jobs: message.content.result.jobs.map((jobRef) =>
+          buildJobPanel(jobRef.jobId, jobRef.fileName, jobRef.status),
+        ),
       }
     }
     return extras
-  }, [domainMessages, jobStates])
+  }, [domainMessages, buildJobPanel])
+
+  const translationJobPanels = useMemo(
+    () =>
+      standaloneJobIds.map((jobId) => {
+        const state = jobStates[jobId]
+        return buildJobPanel(jobId, state?.fileName ?? '', state?.status ?? 'queued')
+      }),
+    [standaloneJobIds, jobStates, buildJobPanel],
+  )
 
   return {
     model: {
@@ -808,10 +754,7 @@ export function useChatDetailPage(): ChatDetailPageController {
       initialPrompt: entryContext.initialPrompt,
       composerPlaceholder: presetSkill?.placeholder,
       isSkillEntry,
-      canAttachFile,
-      pendingAttachments: pendingAttachments.map((attachment) => ({
-        fileName: attachment.fileName,
-      })),
+      translationJobPanels,
       messageExtras,
       composerNotice:
         detailModel.messages.length === 0 &&
@@ -827,12 +770,12 @@ export function useChatDetailPage(): ChatDetailPageController {
       sendText,
       submitChatText,
       handleVoiceSubmit,
-      handleAttachFile,
+      handleTranslateDocument,
       handleFormSubmit,
       resolveMessageActions,
       handleMessageAction,
       stopGeneration,
-      removePendingAttachment,
+      dismissTranslationJob,
       toggleTranslationJobPage,
       cancelTranslationJob,
       downloadTranslationJob,

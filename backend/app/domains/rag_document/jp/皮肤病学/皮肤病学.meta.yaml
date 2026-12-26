@@ -1,0 +1,36 @@
+discipline: 皮肤病学
+lang: jp
+entries:
+- corpus_path: jp/皮肤病学/paper/―国立病院10施設における平成7年度の患者調査結果_成人型アトピー性皮膚炎の諸問題に関する研究_1997.pdf
+  kind: paper
+  title: 成人型アトピー性皮膚炎の諸問題に関する研究
+  source_url: https://www.jstage.jst.go.jp/article/iryo1946/51/12/51_12_579/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: ―国立病院10施設における平成7年度の患者調査結果―
+    journal: 医療
+    year: 1997
+  book_title: ―国立病院10施設における平成7年度の患者調査結果_成人型アトピー性皮膚炎の諸問題に関する研究_1997
+- corpus_path: jp/皮肤病学/paper/五十嵐_良典_帯状疱疹に併存する上部消化管病変の検討_1989.pdf
+  kind: paper
+  title: 帯状疱疹に併存する上部消化管病変の検討
+  source_url: https://www.jstage.jst.go.jp/article/gee1973b/31/11/31_11_2943/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 五十嵐 良典
+    journal: 日本消化器内視鏡学会雑誌
+    year: 1989
+  book_title: 五十嵐_良典_帯状疱疹に併存する上部消化管病変の検討_1989
+- corpus_path: jp/皮肤病学/paper/原田_誠一_亀頭乾癬の3例_1967.pdf
+  kind: paper
+  title: 亀頭乾癬の3例
+  source_url: https://www.jstage.jst.go.jp/article/jnms1923/34/2/34_2_162/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 原田 誠一
+    journal: 日本医科大学雑誌
+    year: 1967
+  book_title: 原田_誠一_亀頭乾癬の3例_1967

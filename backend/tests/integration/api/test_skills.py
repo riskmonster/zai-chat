@@ -17,7 +17,7 @@ async def test_skills_catalog_endpoint(client: httpx.AsyncClient) -> None:
         assert response.status_code == 200, response.text
         items = {item["id"]: item for item in response.json()["data"]["items"]}
         # only ui.visible skills are exposed; internal skills stay hidden
-        assert set(items) == {"wear", "food", "home", "travel", "learn", "translate"}
+        assert set(items) == {"wear", "food", "home", "travel", "learn", "literature"}
         wear = items["wear"]
         assert wear["name"] == "穿搭"
         assert wear["shortLabel"] == "穿"
@@ -30,10 +30,10 @@ async def test_skills_catalog_endpoint(client: httpx.AsyncClient) -> None:
         assert commute["placeholder"]
         assert commute["suggestions"]
         assert wear["paramsSchema"]["type"] == "object"
-        translate = items["translate"]
-        assert translate["shortLabel"] == "译"
-        translate_sub_ids = {sub["id"] for sub in translate["subSkills"]}
-        assert "translate-medical" in translate_sub_ids
+        literature = items["literature"]
+        assert literature["shortLabel"] == "文献"
+        literature_sub_ids = {sub["id"] for sub in literature["subSkills"]}
+        assert "translate-clinical" in literature_sub_ids
     finally:
         await cleanup_user(openid)
 

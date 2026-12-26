@@ -185,8 +185,37 @@ async function requestJson(path: string) {
   return body
 }
 
-/** 翻译任务传输层：状态/页详情 JSON 轮询，artifact 走 downloadFile；任务由消息派发创建 */
+/** 翻译任务传输层：直传创建、状态/页详情 JSON 轮询，artifact 走 downloadFile */
 export const translationsApi = {
+  async uploadDocument(input: {
+    filePath: string
+    filename?: string
+    docType?: string
+  }): Promise<TranslationJob> {
+    const token = await ensureApiAccessToken()
+    let response: Awaited<ReturnType<typeof Taro.uploadFile>>
+    try {
+      response = await Taro.uploadFile({
+        url: `${getConfiguredBaseUrl()}/api/v1/translations/upload`,
+        filePath: input.filePath,
+        name: 'file',
+        timeout: UPLOAD_TIMEOUT_MS,
+        formData: {
+          ...(input.filename !== undefined ? { filename: input.filename } : {}),
+          ...(input.docType !== undefined ? { docType: input.docType } : {}),
+        },
+        header: authHeader(token),
+      })
+    } catch (error) {
+      throw toAppError(error, 'NETWORK_ERROR')
+    }
+    const body = parseJsonBody(response.data)
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw toEnvelopeError(response.statusCode, body, response.header)
+    }
+    return toTranslationJob(envelopeData(body).data)
+  },
+
   async getJob(jobId: string): Promise<TranslationJobDetail> {
     const body = await requestJson(`/api/v1/translations/${jobId}`)
     return toJobDetail(envelopeData(body).data)

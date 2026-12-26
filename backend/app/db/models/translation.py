@@ -48,9 +48,7 @@ class TranslationJob(Base):
     __tablename__ = "translation_jobs"
     __table_args__ = (
         CheckConstraint(
-            "status IN ("
-            + ", ".join(f"'{status}'" for status in JOB_STATUSES)
-            + ")",
+            "status IN (" + ", ".join(f"'{status}'" for status in JOB_STATUSES) + ")",
             name="status_allowed",
         ),
         Index("ix_translation_jobs_owner_created", "user_id", text("created_at DESC")),
@@ -95,26 +93,6 @@ class TranslationJob(Base):
         Boolean, nullable=False, default=False, server_default=text("false")
     )
     request_id: Mapped[str] = mapped_column(String(128), nullable=False)
-    file_id: Mapped[UUID | None] = mapped_column(
-        PostgresUUID(as_uuid=True),
-        ForeignKey("files.id", ondelete="SET NULL"),
-        nullable=True,
-    )
-    message_id: Mapped[UUID | None] = mapped_column(
-        PostgresUUID(as_uuid=True),
-        ForeignKey("messages.id", ondelete="SET NULL"),
-        nullable=True,
-    )
-    conversation_id: Mapped[UUID | None] = mapped_column(
-        PostgresUUID(as_uuid=True),
-        ForeignKey("conversations.id", ondelete="SET NULL"),
-        nullable=True,
-    )
-    artifact_file_id: Mapped[UUID | None] = mapped_column(
-        PostgresUUID(as_uuid=True),
-        ForeignKey("files.id", ondelete="SET NULL"),
-        nullable=True,
-    )
     last_event_sequence: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default=text("0")
     )
@@ -124,9 +102,7 @@ class TranslationJob(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("now()")
     )
-    completed_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     pages: Mapped[list["TranslationPage"]] = relationship(
         back_populates="job",
@@ -139,9 +115,7 @@ class TranslationPage(Base):
     __tablename__ = "translation_pages"
     __table_args__ = (
         CheckConstraint(
-            "status IN ("
-            + ", ".join(f"'{status}'" for status in PAGE_STATUSES)
-            + ")",
+            "status IN (" + ", ".join(f"'{status}'" for status in PAGE_STATUSES) + ")",
             name="status_allowed",
         ),
         UniqueConstraint("job_id", "page_no", name="uq_translation_pages_job_page"),
@@ -159,12 +133,8 @@ class TranslationPage(Base):
         nullable=False,
     )
     page_no: Mapped[int] = mapped_column(Integer, nullable=False)
-    source_blocks: Mapped[list[dict[str, object]] | None] = mapped_column(
-        JSONB, nullable=True
-    )
-    translated_blocks: Mapped[list[dict[str, object]] | None] = mapped_column(
-        JSONB, nullable=True
-    )
+    source_blocks: Mapped[list[dict[str, object]] | None] = mapped_column(JSONB, nullable=True)
+    translated_blocks: Mapped[list[dict[str, object]] | None] = mapped_column(JSONB, nullable=True)
     verify_report: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
     status: Mapped[str] = mapped_column(
         String(16), nullable=False, default="pending", server_default=text("'pending'")

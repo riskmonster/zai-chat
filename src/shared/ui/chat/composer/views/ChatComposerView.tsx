@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { Audio, Button, Icon, SafeArea, Tag, Text, Textarea, View } from '@/shared/ui/shell'
+import { Audio, Button, Icon, SafeArea, Text, Textarea, View } from '@/shared/ui/shell'
 
 import micIcon from '@/assets/icons/mic.svg'
 import plusIcon from '@/assets/icons/plus.svg'
@@ -56,13 +56,13 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
     return null
   }
 
-  const renderAttachButton = (): ReactElement | null => {
-    if (!model.hasAttach) {
+  const renderPickDocumentButton = (): ReactElement | null => {
+    if (!model.hasDocumentPicker) {
       return null
     }
     return (
       <Button
-        ariaLabel={CHAT_COMPOSER_COPY.attachAria}
+        ariaLabel={CHAT_COMPOSER_COPY.pickDocumentAria}
         className='chat-composer__icon-button'
         disabled={!model.canUseTools}
         icon={
@@ -73,31 +73,8 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
         }
         shape='round'
         variant='text'
-        onClick={actions.handleAttachFile}
+        onClick={actions.handlePickDocument}
       />
-    )
-  }
-
-  const renderAttachmentChips = (): ReactElement | null => {
-    if (model.attachments.length === 0) {
-      return null
-    }
-    return (
-      <View className='chat-composer__attachments'>
-        {model.attachments.map((attachment, index) => (
-          <Tag
-            key={`${attachment.fileName}-${String(index)}`}
-            closeable={model.canUseTools}
-            variant='outlined'
-            size='medium'
-            onClose={() => {
-              actions.handleRemoveAttachment(index)
-            }}
-          >
-            {attachment.fileName}
-          </Tag>
-        ))}
-      </View>
     )
   }
 
@@ -139,7 +116,6 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
 
   return (
     <View className='chat-composer'>
-      {renderAttachmentChips()}
       <View className='chat-composer__bar'>
         {renderVoiceToggle()}
         {model.composerMode === 'voice' ? (
@@ -178,7 +154,7 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
             />
           </View>
         )}
-        {renderAttachButton()}
+        {renderPickDocumentButton()}
         {renderPrimaryAction()}
       </View>
 

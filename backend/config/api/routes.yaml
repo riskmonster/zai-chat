@@ -83,30 +83,14 @@ routes:
     auth: bearer
     response: envelope
 
-  # ---- Files ----
-  - id: files.upload
+  # ---- Translations ----
+  - id: translations.upload
     method: POST
-    path: /api/v1/files/upload
-    operation_id: uploadFile
-    tag: Files
+    path: /api/v1/translations/upload
+    operation_id: uploadTranslationDocument
+    tag: Translations
     auth: bearer
     response: envelope
-  - id: files.download
-    method: GET
-    path: /api/v1/files/{file_id}/download
-    operation_id: downloadFile
-    tag: Files
-    auth: bearer
-    response: raw
-  - id: files.export
-    method: POST
-    path: /api/v1/files/exports
-    operation_id: exportDocumentFile
-    tag: Files
-    auth: bearer
-    response: raw
-
-  # ---- Translations ----
   - id: translations.get
     method: GET
     path: /api/v1/translations/{job_id}
@@ -237,35 +221,5 @@ routes:
     path: /api/v1/runs/{run_id}/retry
     operation_id: retryRun
     tag: Runs
-    auth: bearer
-    response: envelope
-
-  # ---- MedRag knowledge base ----
-  - id: medrag.list_documents
-    method: GET
-    path: /api/v1/medrag/documents
-    operation_id: listMedragDocuments
-    tag: MedRag
-    auth: bearer
-    response: envelope
-  - id: medrag.get_stats
-    method: GET
-    path: /api/v1/medrag/stats
-    operation_id: getMedragStats
-    tag: MedRag
-    auth: bearer
-    response: envelope
-  - id: medrag.search
-    method: GET
-    path: /api/v1/medrag/search
-    operation_id: searchMedrag
-    tag: MedRag
-    auth: bearer
-    response: envelope
-  - id: medrag.trigger_ingest
-    method: POST
-    path: /api/v1/medrag/ingest
-    operation_id: triggerMedragIngest
-    tag: MedRag
     auth: bearer
     response: envelope

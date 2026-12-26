@@ -1,0 +1,26 @@
+discipline: 医学心理学
+lang: jp
+entries:
+- corpus_path: jp/医学心理学/guideline/日本うつ病学会_うつ病診療ガイドライン2025第1.1版.pdf
+  kind: guideline
+  title: うつ病診療ガイドライン2025 第1.1版
+  source_url: https://img.c-linkage.co.jp/www.secretariat.ne.jp/jsmd/iinkai/katsudou/data/guideline2025_1.1.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本うつ病学会
+    year: 2025
+    summary_html_path: _derived/guideline-summary/c00916.html
+  book_title: 日本うつ病学会_うつ病診療ガイドライン2025第1.1版
+- corpus_path: jp/医学心理学/guideline/日本サイコオンコロジー学会_日本がんサポーティブケア学会_がん患者における気持ちのつらさガイドライン2024.pdf
+  kind: guideline
+  title: がん患者における気持ちのつらさガイドライン2024
+  source_url: https://jpos-society.org/pdf/gl/2024emotional-hardship/all_2024-guideline-emotional-hardship.pdf
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本サイコオンコロジー学会・日本がんサポーティブケア学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00873.html
+  note: 付费书公开章节/全本PDF（学会官网公开）
+  book_title: 日本サイコオンコロジー学会_日本がんサポーティブケア学会_がん患者における気持ちのつらさガイドライン2024

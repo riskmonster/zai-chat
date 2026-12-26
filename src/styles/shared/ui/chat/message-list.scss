@@ -213,14 +213,6 @@
   color: #fff;
 }
 
-/* 消息气泡下方的附件标签行（用户消息附件 / 任务卡片间距） */
-.chat-message__attachments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 10px;
-}
-
 .chat-message__state {
   margin-top: 8px;
   color: var(--app-muted);

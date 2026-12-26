@@ -163,13 +163,11 @@ describe('resolveChatMessageActions', () => {
     const actions = resolveChatMessageActions(assistant, {
       latestAssistantId: 'a-1',
       canRetry: true,
-      canExport: true,
     })
     expect(actions.map((action) => action.id)).toEqual([
       ChatMessageActionId.COPY,
       ChatMessageActionId.SPEAK,
       ChatMessageActionId.SHARE,
-      ChatMessageActionId.EXPORT,
       ChatMessageActionId.RETRY,
     ])
   })
@@ -178,7 +176,6 @@ describe('resolveChatMessageActions', () => {
     const actions = resolveChatMessageActions(assistant, {
       latestAssistantId: 'other',
       canRetry: true,
-      canExport: true,
     })
     expect(actions.map((action) => action.id)).not.toContain(ChatMessageActionId.RETRY)
   })
@@ -186,13 +183,13 @@ describe('resolveChatMessageActions', () => {
   it('offers only copy for user messages and nothing for thinking messages', () => {
     const userActions = resolveChatMessageActions(
       { id: 'u-1', role: 'user', text: '问题' },
-      { latestAssistantId: null, canRetry: false, canExport: false },
+      { latestAssistantId: null, canRetry: false },
     )
     expect(userActions.map((action) => action.id)).toEqual([ChatMessageActionId.COPY])
 
     const thinkingActions = resolveChatMessageActions(
       { id: 'a-2', role: 'assistant', text: '', isThinking: true },
-      { latestAssistantId: 'a-2', canRetry: true, canExport: true },
+      { latestAssistantId: 'a-2', canRetry: true },
     )
     expect(thinkingActions).toEqual([])
   })

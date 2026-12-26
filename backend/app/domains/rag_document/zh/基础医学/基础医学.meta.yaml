@@ -1,0 +1,25 @@
+discipline: 基础医学
+lang: zh
+entries:
+- corpus_path: zh/基础医学/textbook/immunology.pdf
+  kind: textbook
+  title: 免疫学（开源版）
+  textbook_ref: 免疫学（开源版）
+  source_url: https://github.com/scienceasdf/medical-books
+  license: open-source
+  fetched_at: '2026-12-26'
+- corpus_path: zh/基础医学/textbook/pathology.pdf
+  kind: textbook
+  title: 病理学（开源版）
+  textbook_ref: 病理学（开源版）
+  source_url: https://github.com/scienceasdf/medical-books
+  license: open-source
+  fetched_at: '2026-12-26'
+- corpus_path: zh/基础医学/textbook/医学免疫学-第7版-曹雪涛主编2018彩图.pdf
+  kind: textbook
+  title: 医学免疫学（第7版）
+  license: personal-study
+  note: 扫描版 PDF，待 OCR
+  flags:
+  - needs_ocr
+  book_title: 医学免疫学-第7版

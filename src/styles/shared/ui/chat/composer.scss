@@ -5,14 +5,6 @@
   background: var(--app-surface);
 }
 
-/* 待发送附件标签行：输入栏上方横向换行排列 */
-.chat-composer__attachments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 12px 20px 0;
-}
-
 .chat-composer__bar {
   display: flex;
   align-items: flex-end;

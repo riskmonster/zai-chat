@@ -1,0 +1,10 @@
+discipline: 精神病学
+lang: zh
+entries:
+- corpus_path: zh/精神病学/textbook/psychiastry.pdf
+  kind: textbook
+  title: 精神病学（开源版）
+  textbook_ref: 精神病学（开源版）
+  source_url: https://github.com/scienceasdf/medical-books
+  license: open-source
+  fetched_at: '2026-12-26'

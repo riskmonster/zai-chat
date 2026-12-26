@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "corpus_root": "/app/shared_documents",
+  "generated_by": "app.domains.rag_document.loader",
+  "disciplines": [
+    {
+      "lang": "zh",
+      "name": "内科学",
+      "file": "zh/内科学/内科学.meta.yaml",
+      "sha256": "82c621db62116be5962ae09190a887af92187af02d8191212d677b3068dced74",
+      "entry_count": 2,
+      "kinds": [
+        "textbook"
+      ]
+    },
+    {
+      "lang": "zh",
+      "name": "医学影像学",
+      "file": "zh/医学影像学/医学影像学.meta.yaml",
+      "sha256": "a53d7df51673941c593266eddb4c56519b826577f310adc88d5dd4be168c33db",
+      "entry_count": 3,
+      "kinds": [
+        "textbook"
+      ]
+    },
+    {
+      "lang": "zh",
+      "name": "基础医学",
+      "file": "zh/基础医学/基础医学.meta.yaml",
+      "sha256": "bb955470ed3ff9c27070772eac4795861f72f995f9033bfe6832bb735e926c1d",
+      "entry_count": 3,
+      "kinds": [
+        "textbook"
+      ]
+    },
+    {
+      "lang": "zh",
+      "name": "急诊医学",
+      "file": "zh/急诊医学/急诊医学.meta.yaml",
+      "sha256": "11b1763c92eb502b50014e2f960ce4b1c66a2549e528e26b705b1c3164c6c213",
+      "entry_count": 2,
+      "kinds": [
+        "textbook"
+      ]
+    },
+    {
+      "lang": "zh",
+      "name": "精神病学",
+      "file": "zh/精神病学/精神病学.meta.yaml",
+      "sha256": "16673af633d993e8f7a67a7a877cab0ceae975ec65f65fd899867c82edbd8b9c",
+      "entry_count": 1,
+      "kinds": [
+        "textbook"
+      ]
+    },
+    {
+      "lang": "zh",
+      "name": "药理学",
+      "file": "zh/药理学/药理学.meta.yaml",
+      "sha256": "3880c36ab17f44c3b3a2026a7f7d609a6f48508b6c830432b6cea9ad7a1e5374",
+      "entry_count": 1,
+      "kinds": [
+        "textbook"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "传染病学",
+      "file": "jp/传染病学/传染病学.meta.yaml",
+      "sha256": "1fe24763dc5fb1d6714c6ac5ff7e5eeef4e8b961b578e688ab890bbcc9bc457a",
+      "entry_count": 311,
+      "kinds": [
+        "guideline",
+        "paper",
+        "surveillance",
+        "wiki"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "儿科学",
+      "file": "jp/儿科学/儿科学.meta.yaml",
+      "sha256": "1bf9c95dc7fc1c4785f3a7de090c63a257483d6f381f1e446bb4061a822a87bf",
+      "entry_count": 23,
+      "kinds": [
+        "guideline",
+        "paper",
+        "wiki"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "全科医学",
+      "file": "jp/全科医学/全科医学.meta.yaml",
+      "sha256": "d88df5f037531a572caf827f78418020b1c6107653e9ae124176148abbeae9f1",
+      "entry_count": 12,
+      "kinds": [
+        "guideline"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "其他",
+      "file": "jp/其他/其他.meta.yaml",
+      "sha256": "98293fe9e2940182f5d8f9e2a705a26543cfc798bbf8607e117023ec700e3c7b",
+      "entry_count": 19,
+      "kinds": [
+        "guideline",
+        "wiki"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "内科学",
+      "file": "jp/内科学/内科学.meta.yaml",
+      "sha256": "d5b703832071a876cd863ee6d6c5871fa9c80e7f17f7364622478468cdef70ea",
+      "entry_count": 70,
+      "kinds": [
+        "guideline",
+        "paper",
+        "wiki"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "医学影像学",
+      "file": "jp/医学影像学/医学影像学.meta.yaml",
+      "sha256": "8fea03dee9f6abf6bb81cc97c8e0d9b4d3b6fbbcbe9cb21a5a801947daeb385f",
+      "entry_count": 4,
+      "kinds": [
+        "guideline",
+        "wiki"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "医学心理学",
+      "file": "jp/医学心理学/医学心理学.meta.yaml",
+      "sha256": "be49a43de8b620524a417c289e4ce30fa27e3e9cb4e1d98ef4ac58fd72177dce",
+      "entry_count": 2,
+      "kinds": [
+        "guideline"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "口腔科学",
+      "file": "jp/口腔科学/口腔科学.meta.yaml",
+      "sha256": "41f90161a2f364e4965e1f02357e549690e8a1e2a5bfb18fc3cb26bc5bc4e92e",
+      "entry_count": 10,
+      "kinds": [
+        "guideline",
+        "paper",
+        "wiki"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "基础医学",
+      "file": "jp/基础医学/基础医学.meta.yaml",
+      "sha256": "8603f0073c569dd606dde37ac0bc8da479861bcb4b15c8c491be4a97fe4f6924",
+      "entry_count": 8,
+      "kinds": [
+        "wiki"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "外科学",
+      "file": "jp/外科学/外科学.meta.yaml",
+      "sha256": "66a0601246914f0ec6a7cd44e1acec8fa9a6a46405cbe15d9360d9eb57a66fbf",
+      "entry_count": 31,
+      "kinds": [
+        "guideline",
+        "paper",
+        "wiki"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "妇产科学",
+      "file": "jp/妇产科学/妇产科学.meta.yaml",
+      "sha256": "f9fa75525cc468078ce1a7a8c829e6ca1cd71edd9e4f5d24e15c6355dbb175af",
+      "entry_count": 41,
+      "kinds": [
+        "guideline",
+        "paper",
+        "wiki"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "急诊医学",
+      "file": "jp/急诊医学/急诊医学.meta.yaml",
+      "sha256": "d35a670fde50a88114754ef8f020acf88b6eccb790ae34bb944d0e6c570b51e9",
+      "entry_count": 13,
+      "kinds": [
+        "guideline",
+        "paper",
+        "wiki"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "核医学",
+      "file": "jp/核医学/核医学.meta.yaml",
+      "sha256": "4d1704676a0867f1024f2902628c6920eabced1c5bb04edba5100988737b9b38",
+      "entry_count": 2,
+      "kinds": [
+        "guideline"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "皮肤病学",
+      "file": "jp/皮肤病学/皮肤病学.meta.yaml",
+      "sha256": "cabcf38a13ae72c53ed73e1439dc7b33035edcf5e770b02fa2758b101bb58f2a",
+      "entry_count": 3,
+      "kinds": [
+        "paper"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "眼科学",
+      "file": "jp/眼科学/眼科学.meta.yaml",
+      "sha256": "c1661a6151d40067cc235faa45d51e602ec8285f3f407e3f78967eb5ae79c5dd",
+      "entry_count": 6,
+      "kinds": [
+        "guideline",
+        "paper"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "精神病学",
+      "file": "jp/精神病学/精神病学.meta.yaml",
+      "sha256": "2ad04afa927e61915a8dfc874bf977bd674a5f74840f7509fe63bd77603bee7e",
+      "entry_count": 4,
+      "kinds": [
+        "guideline",
+        "paper"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "老年医学",
+      "file": "jp/老年医学/老年医学.meta.yaml",
+      "sha256": "1669d5944d23ea358b720b4849eb747ed68bac39692732fe223d51bd2e6a6016",
+      "entry_count": 35,
+      "kinds": [
+        "guideline",
+        "paper"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "药理学",
+      "file": "jp/药理学/药理学.meta.yaml",
+      "sha256": "367880a94ef04aff5ffd45b6387115931be9215440144f9be3460ca493e208ef",
+      "entry_count": 181,
+      "kinds": [
+        "drug-label",
+        "paper"
+      ]
+    },
+    {
+      "lang": "jp",
+      "name": "预防医学",
+      "file": "jp/预防医学/预防医学.meta.yaml",
+      "sha256": "adf3c3ea7b8ef9f3607de1da619088ac3c9803930d1227453f979c2fbe4617d5",
+      "entry_count": 5,
+      "kinds": [
+        "paper",
+        "wiki"
+      ]
+    }
+  ],
+  "unclassified": []
+}

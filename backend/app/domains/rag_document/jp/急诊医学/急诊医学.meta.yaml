@@ -1,0 +1,147 @@
+discipline: 急诊医学
+lang: jp
+entries:
+- corpus_path: jp/急诊医学/guideline/J-SSCG2024_日本版敗血症診療ガイドライン2024.pdf
+  kind: guideline
+  title: 日本版敗血症診療ガイドライン2024（J-SSCG2024）
+  source_url: https://www.jstage.jst.go.jp/article/jsicm/31/Supplement/31_2400001/_article/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本集中治療医学会・日本救急医学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00895.html
+  book_title: J-SSCG2024_日本版敗血症診療ガイドライン2024
+- corpus_path: jp/急诊医学/guideline/日本救急医学会_熱中症診療ガイドライン2015.pdf
+  kind: guideline
+  title: 熱中症診療ガイドライン
+  source_url: https://www.jaam.jp/magazine/guidelines.html
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本救急医学会
+    year: 2015
+    summary_html_path: _derived/guideline-summary/c00897.html
+  book_title: 日本救急医学会_熱中症診療ガイドライン2015
+- corpus_path: jp/急诊医学/guideline/日本救急医学会_J-SSCG2024_付録バンドル.pdf
+  kind: guideline
+  title: J-SSCG2024 本編付録バンドル
+  source_url: https://www.jaam.jp/magazine/guidelines.html
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本救急医学会
+    year: 2024
+  book_title: 日本救急医学会_J-SSCG2024_付録バンドル
+- corpus_path: jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_atoduke.pdf
+  kind: guideline
+  title: ICU感染防止ガイドライン 改訂第2版 atoduke
+  source_url: https://minds.jcqhc.or.jp/summary/c00199/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会
+    year: 2013
+    summary_html_path: _derived/guideline-summary/c00199.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_atoduke
+- corpus_path: jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter1.pdf
+  kind: guideline
+  title: ICU感染防止ガイドライン 改訂第2版 chapter1
+  source_url: https://minds.jcqhc.or.jp/summary/c00199/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会
+    year: 2013
+    summary_html_path: _derived/guideline-summary/c00199.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter1
+- corpus_path: jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter2.pdf
+  kind: guideline
+  title: ICU感染防止ガイドライン 改訂第2版 chapter2
+  source_url: https://minds.jcqhc.or.jp/summary/c00199/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会
+    year: 2013
+    summary_html_path: _derived/guideline-summary/c00199.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter2
+- corpus_path: jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter3.pdf
+  kind: guideline
+  title: ICU感染防止ガイドライン 改訂第2版 chapter3
+  source_url: https://minds.jcqhc.or.jp/summary/c00199/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会
+    year: 2013
+    summary_html_path: _derived/guideline-summary/c00199.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter3
+- corpus_path: jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter4.pdf
+  kind: guideline
+  title: ICU感染防止ガイドライン 改訂第2版 chapter4
+  source_url: https://minds.jcqhc.or.jp/summary/c00199/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会
+    year: 2013
+    summary_html_path: _derived/guideline-summary/c00199.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter4
+- corpus_path: jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_maeduke.pdf
+  kind: guideline
+  title: ICU感染防止ガイドライン 改訂第2版 maeduke
+  source_url: https://minds.jcqhc.or.jp/summary/c00199/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会
+    year: 2013
+    summary_html_path: _derived/guideline-summary/c00199.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_maeduke
+- corpus_path: jp/急诊医学/paper/─ランダム化単盲検プラセボ対照クロスオーバー比較試_経口補水液が熱中症脱水モデルにおける水分および電解質の補給・維持に及ぼす影響_2026.pdf
+  kind: paper
+  title: 経口補水液が熱中症脱水モデルにおける水分および電解質の補給・維持に及ぼす影響
+  source_url: https://www.jstage.jst.go.jp/article/eiyogakuzashi/84/2/84_51/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: ─ランダム化単盲検プラセボ対照クロスオーバー比較試験─
+    journal: 栄養学雑誌
+    year: 2026
+  book_title: ─ランダム化単盲検プラセボ対照クロスオーバー比較試_経口補水液が熱中症脱水モデルにおける水分および電解質の補給・維持に及ぼす影響_2026
+- corpus_path: jp/急诊医学/paper/福田_充宏_1.救急蘇生法_1998.pdf
+  kind: paper
+  title: 1.救急蘇生法
+  source_url: https://www.jstage.jst.go.jp/article/naika1913/87/1/87_1_91/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 福田 充宏
+    journal: 日本内科学会雑誌
+    year: 1998
+  book_title: 福田_充宏_1.救急蘇生法_1998
+- corpus_path: jp/急诊医学/paper/福島_英賢_若手救急医のためのオンラインでの緊急度判定講習会を開催して_2020.pdf
+  kind: paper
+  title: 若手救急医のためのオンラインでの緊急度判定講習会を開催して
+  source_url: https://www.jstage.jst.go.jp/article/jsem/23/5/23_696/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 福島 英賢
+    journal: J-STAGE
+    year: 2020
+  book_title: 福島_英賢_若手救急医のためのオンラインでの緊急度判定講習会を開催して_2020
+- corpus_path: jp/急诊医学/wiki/救急医学.md
+  kind: wiki
+  title: 救急医学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/救急医学

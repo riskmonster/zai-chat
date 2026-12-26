@@ -1,0 +1,23 @@
+discipline: 核医学
+lang: jp
+entries:
+- corpus_path: jp/核医学/guideline/日本核医学会_FDG_PET_petct診療ガイドライン2020.pdf
+  kind: guideline
+  title: FDG PET/PET/CT診療ガイドライン2020
+  source_url: https://jsnm.org/wp_jsnm/wp-content/uploads/2018/09/FDG_PET_petct_GL2020.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本核医学会
+    year: 2020
+  book_title: 日本核医学会_FDG_PET_petct診療ガイドライン2020
+- corpus_path: jp/核医学/guideline/日本核医学会_呼吸器核医学診断（診療）ガイドライン第2版.pdf
+  kind: guideline
+  title: 呼吸器核医学診断（診療）ガイドライン 第2版
+  source_url: https://jsnm.org/wp_jsnm/wp-content/themes/theme_jsnm/doc/kokyuukikakuigakushindan_guideline_2.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本核医学会・呼吸器核医学研究会
+    year: 2014
+  book_title: 日本核医学会_呼吸器核医学診断（診療）ガイドライン第2版

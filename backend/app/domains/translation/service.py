@@ -19,9 +19,7 @@ from app.capabilities.document import pdf_pages
 from app.core.config import get_settings
 from app.core.errors import ApiError
 from app.core.job_events import publish_job_event
-from app.db.models.file import File
 from app.db.models.translation import TranslationJob, TranslationPage
-from app.domains.files import storage as file_storage
 from app.domains.translation import storage
 from app.domains.translation.jobs import enqueue_translation_job
 
@@ -59,9 +57,6 @@ async def create_translation_job(
     source_path: Path,
     doc_type: str,
     request_id: str,
-    file_id: UUID | None = None,
-    message_id: UUID | None = None,
-    conversation_id: UUID | None = None,
 ) -> TranslationJob:
     """Ingest an uploaded PDF staged on local disk (streamed by the router)."""
     settings = get_settings()
@@ -97,9 +92,6 @@ async def create_translation_job(
         has_text_layer=text_layer,
         status="queued",
         request_id=request_id,
-        file_id=file_id,
-        message_id=message_id,
-        conversation_id=conversation_id,
     )
     session.add(job)
     session.add_all(
@@ -131,54 +123,46 @@ def _image_to_pdf(source: Path) -> Path:
         return Path(tmp.name)
 
 
-async def create_translation_job_for_file(
+_IMAGE_SUFFIXES = frozenset({".jpg", ".jpeg", ".png", ".webp"})
+
+
+def is_translation_upload(filename: str) -> bool:
+    """Only PDF and raster images have a page pipeline."""
+    suffix = Path(filename).suffix.lower()
+    return suffix == ".pdf" or suffix in _IMAGE_SUFFIXES
+
+
+async def create_translation_job_upload(
     session: AsyncSession,
     *,
-    file: File,
     user_id: UUID,
+    filename: str,
+    source_path: Path,
     doc_type: str,
     request_id: str,
-    message_id: UUID | None = None,
-    conversation_id: UUID | None = None,
 ) -> TranslationJob:
-    """Create a translation job from a persisted files row.
+    """Create a translation job from a directly uploaded file.
 
     PDFs ingest directly; images are wrapped into a one-page PDF first.
-    Other kinds are rejected — they have no page pipeline.
     """
-    if file.kind not in ("pdf", "image"):
-        raise ApiError(
-            400, "FILE_KIND_UNSUPPORTED", "仅支持 PDF 或图片文件创建翻译任务"
-        )
-    try:
-        source = file_storage.resolve_path(file.storage_path)
-    except ValueError as error:
-        raise ApiError(404, "NOT_FOUND", "文件不存在") from error
-    if not source.is_file():
-        raise ApiError(404, "NOT_FOUND", "文件不存在")
-
     tmp_path: Path | None = None
-    if file.kind == "image":
-        tmp_path = await asyncio.to_thread(_image_to_pdf, source)
+    if Path(filename).suffix.lower() in _IMAGE_SUFFIXES:
+        tmp_path = await asyncio.to_thread(_image_to_pdf, source_path)
         ingest_path = tmp_path
     else:
-        ingest_path = source
+        ingest_path = source_path
     try:
-        job = await create_translation_job(
+        return await create_translation_job(
             session,
             user_id=user_id,
-            filename=file.filename,
+            filename=filename,
             source_path=ingest_path,
             doc_type=doc_type,
             request_id=request_id,
-            file_id=file.id,
-            message_id=message_id,
-            conversation_id=conversation_id,
         )
     finally:
         if tmp_path is not None:
             await asyncio.to_thread(tmp_path.unlink, missing_ok=True)
-    return job
 
 
 async def get_translation_job(

@@ -62,7 +62,7 @@ export function translationsJobIdCancelUsingPost({
   );
 }
 
-/** Stream translation job progress events (SSE) Server-Sent Events feed mirroring `streamRunEvents`: durable`job_events` rows are replayed by `sequence` cursor, `Last-Event-ID`or `?after=` resumes an interrupted stream, and heartbeat events keepthe connection alive during long stages. Event types are `job`(stage/status transitions, payload carries `status`, `pageCount`,`artifactFileId`) and `page` (per-page transitions, payload carries`pageNo`, `status`, `errorCode`). The stream closes after the jobreaches a terminal status (`completed`/`partial`/`failed`/`cancelled`).See `docs/api/sse-events.md` for the wire format. GET /api/v1/translations/${param0}/events */
+/** Stream translation job progress events (SSE) Server-Sent Events feed mirroring `streamRunEvents`: durable`job_events` rows are replayed by `sequence` cursor, `Last-Event-ID`or `?after=` resumes an interrupted stream, and heartbeat events keepthe connection alive during long stages. Event types are `job`(stage/status transitions, payload carries `status`, `pageCount`) and `page` (per-page transitions, payload carries`pageNo`, `status`, `errorCode`). The stream closes after the jobreaches a terminal status (`completed`/`partial`/`failed`/`cancelled`).See `docs/api/sse-events.md` for the wire format. GET /api/v1/translations/${param0}/events */
 export function translationsJobIdEventsUsingGet({
   params,
   options,
@@ -101,4 +101,46 @@ export function translationsJobIdPagesPageNoUsingGet({
       ...(options || {}),
     }
   );
+}
+
+/** Upload a document and create a translation job Accepts a multipart PDF or single image (size limited by serverconfiguration), stages it server-side and creates a translation job.Progress streams via `streamTranslationJobEvents`; the rendered docx isdownloaded via `downloadTranslationArtifact`. POST /api/v1/translations/upload */
+export function translationsUploadUsingPost({
+  body,
+  file,
+  options,
+}: {
+  body: API.TranslationsUploadUsingPostBody;
+  file?: globalThis.File;
+  options?: CustomRequestOptions;
+}) {
+  const formData = new FormData();
+
+  if (file) {
+    formData.append('file', file);
+  }
+
+  Object.keys(body).forEach((ele) => {
+    const item = (body as { [key: string]: any })[ele];
+
+    if (item !== undefined && item !== null) {
+      if (typeof item === 'object' && !(item instanceof globalThis.File)) {
+        if (item instanceof Array) {
+          item.forEach((f) => formData.append(ele, f || ''));
+        } else {
+          formData.append(ele, JSON.stringify(item));
+        }
+      } else {
+        formData.append(ele, item);
+      }
+    }
+  });
+
+  return request<API.TranslationJobResponse>('/api/v1/translations/upload', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+    data: formData,
+    ...(options || {}),
+  });
 }

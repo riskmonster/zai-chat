@@ -1,2 +1,0 @@
-upstream: https://github.com/masa061580/pubmed_cinii_mcp_server
-commit: 87aa93f33a25721133bb9dc41ac2b7dbc90dc3d1

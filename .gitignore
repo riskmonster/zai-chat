@@ -41,5 +41,6 @@ backend/tests/e2e/*.png
 
 # 本地语料库与测试产物（不入库）
 docs/textbooks/
+backend/shared_documents/
 .tmp-e2e/
 .venv/

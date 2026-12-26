@@ -1,0 +1,24 @@
+discipline: 医学影像学
+lang: zh
+entries:
+- corpus_path: zh/医学影像学/textbook/atlas1.pdf
+  kind: textbook
+  title: 腹部影像解剖图谱
+  textbook_ref: 腹部影像解剖图谱
+  source_url: https://github.com/scienceasdf/medical-books
+  license: open-source
+  fetched_at: '2026-12-26'
+- corpus_path: zh/医学影像学/textbook/ctzhenduanxue.pdf
+  kind: textbook
+  title: CT诊断学
+  textbook_ref: CT诊断学
+  source_url: https://github.com/scienceasdf/medical-books
+  license: open-source
+  fetched_at: '2026-12-26'
+- corpus_path: zh/医学影像学/textbook/xray.pdf
+  kind: textbook
+  title: X线读片指南
+  textbook_ref: X线读片指南
+  source_url: https://github.com/scienceasdf/medical-books
+  license: open-source
+  fetched_at: '2026-12-26'

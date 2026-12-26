@@ -17,7 +17,7 @@ from app.capabilities.prompts import (
 )
 from app.capabilities.tools import ToolContext, ToolRegistry, dispatch_run_tools
 from app.capabilities.tools.runtime.rules import RouteConfigError
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.events import RunEventPublisher
 from app.domains.chat.generation.prepare import (
     PreparedRun,
@@ -165,7 +165,7 @@ async def execute_run(
         )
         return
 
-    messages = _build_messages(prepared, dispatch.notes)
+    messages = _build_messages(prepared, dispatch.notes, settings)
 
     await stream_llm_answer(
         run_id=run_id,
@@ -177,9 +177,35 @@ async def execute_run(
     )
 
 
+def apply_history_budget(
+    items: list[tuple[str, str]],
+    budget: int,
+) -> list[tuple[str, str]]:
+    """Keep the newest history entries within ``budget`` total chars.
+
+    Entries are chronological ``(role, text)`` pairs. Walking newest to
+    oldest, an entry is kept whole while it fits the remaining budget; the
+    newest entry is always kept (head-truncated with a marker when it alone
+    exceeds the budget). Returns chronological order.
+    """
+    kept: list[tuple[str, str]] = []
+    remaining = budget
+    for role, text in reversed(items):
+        if not kept and len(text) > remaining:
+            kept.append((role, text[: max(remaining - 1, 0)] + "…"))
+            break
+        if len(text) > remaining:
+            break
+        kept.append((role, text))
+        remaining -= len(text)
+    kept.reverse()
+    return kept
+
+
 def _build_messages(
     prepared: PreparedRun,
     context_notes: list[str],
+    settings: Settings,
 ) -> list[LlmChatMessage]:
     manifest = get_skill_manifest(prepared.skill_id)
     system_parts = [get_global_prompt()]
@@ -198,15 +224,22 @@ def _build_messages(
     for note in context_notes:
         system_content += f"\n\n{note}"
     messages = [LlmChatMessage(role="system", content=system_content)]
-    for history in prepared.history:
-        role = "assistant" if history.role == "assistant" else "user"
-        text = message_content_to_text(history.content)
-        # 历史行可能含早期落库的空白/退化内容, 注入 prompt 前必须剔除,
-        # 否则会诱导模型继续输出空响应, 形成会话级退化循环。
-        if text.strip():
-            messages.append(LlmChatMessage(role=role, content=text))
+    # 历史行可能含早期落库的空白/退化内容, 注入 prompt 前必须剔除,
+    # 否则会诱导模型继续输出空响应, 形成会话级退化循环。
+    history_items = [
+        (
+            "assistant" if history.role == "assistant" else "user",
+            text,
+        )
+        for history in prepared.history
+        if (text := message_content_to_text(history.content)).strip()
+    ]
+    budgeted = apply_history_budget(
+        history_items, settings.llm_history_total_chars
+    )
+    messages.extend(
+        LlmChatMessage(role=role, content=text) for role, text in budgeted
+    )
     question = prepared.question
-    if prepared.attachment_context:
-        question = f"{question}\n\n{prepared.attachment_context}"
     messages.append(LlmChatMessage(role="user", content=question))
     return messages

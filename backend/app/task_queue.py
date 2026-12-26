@@ -15,6 +15,5 @@ task_app = App(
     import_paths=[
         "app.domains.chat.run_jobs",
         "app.domains.translation.jobs",
-        "app.domains.medrag.jobs",
     ],
 )

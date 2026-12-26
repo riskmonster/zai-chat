@@ -471,17 +471,16 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/files/upload:
+  /api/v1/translations/upload:
     post:
-      tags: [Files]
-      operationId: uploadFile
-      summary: Upload a file as a persistent chat attachment
+      tags: [Translations]
+      operationId: uploadTranslationDocument
+      summary: Upload a document and create a translation job
       description: |
-        Accepts a multipart document or image (txt/md/docx/pdf/jpg/jpeg/png/webp,
-        size limited by server configuration), stores it server-side and returns
-        a durable `fileId`. Attachments are referenced from message sends via
-        `attachmentIds`; text extraction for run context and document
-        translation are dispatched by the backend.
+        Accepts a multipart PDF or single image (size limited by server
+        configuration), stages it server-side and creates a translation job.
+        Progress streams via `streamTranslationJobEvents`; the rendered docx is
+        downloaded via `downloadTranslationArtifact`.
       requestBody:
         required: true
         content:
@@ -494,87 +493,31 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: File to store as an attachment
+                  description: PDF or image document to translate
+                docType:
+                  type: string
+                  enum: [paper, guideline, textbook, other]
+                  default: other
+                  description: Document kind hint for the pipeline
+                filename:
+                  type: string
+                  maxLength: 255
+                  description: >-
+                    Optional original filename override; multipart filename and this field are both
+                    honored, with this field taking precedence when present.
       responses:
-        "201":
-          description: Stored attachment metadata
+        "200":
+          description: Created translation job
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UploadedFileResponse"
+                $ref: "#/components/schemas/TranslationJobResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
-        "429":
-          $ref: "#/components/responses/TooManyRequests"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/files/{fileId}/download:
-    parameters:
-      - $ref: "#/components/parameters/FileId"
-    get:
-      tags: [Files]
-      operationId: downloadFile
-      summary: Download a stored file or generated artifact
-      description: |
-        Returns the raw bytes of an attachment or artifact (e.g. a translated
-        docx registered by a finished translation job) with `Content-Disposition`
-        attachment headers. Only the owning user can download.
-      responses:
-        "200":
-          description: File attachment
-          content:
-            application/octet-stream:
-              schema:
-                type: string
-                format: binary
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/files/exports:
-    post:
-      tags: [Files]
-      operationId: exportDocumentFile
-      summary: Export markdown content as a downloadable file
-      description: |
-        Renders markdown text into a docx or markdown file and returns it as an
-        attachment (`Content-Disposition`). Intended for exporting assistant
-        translations; clients download via `Taro.downloadFile`-style transport.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/FileExportRequest"
-      responses:
-        "200":
-          description: Generated file attachment
-          content:
-            application/octet-stream:
-              schema:
-                type: string
-                format: binary
-            text/markdown:
-              schema:
-                type: string
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
-        "422":
-          $ref: "#/components/responses/UnprocessableEntity"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
@@ -688,8 +631,7 @@ paths:
         `job_events` rows are replayed by `sequence` cursor, `Last-Event-ID`
         or `?after=` resumes an interrupted stream, and heartbeat events keep
         the connection alive during long stages. Event types are `job`
-        (stage/status transitions, payload carries `status`, `pageCount`,
-        `artifactFileId`) and `page` (per-page transitions, payload carries
+        (stage/status transitions, payload carries `status`, `pageCount`) and `page` (per-page transitions, payload carries
         `pageNo`, `status`, `errorCode`). The stream closes after the job
         reaches a terminal status (`completed`/`partial`/`failed`/`cancelled`).
         See `docs/api/sse-events.md` for the wire format.
@@ -851,119 +793,6 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
-  # ---- MedRag knowledge base ----
-  /api/v1/medrag/documents:
-    get:
-      tags: [MedRag]
-      operationId: listMedragDocuments
-      summary: List corpus documents with ingestion status
-      parameters:
-        - name: discipline
-          in: query
-          required: false
-          schema: { type: string }
-        - name: status
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [pending, parsed, embedded, failed, stale]
-        - name: kind
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [textbook, guideline, paper, drug-label, surveillance, wiki, other]
-        - name: limit
-          in: query
-          required: false
-          schema: { type: integer, minimum: 1, maximum: 1000, default: 200 }
-        - name: offset
-          in: query
-          required: false
-          schema: { type: integer, minimum: 0, default: 0 }
-      responses:
-        "200":
-          description: Document list
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MedragDocumentListResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/ServerError"
-  /api/v1/medrag/stats:
-    get:
-      tags: [MedRag]
-      operationId: getMedragStats
-      summary: Corpus statistics by status/kind/lang/discipline
-      responses:
-        "200":
-          description: Corpus stats
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MedragStatsResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/ServerError"
-  /api/v1/medrag/search:
-    get:
-      tags: [MedRag]
-      operationId: searchMedrag
-      summary: BM25 search over the local medical knowledge base
-      parameters:
-        - name: q
-          in: query
-          required: true
-          schema: { type: string, minLength: 1, maxLength: 500 }
-        - name: discipline
-          in: query
-          required: false
-          schema: { type: string }
-        - name: lang
-          in: query
-          required: false
-          schema: { type: string, enum: [zh, ja, en] }
-        - name: kind
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [textbook, guideline, paper, drug-label, surveillance, wiki, other]
-        - name: top_k
-          in: query
-          required: false
-          schema: { type: integer, minimum: 1, maximum: 50, default: 8 }
-      responses:
-        "200":
-          description: Ranked chunks with citations
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MedragSearchResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/ServerError"
-  /api/v1/medrag/ingest:
-    post:
-      tags: [MedRag]
-      operationId: triggerMedragIngest
-      summary: Trigger corpus catalog sync + ingestion (async worker)
-      responses:
-        "200":
-          description: Ingest job enqueued
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MedragIngestResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "500":
-          $ref: "#/components/responses/ServerError"
 components:
   securitySchemes:
     bearerAuth:
@@ -1016,13 +845,6 @@ components:
       schema:
         type: integer
         minimum: 1
-    FileId:
-      name: fileId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -1408,32 +1230,6 @@ components:
           description:
             Message text. Responses are not length-capped because assistant output may exceed the
             user input limit.
-        attachments:
-          type: array
-          description: |
-            Files uploaded via `uploadFile` and referenced by `attachmentIds`
-            on send. Present on user messages only.
-          items:
-            $ref: "#/components/schemas/MessageAttachment"
-    MessageAttachment:
-      type: object
-      additionalProperties: false
-      required: [fileId, fileName, kind]
-      properties:
-        fileId:
-          type: string
-          format: uuid
-        fileName:
-          type: string
-          maxLength: 255
-        kind:
-          type: string
-          enum: [pdf, image, document, artifact]
-        carried:
-          type: boolean
-          description: >-
-            True when the attachment was inherited from the previous user message (one-hop
-            carry-forward for follow-up messages); inherited attachments never propagate further.
     MarkdownMessageContent:
       type: object
       additionalProperties: false
@@ -1580,23 +1376,12 @@ components:
         jobId:
           type: string
           format: uuid
-        fileId:
-          anyOf:
-            - type: string
-              format: uuid
-            - type: "null"
         fileName:
           type: string
           maxLength: 255
         status:
           type: string
           description: Current translation job status (same enum as TranslationJob)
-        artifactFileId:
-          anyOf:
-            - type: string
-              format: uuid
-            - type: "null"
-          description: Present once the translated docx is registered as a file artifact
     DocMessageContent:
       deprecated: true
       description: Legacy multi-block document content; read-only compatibility for historical rows.
@@ -1882,20 +1667,6 @@ components:
           description: |
             Optional skill parameters validated against the skill's declared
             paramsSchema. Scalar values only in the MVP contract.
-        attachmentIds:
-          type: array
-          maxItems: 10
-          description: |
-            `fileId`s returned by `uploadFile`, attached to this message in
-            order. When the message requests a Chinese→Japanese document
-            translation (explicit keyword or translate skill bound to
-            `target_lang=日本語`), each PDF/image attachment spawns a
-            translation job instead of a generation run; progress streams via
-            `streamTranslationJobEvents` and the assistant message carries a
-            `translation_jobs` content card.
-          items:
-            type: string
-            format: uuid
     SendMessageAccepted:
       type: object
       additionalProperties: false
@@ -1911,12 +1682,7 @@ components:
             - type: string
               format: uuid
             - type: "null"
-          description: Generation run id; null when the send dispatched translation jobs instead
-        translationJobs:
-          type: array
-          description: Present when the send created document translation jobs
-          items:
-            $ref: "#/components/schemas/TranslationJobAcceptedRef"
+          description: Generation run id
     SendMessageResponse:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"
@@ -2079,75 +1845,6 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/SkillList"
-    TranslationJobAcceptedRef:
-      type: object
-      additionalProperties: false
-      required: [jobId, fileName, status]
-      properties:
-        jobId:
-          type: string
-          format: uuid
-        fileId:
-          anyOf:
-            - type: string
-              format: uuid
-            - type: "null"
-        fileName:
-          type: string
-          maxLength: 255
-        status:
-          type: string
-    UploadedFileResult:
-      type: object
-      additionalProperties: false
-      required: [id, fileName, mimeType, sizeBytes, kind]
-      properties:
-        id:
-          type: string
-          format: uuid
-        fileName:
-          type: string
-          maxLength: 255
-        mimeType:
-          type: string
-        sizeBytes:
-          type: integer
-          minimum: 0
-        kind:
-          type: string
-          enum: [pdf, image, document, artifact]
-        pageCount:
-          anyOf:
-            - type: integer
-              minimum: 0
-            - type: "null"
-    UploadedFileResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              $ref: "#/components/schemas/UploadedFileResult"
-    FileExportRequest:
-      type: object
-      additionalProperties: false
-      required: [title, content]
-      properties:
-        title:
-          type: string
-          minLength: 1
-          maxLength: 200
-          description: Base filename for the exported attachment
-        format:
-          type: string
-          enum: [markdown, docx]
-          default: docx
-        content:
-          type: string
-          minLength: 1
-          description: Markdown source to render into the exported file
     TranscriptionResult:
       type: object
       additionalProperties: false
@@ -2351,133 +2048,3 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/TranslationPage"
-    MedragDocument:
-      type: object
-      additionalProperties: false
-      required:
-        - id
-        - corpusPath
-        - discipline
-        - lang
-        - kind
-        - bookTitle
-        - status
-      properties:
-        id: { type: string, format: uuid }
-        corpusPath: { type: string }
-        discipline: { type: string }
-        lang: { type: string, enum: [zh, ja, en] }
-        kind:
-          type: string
-          enum: [textbook, guideline, paper, drug-label, surveillance, wiki, other]
-        bookTitle: { type: string }
-        edition: { type: string, nullable: true }
-        semester: { type: integer, nullable: true }
-        course: { type: string, nullable: true }
-        sourceUrl: { type: string, nullable: true }
-        license: { type: string, nullable: true }
-        pageCount: { type: integer, nullable: true }
-        charCount: { type: integer, nullable: true }
-        status:
-          type: string
-          enum: [pending, parsed, embedded, failed, stale]
-        error: { type: string, nullable: true }
-        parsedAt: { type: string, format: date-time, nullable: true }
-        embeddedAt: { type: string, format: date-time, nullable: true }
-    MedragDocumentListResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              type: array
-              items:
-                $ref: "#/components/schemas/MedragDocument"
-    MedragStats:
-      type: object
-      additionalProperties: false
-      required:
-        - documents
-        - chunks
-        - documentsByStatus
-        - chunksByKind
-        - chunksByLang
-        - chunksByDiscipline
-      properties:
-        documents: { type: integer }
-        chunks: { type: integer }
-        documentsByStatus:
-          type: object
-          additionalProperties: { type: integer }
-        chunksByKind:
-          type: object
-          additionalProperties: { type: integer }
-        chunksByLang:
-          type: object
-          additionalProperties: { type: integer }
-        chunksByDiscipline:
-          type: object
-          additionalProperties: { type: integer }
-    MedragStatsResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              $ref: "#/components/schemas/MedragStats"
-    MedragSearchHit:
-      type: object
-      additionalProperties: false
-      required:
-        - chunkId
-        - documentId
-        - bookTitle
-        - discipline
-        - lang
-        - kind
-        - parentPath
-        - citation
-        - score
-        - content
-      properties:
-        chunkId: { type: string, format: uuid }
-        documentId: { type: string, format: uuid }
-        bookTitle: { type: string }
-        discipline: { type: string }
-        lang: { type: string, enum: [zh, ja, en] }
-        kind:
-          type: string
-          enum: [textbook, guideline, paper, drug-label, surveillance, wiki, other]
-        parentPath: { type: string }
-        pageNo: { type: integer, nullable: true }
-        citation: { type: string }
-        score: { type: number }
-        content: { type: string }
-    MedragSearchResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              type: array
-              items:
-                $ref: "#/components/schemas/MedragSearchHit"
-    MedragIngestResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              type: object
-              additionalProperties: true
-              required: [enqueued]
-              properties:
-                enqueued: { type: boolean }

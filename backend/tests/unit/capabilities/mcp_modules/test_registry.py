@@ -10,8 +10,7 @@ def test_build_module_registry_scans_and_sorts() -> None:
     registry = build_module_registry()
     names = [entry.name for entry in registry.entries()]
     assert names == sorted(names)
-    assert "medrag" in names
-    assert "profile" in names
+    assert names == ["corpus", "profile"]
 
 
 def test_mcp_modules_allowlist(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -32,6 +31,6 @@ def test_mcp_modules_allowlist_empty_means_none(
     try:
         registry = build_module_registry()
         names = {entry.name for entry in registry.entries()}
-        assert {"medrag", "profile"} <= names
+        assert names == {"corpus", "profile"}
     finally:
         get_settings.cache_clear()

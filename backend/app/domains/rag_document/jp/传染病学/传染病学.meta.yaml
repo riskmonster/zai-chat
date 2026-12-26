@@ -1,0 +1,3156 @@
+discipline: 传染病学
+lang: jp
+entries:
+- corpus_path: jp/传染病学/guideline/JSC_化学療法学会_日本感染症学会_MRSA感染症診療ガイドライン2024.pdf
+  kind: guideline
+  title: MRSA感染症の診療ガイドライン2024
+  source_url: https://www.jstage.jst.go.jp/article/kansenshogakuzasshi/98/4/98_mrsag2024/_article/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本化学療法学会・日本感染症学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00881.html
+  note: J-STAGE 免费公开 PDF；版权归学会，个人学习可用
+  book_title: JSC_化学療法学会_日本感染症学会_MRSA感染症診療ガイドライン2024
+- corpus_path: jp/传染病学/guideline/日本感染症学会_RSV感染症診療の手引き_改訂第2版.pdf
+  kind: guideline
+  title: RSV感染症診療の手引き（改訂第2版）
+  source_url: https://www.jstage.jst.go.jp/article/kansenshogakuzasshi/100/4/100_RSV2026/_article/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本感染症学会
+    year: 2026
+  book_title: 日本感染症学会_RSV感染症診療の手引き_改訂第2版
+- corpus_path: jp/传染病学/guideline/JAID-JSC_感染症治療ガイドライン_呼吸器感染症_2019.pdf
+  kind: guideline
+  title: JAID/JSC感染症治療ガイドライン 呼吸器感染症
+  source_url: https://www.jstage.jst.go.jp/article/kansenshogakuzasshi/88/1/88_1/_article/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本感染症学会・日本化学療法学会
+    year: 2019
+  book_title: JAID-JSC_感染症治療ガイドライン_呼吸器感染症_2019
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-01-02.pdf
+  kind: surveillance
+  title: IDWR 2025年第01-02週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-01-02.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第01-02週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-01-02
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-05.pdf
+  kind: surveillance
+  title: IDWR 2025年第05週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-05.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第05週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-05
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-09.pdf
+  kind: surveillance
+  title: IDWR 2025年第09週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-09.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第09週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-09
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-13.pdf
+  kind: surveillance
+  title: IDWR 2025年第13週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-13.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第13週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-13
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-17-18.pdf
+  kind: surveillance
+  title: IDWR 2025年第17-18週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-17-18.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第17-18週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-17-18
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-21.pdf
+  kind: surveillance
+  title: IDWR 2025年第21週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-21.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第21週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-21
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-26.pdf
+  kind: surveillance
+  title: IDWR 2025年第26週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-26.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第26週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-26
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-31-32.pdf
+  kind: surveillance
+  title: IDWR 2025年第31-32週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-31-32.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第31-32週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-31-32
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-34.pdf
+  kind: surveillance
+  title: IDWR 2025年第34週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-34.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第34週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-34
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-40.pdf
+  kind: surveillance
+  title: IDWR 2025年第40週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-40.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第40週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-40
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-46.pdf
+  kind: surveillance
+  title: IDWR 2025年第46週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-46.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第46週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-46
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2025-52.pdf
+  kind: surveillance
+  title: IDWR 2025年第52週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2025/idwr2025-52.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2025年第52週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2025-52
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-01-02.pdf
+  kind: surveillance
+  title: IDWR 2026年第01-02週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-01-02.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第01-02週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-01-02
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-03.pdf
+  kind: surveillance
+  title: IDWR 2026年第03週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-03.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第03週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-03
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-04.pdf
+  kind: surveillance
+  title: IDWR 2026年第04週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-04.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第04週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-04
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-05.pdf
+  kind: surveillance
+  title: IDWR 2026年第05週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-05.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第05週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-05
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-06.pdf
+  kind: surveillance
+  title: IDWR 2026年第06週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-06.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第06週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-06
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-07.pdf
+  kind: surveillance
+  title: IDWR 2026年第07週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-07.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第07週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-07
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-08.pdf
+  kind: surveillance
+  title: IDWR 2026年第08週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-08.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第08週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-08
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-09.pdf
+  kind: surveillance
+  title: IDWR 2026年第09週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-09.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第09週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-09
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-10.pdf
+  kind: surveillance
+  title: IDWR 2026年第10週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-10.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第10週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-10
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-11.pdf
+  kind: surveillance
+  title: IDWR 2026年第11週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-11.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第11週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-11
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-12.pdf
+  kind: surveillance
+  title: IDWR 2026年第12週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-12.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第12週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-12
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-13.pdf
+  kind: surveillance
+  title: IDWR 2026年第13週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-13.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第13週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-13
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-14.pdf
+  kind: surveillance
+  title: IDWR 2026年第14週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-14.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第14週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-14
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-15.pdf
+  kind: surveillance
+  title: IDWR 2026年第15週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-15.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第15週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-15
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-16.pdf
+  kind: surveillance
+  title: IDWR 2026年第16週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-16.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第16週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-16
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-17.pdf
+  kind: surveillance
+  title: IDWR 2026年第17週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-17.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第17週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-17
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-18-19.pdf
+  kind: surveillance
+  title: IDWR 2026年第18-19週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-18-19.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第18-19週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-18-19
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-20.pdf
+  kind: surveillance
+  title: IDWR 2026年第20週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-20.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第20週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-20
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-21.pdf
+  kind: surveillance
+  title: IDWR 2026年第21週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-21.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第21週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-21
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-22.pdf
+  kind: surveillance
+  title: IDWR 2026年第22週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-22.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第22週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-22
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-23.pdf
+  kind: surveillance
+  title: IDWR 2026年第23週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-23.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第23週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-23
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-24.pdf
+  kind: surveillance
+  title: IDWR 2026年第24週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-24.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第24週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-24
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-25.pdf
+  kind: surveillance
+  title: IDWR 2026年第25週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-25.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第25週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-25
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-26.pdf
+  kind: surveillance
+  title: IDWR 2026年第26週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-26.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第26週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-26
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-27.pdf
+  kind: surveillance
+  title: IDWR 2026年第27週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-27.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第27週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-27
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-28.pdf
+  kind: surveillance
+  title: IDWR 2026年第28週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-28.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第28週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-28
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-29.pdf
+  kind: surveillance
+  title: IDWR 2026年第29週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-29.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第29週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-29
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-30.pdf
+  kind: surveillance
+  title: IDWR 2026年第30週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-30.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第30週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-30
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-31-32.pdf
+  kind: surveillance
+  title: IDWR 2026年第31-32週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-31-32.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第31-32週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-31-32
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-33.pdf
+  kind: surveillance
+  title: IDWR 2026年第33週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-33.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第33週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-33
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-34.pdf
+  kind: surveillance
+  title: IDWR 2026年第34週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-34.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第34週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-34
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-35.pdf
+  kind: surveillance
+  title: IDWR 2026年第35週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-35.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第35週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-35
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-36.pdf
+  kind: surveillance
+  title: IDWR 2026年第36週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-36.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第36週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-36
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-37.pdf
+  kind: surveillance
+  title: IDWR 2026年第37週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-37.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第37週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-37
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-38-39.pdf
+  kind: surveillance
+  title: IDWR 2026年第38-39週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-38-39.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第38-39週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-38-39
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-40.pdf
+  kind: surveillance
+  title: IDWR 2026年第40週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-40.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第40週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-40
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-41.pdf
+  kind: surveillance
+  title: IDWR 2026年第41週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-41.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第41週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-41
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-42.pdf
+  kind: surveillance
+  title: IDWR 2026年第42週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-42.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第42週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-42
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-43.pdf
+  kind: surveillance
+  title: IDWR 2026年第43週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-43.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第43週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-43
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-44.pdf
+  kind: surveillance
+  title: IDWR 2026年第44週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-44.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第44週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-44
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-45.pdf
+  kind: surveillance
+  title: IDWR 2026年第45週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-45.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第45週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-45
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-46.pdf
+  kind: surveillance
+  title: IDWR 2026年第46週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-46.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第46週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-46
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-47.pdf
+  kind: surveillance
+  title: IDWR 2026年第47週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-47.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第47週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-47
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-48.pdf
+  kind: surveillance
+  title: IDWR 2026年第48週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-48.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第48週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-48
+- corpus_path: jp/传染病学/surveillance/IDWR/idwr2026-49.pdf
+  kind: surveillance
+  title: IDWR 2026年第49週 感染症発生動向調査 週報
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/idwr/2026/idwr2026-49.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IDWR
+    issue_label: IDWR 2026年第49週 感染症発生動向調査 週報
+  note: weekly surveillance report
+  book_title: NIID/IDWR/idwr2026-49
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-01.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.1 (No.527), January 2024 マイコプラズマ肺炎　2023年現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/527/527.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.1 (No.527), January 2024 マイコプラズマ肺炎　2023年現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.527
+  book_title: NIID/IASR/iasr2024-01
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-02.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.2 (No.528), February 2024 真菌症 2023年12月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/528/528.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.2 (No.528), February 2024 真菌症 2023年12月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.528
+  book_title: NIID/IASR/iasr2024-02
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-03.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.3 (No.529), March 2024 メチシリン耐性黄色ブドウ球菌（MRSA）感染症、1999年4月～2022年12月｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/529/529.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.3 (No.529), March 2024 メチシリン耐性黄色ブドウ球菌（MRSA）感染症、1999年4月～2022年12月｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.529
+  book_title: NIID/IASR/iasr2024-03
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-04.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.4 (No.530),  April 2024 風疹・先天性風疹症候群　2024年2月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/530/530.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.4 (No.530),  April 2024 風疹・先天性風疹症候群　2024年2月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.530
+  book_title: NIID/IASR/iasr2024-04
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-05.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.5 (No.531), May 2024 腸管出血性大腸菌感染症　2024年3月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/531/531.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.5 (No.531), May 2024 腸管出血性大腸菌感染症　2024年3月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.531
+  book_title: NIID/IASR/iasr2024-05
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-06.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.6 (No.532), June 2024 新型コロナウイルス感染症（COVID-19）　2024年4月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/532/532.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.6 (No.532), June 2024 新型コロナウイルス感染症（COVID-19）　2024年4月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.532
+  book_title: NIID/IASR/iasr2024-06
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-07.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.7 (No.533), July 2024 レジオネラ症　2013～2023年｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/533/533.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.7 (No.533), July 2024 レジオネラ症　2013～2023年｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.533
+  book_title: NIID/IASR/iasr2024-07
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-08.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.8 (No.534), August 2024 デング熱・デング出血熱　2019～2023年｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/534/534.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.8 (No.534), August 2024 デング熱・デング出血熱　2019～2023年｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.534
+  book_title: NIID/IASR/iasr2024-08
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-09.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.9 (No.535), September 2024 麻疹 2024年7月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/535/535.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.9 (No.535), September 2024 麻疹 2024年7月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.535
+  book_title: NIID/IASR/iasr2024-09
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-10.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.10 (No.536), October 2024 HIV/AIDS　2023年｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/536/536.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.10 (No.536), October 2024 HIV/AIDS　2023年｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.536
+  book_title: NIID/IASR/iasr2024-10
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-11.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.11 (No.537), November 2024 インフルエンザ 2023/24シーズン｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/537/537.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.11 (No.537), November 2024 インフルエンザ 2023/24シーズン｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.537
+  book_title: NIID/IASR/iasr2024-11
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2024-12.pdf
+  kind: surveillance
+  title: IASR Vol.45, No.12 (No.538), December 2024 サポウイルス｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol45/538/538.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.45, No.12 (No.538), December 2024 サポウイルス｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol45 No.538
+  book_title: NIID/IASR/iasr2024-12
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-01.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.1 (No.539), January 2025 魚介類を介する寄生虫症　2024年現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/539/539.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.1 (No.539), January 2025 魚介類を介する寄生虫症　2024年現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.539
+  book_title: NIID/IASR/iasr2025-01
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-02.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.2（No.540）February 2025 カルバペネム耐性腸内細菌目細菌（CRE）感染症、2024年現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/540/540.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.2（No.540）February 2025 カルバペネム耐性腸内細菌目細菌（CRE）感染症、2024年現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.540
+  book_title: NIID/IASR/iasr2025-02
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-03.pdf
+  kind: surveillance
+  title: IASR Vol. 46, No.3  (No. 541)  March 2025　結核　2023年現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/541/Vol46-3_no541.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol. 46, No.3  (No. 541)  March 2025　結核　2023年現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.541
+  book_title: NIID/IASR/iasr2025-03
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-04.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.4（No.542）April 2025　風疹・先天性風疹症候群　2025年2月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/542/Vol46-4_no542.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.4（No.542）April 2025　風疹・先天性風疹症候群　2025年2月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.542
+  book_title: NIID/IASR/iasr2025-04
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-05.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.5（No.543）May 2025　腸管出血性大腸菌感染症　2025年3月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/543/Vol46-5_no543.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.5（No.543）May 2025　腸管出血性大腸菌感染症　2025年3月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.543
+  book_title: NIID/IASR/iasr2025-05
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-06.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.6 (No.544) June 2025 RSウイルス感染症 2024年現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/544/Vol46-6_no544.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.6 (No.544) June 2025 RSウイルス感染症 2024年現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.544
+  book_title: NIID/IASR/iasr2025-06
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-07.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.7 (No.545) July 2025 麻疹 2025年5月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/545/Vol46-7_no545.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.7 (No.545) July 2025 麻疹 2025年5月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.545
+  book_title: NIID/IASR/iasr2025-07
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-08.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.8(No.546) August 2025 重症熱性血小板減少症候群（SFTS）2025年5月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/546/vol46-8-no546.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.8(No.546) August 2025 重症熱性血小板減少症候群（SFTS）2025年5月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.546
+  book_title: NIID/IASR/iasr2025-08
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-09.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.9(No.547) September 2025 劇症型溶血性レンサ球菌感染症　2015年～2025年6月｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/547/vol46-9-no547.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.9(No.547) September 2025 劇症型溶血性レンサ球菌感染症　2015年～2025年6月｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.547
+  book_title: NIID/IASR/iasr2025-09
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-10.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.10(No.548) October 2025 HIV/AIDS　2024年｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/548/Vol.46-10-no548.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.10(No.548) October 2025 HIV/AIDS　2024年｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.548
+  book_title: NIID/IASR/iasr2025-10
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-11.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.11(No.549) November 2025 インフルエンザ　2024/25シーズン｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/549/vol.46-11-no549.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.11(No.549) November 2025 インフルエンザ　2024/25シーズン｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.549
+  book_title: NIID/IASR/iasr2025-11
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2025-12.pdf
+  kind: surveillance
+  title: IASR Vol.46, No.12(No.550) December 2025 感染症媒介節足動物｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol46/550/vol.46-12-no550.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.46, No.12(No.550) December 2025 感染症媒介節足動物｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol46 No.550
+  book_title: NIID/IASR/iasr2025-12
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-01.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.1(No.551) January 2026 百日咳　2025年11月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/551/vol.47-1-no551.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.1(No.551) January 2026 百日咳　2025年11月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.551
+  book_title: NIID/IASR/iasr2026-01
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-02.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.2(No.552) February 2026 ペニシリン耐性肺炎球菌（PRSP）感染症　1999年4月～2024年12月｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/552/vol47-2-no552.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.2(No.552) February 2026 ペニシリン耐性肺炎球菌（PRSP）感染症　1999年4月～2024年12月｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.552
+  book_title: NIID/IASR/iasr2026-02
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-03.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.3(No.553) March 2026 A型肝炎　2019～2025年｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/553/vol47-3-no553.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.3(No.553) March 2026 A型肝炎　2019～2025年｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.553
+  book_title: NIID/IASR/iasr2026-03
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-04.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.4(No.554) April 2026 風疹・先天性風疹症候群　2026年2月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/554/vol47-4-no554.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.4(No.554) April 2026 風疹・先天性風疹症候群　2026年2月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.554
+  book_title: NIID/IASR/iasr2026-04
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-05.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.5（No.555）May 2026　腸管出血性大腸菌感染症　2026年3月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/555/vol47-5-no555.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.5（No.555）May 2026　腸管出血性大腸菌感染症　2026年3月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.555
+  book_title: NIID/IASR/iasr2026-05
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-06.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.6（No.556）June 2026　感染症の危機管理｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/556/vol47-6-no556.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.6（No.556）June 2026　感染症の危機管理｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.556
+  book_title: NIID/IASR/iasr2026-06
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-07.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.7（No.557）July 2026　麻疹　2026年5月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/557/vol47-7-no557.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.7（No.557）July 2026　麻疹　2026年5月現在｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.557
+  book_title: NIID/IASR/iasr2026-07
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-08.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.8（No.558）August 2026 マラリア 2007～2025年｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/558/vol47-8-no558.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.8（No.558）August 2026 マラリア 2007～2025年｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.558
+  book_title: NIID/IASR/iasr2026-08
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-09.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.9（No.559）September 2026 侵襲性髄膜炎菌感染症 2013年4月～2026年4月｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/559/vol47-9-no559.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.9（No.559）September 2026 侵襲性髄膜炎菌感染症 2013年4月～2026年4月｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.559
+  book_title: NIID/IASR/iasr2026-09
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-10.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.10（No.560）October 2026 HIV/AIDS 2025年｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/560/vol47-10-no560.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.10（No.560）October 2026 HIV/AIDS 2025年｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.560
+  book_title: NIID/IASR/iasr2026-10
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-11.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.11（No.561）November 2026 インフルエンザ 2025/26シーズン｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/561/vol47-11-no561.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.11（No.561）November 2026 インフルエンザ 2025/26シーズン｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.561
+  book_title: NIID/IASR/iasr2026-11
+- corpus_path: jp/传染病学/surveillance/IASR/iasr2026-12.pdf
+  kind: surveillance
+  title: IASR Vol.47, No.12（No.562）December 2026 ライム病, 回帰熱 2011年1月1日～2026年8月31日｜国立健康危機管理研究機構 感染症情報提供サイト
+  source_url: https://id-info.jihs.go.jp/surveillance/iasr/pathogens/vol47/562/vol47-12-no562.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: IASR
+    issue_label: IASR Vol.47, No.12（No.562）December 2026 ライム病, 回帰熱 2011年1月1日～2026年8月31日｜国立健康危機管理研究機構 感染症情報提供サイト
+  note: vol47 No.562
+  book_title: NIID/IASR/iasr2026-12
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_2019-nCoV.pdf
+  kind: guideline
+  title: 病原体検出マニュアル 2019-nCoV Ver.2.9.1
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/2019-nCoV20200319.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_2019-nCoV
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_COVID19_PCR運用第3版.pdf
+  kind: guideline
+  title: COVID-19 検査法の運用について 第3版
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/COVID-19-PCR-test-practical_R3.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_COVID19_PCR運用第3版
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_CRE.pdf
+  kind: guideline
+  title: カルバペネム耐性腸内細菌目細菌感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/CREv3.1_202604.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_CRE
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_HAV.pdf
+  kind: guideline
+  title: A型肝炎ウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/HAV181207.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_HAV
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_HEV.pdf
+  kind: guideline
+  title: E型肝炎ウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/HEV181207.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_HEV
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_HFM.pdf
+  kind: guideline
+  title: 手足口病検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/HFMdis20230704.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_HFM
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_HIV.pdf
+  kind: guideline
+  title: 後天性免疫不全症候群（HIV）検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/HIV20250221.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_HIV
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_IPD.pdf
+  kind: guideline
+  title: 侵襲性肺炎球菌感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/invasive_pneumococcal_disease20210423.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_IPD
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_JE.pdf
+  kind: guideline
+  title: 日本脳炎ウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/JP_Encephalitis.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_JE
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_MDRA.pdf
+  kind: guideline
+  title: 薬剤耐性アシネトバクター感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/MDRA_Ver3.0_202611.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_MDRA
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_MDRP.pdf
+  kind: guideline
+  title: 多剤耐性緑膿菌感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/MDRP_Ver4.0_202611.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_MDRP
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_MRSA.pdf
+  kind: guideline
+  title: メチシリン耐性黄色ブドウ球菌感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/MRSA_v4_202610.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_MRSA
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_RSV.pdf
+  kind: guideline
+  title: RSウイルス感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/RSVirus20230807.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_RSV
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_SARS-CoV-2遺伝子検出.pdf
+  kind: guideline
+  title: SARS-CoV-2遺伝子検出・ウイルス分離マニュアル
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/SARS-CoV-2_gene_detect_and_isolation_manual_Ver1_1.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_SARS-CoV-2遺伝子検出
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_SFTS.pdf
+  kind: guideline
+  title: SFTSウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/SFTS20240502.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_SFTS
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_VRE.pdf
+  kind: guideline
+  title: バンコマイシン耐性腸球菌感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/VREver3.0_202607.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_VRE
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_VRSA.pdf
+  kind: guideline
+  title: バンコマイシン耐性黄色ブドウ球菌感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/VRSA20240318.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_VRSA
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_adenovirus_diarrhea.pdf
+  kind: guideline
+  title: アデノウイルス下痢症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/AdenoVirusDiarrhea20220518.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_adenovirus_diarrhea
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_crypto_giardia.pdf
+  kind: guideline
+  title: クリプトスポリジウム症・ジアルジア症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/CryptoGiardia_201709.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_crypto_giardia
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_dengue.pdf
+  kind: guideline
+  title: デングウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Dengue2014.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_dengue
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_entamoeba.pdf
+  kind: guideline
+  title: アメーバ赤痢検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/entamoeva.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_entamoeba
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_enterovirus.pdf
+  kind: guideline
+  title: エンテロウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Enterovirus20240315.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_enterovirus
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_genital_herpes.pdf
+  kind: guideline
+  title: 性器ヘルペスウイルス感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/genital_herpes_2011.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_genital_herpes
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_gonorrhea.pdf
+  kind: guideline
+  title: 淋菌感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/N_gono.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_gonorrhea
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_hepatitis_BCD.pdf
+  kind: guideline
+  title: ウイルス性肝炎（E型・A型を除く：B・C・D型）
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/HepatitisBCD20200908.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_hepatitis_BCD
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_hpv.pdf
+  kind: guideline
+  title: 尖圭コンジローマ（HPV感染症）検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/hpv_2011.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_hpv
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_influenza.pdf
+  kind: guideline
+  title: 病原体検出マニュアル インフルエンザ
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/influenza20261009.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_influenza
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_invasive_Hib.pdf
+  kind: guideline
+  title: 侵襲性インフルエンザ菌感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Invasive_Haemophilus_influenzae_disease20211228.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_invasive_Hib
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_legionella.pdf
+  kind: guideline
+  title: レジオネラ症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Legionella_20261221.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_legionella
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_measles_第4版.pdf
+  kind: guideline
+  title: 病原体検出マニュアル 麻疹（第4版）
+  source_url: https://id-info.jihs.go.jp/manuals/guidelines/measles/Measles20221003.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_measles_第4版
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_meningococcus.pdf
+  kind: guideline
+  title: 侵襲性髄膜炎菌感染症検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/neisseria_meningitidis20201225.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_meningococcus
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_mpox.pdf
+  kind: guideline
+  title: エムポックス（サル痘）ウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/mpox20230531.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_mpox
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_mr_multiplex_第2版.pdf
+  kind: guideline
+  title: 麻しん・風しん同時検査法マニュアル（第2版）
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/MR-multiplex20250212.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  note: pathogen-detection
+  book_title: NIID/ガイドライン/manual_mr_multiplex_第2版
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_mumps.pdf
+  kind: guideline
+  title: ムンプスウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Mumps2015.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_mumps
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_mycoplasma.pdf
+  kind: guideline
+  title: マイコプラズマ肺炎検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/MycoplasmalPn.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_mycoplasma
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_norovirus.pdf
+  kind: guideline
+  title: ノロウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Norovirus20190611.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_norovirus
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_parechovirus.pdf
+  kind: guideline
+  title: パレコウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Parechovirus20240315.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_parechovirus
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_pertussis.pdf
+  kind: guideline
+  title: 百日咳菌検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Pertussis20240327.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_pertussis
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_rabies.pdf
+  kind: guideline
+  title: 狂犬病ウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/rabies_20220209.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_rabies
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_rotavirus.pdf
+  kind: guideline
+  title: ロタウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Rotavirus20240520.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_rotavirus
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_rubella.pdf
+  kind: guideline
+  title: 風しんウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Rubella20221003.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_rubella
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_sapovirus.pdf
+  kind: guideline
+  title: サポウイルス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/Sapovirus20210716.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_sapovirus
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_shigella.pdf
+  kind: guideline
+  title: 細菌性赤痢検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/shigella.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_shigella
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_strepA.pdf
+  kind: guideline
+  title: A群溶血性レンサ球菌（咽頭炎・劇症型溶血性レンサ球菌感染症）
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/streptococcusA20240112.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_strepA
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_tetanus.pdf
+  kind: guideline
+  title: 破傷風検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/tetanus20201211.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_tetanus
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_typhoid_paratyphoid.pdf
+  kind: guideline
+  title: 腸チフス・パラチフス検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/typhoid_paratyphoid20210916.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_typhoid_paratyphoid
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_アデノ_PCF_EKC.pdf
+  kind: guideline
+  title: 咽頭結膜熱・流行性角結膜炎検査
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/AdenoVirus_PCF_EKC20250202.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_アデノ_PCF_EKC
+- corpus_path: jp/传染病学/guideline/ガイドライン/manual_細菌性髄膜炎.pdf
+  kind: guideline
+  title: 細菌性髄膜炎（髄膜炎菌・肺炎球菌・インフルエンザ菌を除く）
+  source_url: https://id-info.jihs.go.jp/manuals/pathogen-detection/hib-meningitis.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/manual_細菌性髄膜炎
+- corpus_path: jp/传染病学/guideline/ガイドライン/measles_IASR入力要領2019.pdf
+  kind: guideline
+  title: 麻疹ウイルス情報の病原体検出情報への入力について
+  source_url: https://id-info.jihs.go.jp/manuals/guidelines/measles/measles-IASRinput_20190423.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/measles_IASR入力要領2019
+- corpus_path: jp/传染病学/guideline/ガイドライン/measles_MRワクチン接種の考え方2018.pdf
+  kind: guideline
+  title: 麻しん風しん混合（MR）ワクチン接種の考え方
+  source_url: https://id-info.jihs.go.jp/manuals/guidelines/measles/MRvaccine_20180417.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/measles_MRワクチン接種の考え方2018
+- corpus_path: jp/传染病学/guideline/ガイドライン/measles_ワクチン接種GL第一版2019.pdf
+  kind: guideline
+  title: 麻疹含有ワクチン接種のガイドライン 第一版
+  source_url: https://id-info.jihs.go.jp/manuals/guidelines/measles/MCVguideline_20190423.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/measles_ワクチン接種GL第一版2019
+- corpus_path: jp/传染病学/guideline/ガイドライン/measles_保健所対策GL-phc03.1-2026.pdf
+  kind: guideline
+  title: 保健所における麻しん対策・対応ガイドライン 第3.1版
+  source_url: https://id-info.jihs.go.jp/manuals/guidelines/measles/guideline-phc03.1-20260508.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/measles_保健所対策GL-phc03.1-2026
+- corpus_path: jp/传染病学/guideline/ガイドライン/measles_医師届出GL2023.pdf
+  kind: guideline
+  title: 医師による麻しん届出ガイドライン 第五版暫定修正版
+  source_url: https://id-info.jihs.go.jp/manuals/guidelines/measles/guideline03_20230516.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/measles_医師届出GL2023
+- corpus_path: jp/传染病学/guideline/ガイドライン/measles_医療機関対応GL2018.pdf
+  kind: guideline
+  title: 医療機関での麻疹対応ガイドライン 第七版
+  source_url: https://id-info.jihs.go.jp/manuals/guidelines/measles/medical_201805.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/measles_医療機関対応GL2018
+- corpus_path: jp/传染病学/guideline/ガイドライン/measles_学校対策GL2018.pdf
+  kind: guideline
+  title: 学校における麻しん対策ガイドライン 第二版
+  source_url: https://id-info.jihs.go.jp/manuals/guidelines/measles/school_201802.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/measles_学校対策GL2018
+- corpus_path: jp/传染病学/guideline/ガイドライン/measles_航空機内伝播GL.pdf
+  kind: guideline
+  title: 航空機内での麻疹伝播に関するリスク評価ガイドライン（抄訳）
+  source_url: https://id-info.jihs.go.jp/manuals/guidelines/measles/koukuuki.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/measles_航空機内伝播GL
+- corpus_path: jp/传染病学/guideline/ガイドライン/measles_都道府県対策会議GL2016.pdf
+  kind: guideline
+  title: 都道府県における麻しん風しん対策会議等に関するガイドライン 第二版：暫定改訂版
+  source_url: https://id-info.jihs.go.jp/manuals/guidelines/measles/GLMM_160603.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/measles_都道府県対策会議GL2016
+- corpus_path: jp/传染病学/guideline/ガイドライン/mosquito_地方公共団体向け手引き2026.pdf
+  kind: guideline
+  title: デング熱・チクングニア熱等蚊媒介感染症の対応・対策の手引き（地方公共団体向け・改訂版）
+  source_url: https://id-info.jihs.go.jp/manuals/arthropod-borne/mosquito-borne-infections-guidelines/20260626/20260626denchikfclincguide.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/mosquito_地方公共団体向け手引き2026
+- corpus_path: jp/传染病学/guideline/ガイドライン/mosquito_緊急時対応マニュアル2019.pdf
+  kind: guideline
+  title: 媒介蚊対策 緊急時の対応マニュアル 2019.10.24版
+  source_url: https://id-info.jihs.go.jp/manuals/arthropod-borne/mosquito-borne-infections-guidelines/20190423/manalbo20191024.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/mosquito_緊急時対応マニュアル2019
+- corpus_path: jp/传染病学/guideline/ガイドライン/mosquito_緊急時対応マニュアル2026.pdf
+  kind: guideline
+  title: 媒介蚊対策 緊急時の対応マニュアル（改訂版）
+  source_url: https://id-info.jihs.go.jp/manuals/arthropod-borne/mosquito-borne-infections-guidelines/20260626/20260626manalbo.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/mosquito_緊急時対応マニュアル2026
+- corpus_path: jp/传染病学/guideline/ガイドライン/mosquito_要点2026.pdf
+  kind: guideline
+  title: 蚊媒介感染症関連資料 2026 要点
+  source_url: https://id-info.jihs.go.jp/manuals/arthropod-borne/mosquito-borne-infections-guidelines/20260626/20260626-points.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/mosquito_要点2026
+- corpus_path: jp/传染病学/guideline/ガイドライン/mosquito_診療GL第3版.pdf
+  kind: guideline
+  title: 蚊媒介感染症の診療ガイドライン 第3版
+  source_url: https://id-info.jihs.go.jp/manuals/arthropod-borne/mosquito-borne-infections-guidelines/20160907/Mosquito_Mediated_160907-3.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/mosquito_診療GL第3版
+- corpus_path: jp/传染病学/guideline/ガイドライン/mosquito_診療GL第5.1版.pdf
+  kind: guideline
+  title: 蚊媒介感染症の診療ガイドライン 第5.1版
+  source_url: https://id-info.jihs.go.jp/manuals/arthropod-borne/mosquito-borne-infections-guidelines/20190207/Mosquito_Mediated_230906-5_1.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/mosquito_診療GL第5.1版
+- corpus_path: jp/传染病学/guideline/ガイドライン/mosquito_診療GL第5.2版.pdf
+  kind: guideline
+  title: 蚊媒介感染症の診療ガイドライン 第5.2版
+  source_url: https://id-info.jihs.go.jp/manuals/arthropod-borne/mosquito-borne-infections-guidelines/20260626/20260626-mosquito-mediated-5.2.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/mosquito_診療GL第5.2版
+- corpus_path: jp/传染病学/guideline/ガイドライン/届出の質向上GL_医師向け2025.pdf
+  kind: guideline
+  title: 感染症発生動向調査事業における届出の質向上のためのガイドライン【医師向け】
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/guidance/how-to-improve-the-quality-of-notification/guideline2025dc.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/届出の質向上GL_医師向け2025
+- corpus_path: jp/传染病学/guideline/ガイドライン/届出票記入の注意点2014.pdf
+  kind: guideline
+  title: 届出票（全数把握疾患）記入時のお願い・注意点
+  source_url: https://id-info.jihs.go.jp/surveillance/idwr/guidelines/how-to-fill-out-notifiable-disease-surveillance-form/tyuuitenn2014.pdf
+  license: government-public
+  fetched_at: '2026-12-24'
+  book_title: NIID/ガイドライン/届出票記入の注意点2014
+- corpus_path: jp/传染病学/surveillance/感染症の話/A型肝炎.html
+  kind: surveillance
+  title: '感染症の話: A型肝炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/hepatitis-a/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: A型肝炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/A型肝炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/A群溶血性レンサ球菌感染症.html
+  kind: surveillance
+  title: '感染症の話: A群溶血性レンサ球菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/group-a-streptococcal-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: A群溶血性レンサ球菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/A群溶血性レンサ球菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/Bウイルス.html
+  kind: surveillance
+  title: '感染症の話: Bウイルス'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/herpes-b-virus-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: Bウイルス'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/Bウイルス
+- corpus_path: jp/传染病学/surveillance/感染症の話/B型肝炎.html
+  kind: surveillance
+  title: '感染症の話: B型肝炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/hepatitis-b/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: B型肝炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/B型肝炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/COVID-19.html
+  kind: surveillance
+  title: '感染症の話(新サイト): COVID-19（新型コロナウイルス感染症）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/covid-19/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話(新サイト): COVID-19（新型コロナウイルス感染症）'
+  note: covid-19 overview
+  book_title: NIID/感染症の話/COVID-19
+- corpus_path: jp/传染病学/surveillance/感染症の話/C型肝炎.html
+  kind: surveillance
+  title: '感染症の話: C型肝炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/hepatitis-c/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: C型肝炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/C型肝炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/E型肝炎.html
+  kind: surveillance
+  title: '感染症の話: E型肝炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/hepatitis-e/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: E型肝炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/E型肝炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/HIV感染症_AIDS.html
+  kind: surveillance
+  title: '感染症の話(新サイト): HIV感染症／AIDS'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/hiv-infection-and-aids/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話(新サイト): HIV感染症／AIDS'
+  note: hiv/aids overview
+  book_title: NIID/感染症の話/HIV感染症_AIDS
+- corpus_path: jp/传染病学/surveillance/感染症の話/HIV感染症／AIDS（後天性免疫不全症候群）.html
+  kind: surveillance
+  title: '感染症の話: HIV感染症／AIDS（後天性免疫不全症候群）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/hiv-infection-and-aids/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: HIV感染症／AIDS（後天性免疫不全症候群）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/HIV感染症／AIDS（後天性免疫不全症候群）
+- corpus_path: jp/传染病学/surveillance/感染症の話/HTLV－1感染症.html
+  kind: surveillance
+  title: '感染症の話: HTLV－1感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/human-t-lymphotropic-virus-type-1-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: HTLV－1感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/HTLV－1感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/NAGビブリオ感染症.html
+  kind: surveillance
+  title: '感染症の話: NAGビブリオ感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/nonagglutinabl-vibrios-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: NAGビブリオ感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/NAGビブリオ感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/Q熱.html
+  kind: surveillance
+  title: '感染症の話: Q熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/q-fever/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: Q熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/Q熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/RSウイルス感染症.html
+  kind: surveillance
+  title: '感染症の話: RSウイルス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/respiratory-syncytial-virus-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: RSウイルス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/RSウイルス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/Sarocladium_kilienseによる真菌感染症.html
+  kind: surveillance
+  title: '感染症の話: Sarocladium kilienseによる真菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/sarocladium-kiliense-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: Sarocladium kilienseによる真菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/Sarocladium_kilienseによる真菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/つつが虫病.html
+  kind: surveillance
+  title: '感染症の話: つつが虫病'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/tsutsugamushi-disease/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: つつが虫病'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/つつが虫病
+- corpus_path: jp/传染病学/surveillance/感染症の話/アニサキス症.html
+  kind: surveillance
+  title: '感染症の話: アニサキス症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/anisakiasis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: アニサキス症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/アニサキス症
+- corpus_path: jp/传染病学/surveillance/感染症の話/アメーバ赤痢.html
+  kind: surveillance
+  title: '感染症の話: アメーバ赤痢'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/amebiasis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: アメーバ赤痢'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/アメーバ赤痢
+- corpus_path: jp/传染病学/surveillance/感染症の話/アライグマ回虫による幼虫移行症.html
+  kind: surveillance
+  title: '感染症の話: アライグマ回虫による幼虫移行症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/baylisascaris-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: アライグマ回虫による幼虫移行症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/アライグマ回虫による幼虫移行症
+- corpus_path: jp/传染病学/surveillance/感染症の話/インフルエンザ.html
+  kind: surveillance
+  title: '感染症の話: インフルエンザ'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/influenza/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: インフルエンザ'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/インフルエンザ
+- corpus_path: jp/传染病学/surveillance/感染症の話/ウイルス性出血熱.html
+  kind: surveillance
+  title: '感染症の話: ウイルス性出血熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/viral-hemorrhagic-fevers/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ウイルス性出血熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ウイルス性出血熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/ウイルス性肝炎.html
+  kind: surveillance
+  title: '感染症の話: ウイルス性肝炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/viral-hepatitis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ウイルス性肝炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ウイルス性肝炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/ウエストナイル熱（ウエストナイル脳炎含む）.html
+  kind: surveillance
+  title: '感染症の話: ウエストナイル熱（ウエストナイル脳炎含む）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/west-nile-virus-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ウエストナイル熱（ウエストナイル脳炎含む）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ウエストナイル熱（ウエストナイル脳炎含む）
+- corpus_path: jp/传染病学/surveillance/感染症の話/ウエルシュ菌感染症.html
+  kind: surveillance
+  title: '感染症の話: ウエルシュ菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/clostridium-perfringens-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ウエルシュ菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ウエルシュ菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/エキノコックス症.html
+  kind: surveillance
+  title: '感染症の話: エキノコックス症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/echinococcosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: エキノコックス症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/エキノコックス症
+- corpus_path: jp/传染病学/surveillance/感染症の話/エボラ出血熱.html
+  kind: surveillance
+  title: '感染症の話: エボラ出血熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/ebola-virus-disease/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: エボラ出血熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/エボラ出血熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/エムポックス.html
+  kind: surveillance
+  title: '感染症の話: エムポックス'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/mpox/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: エムポックス'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/エムポックス
+- corpus_path: jp/传染病学/surveillance/感染症の話/エンテロウイルスD68（EV-D68）感染症.html
+  kind: surveillance
+  title: '感染症の話: エンテロウイルスD68（EV-D68）感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/enterovirus-d68/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: エンテロウイルスD68（EV-D68）感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/エンテロウイルスD68（EV-D68）感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/エンテロウイルス感染症.html
+  kind: surveillance
+  title: '感染症の話: エンテロウイルス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/enteroviruses/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: エンテロウイルス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/エンテロウイルス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/オウム病.html
+  kind: surveillance
+  title: '感染症の話: オウム病'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/psittacosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: オウム病'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/オウム病
+- corpus_path: jp/传染病学/surveillance/感染症の話/オズウイルス感染症.html
+  kind: surveillance
+  title: '感染症の話: オズウイルス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/oz-virus-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: オズウイルス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/オズウイルス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/オロプーシェ熱.html
+  kind: surveillance
+  title: '感染症の話: オロプーシェ熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/oropouche/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: オロプーシェ熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/オロプーシェ熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/カルバペネム耐性腸内細菌目細菌感染症.html
+  kind: surveillance
+  title: '感染症の話: カルバペネム耐性腸内細菌目細菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/carbapenem-resistant-enterobacteriaceae/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: カルバペネム耐性腸内細菌目細菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/カルバペネム耐性腸内細菌目細菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/カンジダ・アウリス.html
+  kind: surveillance
+  title: '感染症の話: カンジダ・アウリス'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/candida-auris/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: カンジダ・アウリス'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/カンジダ・アウリス
+- corpus_path: jp/传染病学/surveillance/感染症の話/カンジダ症.html
+  kind: surveillance
+  title: '感染症の話(新サイト): カンジダ症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/candidiasis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話(新サイト): カンジダ症'
+  note: candidiasis overview
+  book_title: NIID/感染症の話/カンジダ症
+- corpus_path: jp/传染病学/surveillance/感染症の話/カンピロバクター感染症.html
+  kind: surveillance
+  title: '感染症の話: カンピロバクター感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/campylobacteriosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: カンピロバクター感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/カンピロバクター感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/クラミジア肺炎.html
+  kind: surveillance
+  title: '感染症の話: クラミジア肺炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/chlamydia-pneumonia/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: クラミジア肺炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/クラミジア肺炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/クリプトスポリジウム症.html
+  kind: surveillance
+  title: '感染症の話: クリプトスポリジウム症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/cryptosporidiosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: クリプトスポリジウム症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/クリプトスポリジウム症
+- corpus_path: jp/传染病学/surveillance/感染症の話/クリミア・コンゴ出血熱.html
+  kind: surveillance
+  title: '感染症の話: クリミア・コンゴ出血熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/crimean-congo-hemorrhagic-fever/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: クリミア・コンゴ出血熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/クリミア・コンゴ出血熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/コクシジオイデス症.html
+  kind: surveillance
+  title: '感染症の話: コクシジオイデス症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/coccidioidomycosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: コクシジオイデス症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/コクシジオイデス症
+- corpus_path: jp/传染病学/surveillance/感染症の話/コレラ.html
+  kind: surveillance
+  title: '感染症の話: コレラ'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/cholera/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: コレラ'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/コレラ
+- corpus_path: jp/传染病学/surveillance/感染症の話/サイトメガロウイルス感染症.html
+  kind: surveillance
+  title: '感染症の話: サイトメガロウイルス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/cytomegalovirus-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: サイトメガロウイルス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/サイトメガロウイルス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/サルモネラ感染症.html
+  kind: surveillance
+  title: '感染症の話: サルモネラ感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/salmonellosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: サルモネラ感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/サルモネラ感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/シラミ症.html
+  kind: surveillance
+  title: '感染症の話: シラミ症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/pediculosis/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: シラミ症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/シラミ症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ジアルジア症.html
+  kind: surveillance
+  title: '感染症の話: ジアルジア症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/giardiasis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ジアルジア症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ジアルジア症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ジカウイルス感染症.html
+  kind: surveillance
+  title: '感染症の話: ジカウイルス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/zika-virus-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ジカウイルス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ジカウイルス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ジフテリア.html
+  kind: surveillance
+  title: '感染症の話: ジフテリア'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/diphtheria/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ジフテリア'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ジフテリア
+- corpus_path: jp/传染病学/surveillance/感染症の話/セアカゴケグモ咬症.html
+  kind: surveillance
+  title: '感染症の話: セアカゴケグモ咬症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/latrodectism/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: セアカゴケグモ咬症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/セアカゴケグモ咬症
+- corpus_path: jp/传染病学/surveillance/感染症の話/セレウス菌感染症.html
+  kind: surveillance
+  title: '感染症の話: セレウス菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/bacillus-cereus-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: セレウス菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/セレウス菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ダニ媒介性疾患.html
+  kind: surveillance
+  title: '感染症の話: ダニ媒介性疾患'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/tick-borne-diseases/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ダニ媒介性疾患'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ダニ媒介性疾患
+- corpus_path: jp/传染病学/surveillance/感染症の話/ダニ媒介脳炎.html
+  kind: surveillance
+  title: '感染症の話: ダニ媒介脳炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/tick-borne-encephalitis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ダニ媒介脳炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ダニ媒介脳炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/チクングニア熱.html
+  kind: surveillance
+  title: '感染症の話: チクングニア熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/chikungunya-fever/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: チクングニア熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/チクングニア熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/デング熱.html
+  kind: surveillance
+  title: '感染症の話: デング熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/dengue-fever/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: デング熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/デング熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/トキソプラズマ症.html
+  kind: surveillance
+  title: '感染症の話: トキソプラズマ症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/toxoplasmosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: トキソプラズマ症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/トキソプラズマ症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ニパウイルス感染症.html
+  kind: surveillance
+  title: '感染症の話: ニパウイルス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/nipah-virus-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ニパウイルス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ニパウイルス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ノロウイルス感染症.html
+  kind: surveillance
+  title: '感染症の話: ノロウイルス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/norovirus-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ノロウイルス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ノロウイルス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ハンセン病.html
+  kind: surveillance
+  title: '感染症の話: ハンセン病'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/leprosy/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ハンセン病'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ハンセン病
+- corpus_path: jp/传染病学/surveillance/感染症の話/ハンタウイルス肺症候群.html
+  kind: surveillance
+  title: '感染症の話: ハンタウイルス肺症候群'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/hantavirus-pulmonary-syndrome/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ハンタウイルス肺症候群'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ハンタウイルス肺症候群
+- corpus_path: jp/传染病学/surveillance/感染症の話/バンコマイシン耐性腸球菌感染症.html
+  kind: surveillance
+  title: '感染症の話: バンコマイシン耐性腸球菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/vancomycin-resistant-enterococci-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: バンコマイシン耐性腸球菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/バンコマイシン耐性腸球菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ヒストプラスマ症.html
+  kind: surveillance
+  title: '感染症の話: ヒストプラスマ症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/histoplasmosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ヒストプラスマ症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ヒストプラスマ症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ビブリオ・フルビアリス／ファーニシ感染症.html
+  kind: surveillance
+  title: '感染症の話: ビブリオ・フルビアリス／ファーニシ感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/vibrio-fluvialis-and-furnissii-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ビブリオ・フルビアリス／ファーニシ感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ビブリオ・フルビアリス／ファーニシ感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ブドウ球菌食中毒.html
+  kind: surveillance
+  title: '感染症の話: ブドウ球菌食中毒'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/staph-food-poisoning/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ブドウ球菌食中毒'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ブドウ球菌食中毒
+- corpus_path: jp/传染病学/surveillance/感染症の話/ブルセラ症.html
+  kind: surveillance
+  title: '感染症の話: ブルセラ症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/brucellosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ブルセラ症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ブルセラ症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ブルーリ潰瘍.html
+  kind: surveillance
+  title: '感染症の話: ブルーリ潰瘍'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/buruli-ulcer/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ブルーリ潰瘍'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ブルーリ潰瘍
+- corpus_path: jp/传染病学/surveillance/感染症の話/プリオン病（クロイツフェルト・ヤコブ病含む）.html
+  kind: surveillance
+  title: '感染症の話: プリオン病（クロイツフェルト・ヤコブ病含む）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/prion-diseases/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: プリオン病（クロイツフェルト・ヤコブ病含む）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/プリオン病（クロイツフェルト・ヤコブ病含む）
+- corpus_path: jp/传染病学/surveillance/感染症の話/プレジオモナス・シゲロイデス感染症.html
+  kind: surveillance
+  title: '感染症の話: プレジオモナス・シゲロイデス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/plesiomonas-shigelloides-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: プレジオモナス・シゲロイデス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/プレジオモナス・シゲロイデス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ヘルパンギーナ.html
+  kind: surveillance
+  title: '感染症の話: ヘルパンギーナ'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/herpangina/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ヘルパンギーナ'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ヘルパンギーナ
+- corpus_path: jp/传染病学/surveillance/感染症の話/ヘルペス脳炎.html
+  kind: surveillance
+  title: '感染症の話: ヘルペス脳炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/herpes-encephalitis/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ヘルペス脳炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ヘルペス脳炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/ペスト.html
+  kind: surveillance
+  title: '感染症の話: ペスト'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/plague/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ペスト'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ペスト
+- corpus_path: jp/传染病学/surveillance/感染症の話/ペニシリン耐性肺炎球菌感染症.html
+  kind: surveillance
+  title: '感染症の話: ペニシリン耐性肺炎球菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/penicillin-resistant-pneumococcal-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ペニシリン耐性肺炎球菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ペニシリン耐性肺炎球菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ボツリヌス症.html
+  kind: surveillance
+  title: '感染症の話: ボツリヌス症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/botulism/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ボツリヌス症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ボツリヌス症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ポリオ.html
+  kind: surveillance
+  title: '感染症の話: ポリオ'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/poliomyelitis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ポリオ'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ポリオ
+- corpus_path: jp/传染病学/surveillance/感染症の話/マイコプラズマ肺炎.html
+  kind: surveillance
+  title: '感染症の話: マイコプラズマ肺炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/mycoplasma-pneumoniae-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: マイコプラズマ肺炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/マイコプラズマ肺炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/マラリア.html
+  kind: surveillance
+  title: '感染症の話: マラリア'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/malaria/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: マラリア'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/マラリア
+- corpus_path: jp/传染病学/surveillance/感染症の話/マールブルグ病.html
+  kind: surveillance
+  title: '感染症の話: マールブルグ病'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/marburg-virus-disease/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: マールブルグ病'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/マールブルグ病
+- corpus_path: jp/传染病学/surveillance/感染症の話/メチシリン耐性黄色ブドウ球菌感染症.html
+  kind: surveillance
+  title: '感染症の話: メチシリン耐性黄色ブドウ球菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/mrsa-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: メチシリン耐性黄色ブドウ球菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/メチシリン耐性黄色ブドウ球菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ライム病.html
+  kind: surveillance
+  title: '感染症の話: ライム病'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/lyme-disease/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ライム病'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ライム病
+- corpus_path: jp/传染病学/surveillance/感染症の話/ラッサ熱.html
+  kind: surveillance
+  title: '感染症の話: ラッサ熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/lassa-fever/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ラッサ熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ラッサ熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/リケッチア症.html
+  kind: surveillance
+  title: '感染症の話: リケッチア症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/rickettsioses/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: リケッチア症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/リケッチア症
+- corpus_path: jp/传染病学/surveillance/感染症の話/リステリア症.html
+  kind: surveillance
+  title: '感染症の話: リステリア症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/listeriosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: リステリア症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/リステリア症
+- corpus_path: jp/传染病学/surveillance/感染症の話/リッサウイルス感染症.html
+  kind: surveillance
+  title: '感染症の話: リッサウイルス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/lyssavirus-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: リッサウイルス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/リッサウイルス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/レジオネラ症.html
+  kind: surveillance
+  title: '感染症の話: レジオネラ症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/legionellosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: レジオネラ症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/レジオネラ症
+- corpus_path: jp/传染病学/surveillance/感染症の話/レプトスピラ症.html
+  kind: surveillance
+  title: '感染症の話: レプトスピラ症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/leptospirosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: レプトスピラ症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/レプトスピラ症
+- corpus_path: jp/传染病学/surveillance/感染症の話/ロタウイルスによる感染性胃腸炎.html
+  kind: surveillance
+  title: '感染症の話: ロタウイルスによる感染性胃腸炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/rotavirus-infectious-gastroenteritis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: ロタウイルスによる感染性胃腸炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/ロタウイルスによる感染性胃腸炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/下痢原性大腸菌感染症.html
+  kind: surveillance
+  title: '感染症の話: 下痢原性大腸菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/diarrheagenic-escherichia-coli-Infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 下痢原性大腸菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/下痢原性大腸菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/中東呼吸器症候群（MERS）.html
+  kind: surveillance
+  title: '感染症の話: 中東呼吸器症候群（MERS）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/middle-east-respiratory-syndrome-coronavirus/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 中東呼吸器症候群（MERS）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/中東呼吸器症候群（MERS）
+- corpus_path: jp/传染病学/surveillance/感染症の話/伝染性単核症.html
+  kind: surveillance
+  title: '感染症の話: 伝染性単核症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/infectious-mononucleosis/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 伝染性単核症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/伝染性単核症
+- corpus_path: jp/传染病学/surveillance/感染症の話/伝染性紅斑.html
+  kind: surveillance
+  title: '感染症の話: 伝染性紅斑'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/erythema-infectiosum/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 伝染性紅斑'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/伝染性紅斑
+- corpus_path: jp/传染病学/surveillance/感染症の話/住血吸虫症.html
+  kind: surveillance
+  title: '感染症の話: 住血吸虫症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/schistosomiasis/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 住血吸虫症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/住血吸虫症
+- corpus_path: jp/传染病学/surveillance/感染症の話/侵襲性インフルエンザ菌感染症.html
+  kind: surveillance
+  title: '感染症の話: 侵襲性インフルエンザ菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/invasive-haemophilus-influenzae-disease/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 侵襲性インフルエンザ菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/侵襲性インフルエンザ菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/侵襲性肺炎球菌感染症.html
+  kind: surveillance
+  title: '感染症の話: 侵襲性肺炎球菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/invasive-pneumococcal-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 侵襲性肺炎球菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/侵襲性肺炎球菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/侵襲性髄膜炎菌感染症.html
+  kind: surveillance
+  title: '感染症の話: 侵襲性髄膜炎菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/invasive-meningococcal-disease/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 侵襲性髄膜炎菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/侵襲性髄膜炎菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/劇症型溶血性レンサ球菌感染症（STSS）.html
+  kind: surveillance
+  title: '感染症の話: 劇症型溶血性レンサ球菌感染症（STSS）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/streptococcal-toxic-shock-syndrome/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 劇症型溶血性レンサ球菌感染症（STSS）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/劇症型溶血性レンサ球菌感染症（STSS）
+- corpus_path: jp/传染病学/surveillance/感染症の話/南米出血熱.html
+  kind: surveillance
+  title: '感染症の話: 南米出血熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/south-american-hemorrhagic-fever/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 南米出血熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/南米出血熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/咽頭結膜熱.html
+  kind: surveillance
+  title: '感染症の話: 咽頭結膜熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/adenovirus/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 咽頭結膜熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/咽頭結膜熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/回帰熱.html
+  kind: surveillance
+  title: '感染症の話: 回帰熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/relapsing-fever/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 回帰熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/回帰熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/多剤耐性緑膿菌感染症.html
+  kind: surveillance
+  title: '感染症の話: 多剤耐性緑膿菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/drpa-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 多剤耐性緑膿菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/多剤耐性緑膿菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/天然痘（痘そう）.html
+  kind: surveillance
+  title: '感染症の話: 天然痘（痘そう）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/smallpox/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 天然痘（痘そう）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/天然痘（痘そう）
+- corpus_path: jp/传染病学/surveillance/感染症の話/尖圭コンジローマ.html
+  kind: surveillance
+  title: '感染症の話: 尖圭コンジローマ'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/condyloma-acuminatum/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 尖圭コンジローマ'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/尖圭コンジローマ
+- corpus_path: jp/传染病学/surveillance/感染症の話/広東住血線虫症.html
+  kind: surveillance
+  title: '感染症の話: 広東住血線虫症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/angiostrongyliasis/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 広東住血線虫症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/広東住血線虫症
+- corpus_path: jp/传染病学/surveillance/感染症の話/急性出血性結膜炎.html
+  kind: surveillance
+  title: '感染症の話: 急性出血性結膜炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/acute-haemorrhagic-conjunctivitis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 急性出血性結膜炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/急性出血性結膜炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/急性呼吸器感染症.html
+  kind: surveillance
+  title: '感染症の話: 急性呼吸器感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/acute-respiratory-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 急性呼吸器感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/急性呼吸器感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/急性弛緩性麻痺.html
+  kind: surveillance
+  title: '感染症の話: 急性弛緩性麻痺'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/acute-flaccid-paralysis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 急性弛緩性麻痺'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/急性弛緩性麻痺
+- corpus_path: jp/传染病学/surveillance/感染症の話/急性脳炎.html
+  kind: surveillance
+  title: '感染症の話: 急性脳炎（ウエストナイル脳炎、西部ウマ脳炎、ダニ媒介脳炎、東部ウマ脳炎、日本脳炎、ベネズエラウマ脳炎及びリフトバレー熱を除く）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/acute-encephalitis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 急性脳炎（ウエストナイル脳炎、西部ウマ脳炎、ダニ媒介脳炎、東部ウマ脳炎、日本脳炎、ベネズエラウマ脳炎及びリフトバレー熱を除く）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/急性脳炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/性器クラミジア感染症.html
+  kind: surveillance
+  title: '感染症の話: 性器クラミジア感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/chlamydia-std/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 性器クラミジア感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/性器クラミジア感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/性器ヘルペスウイルス感染症.html
+  kind: surveillance
+  title: '感染症の話: 性器ヘルペスウイルス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/genital-herpes/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 性器ヘルペスウイルス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/性器ヘルペスウイルス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/感染性胃腸炎.html
+  kind: surveillance
+  title: '感染症の話: 感染性胃腸炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/infectious-diarrhea/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 感染性胃腸炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/感染性胃腸炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/手足口病.html
+  kind: surveillance
+  title: '感染症の話: 手足口病'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/hand-foot-mouth-disease/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 手足口病'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/手足口病
+- corpus_path: jp/传染病学/surveillance/感染症の話/播種性クリプトコックス症.html
+  kind: surveillance
+  title: '感染症の話: 播種性クリプトコックス症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/disseminated-cryptococcosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 播種性クリプトコックス症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/播種性クリプトコックス症
+- corpus_path: jp/传染病学/surveillance/感染症の話/新型コロナウイルス感染症.html
+  kind: surveillance
+  title: '感染症の話: 新型コロナウイルス感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/covid-19/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 新型コロナウイルス感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/新型コロナウイルス感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/旋尾線虫症.html
+  kind: surveillance
+  title: '感染症の話: 旋尾線虫症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/spiruroid-larva-migrans/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 旋尾線虫症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/旋尾線虫症
+- corpus_path: jp/传染病学/surveillance/感染症の話/旋毛虫症.html
+  kind: surveillance
+  title: '感染症の話: 旋毛虫症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/trichinellosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 旋毛虫症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/旋毛虫症
+- corpus_path: jp/传染病学/surveillance/感染症の話/日本紅斑熱.html
+  kind: surveillance
+  title: '感染症の話: 日本紅斑熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/japanese-spotted-fever/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 日本紅斑熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/日本紅斑熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/日本脳炎.html
+  kind: surveillance
+  title: '感染症の話: 日本脳炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/japanese-encephalitis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 日本脳炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/日本脳炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/梅毒.html
+  kind: surveillance
+  title: '感染症の話(新サイト): 梅毒'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/syphilis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話(新サイト): 梅毒'
+  note: syphilis overview
+  book_title: NIID/感染症の話/梅毒
+- corpus_path: jp/传染病学/surveillance/感染症の話/水痘.html
+  kind: surveillance
+  title: '感染症の話: 水痘'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/varicella/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 水痘'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/水痘
+- corpus_path: jp/传染病学/surveillance/感染症の話/流行性耳下腺炎（おたふくかぜ、ムンプス）.html
+  kind: surveillance
+  title: '感染症の話: 流行性耳下腺炎（おたふくかぜ、ムンプス）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/mumps/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 流行性耳下腺炎（おたふくかぜ、ムンプス）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/流行性耳下腺炎（おたふくかぜ、ムンプス）
+- corpus_path: jp/传染病学/surveillance/感染症の話/流行性角結膜炎.html
+  kind: surveillance
+  title: '感染症の話: 流行性角結膜炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/epidemic-keratoconjunctivitis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 流行性角結膜炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/流行性角結膜炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/淋菌感染症.html
+  kind: surveillance
+  title: '感染症の話: 淋菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/gonorrhoea/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 淋菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/淋菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/炭疽.html
+  kind: surveillance
+  title: '感染症の話: 炭疽'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/anthrax/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 炭疽'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/炭疽
+- corpus_path: jp/传染病学/surveillance/感染症の話/無菌性髄膜炎.html
+  kind: surveillance
+  title: '感染症の話: 無菌性髄膜炎'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/viral-meningitis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 無菌性髄膜炎'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/無菌性髄膜炎
+- corpus_path: jp/传染病学/surveillance/感染症の話/狂犬病.html
+  kind: surveillance
+  title: '感染症の話: 狂犬病'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/rabies/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 狂犬病'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/狂犬病
+- corpus_path: jp/传染病学/surveillance/感染症の話/疥癬.html
+  kind: surveillance
+  title: '感染症の話: 疥癬'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/scabies/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 疥癬'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/疥癬
+- corpus_path: jp/传染病学/surveillance/感染症の話/発しんチフス.html
+  kind: surveillance
+  title: '感染症の話: 発しんチフス'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/typhus/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 発しんチフス'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/発しんチフス
+- corpus_path: jp/传染病学/surveillance/感染症の話/百日咳.html
+  kind: surveillance
+  title: '感染症の話: 百日咳'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/pertussis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 百日咳'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/百日咳
+- corpus_path: jp/传染病学/surveillance/感染症の話/破傷風.html
+  kind: surveillance
+  title: '感染症の話: 破傷風'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/tetanus/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 破傷風'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/破傷風
+- corpus_path: jp/传染病学/surveillance/感染症の話/突発性発しん.html
+  kind: surveillance
+  title: '感染症の話: 突発性発しん'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/roseola/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 突発性発しん'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/突発性発しん
+- corpus_path: jp/传染病学/surveillance/感染症の話/細菌性赤痢.html
+  kind: surveillance
+  title: '感染症の話: 細菌性赤痢'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/shigellosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 細菌性赤痢'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/細菌性赤痢
+- corpus_path: jp/传染病学/surveillance/感染症の話/細菌性髄膜炎（髄膜炎菌、肺炎球菌、インフルエンザ菌を原因として同定された場合を除く。）.html
+  kind: surveillance
+  title: '感染症の話: 細菌性髄膜炎（髄膜炎菌、肺炎球菌、インフルエンザ菌を原因として同定された場合を除く。）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/bacterial-meningitis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 細菌性髄膜炎（髄膜炎菌、肺炎球菌、インフルエンザ菌を原因として同定された場合を除く。）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/細菌性髄膜炎（髄膜炎菌、肺炎球菌、インフルエンザ菌を原因として同定された場合を除く。）
+- corpus_path: jp/传染病学/surveillance/感染症の話/結核.html
+  kind: surveillance
+  title: '感染症の話: 結核'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/tuberculosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 結核'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/結核
+- corpus_path: jp/传染病学/surveillance/感染症の話/肺吸虫症.html
+  kind: surveillance
+  title: '感染症の話: 肺吸虫症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/paragonimiasis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 肺吸虫症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/肺吸虫症
+- corpus_path: jp/传染病学/surveillance/感染症の話/腎症候性出血熱.html
+  kind: surveillance
+  title: '感染症の話: 腎症候性出血熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/hemorrhagic-fever-with-renal-syndrome/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 腎症候性出血熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/腎症候性出血熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/腸チフス・パラチフス.html
+  kind: surveillance
+  title: '感染症の話: 腸チフス・パラチフス'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/typhoid-and-paratyphoid-fevers/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 腸チフス・パラチフス'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/腸チフス・パラチフス
+- corpus_path: jp/传染病学/surveillance/感染症の話/腸炎ビブリオ感染症.html
+  kind: surveillance
+  title: '感染症の話: 腸炎ビブリオ感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/vibrio-parahaemolyticus-enteritis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 腸炎ビブリオ感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/腸炎ビブリオ感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/腸管出血性大腸菌感染症.html
+  kind: surveillance
+  title: '感染症の話: 腸管出血性大腸菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/enterohemorrhagic-escherichia-coli-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 腸管出血性大腸菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/腸管出血性大腸菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/薬剤耐性アシネトバクター感染症.html
+  kind: surveillance
+  title: '感染症の話: 薬剤耐性アシネトバクター感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/multidrug-resistant-acinetobacter-infection/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 薬剤耐性アシネトバクター感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/薬剤耐性アシネトバクター感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/薬剤耐性菌感染症.html
+  kind: surveillance
+  title: '感染症の話: 薬剤耐性菌感染症'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/antimicrobial-resistance-infection/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 薬剤耐性菌感染症'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/薬剤耐性菌感染症
+- corpus_path: jp/传染病学/surveillance/感染症の話/重症急性呼吸器症候群（SARS）.html
+  kind: surveillance
+  title: '感染症の話: 重症急性呼吸器症候群（SARS）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/severe-acute-respiratory-syndrome/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 重症急性呼吸器症候群（SARS）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/重症急性呼吸器症候群（SARS）
+- corpus_path: jp/传染病学/surveillance/感染症の話/重症熱性血小板減少症候群（SFTS）.html
+  kind: surveillance
+  title: '感染症の話: 重症熱性血小板減少症候群（SFTS）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/severe-fever-with-thrombocytopenia-syndrome/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 重症熱性血小板減少症候群（SFTS）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/重症熱性血小板減少症候群（SFTS）
+- corpus_path: jp/传染病学/surveillance/感染症の話/野兎病.html
+  kind: surveillance
+  title: '感染症の話: 野兎病'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/tularemia/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 野兎病'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/野兎病
+- corpus_path: jp/传染病学/surveillance/感染症の話/風しん.html
+  kind: surveillance
+  title: '感染症の話: 風しん'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/rubella/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 風しん'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/風しん
+- corpus_path: jp/传染病学/surveillance/感染症の話/高病原性クリプトコックス症.html
+  kind: surveillance
+  title: '感染症の話: 高病原性クリプトコックス症（Cryptococcus gattiiによるクリプトコックス症）'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/disseminated-cryptococcosis/detail/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 高病原性クリプトコックス症（Cryptococcus gattiiによるクリプトコックス症）'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/高病原性クリプトコックス症
+- corpus_path: jp/传染病学/surveillance/感染症の話/鳥インフルエンザ.html
+  kind: surveillance
+  title: '感染症の話: 鳥インフルエンザ'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/avian-influenza/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 鳥インフルエンザ'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/鳥インフルエンザ
+- corpus_path: jp/传染病学/surveillance/感染症の話/麻しん.html
+  kind: surveillance
+  title: '感染症の話: 麻しん'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/measles/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 麻しん'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/麻しん
+- corpus_path: jp/传染病学/surveillance/感染症の話/黄熱.html
+  kind: surveillance
+  title: '感染症の話: 黄熱'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/yellow-fever/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 黄熱'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/黄熱
+- corpus_path: jp/传染病学/surveillance/感染症の話/鼻疽・類鼻疽.html
+  kind: surveillance
+  title: '感染症の話: 鼻疽・類鼻疽'
+  source_url: https://id-info.jihs.go.jp/infectious-diseases/melioidosis/index.html
+  license: government-public
+  fetched_at: '2026-12-24'
+  attrs:
+    series: 感染症の話
+    issue_label: '感染症の話: 鼻疽・類鼻疽'
+  note: infectious-diseases overview
+  book_title: NIID/感染症の話/鼻疽・類鼻疽
+- corpus_path: jp/传染病学/paper/今井_由美子_インフルエンザウイルス感染症の病態_2019.pdf
+  kind: paper
+  title: インフルエンザウイルス感染症の病態
+  source_url: https://www.jstage.jst.go.jp/article/faruawpsj/55/12/55_1105/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 今井 由美子
+    journal: ファルマシア
+    year: 2019
+  book_title: 今井_由美子_インフルエンザウイルス感染症の病態_2019
+- corpus_path: jp/传染病学/paper/川名_正敏_東京女子医科大学病院におけるCOVID-19に対する取り組み_2021.pdf
+  kind: paper
+  title: 東京女子医科大学病院におけるCOVID-19に対する取り組み
+  source_url: https://www.jstage.jst.go.jp/article/jtwmu/91/1/91_40/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 川名 正敏
+    journal: 東京女子医科大学雑誌
+    year: 2021
+  book_title: 川名_正敏_東京女子医科大学病院におけるCOVID-19に対する取り組み_2021
+- corpus_path: jp/传染病学/paper/中川_大嗣_合併する心筋障害に抗結核薬およびステロイドの投与が奏功した結核性心膜炎の1例_2017.pdf
+  kind: paper
+  title: 合併する心筋障害に抗結核薬およびステロイドの投与が奏功した結核性心膜炎の1例
+  source_url: https://www.jstage.jst.go.jp/article/shinzo/49/2/49_146/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 中川 大嗣
+    journal: 心臓
+    year: 2017
+  book_title: 中川_大嗣_合併する心筋障害に抗結核薬およびステロイドの投与が奏功した結核性心膜炎の1例_2017
+- corpus_path: jp/传染病学/wiki/感染症学.md
+  kind: wiki
+  title: 感染症学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/感染症学

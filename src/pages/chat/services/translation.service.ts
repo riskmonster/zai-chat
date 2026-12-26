@@ -46,8 +46,16 @@ function toPageDetail(dto: TranslationPageDetailDto): ChatTranslationPageDetail 
   }
 }
 
-/** 翻译 job 薄路由：状态回读、页详情与 artifact 下载，不做领域加工 */
+/** 翻译 job 薄路由：直传创建、状态回读、页详情与 artifact 下载，不做领域加工 */
 export const translationService = {
+  async uploadDocument(input: {
+    filePath: string
+    filename?: string
+    docType?: string
+  }): Promise<ChatTranslationJob> {
+    return toJob(await translationsApi.uploadDocument(input))
+  },
+
   async getJob(jobId: string): Promise<ChatTranslationJobDetail> {
     return toJobDetail(await translationsApi.getJob(jobId))
   },

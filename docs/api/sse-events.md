@@ -143,8 +143,8 @@ data: {"sequence":7,"type":"page","jobId":"job_x","data":{"pageNo":12,"status":"
   `rendering` / `completed` / `partial` / `failed` / `cancelled`；
 - `filename`、`pageCount`：仅 `queued` 事件携带；
 - `errorCode`：`failed` 时携带稳定错误码；
-- `artifactFileId`：产物 docx 注册为 `files` 附件后的 fileId，客户端经
-  `GET /api/v1/files/{fileId}/download` 下载。
+- 产物 docx 就绪后经 `GET /api/v1/translations/{jobId}/artifact` 下载（任务 `artifact_path`
+  就位即可下载，SSE 事件不再携带文件 id）。
 
 ### page
 
@@ -171,6 +171,6 @@ data: {"sequence":7,"type":"page","jobId":"job_x","data":{"pageNo":12,"status":"
 
 - 任务进入 `completed`/`partial`/`failed`/`cancelled` 且所有事件已回放后，服务端关闭流；
 - 断线重连用 `Last-Event-ID` 或 `?after=`，历史事件从 `job_events` 表完整回放，无需种子事件；
-- 任务与消息的关联：发送消息（`submitMessage` 携带 `attachmentIds` 且命中中译日意图）创建的助手消息
-  `content.type=translation_jobs`，其中 `result.jobs[]` 随任务终态回写
-  `status`/`artifactFileId`，历史会话可直接回读最终状态。
+- 历史消息中 `content.type=translation_jobs`
+  的卡片仍可回读（旧会话数据），新任务不再写入该卡片——翻译任务由 `POST /api/v1/translations/upload`
+  直接创建，与聊天消息解耦。

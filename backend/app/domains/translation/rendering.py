@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from app.domains.files.rendering import render_markdown_docx
+from app.capabilities.document.markdown_docx import render_markdown_docx
 
 _BLOCK_HEAD = "## "
 

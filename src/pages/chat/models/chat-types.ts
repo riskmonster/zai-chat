@@ -30,20 +30,11 @@ export interface ConversationPage {
   nextCursor?: string
 }
 
-/** 随消息持久化的附件引用（files 表行），仅元数据不含内容 */
-export interface MessageAttachmentRef {
-  fileId: string
-  fileName: string
-  kind: string
-}
-
-/** 翻译任务卡片引用：消息 content 与发送回执共用 */
+/** 翻译任务卡片引用：历史消息 content 回读用（新任务不再写入消息卡片） */
 export interface ChatTranslationJobRef {
   jobId: string
-  fileId?: string | null
   fileName: string
   status: string
-  artifactFileId?: string | null
 }
 
 /** 消息内容领域契约：block/form 字段类型复用 shared/ui/chat 渲染协议，避免双轨定义 */
@@ -51,7 +42,6 @@ export type MessageContent =
   | {
       type: 'text'
       text: string
-      attachments?: MessageAttachmentRef[]
     }
   | {
       type: 'markdown'
@@ -79,7 +69,7 @@ export type MessageContent =
       blocks: ChatBlock[]
     }
   | {
-      /** 文档翻译任务卡片：jobs 由 worker 回写 status/artifactFileId */
+      /** 文档翻译任务卡片：jobs 由 worker 回写 status，产物经 /translations/{id}/artifact 下载 */
       type: 'translation_jobs'
       result: { jobs: ChatTranslationJobRef[] }
     }
@@ -210,10 +200,7 @@ export interface Run {
 export interface SendMessageAccepted {
   userMessage: Message
   assistantMessageId: string
-  /** 翻译任务派发时为 null（无 generation run） */
   runId: string | null
-  /** 发送即创建翻译任务时返回的任务引用 */
-  translationJobs?: ChatTranslationJobRef[]
 }
 
 export interface RunToolActivity {

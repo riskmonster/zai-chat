@@ -15,10 +15,6 @@ from app.capabilities.tools.context7 import Context7Tool
 from app.capabilities.tools.context7.factory import create_context7_client
 from app.capabilities.tools.design import DesignReferenceTool
 from app.capabilities.tools.design.factory import create_design_client
-from app.capabilities.tools.literature.factories import (
-    create_cinii_tool,
-    create_jstage_tool,
-)
 from app.capabilities.tools.local_mcp.config_schema import LOCAL_MCP_KIND
 from app.capabilities.tools.registry import ToolConfig, get_tool_configs
 from app.capabilities.tools.remote_mcp import REMOTE_MCP_KIND, create_remote_mcp_tool
@@ -64,8 +60,6 @@ def default_tool_factories() -> dict[str, ToolFactory]:
             create_tavily_client(config)
         ),
         "web.search": lambda _settings, config: WebSearchTool(create_web_search_client(config)),
-        "literature.search_jstage": lambda _settings, config: create_jstage_tool(config),
-        "literature.search_cinii": lambda _settings, config: create_cinii_tool(config),
     }
 
 

@@ -94,7 +94,7 @@ export type ChatTranslationJobEvent =
       sequence: number
       type: 'job'
       jobId: string
-      data: { status: string; errorCode?: string | null; artifactFileId?: string | null }
+      data: { status: string; errorCode?: string | null }
     }
   | {
       sequence: number

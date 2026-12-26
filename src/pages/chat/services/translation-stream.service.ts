@@ -135,7 +135,6 @@ const optionalString = v.optional(v.nullable(v.string()))
 const jobEventDataSchema = v.object({
   status: nonEmptyString,
   errorCode: optionalString,
-  artifactFileId: optionalString,
 })
 
 const translationBlockSchema = v.object({
@@ -186,7 +185,6 @@ export function parseJobEvent(payload: string): ChatTranslationJobEvent {
       data: {
         status: event.data.status,
         errorCode: event.data.errorCode ?? null,
-        artifactFileId: event.data.artifactFileId ?? null,
       },
     }
   }

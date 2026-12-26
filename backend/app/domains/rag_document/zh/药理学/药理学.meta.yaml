@@ -1,0 +1,10 @@
+discipline: 药理学
+lang: zh
+entries:
+- corpus_path: zh/药理学/textbook/pharmacotherapeutics.pdf
+  kind: textbook
+  title: 临床药物治疗学
+  textbook_ref: 临床药物治疗学
+  source_url: https://github.com/scienceasdf/medical-books
+  license: open-source
+  fetched_at: '2026-12-26'

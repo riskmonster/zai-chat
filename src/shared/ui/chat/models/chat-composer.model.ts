@@ -39,11 +39,6 @@ export type ChatFormSubmitHandler = (
   values: Record<string, string>,
 ) => void | Promise<void>
 
-/** 输入栏待发送附件的展示模型；上传与移除由业务层实现 */
-export interface ChatComposerAttachment {
-  fileName: string
-}
-
 export const CHAT_COMPOSER_COPY = {
   sendAria: '发送消息',
   stopAria: '停止生成',
@@ -59,7 +54,7 @@ export const CHAT_COMPOSER_COPY = {
   voiceUnavailable: '当前环境不支持语音输入',
   voiceToggleAria: '切换语音输入',
   keyboardToggleAria: '切换键盘输入',
-  attachAria: '添加文档',
+  pickDocumentAria: '选择文档',
   maxLength: 15000,
   charCountThreshold: 14000,
 } as const

@@ -424,119 +424,6 @@ export type ErrorResponse = {
   requestId: string;
 };
 
-export type FileExportRequest = {
-  /** Base filename for the exported attachment */
-  title: string;
-  format?: 'markdown' | 'docx';
-  /** Markdown source to render into the exported file */
-  content: string;
-};
-
-export type FilesExportsUsingPostResponses = {
-  /**
-   * Generated file attachment
-   */
-  200: Blob;
-  /**
-   * Invalid request
-   */
-  400: ErrorResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Uploaded file exceeds the server size limit
-   */
-  413: ErrorResponse;
-  /**
-   * File content cannot be parsed or violates content constraints
-   */
-  422: ErrorResponse;
-  /**
-   * Rate limit or token quota exceeded
-   */
-  429: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type FilesFileIdDownloadUsingGetParams = {
-  fileId: string;
-};
-
-export type FilesFileIdDownloadUsingGetResponses = {
-  /**
-   * File attachment
-   */
-  200: Blob;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Resource does not exist or is not owned by the current user
-   */
-  404: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type FilesUploadUsingPostBody = {
-  /** File to store as an attachment */
-  file: string;
-};
-
-export type FilesUploadUsingPostResponses = {
-  /**
-   * Stored attachment metadata
-   */
-  201: UploadedFileResponse;
-  /**
-   * Invalid request
-   */
-  400: ErrorResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Uploaded file exceeds the server size limit
-   */
-  413: ErrorResponse;
-  /**
-   * Rate limit or token quota exceeded
-   */
-  429: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export enum FormatEnum {
-  markdown = 'markdown',
-  docx = 'docx',
-}
-
-export type IFormatEnum = keyof typeof FormatEnum;
-
 export type FormField = {
   key: string;
   label: string;
@@ -583,64 +470,6 @@ export type HealthUsingGetResponses = {
   500: HealthUsingGetResponse;
 };
 
-export enum KindEnum {
-  pdf = 'pdf',
-  image = 'image',
-  document = 'document',
-  artifact = 'artifact',
-}
-
-export type IKindEnum = keyof typeof KindEnum;
-
-export enum KindEnum2 {
-  pdf = 'pdf',
-  image = 'image',
-  document = 'document',
-  artifact = 'artifact',
-}
-
-export type IKindEnum2 = keyof typeof KindEnum2;
-
-export enum KindEnum3 {
-  textbook = 'textbook',
-  guideline = 'guideline',
-  paper = 'paper',
-  'drug-label' = 'drug-label',
-  surveillance = 'surveillance',
-  wiki = 'wiki',
-  other = 'other',
-}
-
-export type IKindEnum3 = keyof typeof KindEnum3;
-
-export enum KindEnum4 {
-  textbook = 'textbook',
-  guideline = 'guideline',
-  paper = 'paper',
-  'drug-label' = 'drug-label',
-  surveillance = 'surveillance',
-  wiki = 'wiki',
-  other = 'other',
-}
-
-export type IKindEnum4 = keyof typeof KindEnum4;
-
-export enum LangEnum {
-  zh = 'zh',
-  ja = 'ja',
-  en = 'en',
-}
-
-export type ILangEnum = keyof typeof LangEnum;
-
-export enum LangEnum2 {
-  zh = 'zh',
-  ja = 'ja',
-  en = 'en',
-}
-
-export type ILangEnum2 = keyof typeof LangEnum2;
-
 export type ListBlock = {
   type: 'list';
   items: string[];
@@ -661,179 +490,6 @@ export type MarkdownResult = {
   text: string;
 };
 
-export type MedragDocument = {
-  id: string;
-  corpusPath: string;
-  discipline: string;
-  lang: 'zh' | 'ja' | 'en';
-  kind:
-    | 'textbook'
-    | 'guideline'
-    | 'paper'
-    | 'drug-label'
-    | 'surveillance'
-    | 'wiki'
-    | 'other';
-  bookTitle: string;
-  edition?: string;
-  semester?: number;
-  course?: string;
-  sourceUrl?: string;
-  license?: string;
-  pageCount?: number;
-  charCount?: number;
-  status: 'pending' | 'parsed' | 'embedded' | 'failed' | 'stale';
-  error?: string;
-  parsedAt?: string;
-  embeddedAt?: string;
-};
-
-export type MedragDocumentListResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: MedragDocument[];
-  };
-
-export type MedragDocumentsUsingGetParams = {
-  discipline?: string;
-  status?: 'pending' | 'parsed' | 'embedded' | 'failed' | 'stale';
-  kind?:
-    | 'textbook'
-    | 'guideline'
-    | 'paper'
-    | 'drug-label'
-    | 'surveillance'
-    | 'wiki'
-    | 'other';
-  limit?: number;
-  offset?: number;
-};
-
-export type MedragDocumentsUsingGetResponses = {
-  /**
-   * Document list
-   */
-  200: MedragDocumentListResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-};
-
-export type MedragIngestResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: {
-      enqueued: boolean;
-    };
-  };
-
-export type MedragIngestUsingPostResponses = {
-  /**
-   * Ingest job enqueued
-   */
-  200: MedragIngestResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-};
-
-export type MedragSearchHit = {
-  chunkId: string;
-  documentId: string;
-  bookTitle: string;
-  discipline: string;
-  lang: 'zh' | 'ja' | 'en';
-  kind:
-    | 'textbook'
-    | 'guideline'
-    | 'paper'
-    | 'drug-label'
-    | 'surveillance'
-    | 'wiki'
-    | 'other';
-  parentPath: string;
-  pageNo?: number;
-  citation: string;
-  score: number;
-  content: string;
-};
-
-export type MedragSearchResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: MedragSearchHit[];
-  };
-
-export type MedragSearchUsingGetParams = {
-  q: string;
-  discipline?: string;
-  lang?: 'zh' | 'ja' | 'en';
-  kind?:
-    | 'textbook'
-    | 'guideline'
-    | 'paper'
-    | 'drug-label'
-    | 'surveillance'
-    | 'wiki'
-    | 'other';
-  top_k?: number;
-};
-
-export type MedragSearchUsingGetResponses = {
-  /**
-   * Ranked chunks with citations
-   */
-  200: MedragSearchResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-};
-
-export type MedragStats = {
-  documents: number;
-  chunks: number;
-  documentsByStatus: Record<string, number>;
-  chunksByKind: Record<string, number>;
-  chunksByLang: Record<string, number>;
-  chunksByDiscipline: Record<string, number>;
-};
-
-export type MedragStatsResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: MedragStats;
-  };
-
-export type MedragStatsUsingGetResponses = {
-  /**
-   * Corpus stats
-   */
-  200: MedragStatsResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-};
-
 export type Message = {
   id: string;
   conversationId: string;
@@ -843,14 +499,6 @@ export type Message = {
   errorCode?: string | null;
   createdAt: string;
   completedAt?: string;
-};
-
-export type MessageAttachment = {
-  fileId: string;
-  fileName: string;
-  kind: 'pdf' | 'image' | 'document' | 'artifact';
-  /** True when the attachment was inherited from the previous user message (one-hop carry-forward for follow-up messages); inherited attachments never propagate further. */
-  carried?: boolean;
 };
 
 export type MessageContent = Record<string, unknown>;
@@ -1081,10 +729,8 @@ export type RunsRunIdUsingGetResponses = {
 export type SendMessageAccepted = {
   userMessage: Message;
   assistantMessageId: string;
-  /** Generation run id; null when the send dispatched translation jobs instead */
+  /** Generation run id */
   runId?: string | null;
-  /** Present when the send created document translation jobs */
-  translationJobs?: TranslationJobAcceptedRef[];
 };
 
 export type SendMessageRequest = {
@@ -1097,8 +743,6 @@ export type SendMessageRequest = {
   subSkillId?: string;
   /** Optional skill parameters validated against the skill's declaredparamsSchema. Scalar values only in the MVP contract. */
   params?: Record<string, unknown>;
-  /** `fileId`s returned by `uploadFile`, attached to this message inorder. When the message requests a Chinese→Japanese documenttranslation (explicit keyword or translate skill bound to`target_lang=日本語`), each PDF/image attachment spawns atranslation job instead of a generation run; progress streams via`streamTranslationJobEvents` and the assistant message carries a`translation_jobs` content card. */
-  attachmentIds?: string[];
 };
 
 export type SendMessageResponse =
@@ -1213,16 +857,6 @@ export enum StatusEnum5 {
 
 export type IStatusEnum5 = keyof typeof StatusEnum5;
 
-export enum StatusEnum6 {
-  pending = 'pending',
-  parsed = 'parsed',
-  embedded = 'embedded',
-  failed = 'failed',
-  stale = 'stale',
-}
-
-export type IStatusEnum6 = keyof typeof StatusEnum6;
-
 export type TableBlock = {
   type: 'table';
   columns: string[];
@@ -1243,8 +877,6 @@ export type TextMessageContent = {
   type: 'text';
   /** Message text. Responses are not length-capped because assistant output may exceed the user input limit. */
   text: string;
-  /** Files uploaded via `uploadFile` and referenced by `attachmentIds`on send. Present on user messages only. */
-  attachments?: MessageAttachment[];
 };
 
 export type ToolHealth = {
@@ -1299,13 +931,6 @@ export type TranslationJob = {
   completedAt: string;
 };
 
-export type TranslationJobAcceptedRef = {
-  jobId: string;
-  fileId?: string | null;
-  fileName: string;
-  status: string;
-};
-
 export type TranslationJobDetail =
   // #/components/schemas/TranslationJob
   TranslationJob & {
@@ -1314,12 +939,9 @@ export type TranslationJobDetail =
 
 export type TranslationJobRef = {
   jobId: string;
-  fileId?: string | null;
   fileName: string;
   /** Current translation job status (same enum as TranslationJob) */
   status: string;
-  /** Present once the translated docx is registered as a file artifact */
-  artifactFileId?: string | null;
 };
 
 export type TranslationJobResponse =
@@ -1530,6 +1152,46 @@ export type TranslationsJobIdUsingGetResponses = {
   503: ErrorResponse;
 };
 
+export type TranslationsUploadUsingPostBody = {
+  /** PDF or image document to translate */
+  file: string;
+  /** Document kind hint for the pipeline */
+  docType?: 'paper' | 'guideline' | 'textbook' | 'other';
+  /** Optional original filename override; multipart filename and this field are both honored, with this field taking precedence when present. */
+  filename?: string;
+};
+
+export type TranslationsUploadUsingPostResponses = {
+  /**
+   * Created translation job
+   */
+  200: TranslationJobResponse;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Uploaded file exceeds the server size limit
+   */
+  413: ErrorResponse;
+  /**
+   * Rate limit or token quota exceeded
+   */
+  429: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+  /**
+   * Upstream transcription provider is temporarily unavailable
+   */
+  503: ErrorResponse;
+};
+
 export enum TypeEnum {
   text = 'text',
 }
@@ -1619,21 +1281,6 @@ export type ITypeEnum14 = keyof typeof TypeEnum14;
 
 export type UpdateConversationRequest = {
   title: string;
-};
-
-export type UploadedFileResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: UploadedFileResult;
-  };
-
-export type UploadedFileResult = {
-  id: string;
-  fileName: string;
-  mimeType: string;
-  sizeBytes: number;
-  kind: 'pdf' | 'image' | 'document' | 'artifact';
-  pageCount?: number | null;
 };
 
 export type User = {

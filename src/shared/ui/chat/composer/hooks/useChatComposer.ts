@@ -24,9 +24,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     initialDraft = '',
     composerNotice,
     isMinimal = false,
-    onAttachFile,
-    attachments = [],
-    onRemoveAttachment,
+    onPickDocument,
     onSubmit,
     onStop,
     onVoiceSubmit,
@@ -54,7 +52,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
   const canUseTools = runState === 'idle'
   const canSubmit = canUseTools && draft.trim().length > 0
   const hasVoiceToggle = !isMinimal
-  const hasAttach = typeof onAttachFile === 'function'
+  const hasDocumentPicker = typeof onPickDocument === 'function'
 
   const submit = async () => {
     if (composerStore.getState().isSubmittingRequest || !canSubmit) {
@@ -76,16 +74,12 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     composerStore.getState().setDraft(event.detail.value)
   }
 
-  const handleAttachFile = () => {
-    if (!canUseTools || onAttachFile === undefined) {
+  const handlePickDocument = () => {
+    if (!canUseTools || onPickDocument === undefined) {
       void Taro.showToast({ title: CHAT_COMPOSER_COPY.generating, icon: 'none' })
       return
     }
-    onAttachFile()
-  }
-
-  const handleRemoveAttachment = (index: number) => {
-    onRemoveAttachment?.(index)
+    onPickDocument()
   }
 
   const handlePrimaryAction = () => {
@@ -271,8 +265,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     shouldShowCount: draft.length >= CHAT_COMPOSER_COPY.charCountThreshold,
     composerNotice,
     hasVoiceToggle,
-    hasAttach,
-    attachments,
+    hasDocumentPicker,
     composerMode: effectiveComposerMode,
     isVoiceRecording,
     isVoiceCancelHint,
@@ -281,8 +274,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
 
   const actions: ChatComposerActions = {
     handleInput,
-    handleAttachFile,
-    handleRemoveAttachment,
+    handlePickDocument,
     handlePrimaryAction,
     handleToggleVoiceMode,
     handleVoiceTouchStart,

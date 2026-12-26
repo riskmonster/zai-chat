@@ -1,0 +1,46 @@
+discipline: 精神病学
+lang: jp
+entries:
+- corpus_path: jp/精神病学/guideline/不安症学会_神経精神薬理学会_パニック症診療ガイドライン2025.pdf
+  kind: guideline
+  title: パニック症の診療ガイドライン
+  source_url: https://www.jstage.jst.go.jp/article/jsad/17/1/17_22/_article/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本不安症学会・日本神経精神薬理学会
+    year: 2025
+  book_title: 不安症学会_神経精神薬理学会_パニック症診療ガイドライン2025
+- corpus_path: jp/精神病学/paper/高橋_史_価値の明確化を伴う行動活性化手続きの産後うつ症状改善効果―症例報告―_2017.pdf
+  kind: paper
+  title: 価値の明確化を伴う行動活性化手続きの産後うつ症状改善効果―症例報告―
+  source_url: https://www.jstage.jst.go.jp/article/jjbt/43/2/43_15-147/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 高橋 史
+    journal: 行動療法研究
+    year: 2017
+  book_title: 高橋_史_価値の明確化を伴う行動活性化手続きの産後うつ症状改善効果―症例報告―_2017
+- corpus_path: jp/精神病学/paper/松本_一記_強迫症の認知行動療法デジタル教材：ケースシリーズ_2020.pdf
+  kind: paper
+  title: 強迫症の認知行動療法デジタル教材：ケースシリーズ
+  source_url: https://www.jstage.jst.go.jp/article/jsad/12/1/12_45/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 松本 一記
+    journal: 不安症研究
+    year: 2020
+  book_title: 松本_一記_強迫症の認知行動療法デジタル教材：ケースシリーズ_2020
+- corpus_path: jp/精神病学/paper/石川_亮太郎_強迫性障害に対する行動実験を用いた認知行動療法_2013.pdf
+  kind: paper
+  title: 強迫性障害に対する行動実験を用いた認知行動療法
+  source_url: https://www.jstage.jst.go.jp/article/adr/5/1/5_54/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 石川 亮太郎
+    journal: J-STAGE
+    year: 2013
+  book_title: 石川_亮太郎_強迫性障害に対する行動実験を用いた認知行動療法_2013

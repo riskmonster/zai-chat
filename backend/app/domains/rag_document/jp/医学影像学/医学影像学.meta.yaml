@@ -1,0 +1,35 @@
+discipline: 医学影像学
+lang: jp
+entries:
+- corpus_path: jp/医学影像学/guideline/日本医学放射線学会_画像診断ガイドライン2021年版.pdf
+  kind: guideline
+  title: 画像診断ガイドライン2021年版
+  source_url: https://www.radiology.jp/content/files/gl2021/diagnostic_imaging_guidelines_2021.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本医学放射線学会
+    year: 2021
+    summary_html_path: _derived/guideline-summary/c00681.html
+  book_title: 日本医学放射線学会_画像診断ガイドライン2021年版
+- corpus_path: jp/医学影像学/wiki/医学物理学.md
+  kind: wiki
+  title: 医学物理学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/医学物理学
+- corpus_path: jp/医学影像学/wiki/医用画像.md
+  kind: wiki
+  title: 医用画像
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/医用画像
+- corpus_path: jp/医学影像学/wiki/放射線医学.md
+  kind: wiki
+  title: 放射線医学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/放射線医学

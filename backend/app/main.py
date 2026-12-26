@@ -107,10 +107,10 @@ def create_app() -> FastAPI:
         call_next: RequestResponseEndpoint,
     ) -> Response:
         token = get_settings().mcp_internal_token.get_secret_value()
-        if token and request.url.path.startswith("/mcp/"):
+        if request.url.path.startswith("/mcp/"):
             auth = request.headers.get("authorization", "")
             expected = f"Bearer {token}"
-            if not compare_digest(auth, expected):
+            if not token or not compare_digest(auth, expected):
                 return JSONResponse(
                     status_code=401,
                     content={"code": "MCP_UNAUTHORIZED", "message": "Unauthorized"},

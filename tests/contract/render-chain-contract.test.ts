@@ -1,8 +1,8 @@
 /**
  * Contract tests: real backend literature → message render chain.
  *
- * The fixture `message-guide-fulltext.json` is generated from the medrag
- * corpus: every rag_chunk of
+ * The fixture `message-guide-fulltext.json` is generated from the corpus
+ * registry: every chunk of
  * `japan/guidelines/儿科学/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_01_発刊にあたって等.pdf`
  * assembled in chunk order into a single assistant `markdown` message —
  * the shape a complete-literature answer persists as.

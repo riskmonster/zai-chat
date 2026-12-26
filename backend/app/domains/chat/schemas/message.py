@@ -8,17 +8,9 @@ from pydantic import Field, ValidationError, field_validator
 from app.schemas.common import CamelModel
 
 
-class MessageAttachment(CamelModel):
-    file_id: UUID
-    file_name: str = Field(min_length=1, max_length=255)
-    kind: Literal["pdf", "image", "document", "artifact"]
-    carried: bool | None = None
-
-
 class TextContent(CamelModel):
     type: Literal["text"] = "text"
     text: str
-    attachments: list[MessageAttachment] | None = None
 
 
 class UserMessageContent(TextContent):
@@ -127,10 +119,8 @@ class BlocksMessageContent(CamelModel):
 
 class TranslationJobRef(CamelModel):
     job_id: UUID
-    file_id: UUID | None = None
     file_name: str = Field(min_length=1, max_length=255)
     status: str = Field(min_length=1, max_length=32)
-    artifact_file_id: UUID | None = None
 
 
 class TranslationJobsResult(CamelModel):

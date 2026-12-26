@@ -9,7 +9,6 @@ import type { ChatRunEvent } from '../models/chat-events'
 import {
   createIdleRunState,
   type ChatRunPhase,
-  type ChatTranslationJobRef,
   type Conversation,
   type Message,
 } from '../models/chat-types'
@@ -61,14 +60,11 @@ interface ChatSendResult {
   accepted: boolean
   /** 实际承载消息的会话 id；new 会话懒创建后返回真实 id，失败时也可能已创建 */
   conversationId: string | null
-  /** 发送派发了文档翻译任务时的任务引用（无 generation run） */
-  translationJobs?: ChatTranslationJobRef[] | undefined
 }
 
 interface ChatSendOptions {
   subSkillId?: string | null
   params?: Record<string, unknown> | undefined
-  attachmentIds?: string[] | undefined
 }
 
 export interface ChatController {
@@ -328,7 +324,6 @@ export function createChatController({
           skillId,
           subSkillId: options?.subSkillId ?? null,
           params: options?.params,
-          attachmentIds: options?.attachmentIds,
         })
         store.getState().applyDomainAction({
           type: 'send_accepted',
@@ -340,14 +335,9 @@ export function createChatController({
         if (accepted.runId !== null) {
           startRunStream(targetConversationId, accepted.runId)
         } else {
-          // 翻译任务派发：无 run SSE，助手消息由后端回写 translation_jobs 卡片
           void refreshConversationMessages(targetConversationId)
         }
-        return {
-          accepted: true,
-          conversationId: targetConversationId,
-          translationJobs: accepted.translationJobs,
-        }
+        return { accepted: true, conversationId: targetConversationId }
       } catch (error) {
         store.getState().applyDomainAction({
           type: 'send_failed',

@@ -12,6 +12,7 @@ import app.capabilities.tools.runtime.dispatcher as runtime_module
 from app.capabilities.tools.base import ToolContext, ToolResult
 from app.capabilities.tools.runtime import (
     RouteConfigError,
+    RouteTableSnapshot,
     ToolRegistry,
     compile_route_table,
     dispatch_run_tools,
@@ -306,18 +307,45 @@ def test_compile_invoke_direct_flag() -> None:
     assert rules[0].actions[0].direct is True
 
 
+DIRECT_RULES = """
+version: 1
+rules:
+  - id: direct-answer
+    when:
+      all:
+        - skill_in: [chat]
+        - param_eq: {direct_lookup: true}
+    then:
+      - invoke:
+          tool: profile.get_user_profile
+          args:
+            query: "{{params.lookup_query}} {{question}}"
+          direct: true
+          error_note: "资料查询暂时不可用，请稍后再试。"
+"""
+
+
+def _use_direct_rules(monkeypatch: pytest.MonkeyPatch) -> None:
+    snapshot = RouteTableSnapshot(rules=compile_route_table(DIRECT_RULES, source="test"))
+    monkeypatch.setattr(runtime_module, "get_route_table", lambda: snapshot)
+
+
 @pytest.mark.asyncio
-async def test_dispatch_direct_action_returns_direct_answer() -> None:
+async def test_dispatch_direct_action_returns_direct_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _use_direct_rules(monkeypatch)
     tool = _FakeTool()
-    tool.tool_id = "medrag.search"
+    tool.tool_id = "profile.get_user_profile"
     registry = ToolRegistry([tool])
     publisher = _CollectingPublisher()
 
     result = await dispatch_run_tools(
         _ctx(
-            skill_id="translate",
-            sub_skill_id="translate-medical",
-            question="请把高血压的原文内容给我看",
+            skill_id="chat",
+            sub_skill_id="chat-companion",
+            params={"direct_lookup": True, "lookup_query": "profile"},
+            question="请介绍一下我自己",
         ),
         registry=registry,
         publisher=cast("RunEventPublisher", publisher),
@@ -327,28 +355,135 @@ async def test_dispatch_direct_action_returns_direct_answer() -> None:
     assert result.notes == []
     assert len(tool.calls) == 1
     _, args = tool.calls[0]
-    assert args["format"] == "markdown"
+    assert args["query"] == "profile 请介绍一下我自己"
+
+
+LITERATURE_RULES = """
+version: 1
+rules:
+  - id: literature-corpus
+    when:
+      skill_in: [literature]
+    then:
+      - invoke:
+          tool: corpus.read_discipline_documents
+          args:
+            discipline: "{{params.discipline}}"
+            lang: "{{params.lang}}"
+            query: "{{question}}"
+          note_template: "语料库片段:\\n{{result}}"
+          error_note: "本地语料库暂时不可用"
+"""
+
+
+def _use_literature_rules(monkeypatch: pytest.MonkeyPatch) -> None:
+    snapshot = RouteTableSnapshot(
+        rules=compile_route_table(LITERATURE_RULES, source="test")
+    )
+    monkeypatch.setattr(runtime_module, "get_route_table", lambda: snapshot)
 
 
 @pytest.mark.asyncio
-async def test_dispatch_direct_action_failure_returns_error_note() -> None:
-    tool = _FakeTool(
-        ToolResult(note=None, status="failed", error_code="TOOL_INVOKE_FAILED")
-    )
-    tool.tool_id = "medrag.search"
+async def test_dispatch_literature_corpus_templates_params(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _use_literature_rules(monkeypatch)
+    tool = _FakeTool()
+    tool.tool_id = "corpus.read_discipline_documents"
     registry = ToolRegistry([tool])
     publisher = _CollectingPublisher()
 
     result = await dispatch_run_tools(
         _ctx(
-            skill_id="translate",
-            sub_skill_id="translate-medical",
-            params={"medrag_excerpt": True},
+            skill_id="literature",
+            sub_skill_id="translate-clinical",
+            params={"discipline": "内科学", "lang": "日本語"},
+            question="高血压的诊断标准是什么",
+        ),
+        registry=registry,
+        publisher=cast("RunEventPublisher", publisher),
+    )
+
+    assert len(tool.calls) == 1
+    _, args = tool.calls[0]
+    assert args == {
+        "discipline": "内科学",
+        "lang": "日本語",
+        "query": "高血压的诊断标准是什么",
+    }
+    assert result.notes == ["语料库片段:\n文档内容"]
+    assert result.direct_answer is None
+
+
+@pytest.mark.asyncio
+async def test_dispatch_literature_corpus_empty_params_still_invokes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """discipline/lang unset resolve to empty strings; the tool itself
+    returns the discipline listing so the LLM can ask the user to pick."""
+    _use_literature_rules(monkeypatch)
+    tool = _FakeTool()
+    tool.tool_id = "corpus.read_discipline_documents"
+    registry = ToolRegistry([tool])
+    publisher = _CollectingPublisher()
+
+    await dispatch_run_tools(
+        _ctx(skill_id="literature", params={}),
+        registry=registry,
+        publisher=cast("RunEventPublisher", publisher),
+    )
+
+    assert len(tool.calls) == 1
+    _, args = tool.calls[0]
+    # Unset params resolve to None and are dropped; MCP tool defaults apply.
+    assert "discipline" not in args
+    assert "lang" not in args
+    assert args["query"] == "如何使用 FastAPI 的依赖注入？"
+
+
+def test_real_route_table_literature_corpus_rule() -> None:
+    """The shipped rules.yaml must wire literature -> corpus tool with the
+    deterministic discipline/lang/query arg contract."""
+    from app.capabilities.tools.runtime.rules import RULES_PATH, load_route_table
+
+    snapshot = load_route_table(RULES_PATH)
+    rule = next(r for r in snapshot.rules if r.rule_id == "literature-corpus")
+    assert len(rule.actions) == 1
+    action = rule.actions[0]
+    assert action.tool_id == "corpus.read_discipline_documents"
+    assert action.direct is False
+    assert action.args == {
+        "discipline": "{{params.discipline}}",
+        "lang": "{{params.lang}}",
+        "query": "{{question}}",
+    }
+    assert rule.when.matches(_ctx(skill_id="literature"))
+    assert not rule.when.matches(_ctx(skill_id="chat"))
+    assert not rule.when.matches(_ctx(skill_id="food"))
+
+
+@pytest.mark.asyncio
+async def test_dispatch_direct_action_failure_returns_error_note(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _use_direct_rules(monkeypatch)
+    tool = _FakeTool(
+        ToolResult(note=None, status="failed", error_code="TOOL_INVOKE_FAILED")
+    )
+    tool.tool_id = "profile.get_user_profile"
+    registry = ToolRegistry([tool])
+    publisher = _CollectingPublisher()
+
+    result = await dispatch_run_tools(
+        _ctx(
+            skill_id="chat",
+            sub_skill_id="chat-companion",
+            params={"direct_lookup": True},
             question="普通问答",
         ),
         registry=registry,
         publisher=cast("RunEventPublisher", publisher),
     )
 
-    assert result.direct_answer == "本地知识库检索暂时不可用，请稍后再试。"
+    assert result.direct_answer == "资料查询暂时不可用，请稍后再试。"
     assert result.notes == []

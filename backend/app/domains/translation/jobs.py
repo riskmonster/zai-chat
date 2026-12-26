@@ -15,7 +15,6 @@ the *next* stage name once done (``translating`` after transcription,
 
 import asyncio
 import logging
-import re
 import shutil
 import tempfile
 from collections.abc import Awaitable, Callable
@@ -40,10 +39,8 @@ from app.capabilities.document.page_llm import (
 from app.capabilities.llm import LlmError, UserLlmCredential, platform_default_credential
 from app.core.config import get_settings
 from app.core.job_events import publish_job_event
-from app.db.models.message import Message
 from app.db.models.translation import TranslationJob, TranslationPage
 from app.db.session import async_session_factory
-from app.domains.files import store as file_store
 from app.domains.translation import rendering, storage
 from app.task_queue import task_app
 
@@ -185,7 +182,6 @@ async def _fail_job(
         data={"status": "failed", "errorCode": code},
     )
     await session.commit()
-    await _sync_bound_message(session, job)
     logger.warning("translation job %s failed: %s %s", job.id, code, message)
 
 
@@ -877,82 +873,6 @@ async def run_rendering_stage(
         data={"status": job.status},
     )
     await session.commit()
-    await _register_artifact_file(session, job)
-    await _sync_bound_message(session, job)
-
-
-async def _register_artifact_file(
-    session: AsyncSession, job: TranslationJob
-) -> None:
-    """Expose the rendered docx as a downloadable ``files`` artifact row."""
-    if job.artifact_path is None or job.artifact_file_id is not None:
-        return
-    try:
-        artifact = storage.resolve_artifact_path(job.artifact_path)
-        data = await asyncio.to_thread(artifact.read_bytes)
-    except (OSError, ValueError):
-        logger.warning("translation job %s artifact unreadable", job.id)
-        return
-    stem = re.sub(r"\.pdf$", "", job.filename, flags=re.IGNORECASE).strip("._ ")
-    filename = f"{stem or 'translation'}_译文.docx"
-    record = await file_store.create_artifact_record(
-        session, user_id=job.user_id, filename=filename, data=data
-    )
-    job.artifact_file_id = record.id
-    await publish_job_event(
-        session,
-        job_id=job.id,
-        event_type="job",
-        data={"status": job.status, "artifactFileId": str(record.id)},
-    )
-    await session.commit()
-
-
-async def _sync_bound_message(
-    session: AsyncSession, job: TranslationJob
-) -> None:
-    """Write job status back into the bound assistant message card.
-
-    The ``translation_jobs`` message content lists every job created by one
-    send; each job updates its own entry, and the message flips to
-    ``completed`` once every bound job is terminal.
-    """
-    if job.message_id is None:
-        return
-    message = await session.get(Message, job.message_id)
-    if message is None:
-        return
-    content = message.content
-    result = cast("dict[str, object] | None", content.get("result"))
-    if not isinstance(result, dict):
-        return
-    entries = result.get("jobs")
-    if not isinstance(entries, list):
-        return
-    changed = False
-    for entry in cast("list[dict[str, object]]", entries):
-        if entry.get("jobId") == str(job.id):
-            entry["status"] = job.status
-            if job.artifact_file_id is not None:
-                entry["artifactFileId"] = str(job.artifact_file_id)
-            changed = True
-    if not changed:
-        return
-
-    bound = (
-        await session.execute(
-            select(TranslationJob.status).where(
-                TranslationJob.message_id == job.message_id
-            )
-        )
-    ).scalars().all()
-    terminal = {"completed", "partial", "failed", "cancelled"}
-    message.status = (
-        "completed" if bound and all(s in terminal for s in bound) else "streaming"
-    )
-    message.completed_at = datetime.now(UTC)
-    message.content = content
-    await session.commit()
 
 
 def _write_artifact(relative_path: str, data: bytes) -> None:
@@ -1034,7 +954,6 @@ async def process_translation_job(job_id: str) -> None:
                     data={"status": "cancelled"},
                 )
                 await session.commit()
-                await _sync_bound_message(session, job)
                 return
             in_stages = job.status in PIPELINE_STAGES
             current_index = PIPELINE_STAGES.index(job.status) if in_stages else -1

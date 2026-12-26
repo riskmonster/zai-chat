@@ -1,0 +1,17 @@
+discipline: 急诊医学
+lang: zh
+entries:
+- corpus_path: zh/急诊医学/textbook/icu.pdf
+  kind: textbook
+  title: ICU主治医师手册
+  textbook_ref: ICU主治医师手册
+  source_url: https://github.com/scienceasdf/medical-books
+  license: open-source
+  fetched_at: '2026-12-26'
+- corpus_path: zh/急诊医学/textbook/neikejizhenxue.pdf
+  kind: textbook
+  title: 急诊内科学
+  textbook_ref: 急诊内科学
+  source_url: https://github.com/scienceasdf/medical-books
+  license: open-source
+  fetched_at: '2026-12-26'

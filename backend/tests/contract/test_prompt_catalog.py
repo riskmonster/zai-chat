@@ -6,6 +6,8 @@ without front-matter, directory/file name ↔ id matching, and the bijection
 between ``subs/*.md`` files and ``prompts.subs`` orchestration entries.
 """
 
+from typing import Any, cast
+
 import pytest
 import yaml
 
@@ -81,3 +83,76 @@ def test_visible_skills_have_complete_ui_metadata() -> None:
             f"{manifest.skill_id}: missing description"
         )
         assert manifest.sub_skills, f"{manifest.skill_id}: visible skill has no sub_skills"
+
+
+def test_literature_skill_disciplines_match_mirror_registry() -> None:
+    """The literature skill's ``discipline`` enum must mirror the corpus
+    registry disciplines (``mirror.yaml``), excluding the ``其他`` bucket."""
+    from app.domains.rag_document.mirror import load_mirror
+
+    spec_path = PROMPTS_DIR / SKILLS_DIR_NAME / "literature" / "skill.yaml"
+    data = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+    spec = SkillSpec.model_validate(data)
+    properties = cast("dict[str, Any]", spec.params_schema["properties"])
+    discipline = cast("dict[str, Any]", properties["discipline"])
+    enum = cast("list[str]", discipline["enum"])
+    registry = {d.name for d in load_mirror().disciplines} - {"其他"}
+    assert set(enum) == registry, (
+        f"literature discipline enum {sorted(enum)} != registry {sorted(registry)}"
+    )
+
+
+def test_literature_skill_tools_whitelist_corpus_module() -> None:
+    """The literature skill must declare exactly the corpus MCP tools so the
+    ``literature-corpus`` route rule passes the ``tool_allowed`` gate."""
+    snapshot = load_prompt_catalog(PROMPTS_DIR, RULES_DIR)
+    manifest = snapshot.skills["literature"]
+    tools = manifest.tools_for_prompt(None)
+    assert {
+        "corpus.list_discipline_documents",
+        "corpus.read_corpus_document",
+        "corpus.read_discipline_documents",
+    } <= tools
+    # Sub-skill inherits the main prompt tools (union semantics).
+    assert "corpus.read_discipline_documents" in manifest.tools_for_prompt(
+        "translate-clinical"
+    )
+
+
+def test_literature_prompt_keeps_deterministic_orchestration_contract() -> None:
+    """Prompt slim-down invariants: orchestration lives in the corpus tool,
+    the prompt only carries behavior contracts."""
+    skill_dir = PROMPTS_DIR / SKILLS_DIR_NAME / "literature"
+    main = (skill_dir / "main.md").read_text(encoding="utf-8")
+    sub = (skill_dir / "subs" / "translate-clinical.md").read_text(encoding="utf-8")
+    # Output budgets and disclaimer are hard contracts in main.
+    for token in ("≤200字", "≤600字", "≤1200字", "不构成医疗建议"):
+        assert token in main, f"main.md missing output contract token: {token}"
+    # Deterministic-source contract: corpus excerpts are the sole fact
+    # source and the no-hit reply is a fixed receipt, not free-form.
+    for token in ("唯一事实源", "语料库未收录相关文献"):
+        assert token in main, f"main.md missing deterministic-source token: {token}"
+    # Discipline enumeration is delegated to the corpus tool listing.
+    assert "学科清单" in main
+    # Sub-skill must not redefine gates owned by main (dedup invariant).
+    assert "## 语言边界" not in sub
+    assert "## 输出契约" not in sub
+
+
+def test_literature_params_are_guided_enum_selections() -> None:
+    """User-facing params must be guided selections: every param except the
+    internal ``sub_skill`` marker declares a closed ``enum`` so downstream
+    orchestration stays deterministic (no free-text inputs)."""
+    spec_path = PROMPTS_DIR / SKILLS_DIR_NAME / "literature" / "skill.yaml"
+    data = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+    spec = SkillSpec.model_validate(data)
+    properties = cast("dict[str, Any]", spec.params_schema["properties"])
+    assert properties, "literature params_schema must declare properties"
+    for name, raw_schema in properties.items():
+        if name == "sub_skill":
+            continue
+        schema = cast("dict[str, Any]", raw_schema)
+        enum = schema.get("enum")
+        assert isinstance(enum, list) and enum, (
+            f"param {name!r} must be a guided enum selection, got {schema!r}"
+        )

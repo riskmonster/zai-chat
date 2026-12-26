@@ -1,0 +1,6 @@
+tool_id: corpus.read_corpus_document
+enabled: true
+kind: local_mcp
+timeout_seconds: 120
+result:
+  max_chars: 12000

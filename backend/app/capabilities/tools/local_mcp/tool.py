@@ -8,6 +8,7 @@ SSE events and prompt injection cannot tell the transport apart.
 
 import logging
 from collections.abc import Mapping
+from typing import cast
 
 from app.capabilities.tools.base import ToolContext, ToolResult
 from app.capabilities.tools.local_mcp.client import LocalMcpClient
@@ -73,7 +74,9 @@ class LocalMcpTool:
             if isinstance(raw_updates, Mapping):
                 param_updates = {
                     str(key): value
-                    for key, value in raw_updates.items()
+                    for key, value in cast(
+                        "Mapping[object, object]", raw_updates
+                    ).items()
                 }
         else:
             note = normalize_note(payload, self._settings.result)

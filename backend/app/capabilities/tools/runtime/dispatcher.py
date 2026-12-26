@@ -5,6 +5,7 @@ import logging
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from typing import cast
 from uuid import UUID
 
 from app.capabilities.prompts import (
@@ -250,7 +251,7 @@ async def _execute_invoke(
         return _InvokeOutput(note=action.error_note, direct=action.direct)
     raw_updates = result.summary.get("param_updates")
     if isinstance(raw_updates, Mapping):
-        for key, value in raw_updates.items():
+        for key, value in cast("Mapping[object, object]", raw_updates).items():
             if isinstance(key, str):
                 param_updates[key] = value
     if result.note is None:
@@ -325,8 +326,12 @@ async def _persist_param_updates(
         return
     schema = manifest.params_schema or {}
     properties = schema.get("properties")
-    declared = (
-        {key for key in properties if isinstance(key, str)}
+    declared: set[str] = (
+        {
+            key
+            for key in cast("dict[object, object]", properties)
+            if isinstance(key, str)
+        }
         if isinstance(properties, dict)
         else set()
     )
@@ -336,7 +341,7 @@ async def _persist_param_updates(
     try:
         async with async_session_factory() as session, session.begin():
             run = await session.get(GenerationRun, ctx.run_id)
-            if run is None or run.conversation_id is None:
+            if run is None:
                 return
             conversation = await session.get(Conversation, run.conversation_id)
             if conversation is None:

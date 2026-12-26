@@ -44,20 +44,10 @@ class Settings(BaseSettings):
     llm_request_timeout_seconds: float = Field(default=60.0, gt=0, le=300)
     llm_max_tokens: int = Field(default=2048, ge=1, le=32768)
     llm_context_message_limit: int = Field(default=20, ge=1, le=100)
+    llm_history_total_chars: int = Field(default=16_000, ge=1000, le=200_000)
     transcription_model: str = Field(default="whisper-1", min_length=1, max_length=128)
     transcription_timeout_seconds: float = Field(default=120.0, gt=0, le=300)
     transcription_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
-    file_parse_max_bytes: int = Field(default=20 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
-    file_parse_document_max_bytes: int = Field(
-        default=50 * 1024 * 1024, ge=1024, le=150 * 1024 * 1024
-    )
-    file_parse_max_chars: int = Field(default=100_000, ge=1000, le=500_000)
-    file_parse_ocr_max_pages: int = Field(default=50, ge=1, le=500)
-    file_parse_ocr_dpi: int = Field(default=200, ge=72, le=400)
-    file_parse_ocr_time_budget_seconds: float = Field(default=120.0, gt=0, le=600)
-    file_parse_llm_timeout_seconds: float = Field(default=180.0, gt=0, le=600)
-    file_export_max_chars: int = Field(default=200_000, ge=1000, le=1_000_000)
-    file_storage_dir: str = "data/files"
     translation_upload_max_bytes: int = Field(
         default=150 * 1024 * 1024, ge=1024 * 1024, le=500 * 1024 * 1024
     )
@@ -75,9 +65,7 @@ class Settings(BaseSettings):
     platform_llm_daily_message_limit: int = Field(default=100, ge=1, le=100000)
     tool_notes_total_chars: int = Field(default=6000, ge=500, le=50000)
     tool_note_max_chars: int = Field(default=3000, ge=200, le=20000)
-    medrag_corpus_root: str = ""
-    medrag_chunk_chars: int = Field(default=1200, ge=200, le=10000)
-    medrag_search_top_k: int = Field(default=8, ge=1, le=50)
+    corpus_root: str = ""
     mcp_modules: str = "*"
     mcp_internal_token: SecretStr = SecretStr("")
     answer_check_max_list_items: int = Field(default=5, ge=1, le=20)

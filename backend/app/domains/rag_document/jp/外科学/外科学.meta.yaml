@@ -1,0 +1,339 @@
+discipline: 外科学
+lang: jp
+entries:
+- corpus_path: jp/外科学/guideline/日本化学療法学会_日本外科感染症学会_術後感染予防抗菌薬適正使用のための実践ガイドライン.pdf
+  kind: guideline
+  title: 術後感染予防抗菌薬適正使用のための実践ガイドライン
+  source_url: https://www.chemotherapy.or.jp/uploads/files/guideline/jyutsugo_shiyou_jissen.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本化学療法学会・日本外科感染症学会
+    year: 2016
+    summary_html_path: _derived/guideline-summary/c00840.html
+  book_title: 日本化学療法学会_日本外科感染症学会_術後感染予防抗菌薬適正使用のための実践ガイドライン
+- corpus_path: jp/外科学/guideline/日本外科感染症学会_消化器外科SSI予防のための周術期管理ガイドライン2025.pdf
+  kind: guideline
+  title: 消化器外科SSI予防のための周術期管理ガイドライン2025
+  source_url: http://gekakansen.jp/pdf/guideline2025.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本外科感染症学会
+    year: 2025
+  book_title: 日本外科感染症学会_消化器外科SSI予防のための周術期管理ガイドライン2025
+- corpus_path: jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_atoduke.pdf
+  kind: guideline
+  title: 手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】 atoduke
+  source_url: https://minds.jcqhc.or.jp/summary/p00031/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_atoduke
+- corpus_path: jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter1.pdf
+  kind: guideline
+  title: 手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】 chapter1
+  source_url: https://minds.jcqhc.or.jp/summary/p00031/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter1
+- corpus_path: jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter2.pdf
+  kind: guideline
+  title: 手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】 chapter2
+  source_url: https://minds.jcqhc.or.jp/summary/p00031/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter2
+- corpus_path: jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter3.pdf
+  kind: guideline
+  title: 手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】 chapter3
+  source_url: https://minds.jcqhc.or.jp/summary/p00031/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter3
+- corpus_path: jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter4.pdf
+  kind: guideline
+  title: 手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】 chapter4
+  source_url: https://minds.jcqhc.or.jp/summary/p00031/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter4
+- corpus_path: jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter5.pdf
+  kind: guideline
+  title: 手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】 chapter5
+  source_url: https://minds.jcqhc.or.jp/summary/p00031/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter5
+- corpus_path: jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter6.pdf
+  kind: guideline
+  title: 手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】 chapter6
+  source_url: https://minds.jcqhc.or.jp/summary/p00031/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter6
+- corpus_path: jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_hajimeni・maegaki.pdf
+  kind: guideline
+  title: 手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】 hajimeni・maegaki
+  source_url: https://minds.jcqhc.or.jp/summary/p00031/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_hajimeni・maegaki
+- corpus_path: jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_maeduke.pdf
+  kind: guideline
+  title: 手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】 maeduke
+  source_url: https://minds.jcqhc.or.jp/summary/p00031/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_maeduke
+- corpus_path: jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_atoduke.pdf
+  kind: guideline
+  title: 肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】 atoduke
+  source_url: https://minds.jcqhc.or.jp/summary/p00028/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会・日本肘関節学会
+    year: 2012
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_atoduke
+- corpus_path: jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter1.pdf
+  kind: guideline
+  title: 肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】 chapter1
+  source_url: https://minds.jcqhc.or.jp/summary/p00028/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会・日本肘関節学会
+    year: 2012
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter1
+- corpus_path: jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter2.pdf
+  kind: guideline
+  title: 肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】 chapter2
+  source_url: https://minds.jcqhc.or.jp/summary/p00028/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会・日本肘関節学会
+    year: 2012
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter2
+- corpus_path: jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter3.pdf
+  kind: guideline
+  title: 肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】 chapter3
+  source_url: https://minds.jcqhc.or.jp/summary/p00028/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会・日本肘関節学会
+    year: 2012
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter3
+- corpus_path: jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter4.pdf
+  kind: guideline
+  title: 肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】 chapter4
+  source_url: https://minds.jcqhc.or.jp/summary/p00028/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会・日本肘関節学会
+    year: 2012
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter4
+- corpus_path: jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter5.pdf
+  kind: guideline
+  title: 肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】 chapter5
+  source_url: https://minds.jcqhc.or.jp/summary/p00028/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会・日本肘関節学会
+    year: 2012
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter5
+- corpus_path: jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter6.pdf
+  kind: guideline
+  title: 肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】 chapter6
+  source_url: https://minds.jcqhc.or.jp/summary/p00028/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会・日本肘関節学会
+    year: 2012
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter6
+- corpus_path: jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_maeduke.pdf
+  kind: guideline
+  title: 肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】 maeduke
+  source_url: https://minds.jcqhc.or.jp/summary/p00028/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会・日本肘関節学会
+    year: 2012
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_maeduke
+- corpus_path: jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_atoduke.pdf
+  kind: guideline
+  title: 患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】 atoduke
+  source_url: https://minds.jcqhc.or.jp/summary/p00030/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会等
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_atoduke
+- corpus_path: jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter1.pdf
+  kind: guideline
+  title: 患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】 chapter1
+  source_url: https://minds.jcqhc.or.jp/summary/p00030/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会等
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter1
+- corpus_path: jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter2.pdf
+  kind: guideline
+  title: 患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】 chapter2
+  source_url: https://minds.jcqhc.or.jp/summary/p00030/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会等
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter2
+- corpus_path: jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter3.pdf
+  kind: guideline
+  title: 患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】 chapter3
+  source_url: https://minds.jcqhc.or.jp/summary/p00030/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会等
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter3
+- corpus_path: jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter4.pdf
+  kind: guideline
+  title: 患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】 chapter4
+  source_url: https://minds.jcqhc.or.jp/summary/p00030/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会等
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter4
+- corpus_path: jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter5.pdf
+  kind: guideline
+  title: 患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】 chapter5
+  source_url: https://minds.jcqhc.or.jp/summary/p00030/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会等
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter5
+- corpus_path: jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_maeduke.pdf
+  kind: guideline
+  title: 患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】 maeduke
+  source_url: https://minds.jcqhc.or.jp/summary/p00030/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会等
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_maeduke
+- corpus_path: jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_shiryou.pdf
+  kind: guideline
+  title: 患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】 shiryou
+  source_url: https://minds.jcqhc.or.jp/summary/p00030/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本整形外科学会等
+    year: 2007
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_shiryou
+- corpus_path: jp/外科学/paper/近藤_秀則_DIC胆嚢陰性例および上腹部開腹既往症例に対する腹腔鏡下胆嚢摘出術の検討_1994.pdf
+  kind: paper
+  title: DIC胆嚢陰性例および上腹部開腹既往症例に対する腹腔鏡下胆嚢摘出術の検討
+  source_url: https://www.jstage.jst.go.jp/article/joma1947/106/9-10/106_9-10_939/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 近藤 秀則
+    journal: 岡山医学会雑誌
+    year: 1994
+  book_title: 近藤_秀則_DIC胆嚢陰性例および上腹部開腹既往症例に対する腹腔鏡下胆嚢摘出術の検討_1994
+- corpus_path: jp/外科学/paper/仲村_真_〔症例報告〕胃集検により発見された早期食道癌の1例_1977.pdf
+  kind: paper
+  title: 〔症例報告〕胃集検により発見された早期食道癌の1例
+  source_url: https://www.jstage.jst.go.jp/article/jsgcs1963/1977/37/1977_10/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 仲村 真
+    journal: J-STAGE
+    year: 1977
+  book_title: 仲村_真_〔症例報告〕胃集検により発見された早期食道癌の1例_1977
+- corpus_path: jp/外科学/paper/矢加部_茂_鼠径ヘルニアにおける腹腔鏡下対側検索の客観的判定法の検討_2004.pdf
+  kind: paper
+  title: 鼠径ヘルニアにおける腹腔鏡下対側検索の客観的判定法の検討
+  source_url: https://www.jstage.jst.go.jp/article/iryo1946/58/10/58_10_581/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 矢加部 茂
+    journal: 医療
+    year: 2004
+  book_title: 矢加部_茂_鼠径ヘルニアにおける腹腔鏡下対側検索の客観的判定法の検討_2004
+- corpus_path: jp/外科学/wiki/外科学.md
+  kind: wiki
+  title: 外科学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/外科学

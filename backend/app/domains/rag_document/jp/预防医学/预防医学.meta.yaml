@@ -1,0 +1,50 @@
+discipline: 预防医学
+lang: jp
+entries:
+- corpus_path: jp/预防医学/paper/谷川_博美_糖尿病の一次予防,_二次予防,_三次予防への提言_1999.pdf
+  kind: paper
+  title: 糖尿病の一次予防, 二次予防, 三次予防への提言
+  source_url: https://www.jstage.jst.go.jp/article/iryo1946/53/9/53_9_557/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 谷川 博美
+    journal: 医療
+    year: 1999
+  book_title: 谷川_博美_糖尿病の一次予防,_二次予防,_三次予防への提言_1999
+- corpus_path: jp/预防医学/paper/中村_恵美子_健康測定・健康指導後の行動変容と血液生化学検査値との関連性_1996.pdf
+  kind: paper
+  title: 健康測定・健康指導後の行動変容と血液生化学検査値との関連性
+  source_url: https://www.jstage.jst.go.jp/article/ningendock1986/11/3/11_277/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 中村 恵美子
+    journal: 健康医学
+    year: 1996
+  book_title: 中村_恵美子_健康測定・健康指導後の行動変容と血液生化学検査値との関連性_1996
+- corpus_path: jp/预防医学/paper/稲垣_幸司_歯周治療における禁煙支援の手順書_2018.pdf
+  kind: paper
+  title: 歯周治療における禁煙支援の手順書
+  source_url: https://www.jstage.jst.go.jp/article/perio/60/4/60_201/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 稲垣 幸司
+    journal: 日本歯周病学会会誌
+    year: 2018
+  book_title: 稲垣_幸司_歯周治療における禁煙支援の手順書_2018
+- corpus_path: jp/预防医学/wiki/公衆衛生.md
+  kind: wiki
+  title: 公衆衛生
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/公衆衛生
+- corpus_path: jp/预防医学/wiki/疫学.md
+  kind: wiki
+  title: 疫学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/疫学

@@ -28,6 +28,9 @@ const syncExcludes = [
   'deploy/backend.env.production',
   'deploy/production.local.json',
   'backend/config/tools/*.local.yaml',
+  // 语料库不随代码包传输：由 corpus-sync 服务按 manifest 从对象存储物化。
+  'backend/shared_documents',
+  'backend/shared_documents/*',
   '*/.venv',
 ]
 
@@ -162,8 +165,10 @@ async function main() {
 
   if (!skipBuild) {
     killStaleCompose()
+    const compose = `cd ${deployDirectory} && docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml`
+    // 先构建镜像并物化语料卷（manifest 增量下载），再启动 api/worker。
     remote(
-      `cd ${deployDirectory} && timeout ${COMPOSE_TIMEOUT_SECONDS}s docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml up -d --build`,
+      `${compose} build && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} run --rm corpus-sync && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} up -d`,
     )
   }
 

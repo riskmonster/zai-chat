@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { Button, Chat as ChatIcon, Empty, Tag, Text, View } from '@/shared/ui/shell'
+import { Button, Chat as ChatIcon, Empty, Text, View } from '@/shared/ui/shell'
 import { Chat } from '@/shared/ui/chat/Chat'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
 
@@ -42,47 +42,36 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
     </View>
   ) : null
 
+  const renderJobPanel = (job: {
+    jobId: string
+    panel: Parameters<typeof TranslationJobPanelView>[0]['model']
+  }): ReactElement => (
+    <TranslationJobPanelView
+      key={job.jobId}
+      model={job.panel}
+      actions={{
+        onDismiss: () => {
+          actions.dismissTranslationJob(job.jobId)
+        },
+        onTogglePage: (pageNo) => {
+          actions.toggleTranslationJobPage(job.jobId, pageNo)
+        },
+        onCancel: () => {
+          actions.cancelTranslationJob(job.jobId)
+        },
+        onDownload: () => {
+          actions.downloadTranslationJob(job.jobId)
+        },
+      }}
+    />
+  )
+
   const renderMessageExtra = (message: ChatMessage): ReactElement | null => {
     const extra = model.messageExtras[message.id]
     if (extra === undefined) {
       return null
     }
-    if (extra.kind === 'attachments') {
-      return (
-        <View className='chat-message__attachments'>
-          {extra.items.map((item, index) => (
-            <Tag
-              key={`${item.fileName}-${String(index)}`}
-              variant='outlined'
-              size='medium'
-            >
-              {item.fileName}
-            </Tag>
-          ))}
-        </View>
-      )
-    }
-    return (
-      <>
-        {extra.jobs.map((job) => (
-          <TranslationJobPanelView
-            key={job.jobId}
-            model={job.panel}
-            actions={{
-              onTogglePage: (pageNo) => {
-                actions.toggleTranslationJobPage(job.jobId, pageNo)
-              },
-              onCancel: () => {
-                actions.cancelTranslationJob(job.jobId)
-              },
-              onDownload: () => {
-                actions.downloadTranslationJob(job.jobId)
-              },
-            }}
-          />
-        ))}
-      </>
-    )
+    return <>{extra.jobs.map(renderJobPanel)}</>
   }
 
   const isSendErrorEmpty = model.messages.length === 0 && model.runPhase === 'failed'
@@ -121,21 +110,27 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
 
   const emptyContent = renderEmptyContent()
 
+  const listFooter =
+    retryFooter !== null || model.translationJobPanels.length > 0 ? (
+      <>
+        {retryFooter}
+        {model.translationJobPanels.map(renderJobPanel)}
+      </>
+    ) : null
+
   return (
     <View className='chat-detail-page'>
       <Chat
         key={model.sessionKey}
         className='chat-detail-panel'
-        attachments={model.pendingAttachments}
         composerNotice={model.composerNotice}
         emptyContent={emptyContent}
         initialDraft={model.initialPrompt}
         isLoading={model.messagePhase === 'loading'}
         isMinimal={model.isSkillEntry}
-        listFooter={retryFooter}
+        listFooter={listFooter}
         messages={model.chatMessages}
         notice={notice}
-        onRemoveAttachment={actions.removePendingAttachment}
         placeholder={model.composerPlaceholder}
         renderMessageExtra={renderMessageExtra}
         resolveMessageActions={actions.resolveMessageActions}
@@ -144,7 +139,7 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
         onMessageAction={actions.handleMessageAction}
         onStop={actions.stopGeneration}
         onSubmit={actions.submitChatText}
-        onAttachFile={model.canAttachFile ? actions.handleAttachFile : undefined}
+        onPickDocument={actions.handleTranslateDocument}
         onVoiceSubmit={actions.handleVoiceSubmit}
       />
     </View>

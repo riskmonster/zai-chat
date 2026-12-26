@@ -11,60 +11,6 @@ export function displayDocTypeEnum(field: API.DocTypeEnum) {
   }[field];
 }
 
-export function displayFormatEnum(field: API.FormatEnum) {
-  return { markdown: 'markdown', docx: 'docx' }[field];
-}
-
-export function displayKindEnum(field: API.KindEnum) {
-  return {
-    pdf: 'pdf',
-    image: 'image',
-    document: 'document',
-    artifact: 'artifact',
-  }[field];
-}
-
-export function displayKindEnum2(field: API.KindEnum2) {
-  return {
-    pdf: 'pdf',
-    image: 'image',
-    document: 'document',
-    artifact: 'artifact',
-  }[field];
-}
-
-export function displayKindEnum3(field: API.KindEnum3) {
-  return {
-    textbook: 'textbook',
-    guideline: 'guideline',
-    paper: 'paper',
-    'drug-label': 'drug-label',
-    surveillance: 'surveillance',
-    wiki: 'wiki',
-    other: 'other',
-  }[field];
-}
-
-export function displayKindEnum4(field: API.KindEnum4) {
-  return {
-    textbook: 'textbook',
-    guideline: 'guideline',
-    paper: 'paper',
-    'drug-label': 'drug-label',
-    surveillance: 'surveillance',
-    wiki: 'wiki',
-    other: 'other',
-  }[field];
-}
-
-export function displayLangEnum(field: API.LangEnum) {
-  return { zh: 'zh', ja: 'ja', en: 'en' }[field];
-}
-
-export function displayLangEnum2(field: API.LangEnum2) {
-  return { zh: 'zh', ja: 'ja', en: 'en' }[field];
-}
-
 export function displayRoleEnum(field: API.RoleEnum) {
   return {
     user: 'user',
@@ -125,16 +71,6 @@ export function displayStatusEnum5(field: API.StatusEnum5) {
     completed: 'completed',
     cancelled: 'cancelled',
     failed: 'failed',
-  }[field];
-}
-
-export function displayStatusEnum6(field: API.StatusEnum6) {
-  return {
-    pending: 'pending',
-    parsed: 'parsed',
-    embedded: 'embedded',
-    failed: 'failed',
-    stale: 'stale',
   }[field];
 }
 

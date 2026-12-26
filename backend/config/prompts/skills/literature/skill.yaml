@@ -1,0 +1,75 @@
+skill_id: literature
+version: 1.0.0
+name: 文献解答
+description: Clinical literature Q&A assistant grounded in the medical corpus.
+output_types:
+- markdown
+- table
+params_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    sub_skill:
+      type: string
+      maxLength: 64
+    lang:
+      type: string
+      enum:
+      - 中文
+      - 日本語
+    discipline:
+      type: string
+      enum:
+      - 传染病学
+      - 儿科学
+      - 全科医学
+      - 内科学
+      - 医学影像学
+      - 医学心理学
+      - 口腔科学
+      - 基础医学
+      - 外科学
+      - 妇产科学
+      - 急诊医学
+      - 核医学
+      - 皮肤病学
+      - 眼科学
+      - 精神病学
+      - 老年医学
+      - 药理学
+      - 预防医学
+    depth:
+      type: string
+      enum:
+      - 简明速览
+      - 详细展开
+      - 循证详解
+ui:
+  visible: true
+  order: 6
+  short_label: 文献
+  placeholder: 提出临床问题，说说学科与想了解的深度
+  description: 基于医学文献库的临床问答，给出有出处、有证据等级的循证解答。
+  suggestions:
+  - 高血压一线用药怎么选
+  - 儿科学教材里热性惊厥怎么讲
+  - 这个指南推荐的检查流程是什么
+prompts:
+  main:
+    tools:
+    - corpus.list_discipline_documents
+    - corpus.read_corpus_document
+    - corpus.read_discipline_documents
+    sop:
+    - id: answer
+      kind: answer
+  subs:
+    translate-clinical:
+      name: 临床医学
+      description: 临床指南、共识、教材与论文支撑的临床医学文献问答。
+      ui:
+        placeholder: 描述你的临床问题，说说学科与想了解的深度
+        suggestions:
+        - 这个病的发病机制和诊疗要点
+        - 指南对这类患者的推荐级别和证据等级
+        - 内科学教材原文讲了什么

@@ -1,0 +1,3968 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-26T12:51:22.347403+00:00",
+  "generated_by": "app.domains.rag_document.distribution",
+  "prefix": "corpus/",
+  "files": [
+    {
+      "path": "jp/传染病学/guideline/JAID-JSC_感染症治療ガイドライン_呼吸器感染症_2019.pdf",
+      "sha256": "9ac1338b72e9397525cb113319955a723c1396f29a7a800660a6e4002ed10b88",
+      "size": 4334208
+    },
+    {
+      "path": "jp/传染病学/guideline/JSC_化学療法学会_日本感染症学会_MRSA感染症診療ガイドライン2024.pdf",
+      "sha256": "79405f260504a73fa246a4f3089195393f8a83a7170ad85069a0e7ed8b69eb4c",
+      "size": 3149744
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_2019-nCoV.pdf",
+      "sha256": "ce5a95f7cf26021ccbbdf150a9ac84d98fce0685c2c9897c20a54c4235bd6878",
+      "size": 789424
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_COVID19_PCR運用第3版.pdf",
+      "sha256": "5918aa8433f8a47d330b141fd5ff90c7f3e189e8193e359fd2444bf108af8819",
+      "size": 523789
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_CRE.pdf",
+      "sha256": "0df8bf29ec2d7220dd7b03e3def0e705289ab4f61513715e2d7a3e241fcf7c38",
+      "size": 4057877
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_HAV.pdf",
+      "sha256": "2bc5abbc25c4ce32600e285eee90ac56f8d5797492751e8f885841ed3016508c",
+      "size": 673278
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_HEV.pdf",
+      "sha256": "6c5d2e4ca751ed9d80a2bf5f55993b5d9ebd08494fcad86f793607d56fd1706f",
+      "size": 902419
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_HFM.pdf",
+      "sha256": "11da01479d1bfe1ebcfe8540bf79278c8adc529b76d94eaf75d9bae4cbcd4b29",
+      "size": 1119016
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_HIV.pdf",
+      "sha256": "9778697c4c65dd9156f28e7057152a285f6bbe2de1f61dc5a924b266dea1e225",
+      "size": 5347783
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_IPD.pdf",
+      "sha256": "06501f035a37ff0dae62390cb6de90452175d325207ef69733cf46a3d48d5f95",
+      "size": 6103896
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_JE.pdf",
+      "sha256": "dbf7765f77eec38dfdfb2ab2649ff6a5572b7482f7476c0cb2f947ffba5775ed",
+      "size": 291984
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_MDRA.pdf",
+      "sha256": "2455b4a3acbd6c27c051b7430d6c810f14e430d435382a0ae48af54c1763ed32",
+      "size": 587464
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_MDRP.pdf",
+      "sha256": "e53b9c641c8765eeb249f72ca3f399fd12caa600b2a80e85997be007bf0141ac",
+      "size": 1230868
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_MRSA.pdf",
+      "sha256": "e1f5940932715777ed7790a96934128d87d52b2afe07defde0a14adfba4032e5",
+      "size": 818899
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_RSV.pdf",
+      "sha256": "6a3d615e5f538c2bcea51fa717284195fb0645c9b24bd9b6d245dd2cbfc1fc2e",
+      "size": 423462
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_SARS-CoV-2遺伝子検出.pdf",
+      "sha256": "898e41c103406774426acc158f0c740d47f55f7ba78f91029648eef335aab19e",
+      "size": 789818
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_SFTS.pdf",
+      "sha256": "dddfe2f0b853e6945d1702046c2c78eaeeb9b4750d047b046cf8770aa6b2330e",
+      "size": 431173
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_VRE.pdf",
+      "sha256": "458c6cce4aae63ff1caf0e50c5b3b97f5906f62e221427b9c5c6e90d2848899f",
+      "size": 497724
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_VRSA.pdf",
+      "sha256": "0fe240a334eaea85bb108dc177246d7b90bd1c328039f4b0ec59c2370a17784a",
+      "size": 5609284
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_adenovirus_diarrhea.pdf",
+      "sha256": "ce3defee405b4510e94126c07dff48cb771cb5d5974f35de03a203afc0e8ee21",
+      "size": 630321
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_crypto_giardia.pdf",
+      "sha256": "85bcba10759160ca4b33ad5cef2f4dbeb6e379eebf98122de6ea941c95f391bd",
+      "size": 1793633
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_dengue.pdf",
+      "sha256": "3774d7eac4f44a2f54790d670eece3731574ffad1773db72ee0bed460969e5ce",
+      "size": 652466
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_entamoeba.pdf",
+      "sha256": "956431b0583c13d48cfa9e996e86895d67e8b25d4d880ff9e2bbecdaf2614aff",
+      "size": 654804
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_enterovirus.pdf",
+      "sha256": "fca5475dbfc4d5ab7e0ba5c05c69be305a589e7cd71cbe2e20d59cf073e61e25",
+      "size": 814360
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_genital_herpes.pdf",
+      "sha256": "26c8f12dce2af019fa9d540db5f460ea34a4408e545682ae88b2693efe226691",
+      "size": 1010091
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_gonorrhea.pdf",
+      "sha256": "0b6fb5effd41f179f37b8073aefb827045eac35fc11a406095cc244995f5922f",
+      "size": 309205
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_hepatitis_BCD.pdf",
+      "sha256": "d7318bc84cdfaed964086ef42c082fa44b71e8e158b6d454d8b0ba75a1726fd3",
+      "size": 414670
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_hpv.pdf",
+      "sha256": "07bb0eb451fa66b5cd0375460338b5a9fef5591b3633aa566f4e978757f579da",
+      "size": 4530267
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_influenza.pdf",
+      "sha256": "c95205edb9663173d1f950f8297cb3e7b2d6c2f13d7ad406388ec3a855f754f0",
+      "size": 10953271
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_invasive_Hib.pdf",
+      "sha256": "e58f2cc547d51d6aaabfb749480f85eee22b4b48a2e9a73840ce3db53bbeb49f",
+      "size": 1712248
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_legionella.pdf",
+      "sha256": "263c33bd51d10d2b91a035592904709bb90945a30df0cff60c65851751f93fd4",
+      "size": 1302262
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_measles_第4版.pdf",
+      "sha256": "60f29c031cc047ea75b04e4ebce9a7517a990ae0cc59abdd0b063d238e74c5d6",
+      "size": 1253511
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_meningococcus.pdf",
+      "sha256": "df4f891eee51d50cb2eaa418762854706f044d987c0d2cb85b3caacd602dec9e",
+      "size": 3582141
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_mpox.pdf",
+      "sha256": "7c9228d0b4dd00d22b45831b5ea1f7b821afd45fae443c547733956f5c1a148d",
+      "size": 1753542
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_mr_multiplex_第2版.pdf",
+      "sha256": "1a43ef746b37c6d217a7b056fb506a80bcd04e77c7d2fb2831c308115089ba6b",
+      "size": 1108029
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_mumps.pdf",
+      "sha256": "5d45f001ed77eb0a4f681d696bb0836a85ce44fafcbee1b3808cecc5bafbe8ec",
+      "size": 5178303
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_mycoplasma.pdf",
+      "sha256": "1b3f60f5b959b1f5683d7be29bc8e6286867f5e89155e4953bb9d90b15ac3eba",
+      "size": 4619153
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_norovirus.pdf",
+      "sha256": "9e3c987c22ce4b2294fc9f725ee117290d6497c28ef35ae0c3c54996d3ad887c",
+      "size": 1378097
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_parechovirus.pdf",
+      "sha256": "49a956700cd80dd7ed2da4837404711b5d022e9359d5e760d6dd67693a3d291b",
+      "size": 1062342
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_pertussis.pdf",
+      "sha256": "e0db9d30480e669d297cd6695a0fea48aecfcba49852399e91d6731a82c2ff23",
+      "size": 1984182
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_rabies.pdf",
+      "sha256": "a6334d5f4b2bb8d6f52922f7002f32b6e1ab6ed95fe4f6fa9e2e49d4cc3ef78b",
+      "size": 655594
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_rotavirus.pdf",
+      "sha256": "e6faf41203e76b2f7169bf947607094e261d6d69def0889c310e05e8cdc20943",
+      "size": 859389
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_rubella.pdf",
+      "sha256": "28c95aad33fbcaf13494b62452585dbfde49155a49705f764339d067a581843f",
+      "size": 1786509
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_sapovirus.pdf",
+      "sha256": "63db097f88601dae02b4c0adc8075ced14b8e466c32a733cc2b8cae2a227ca13",
+      "size": 395902
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_shigella.pdf",
+      "sha256": "7f65fa646420e1f28578be60760e8ec30b8c7c79550dc266d7cb4e17b69ac492",
+      "size": 588134
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_strepA.pdf",
+      "sha256": "e96320284e6ff8b8caeb35c25fdeee70ba6deaf999d638969bbd57b88b88b072",
+      "size": 491102
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_tetanus.pdf",
+      "sha256": "6585632342ef53188060ad01baaee4661273ac1d9ed446d0482c04d42c267017",
+      "size": 77192
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_typhoid_paratyphoid.pdf",
+      "sha256": "de527ebd1cfe11f27354166104d22605ec0af01b2e650d6396afe0fa6cfdfffc",
+      "size": 3355444
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_アデノ_PCF_EKC.pdf",
+      "sha256": "5ffd04b9ecf997860f1f98fb7896f2d710402d789864acaa7761ce8e93042176",
+      "size": 1135936
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/manual_細菌性髄膜炎.pdf",
+      "sha256": "b419e9271a5d83fc7787e697260302075d31c96dba3122a659f53f5e44d92c37",
+      "size": 15104025
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/measles_IASR入力要領2019.pdf",
+      "sha256": "3c648a112d2bee2ea8ea975e0a573dade307752fe81e56c02a72ee360c24c305",
+      "size": 358390
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/measles_MRワクチン接種の考え方2018.pdf",
+      "sha256": "6b573744796e6d5e7dd701ca860ce17897eab70a0b2791938357a9a020c74edf",
+      "size": 189236
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/measles_ワクチン接種GL第一版2019.pdf",
+      "sha256": "0e436f1584e371d8987a3788377ccc94769fe2297f97a8fa432c939e28fd3ceb",
+      "size": 720240
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/measles_保健所対策GL-phc03.1-2026.pdf",
+      "sha256": "b21c445d27236a446bd5f09f188e0eb6f937005d1c5199777ff92096673f762d",
+      "size": 843595
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/measles_医師届出GL2023.pdf",
+      "sha256": "b8facb88048c9cdacd24234750d6b4b8d4fbc023a0a72e1644d513fde2d8bd77",
+      "size": 1828956
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/measles_医療機関対応GL2018.pdf",
+      "sha256": "0bcc0c5f10ba32c7c19e509b1cecab18d78f981621c8fcd1862430c42500ab71",
+      "size": 1210096
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/measles_学校対策GL2018.pdf",
+      "sha256": "294719c6d54d9b0002e2d9ba88d021dc1b0c1f82b0605b01ed3a20e1484d2d46",
+      "size": 2490464
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/measles_航空機内伝播GL.pdf",
+      "sha256": "ba5ed257820cb920689c3bf291d6a547cddba750067aa68375474f6b5b7751f6",
+      "size": 293946
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/measles_都道府県対策会議GL2016.pdf",
+      "sha256": "2a936fa97b684e338d84b1a430429bd008a8fd7144e5d4d6e189a96d16a62872",
+      "size": 420047
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/mosquito_地方公共団体向け手引き2026.pdf",
+      "sha256": "8602beacc3c2b2ccb292d1d988c45d0598b89257c3a4fefd0f6407736c06e072",
+      "size": 1400946
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/mosquito_緊急時対応マニュアル2019.pdf",
+      "sha256": "52d36a528e87e90307ff9d35670636e8fd81ab5bdeb7a651e580ae2fac2ec2ea",
+      "size": 6952558
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/mosquito_緊急時対応マニュアル2026.pdf",
+      "sha256": "fc1e898df88aed9f60ab9ba7c2786e90eee8101a6adbc35db18b2570243bc4d4",
+      "size": 9599835
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/mosquito_要点2026.pdf",
+      "sha256": "f27c9190a8e248740f62a0b9f148a75e101054790a1467e36cf7cce115c481aa",
+      "size": 1065243
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/mosquito_診療GL第3版.pdf",
+      "sha256": "a4427f383329531c8f8f6da80500cec5728da183b99e4c79d7c0b32ba7da26b6",
+      "size": 2046932
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/mosquito_診療GL第5.1版.pdf",
+      "sha256": "cb3168a8b323a480c08b48d4dc2b2cdc47739ea5c6e8774782212cf985c35601",
+      "size": 2071506
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/mosquito_診療GL第5.2版.pdf",
+      "sha256": "3b3a0a5c21675ed9dd6a86d4f6b9de3cf8267dbe528f281265e7cffffd25692a",
+      "size": 2624537
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/届出の質向上GL_医師向け2025.pdf",
+      "sha256": "42bcd0ca5efd91a5af673b7be1d2e7151fbdf83744f00110303e0b36cb9d1139",
+      "size": 2703391
+    },
+    {
+      "path": "jp/传染病学/guideline/ガイドライン/届出票記入の注意点2014.pdf",
+      "sha256": "53ab5404813c58a096a1bf4101778c7a5bbb48a5cd5ebdb3e51658ffcb4f741e",
+      "size": 92147
+    },
+    {
+      "path": "jp/传染病学/guideline/日本感染症学会_RSV感染症診療の手引き_改訂第2版.pdf",
+      "sha256": "0c1307b0527f4bf979411b8ad18b475b276a071b16f716fbed10c4dd6cad5913",
+      "size": 1145451
+    },
+    {
+      "path": "jp/传染病学/paper/中川_大嗣_合併する心筋障害に抗結核薬およびステロイドの投与が奏功した結核性心膜炎の1例_2017.pdf",
+      "sha256": "697b057dfb4847872b201e56bde6c263ee97bbd95defe29853fb21405bdab7ce",
+      "size": 3133280
+    },
+    {
+      "path": "jp/传染病学/paper/今井_由美子_インフルエンザウイルス感染症の病態_2019.pdf",
+      "sha256": "ad829ccf8609623c8637e777a5e8ab65d80f5d3e579caac647e248d56e9a87a2",
+      "size": 1059281
+    },
+    {
+      "path": "jp/传染病学/paper/川名_正敏_東京女子医科大学病院におけるCOVID-19に対する取り組み_2021.pdf",
+      "sha256": "66f0a9ab9b055634e7fa68f13d3b49e43b4edf1083a4f2cf232e6b98667e1383",
+      "size": 3524989
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-01.pdf",
+      "sha256": "17143eb114b799e5cf7cab0b6434f4387830625959a662601c65f6cd571acdee",
+      "size": 1842682
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-02.pdf",
+      "sha256": "f584715bde7cb8f0cfefb646d43a094e77c45b3f3255a2746aa35e4b78b8e15a",
+      "size": 1463048
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-03.pdf",
+      "sha256": "f6d5a095149d82e5ed997906ceeba24dfba01ecb0b179ba5231640cac17ca47a",
+      "size": 2299873
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-04.pdf",
+      "sha256": "73cd99395b6fbdc16e59fb72c045e7103daedad9953d14cb0218e4ab20c1ed4a",
+      "size": 3919340
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-05.pdf",
+      "sha256": "919ea0903177e0676281e3129e7a7db1c494a3673053f045468c3f89efe53b0e",
+      "size": 2491179
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-06.pdf",
+      "sha256": "309a9768dfcd5e0ee437e99e9f8489f82f591911aa0a3d4a6078908779e91f9a",
+      "size": 1662712
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-07.pdf",
+      "sha256": "b4373a66a2c3f30c562abd7645bcadffa761dba69a64f469e26a63defa8ee0bb",
+      "size": 3386985
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-08.pdf",
+      "sha256": "55e24c0d5a6a6f39988e0196e16509669378bb557ef4c80891bcdd845bb76496",
+      "size": 1598662
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-09.pdf",
+      "sha256": "bf9c32acd1e6552f3e6048464191f2fb7ef31902f920f20dbe574cee95395219",
+      "size": 1390073
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-10.pdf",
+      "sha256": "a9f51ab4aafdc31aeaef5c6d1f769dd84d0c796e5c84cb7c36ebe71ea136a937",
+      "size": 1950149
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-11.pdf",
+      "sha256": "257479742ace28a36560f8f7171595da8a21763de079e8c3ffe2c8e703e8a873",
+      "size": 5581699
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2024-12.pdf",
+      "sha256": "1c1e8e2db376793145107e4e82f5b226e4d07573a5654d4e0ab67fcdea30ea15",
+      "size": 1960680
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-01.pdf",
+      "sha256": "67585d4b129bb0231a411e42d19f8a5831325b9765c308c37a7657effbe49a76",
+      "size": 1569009
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-02.pdf",
+      "sha256": "94fe04cf7ba0016d759d5d4868c922bff9a065f0ffe29cd2cee4549ddc2c87c9",
+      "size": 2620460
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-03.pdf",
+      "sha256": "4d195327224d964b771b644d4ffc2ab1537d4abdb6f2f412fb9b95e9da797f28",
+      "size": 2640081
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-04.pdf",
+      "sha256": "0d7fdf21448b421127eaf565564fa8e020e5d4d9091451af072d9af217b5a491",
+      "size": 3356502
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-05.pdf",
+      "sha256": "f4302f98d7fc16596286fd504ae242db632fd86989a2e5e0d77bf96fde389d6b",
+      "size": 2509376
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-06.pdf",
+      "sha256": "e9e2e6a8f3b92e2b095f256940a68e434eb019fe20b2e5bf0c778e4addcac87d",
+      "size": 2369773
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-07.pdf",
+      "sha256": "3d7a01c7a929e0de297d753a38b35ceea377e2b5ff52e1e29dde2edf32245f40",
+      "size": 1837507
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-08.pdf",
+      "sha256": "2e87b28ffa81f404aa4ba649504a42ccfd34fb74f5787c5f1e9856f042872fd2",
+      "size": 2768142
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-09.pdf",
+      "sha256": "f60654495002a3d9a075b92c8033a219a404bf21ff36a4151bd25b4ed1ab4f83",
+      "size": 1544629
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-10.pdf",
+      "sha256": "b1b45c929272ca86de9107cf4bb772b06b946de9230dbc5c3ead54132de435e1",
+      "size": 1680787
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-11.pdf",
+      "sha256": "6bdba9666d4906b90a14a8296004de7265ae1cd8edad826d2e29660e18428da2",
+      "size": 5285272
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2025-12.pdf",
+      "sha256": "b297703cd1ad96a5fdcb5e2e20820bf54e9c771c33daae8c3264fc0f92492c3f",
+      "size": 1858733
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-01.pdf",
+      "sha256": "7623dfd418aad1182cf3090855a9ec402c89b03d5c21be9fdc21cbb97f9539ab",
+      "size": 1750653
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-02.pdf",
+      "sha256": "f934f83b69d172868a8eac3493bf6f99a0cdf5dd510336ed08b367e120cc184f",
+      "size": 1354381
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-03.pdf",
+      "sha256": "a9e5f2d3f495bfa9f63121f6c5b14082f4d50b68ccde1c4f9f492d73e635bb1f",
+      "size": 1659279
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-04.pdf",
+      "sha256": "5802b023fcf19866e9eeda52cff21125711365e74992400911389e9a4ef68227",
+      "size": 3148648
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-05.pdf",
+      "sha256": "51c2a3f4138679150854c1fb7118b95b7fdd520aec62d1bdf497415d2cfdd86f",
+      "size": 2734772
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-06.pdf",
+      "sha256": "12e344263bd8dfcc029c0ffe5e0f3f29c1305e3fd9252ca8121a47ae455f00a8",
+      "size": 1763886
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-07.pdf",
+      "sha256": "ada9dbcef9f1c4169f0d0a06bf092829d1ad1a39ae247e9f17948e3554c8abaa",
+      "size": 2364499
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-08.pdf",
+      "sha256": "ebe7b6d25d81bd0c3d2d7de431eada264878f893a3af1908c8bdd5de75d57ab4",
+      "size": 2078061
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-09.pdf",
+      "sha256": "d14aa20cb2ee603643ff18bfb723af4cb9a8adc6f8503c1d765a0efe544c0776",
+      "size": 1978352
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-10.pdf",
+      "sha256": "54dffc2038ab7ced19fe50da1371293a611c94c602e8a06182690554254dda46",
+      "size": 1902800
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-11.pdf",
+      "sha256": "713f4fb09e790827bbe214b1d48a197922aec94ba8b5683ddc434a9b73945bdf",
+      "size": 10394125
+    },
+    {
+      "path": "jp/传染病学/surveillance/IASR/iasr2026-12.pdf",
+      "sha256": "0776de05a09b0aca8c7fc0afe18c26976233bb3386da65c4d0f463d3483b8cf0",
+      "size": 2460325
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-01-02.pdf",
+      "sha256": "15b69be6ce0c6fc6d6326b110eb3550eeecd8a4fb2a5ca658c0062479aa681a3",
+      "size": 1147225
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-05.pdf",
+      "sha256": "12d34d771d6926fdd05948187a11ef28b9a5900a9cfd370a964ca3df1da2c35c",
+      "size": 1059189
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-09.pdf",
+      "sha256": "f3fa42fa4f8c14810ad153828f1a0b9c50530c522d407119c8c6d4999b61542b",
+      "size": 1182341
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-13.pdf",
+      "sha256": "a62021723113dad7e3726aafefefd816d4a0f05fc680754342aeb91dce67a933",
+      "size": 1148708
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-17-18.pdf",
+      "sha256": "f9890a35b2155b3d8e1a73383827de6a865e92aa22e14d4233c49480bbb4def2",
+      "size": 1190138
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-21.pdf",
+      "sha256": "a2dfe810dc52b5d468c4da98f15bf04a889e431bb7e0bb48cbbc5aa86eb21adc",
+      "size": 1097877
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-26.pdf",
+      "sha256": "a194c50466d525df164259bb0f65f8c71cf9d0a2c78c93a7cf10c8d1e3f36987",
+      "size": 1250121
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-31-32.pdf",
+      "sha256": "fe935cc4d13c597e1ca98f531668542e2af6a85906eae818eca4e5fd54615ec5",
+      "size": 1199677
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-34.pdf",
+      "sha256": "5e6ee68ae6cc00ba7493f10945a0d371313571a1ec7add1447b6ee1fe2bff575",
+      "size": 1106712
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-40.pdf",
+      "sha256": "02af7740e66b08e5b67f5d5299be539b034bb08a9bab192b5cdb3f18845aacd5",
+      "size": 1106307
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-46.pdf",
+      "sha256": "3cc2cac12adee9353c33c8e9c17029cd1b5d6127260aa974bbb2e6ae148e5629",
+      "size": 1106138
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2025-52.pdf",
+      "sha256": "a3ce63f93a53c677a20d519c0131f2577fba11345399d5a10896d8ff98b37060",
+      "size": 1112760
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-01-02.pdf",
+      "sha256": "829dc508e587d8c511ed610aff9a2f2310b3fce1f12d03820930dd9ce318083b",
+      "size": 1182548
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-03.pdf",
+      "sha256": "21d86a747f0339409af471f9a79b5697bbd9d05d9ba1b6312bd288037da4a938",
+      "size": 1605916
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-04.pdf",
+      "sha256": "8d5be129208ae3a6dfc4edd25d6525eea2192d2361797b4738cbb1b51b714060",
+      "size": 1109736
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-05.pdf",
+      "sha256": "3a8f3f725a35887be1e579bdecc7f767db2461a5f90576d3def4c261e110988a",
+      "size": 1102038
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-06.pdf",
+      "sha256": "fcd94146d61f48eaeb9c81df9683765a383d3cef735cb63c67424d33c8809e1b",
+      "size": 1549805
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-07.pdf",
+      "sha256": "1da0664761ddfc0cf4024a3eecb57247b27d5657152bc1a7b48a6bd2d25e9976",
+      "size": 1117762
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-08.pdf",
+      "sha256": "2e94ddcb722d215589d89b6cc219cc7d2125640836703ed9bca5d7bc7dafa05d",
+      "size": 1125630
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-09.pdf",
+      "sha256": "d153251b5b2ccc9e5247d7c5ae0d51384553e107cffb3adca52d89b1fbd6028f",
+      "size": 1117832
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-10.pdf",
+      "sha256": "90b78fdca4366c1267c8d82077fec575c9cdb28f3334b979062bf7738e643490",
+      "size": 1216011
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-11.pdf",
+      "sha256": "1478f5be6a5b2adfce3c2048b6c5e4a34213cc75c3d297c87568c9a3bbb10a95",
+      "size": 1460880
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-12.pdf",
+      "sha256": "8b1e7594fa26d156e7be2e1ced543ad3b9945855ca3abfb908e2004a8a3bed42",
+      "size": 1120560
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-13.pdf",
+      "sha256": "58af3c4d4439376b98d8a376780f00b8410c4973654a92c7eaa71b886844d3f4",
+      "size": 1126014
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-14.pdf",
+      "sha256": "2ff6d33a138a07fa0716bb9816ab1e9f3328d8ae5929d8303462d0cdc36e1d14",
+      "size": 1224000
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-15.pdf",
+      "sha256": "8c97e68d7e17878368f60def933b09c40fa822ab0813dc7a60692a286fe86a12",
+      "size": 1636008
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-16.pdf",
+      "sha256": "b5ffca584aba88ad7a66a2c5d60fc2b18fd264d222805f1c9bf5cb7dffd99d1c",
+      "size": 1130572
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-17.pdf",
+      "sha256": "db250ec86165770485900c4375e7a1ad36fc05c9ae2f4ed3616bfc847ec4d2e0",
+      "size": 1137556
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-18-19.pdf",
+      "sha256": "e3172fb6978fba171a55a7f7832a570ed697d404348e755c50caa1f8d54edfcf",
+      "size": 1226962
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-20.pdf",
+      "sha256": "fb1bf7ef28d6d1f4b80f6f55a4a6dd3d0d1ab184e0f7208d5f2b79e5c771e9c6",
+      "size": 1584388
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-21.pdf",
+      "sha256": "8b002b44099a9cdb5655ce7f9305ccadc02f4421079c3dd8ea64d13a836ba2f7",
+      "size": 1136167
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-22.pdf",
+      "sha256": "c97340477e1dfe871b418f2a009b96a119bdeb7832006e8fe98e80ffb22b6d71",
+      "size": 1139233
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-23.pdf",
+      "sha256": "786ed4aa3e8ed807bbcbcb1380d28323cdfe4afab58d5e8036722c231022342c",
+      "size": 1137363
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-24.pdf",
+      "sha256": "948db19041f409ab02376f1167389322ae0fa51f1823d1dcb5db5fcc03eee02e",
+      "size": 1459440
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-25.pdf",
+      "sha256": "eab6b7f4acaa114265f96d1866b508676c0600ea501a27734af8a74c08f90bc8",
+      "size": 1138613
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-26.pdf",
+      "sha256": "9da624a626b2efcd7516c586ee4d1979a4391cd01e087abca3d154f978fe2fcf",
+      "size": 1186206
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-27.pdf",
+      "sha256": "9e2c14d22475a6d81eb3f34909aaf6ada5d5637c901baf911f6f26e8959df913",
+      "size": 1136512
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-28.pdf",
+      "sha256": "e7c38b48b5160b8efd487591e7ce95b27757e23b94dbf6c0fce9afc474d7ff94",
+      "size": 1137144
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-29.pdf",
+      "sha256": "ab9a0038b397cddbe10fad0791213fff35bc43e150032df44b1325733c46eb40",
+      "size": 1620203
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-30.pdf",
+      "sha256": "84da73e509fd873e31fba205e0be529e209b1c3badf2c7faa319bbf93825b2a0",
+      "size": 1135679
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-31-32.pdf",
+      "sha256": "8a511b9603776840a8586b578131429a38d402a4c8fae36a41a8833c65005d39",
+      "size": 1235783
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-33.pdf",
+      "sha256": "804c43e89a21243c609a7e2966093992ccb46905bcf56f3a469c9b0f6ece60ab",
+      "size": 1461198
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-34.pdf",
+      "sha256": "8dab2ca8ec3734e7a45445f55df711f0162d4e80f8497d0b5d7615fa6e3cab6a",
+      "size": 1144166
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-35.pdf",
+      "sha256": "de1e772faec05560eaf3a34d3bdbd775c6557c1664a63475a3893c8a1d2be746",
+      "size": 1241981
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-36.pdf",
+      "sha256": "8e7c5d10d619e1a3706590f2d3fd2058a7f8b64843a0e7160574e1c0c76545ed",
+      "size": 1463258
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-37.pdf",
+      "sha256": "ff729ccfa0d6bd174219e86e13c42456f254e876b3f7934bf3776977c614fbf0",
+      "size": 1150341
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-38-39.pdf",
+      "sha256": "09f04e125e768aa1012ec223f3e37c7069805cdcb48a2b20a731a039996e7b60",
+      "size": 1241844
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-40.pdf",
+      "sha256": "830d81dce1fd3fe96eb8bc22a1fe2492e246b0a84c16e8ab6e846a84a23a8591",
+      "size": 1147885
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-41.pdf",
+      "sha256": "5de731959defdc48b632c2d8a0f280635f5a6e1f3da536dc77a302ff3680cafb",
+      "size": 1150633
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-42.pdf",
+      "sha256": "f55d31ce10e522210955406e6d268d8c6a50f07ffc5ca47f4092cf4f899dc77f",
+      "size": 1600443
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-43.pdf",
+      "sha256": "215061721b2a88ec89c238193a1bb8ad2c6220428b0fd3dcf4f0bdd77a8e4e9f",
+      "size": 1153673
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-44.pdf",
+      "sha256": "44d114c3f14f7494a19e0957f66661afb9b8897aee3eed54e6a99147c8b24de0",
+      "size": 1149773
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-45.pdf",
+      "sha256": "5c4d922b28873bf5f6e58c566153cfcf2d48cf17fe87e7583094fcc9975975dc",
+      "size": 1246795
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-46.pdf",
+      "sha256": "2b8a20fc1be0cf111ef03b3a173a226d175eeed20a79cd50234da04ad9ebe6be",
+      "size": 1468334
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-47.pdf",
+      "sha256": "c10f14273c2930c94b924fff97170f251bf1ad95e3b263cd983c539a33708a86",
+      "size": 1142129
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-48.pdf",
+      "sha256": "a85b891d3b8943fd31fbe76720ab2c6cf8e129e5b450f28879deb3974ee0a4e0",
+      "size": 1149946
+    },
+    {
+      "path": "jp/传染病学/surveillance/IDWR/idwr2026-49.pdf",
+      "sha256": "d4141162da9eb468d2903b28b7b7802b6ddbdfa37ffef562b5e3b09d70035784",
+      "size": 1151401
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/A型肝炎.html",
+      "sha256": "529e8a79a0590fe2d193506b32fe8d8160c919d5a0935e16cb85558fc39b994a",
+      "size": 17743
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/A群溶血性レンサ球菌感染症.html",
+      "sha256": "43464791e5894c1d75904df182518407c082e1396baa53c361e7d465e996aa24",
+      "size": 18925
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/Bウイルス.html",
+      "sha256": "531142cf6da19f7f6d58ad743035b3f44f09bdd86071d7bfd5af64cdb416aa02",
+      "size": 17380
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/B型肝炎.html",
+      "sha256": "5b2951e4385fe16e363b6c9a20616cb9042f24b50642e18ae06f92d1cd7e84d0",
+      "size": 19112
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/COVID-19.html",
+      "sha256": "bffdf363f0e6201c60fd851588515574f2db6193da795a14b0f31c996ef73eaa",
+      "size": 48719
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/C型肝炎.html",
+      "sha256": "e38cacd6be6e79ea339e54afe5291749e307397fbf739cff24db3c59eda8ed67",
+      "size": 16981
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/E型肝炎.html",
+      "sha256": "04172c26085d8e9ea55e96ccef23b26e83cc5faf3f2102a7fe25dab301ee1ee1",
+      "size": 17542
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/HIV感染症_AIDS.html",
+      "sha256": "935d83cde0143592bb8a8303719dd066770133a5362e6c04eedddb0fccd52829",
+      "size": 20958
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/HIV感染症／AIDS（後天性免疫不全症候群）.html",
+      "sha256": "935d83cde0143592bb8a8303719dd066770133a5362e6c04eedddb0fccd52829",
+      "size": 20958
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/HTLV－1感染症.html",
+      "sha256": "2de9c3cc2127668610561c050d88c84d7d5d5787b075a40e65962c1392aa66f5",
+      "size": 20264
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/NAGビブリオ感染症.html",
+      "sha256": "e689f5637f36d2906e5fe3eed4f9087990036432e3ff5910f9f0ec1a0616a885",
+      "size": 23115
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/Q熱.html",
+      "sha256": "e16f20773885de47defb67dc26c1a1901c3f259cce70da63da7d57b9601fd25c",
+      "size": 17179
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/RSウイルス感染症.html",
+      "sha256": "bf8fc915e10b408e119aebdc8b9f1f829887f19346fa144c17692253e417d08f",
+      "size": 18884
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/Sarocladium_kilienseによる真菌感染症.html",
+      "sha256": "c47252c9c91b4946794fdf910aae70ca4a44a6cbbc8abe2557e111e50490d7d5",
+      "size": 30301
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/つつが虫病.html",
+      "sha256": "fea3d1a5cef8ebe0888f6d3504afdf8f6c36a2c93c4b093f38c284b6e2a81446",
+      "size": 17107
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/アニサキス症.html",
+      "sha256": "b8504ff7ab814979176186bc7ec1a8a32257ce97229aad2b98ff5de6e9cddcaf",
+      "size": 17886
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/アメーバ赤痢.html",
+      "sha256": "a4910673f0ec7a964847034ad32a06e7aa4406accda7a584b9b0b063c268a057",
+      "size": 17235
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/アライグマ回虫による幼虫移行症.html",
+      "sha256": "04e7101a55764e3edbe722294f1b4791ff744fd0671c5fec5fcf0230e74ddce2",
+      "size": 23756
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/インフルエンザ.html",
+      "sha256": "e709bfc3bd7091fe234ad625e1594d79b1ae474c4f1e248ab6b9662f6a0917df",
+      "size": 28789
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ウイルス性出血熱.html",
+      "sha256": "335d19f2eeddaee96e7766d46120103643bcbcca2c6061d4c09cdacf8d97b0f7",
+      "size": 16320
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ウイルス性肝炎.html",
+      "sha256": "ff69b514090f546e1211ab7ded00fa15c7bcb892e1f58eaaffe708c7e0cbb9ad",
+      "size": 16206
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ウエストナイル熱（ウエストナイル脳炎含む）.html",
+      "sha256": "860a84bb418f1b95da877cec1748a5982bbd4a23052ed7570933b4a706f5d1f9",
+      "size": 17888
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ウエルシュ菌感染症.html",
+      "sha256": "6b63d3f95d17c1f1134e33ae563883fca3890ec5ded44407b3e4abae257bb09d",
+      "size": 25317
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/エキノコックス症.html",
+      "sha256": "b13198a15c22267badefdb07d68522297e602a934274923309d8ae5e7b781d09",
+      "size": 18048
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/エボラ出血熱.html",
+      "sha256": "a1361b213653aa2fa4f73bc35be46fe84889528399348e221d6caa953b780352",
+      "size": 18969
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/エムポックス.html",
+      "sha256": "3677163ce10112c5452e528cf6ddb1f67e4ac7c20d8bf1b893ddb50601668d76",
+      "size": 26462
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/エンテロウイルスD68（EV-D68）感染症.html",
+      "sha256": "c670c98c972f780e052322857804ec01eec834f69cbe3cd767b8752a941ddb5b",
+      "size": 18361
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/エンテロウイルス感染症.html",
+      "sha256": "2db67bd80c22c8fcad72766c71d8fcb1d345b75f67f0a93a2c58d8856a784e6c",
+      "size": 18398
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/オウム病.html",
+      "sha256": "4f59b96cab2935b6e8627bde07cac6daad47b8a7bac50b900cb23626d7ad4075",
+      "size": 17071
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/オズウイルス感染症.html",
+      "sha256": "942a66822d90a0c8d5d3bc60c49e26f3d2770e11e923c82be56ca6d5b4d0f58f",
+      "size": 17611
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/オロプーシェ熱.html",
+      "sha256": "ba4f7f9725cc29ad6ef6298e837987acbed1c25d35d9cdc6e488bc464bce37e9",
+      "size": 17644
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/カルバペネム耐性腸内細菌目細菌感染症.html",
+      "sha256": "9daaf84bce6dc95b7e22d4cdc83ad70ce99d5f17869ca64a5a2605cc0955407e",
+      "size": 16632
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/カンジダ・アウリス.html",
+      "sha256": "c249f62622b4fd4764da7ee811065829d08a489b9edff8d0408f3033b79e2312",
+      "size": 33085
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/カンジダ症.html",
+      "sha256": "9fe8cc712cea8be7fa4346375d978f439391ef91fa151329ef28d601b65d3bb7",
+      "size": 37814
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/カンピロバクター感染症.html",
+      "sha256": "799215ed4bf6c055753718d195154d4ecfc25f221e045653a68dff52518bdc14",
+      "size": 18067
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/クラミジア肺炎.html",
+      "sha256": "42c33f1b68b023464cfb65992c04905672101f2f85188293113df44192a6cf07",
+      "size": 18000
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/クリプトスポリジウム症.html",
+      "sha256": "7e3c1a5ad47750046b72197aa54532ab415d669dfb17b64f79d2b355e29838cd",
+      "size": 17746
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/クリミア・コンゴ出血熱.html",
+      "sha256": "996d41183ddeb75e2942d1f52891c7b9607968013fd024d277437fa89ceec6e3",
+      "size": 17271
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/コクシジオイデス症.html",
+      "sha256": "a678d42ab072ff9cef10251c04be4e0a7c2c1f543768a1f09f23c6807d4a029c",
+      "size": 17772
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/コレラ.html",
+      "sha256": "2fb8b5c00f8c2df0f678983c56faec875bf617dde1c4ce217eee43ec09c7a8cd",
+      "size": 17130
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/サイトメガロウイルス感染症.html",
+      "sha256": "b8f0155d653bdd0b7f5daa4650747a335e652595e0773c56bd16b307385eec8f",
+      "size": 17626
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/サルモネラ感染症.html",
+      "sha256": "d76421555c734bf23793fb850fe9b0dbff24084305c1bd38b1a9353966754899",
+      "size": 17948
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/シラミ症.html",
+      "sha256": "f6f81569abce4f2837825e2292a0a2475ed4c493e646b04ec7c4fe0b3a3eb61d",
+      "size": 31393
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ジアルジア症.html",
+      "sha256": "189c4e527b4c3b4c05421f7b485b3ea7f97afbbe0472aa0bafa2238ccbb4bddf",
+      "size": 17278
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ジカウイルス感染症.html",
+      "sha256": "26c08809718e1f31b6fbd8067526a3d69670100a1d3512ea9690299ec8500103",
+      "size": 19192
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ジフテリア.html",
+      "sha256": "809c88d3b45611d55a3ff37ebdfd67d7d26454637b1f5f9f0878c887fff71006",
+      "size": 19316
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/セアカゴケグモ咬症.html",
+      "sha256": "3d6137d85a1b3ad72e68c07d9f7f1ad9d30afd95a8b883f8b1717f9874db4352",
+      "size": 31986
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/セレウス菌感染症.html",
+      "sha256": "6bce6f6ac996678bd629d7cf7815e80408d7048395699a47b6b741a3c5b3cb70",
+      "size": 23594
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ダニ媒介性疾患.html",
+      "sha256": "21a3fb8d4921a9d7131c2c9843d3664ca62f45eca43a7d1c610cf472d904b980",
+      "size": 15930
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ダニ媒介脳炎.html",
+      "sha256": "19e36f89cd14f8aeed032f8a4ab45ec27fd0ea94af82ea814d72266500bf7940",
+      "size": 18566
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/チクングニア熱.html",
+      "sha256": "1f1ecd6d319c07ae0934cef85ff27e9bdd20ca71a4a8eb41e7e79a26178a2e53",
+      "size": 18180
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/デング熱.html",
+      "sha256": "e69768aa0e3e2ab54c19dce250890f682be3335fa2762b6ad50e5b063756de89",
+      "size": 20248
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/トキソプラズマ症.html",
+      "sha256": "fd7060bbb92bae2c1cc30f8e4d0e7bd988028e7951de578ee3d1df75eec2afcf",
+      "size": 18483
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ニパウイルス感染症.html",
+      "sha256": "4c0615e1731021854a1ae98c69106f5da25372dbf4cb5b4edf23443380cd8399",
+      "size": 18333
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ノロウイルス感染症.html",
+      "sha256": "74a9446c14b378ec0dc348e90e0fd3a433c1ac520e8e8384ae6845a8d8de6b88",
+      "size": 18675
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ハンセン病.html",
+      "sha256": "d26f93e05b94cc9eb634bc889759f7791b56604abf83fd250ee5d0217416d806",
+      "size": 18194
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ハンタウイルス肺症候群.html",
+      "sha256": "c5a208fd075b56f3cc9da07970abf54ffc1d2919c767392f8f22711beef2daa7",
+      "size": 18626
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/バンコマイシン耐性腸球菌感染症.html",
+      "sha256": "216366c20e42c8d2dd9b24f58d5b3b8497c63f7cdf014468dc020d620b80f552",
+      "size": 24870
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ヒストプラスマ症.html",
+      "sha256": "aebe61400cc311cb3e290ec5169933388bf98c501c38728bd0f3d6dd8252da50",
+      "size": 17772
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ビブリオ・フルビアリス／ファーニシ感染症.html",
+      "sha256": "36941994987c102b553e7d854bbf16fe815e3c024497a91c96402634c44c315d",
+      "size": 23538
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ブドウ球菌食中毒.html",
+      "sha256": "62ac76aeebbebffdd96c6dfeffe2ca9a876eb0711d1e131a99033aee49c27491",
+      "size": 27487
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ブルセラ症.html",
+      "sha256": "cede7f766b1aabc0f0998100da1739cba7e4791893f54fca687c2c431fbd402b",
+      "size": 18157
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ブルーリ潰瘍.html",
+      "sha256": "f8a232f782b48a5de212fa392f126181241b2882b83199425ca6f183f1f048d9",
+      "size": 17486
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/プリオン病（クロイツフェルト・ヤコブ病含む）.html",
+      "sha256": "36dfc3bab064e61e4af9889458a47253c2ce35049d0c9fa9ef23e390220f0874",
+      "size": 17849
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/プレジオモナス・シゲロイデス感染症.html",
+      "sha256": "80b21a847d914fadaa65a4eb279f1237e3bb69cafe6268016a8e2d13a4eac5b1",
+      "size": 24669
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ヘルパンギーナ.html",
+      "sha256": "04c7a381743b148bf92742033a9377645eb7bc7e0f6e08731e76fe7318e87a83",
+      "size": 18532
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ヘルペス脳炎.html",
+      "sha256": "3c2d2043ac3991043d9cb0cb96ba598ae941b5e5584a5ee85a5db6a05e26e285",
+      "size": 33444
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ペスト.html",
+      "sha256": "50dabdd23a83322249ddbdbaf25c1ac523bca5c4f42250b7f7f564407299d614",
+      "size": 17908
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ペニシリン耐性肺炎球菌感染症.html",
+      "sha256": "814ad7b0cdc39452bf4c60a54e40b4efc9236ef1fb931a173e6b7d27357958a4",
+      "size": 24651
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ボツリヌス症.html",
+      "sha256": "7119ff65d59339d8a760444ea757cf81814ce1aa4a9221f0e942510b609b2759",
+      "size": 19880
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ポリオ.html",
+      "sha256": "2a18c9f7d578a5607353602904c8c824a6302e285495aa52fa2753b729597a79",
+      "size": 20672
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/マイコプラズマ肺炎.html",
+      "sha256": "6c5dbbf3eed59f413564fe18775285c5826c061fb31f00faacc90487c83a8725",
+      "size": 19893
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/マラリア.html",
+      "sha256": "9f74d72b7aaa223f87b83bf6e26b9f1c4d84a889f03faad612eca4d2d2318041",
+      "size": 18351
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/マールブルグ病.html",
+      "sha256": "9254ca8addff46b0a8b578d76281431a5a16fc02707a079978d3abb11d68376d",
+      "size": 18461
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/メチシリン耐性黄色ブドウ球菌感染症.html",
+      "sha256": "4b0c85fef6affb21efc5863e18f4507431b04528e27a73bcace55c95617ce558",
+      "size": 28893
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ライム病.html",
+      "sha256": "8e6f3cdbfdb0ce80fbd86d4ca3f7f55dfebe112d9d2810060ebd5c536a9715f0",
+      "size": 17129
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ラッサ熱.html",
+      "sha256": "aa7780d1df66fbe95368cf3812187b4c5106c3e22e36752247e3a11583ba0ae1",
+      "size": 17462
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/リケッチア症.html",
+      "sha256": "433237b831290e2147c209879cd16a0d1f4729c4c9502729796021d0185d534c",
+      "size": 17372
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/リステリア症.html",
+      "sha256": "f2fb35355229246102fb793bb26d759a8d88481cf4d6aa33430330da27cd7605",
+      "size": 17302
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/リッサウイルス感染症.html",
+      "sha256": "d1f4521af791ffd24c48c100f3db87b97c64fd65a612282cd6e27ea87f52e5fb",
+      "size": 17901
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/レジオネラ症.html",
+      "sha256": "e54e4ceb961c79aed82e6924151e83acbd1eb7648469f7c46c61cd6b39c97c05",
+      "size": 21251
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/レプトスピラ症.html",
+      "sha256": "3026e7247777a848f1fb101e79dcd67ba29f8a24dddbe426165727f4e1482168",
+      "size": 17791
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/ロタウイルスによる感染性胃腸炎.html",
+      "sha256": "24047baa63c2391f2eb70f418af2c3922b1db478408f20a2d7f50b6bcb66c9f4",
+      "size": 18672
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/下痢原性大腸菌感染症.html",
+      "sha256": "fc14505ea328b0d2406dae60e8e38c1eed67c01e2a16dc9980f3b17f34069c12",
+      "size": 24566
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/中東呼吸器症候群（MERS）.html",
+      "sha256": "2d84492ad9d9acc0651ae86496441d525502941a6165003d1898101503d0580a",
+      "size": 19852
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/伝染性単核症.html",
+      "sha256": "ed2497c9e469de20474d0d327f0c0e33ef789291831a99328e476f18d8b4d43c",
+      "size": 32944
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/伝染性紅斑.html",
+      "sha256": "96e0f3d44f2a5ffd723515d9cf60d03935357d5b4bd99e5cbffaf2244396ea19",
+      "size": 18175
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/住血吸虫症.html",
+      "sha256": "5bc96bea02ba81f5151f9bf8a47e84d38926106ab1bd8e0f2477d1c85a48bbb4",
+      "size": 29815
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/侵襲性インフルエンザ菌感染症.html",
+      "sha256": "41945ed5424c33701fb8207190ed78105ff1f69d8a5bd09c7c814b74cb185da8",
+      "size": 18202
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/侵襲性肺炎球菌感染症.html",
+      "sha256": "143b613a467d010ea55e658970a22d3f66e8b5d4115b8d23b4414c3355d1c77a",
+      "size": 19542
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/侵襲性髄膜炎菌感染症.html",
+      "sha256": "69b99c612be015a9edf8279d9b0613495f581a3100cfb525ec47bfac8943fbe4",
+      "size": 19155
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/劇症型溶血性レンサ球菌感染症（STSS）.html",
+      "sha256": "a14772ae3f820e559fa831f18c6ee8a5f8e0770bfa694d52a4a40162e14d01af",
+      "size": 19107
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/南米出血熱.html",
+      "sha256": "f6deb491dd70455929cb46cf11aa7f0f2317e997bdfd6a6b4f7d6fcc8b72ac2a",
+      "size": 17588
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/咽頭結膜熱.html",
+      "sha256": "27081b0cfd35ac68245d9c50770602af860aad661ae5b6afe58f7d0b6bb20708",
+      "size": 17064
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/回帰熱.html",
+      "sha256": "15c3ffeea8900b266d35c2f675dd32fc494dadb6d71fb800fafafed118aea87b",
+      "size": 17193
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/多剤耐性緑膿菌感染症.html",
+      "sha256": "fb923d255e7cf29e0bb1873aece5ca7278ec5e60512c269607495cf6b5d03625",
+      "size": 27177
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/天然痘（痘そう）.html",
+      "sha256": "a56bdfc1a284f72ea727712f766fc61392c445271e7f30f1a1b48eed97583293",
+      "size": 17466
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/尖圭コンジローマ.html",
+      "sha256": "914628f983e22364e2548051bc540bc32b3e4ba0008386d7312e4cb4561acecf",
+      "size": 18138
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/広東住血線虫症.html",
+      "sha256": "745910d2fba72e34eb0aa3d0582c23a9e432ff54b3e86eb0b07f33307583a561",
+      "size": 25530
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/急性出血性結膜炎.html",
+      "sha256": "87841b31ae07859097cc08ea58b2a2601d3498530f7fdce3a45c6c999701b425",
+      "size": 17817
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/急性呼吸器感染症.html",
+      "sha256": "5e7893409443903952e8e8dbed38dddc7520b99e1db73a00a0c91dd0be81f606",
+      "size": 18092
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/急性弛緩性麻痺.html",
+      "sha256": "3b64715bc19b11c0be1216ecc6507a2d74a271756fd1c43180627054b074dfed",
+      "size": 17775
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/急性脳炎.html",
+      "sha256": "5160c5c891709e11317321b5695e1964b264d66a300a49b9c584b27f08eab956",
+      "size": 18339
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/性器クラミジア感染症.html",
+      "sha256": "63973e60427c1f56da12fafbb3348aceef226804d0bd6ed4732b1c5a61b24b8a",
+      "size": 18239
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/性器ヘルペスウイルス感染症.html",
+      "sha256": "cc493a8390739ba79072d6071816248296e9dd03c3879e2824ef1674479363b9",
+      "size": 18578
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/感染性胃腸炎.html",
+      "sha256": "a8c8becfb38314fa3968b62b6fbc80e84214db78db7fadd47aeaf9a716b4bc25",
+      "size": 18342
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/手足口病.html",
+      "sha256": "87fbd35d9b1c3844644828834aa4d695c1f8e4852fb5cc59e7594a7f2602018d",
+      "size": 18695
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/播種性クリプトコックス症.html",
+      "sha256": "695d8e9ddb1e38905a8716a4212914df39fa5d7dfcf03ed9b01199f3627c3672",
+      "size": 16957
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/新型コロナウイルス感染症.html",
+      "sha256": "bffdf363f0e6201c60fd851588515574f2db6193da795a14b0f31c996ef73eaa",
+      "size": 48719
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/旋尾線虫症.html",
+      "sha256": "6ba8a7a50555351f02f3cbe77daab54694c5af86db4862c75c882239647e2031",
+      "size": 17223
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/旋毛虫症.html",
+      "sha256": "009fe0201c4fbeb53e812135d6363736e3f1ddaa4b400bd49251973def30029b",
+      "size": 15262
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/日本紅斑熱.html",
+      "sha256": "b32ade0c867bbd04e2dad81991ee33b9ce13b4b62506cdf6a0fd3c71db37d4dc",
+      "size": 16789
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/日本脳炎.html",
+      "sha256": "98d5289137099b9060660e2d2ca48b399e8fa5271ee6c30b87f33e33cdc56628",
+      "size": 28269
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/梅毒.html",
+      "sha256": "16fdd4e123315406e30c09601d7fd6f36c79287235e0853c66520d2af7527223",
+      "size": 22394
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/水痘.html",
+      "sha256": "ea7967b2e38ef6ecc244a2e43dfbc6f7637b6a76509c82c819cbed8e54d9f16f",
+      "size": 19303
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/流行性耳下腺炎（おたふくかぜ、ムンプス）.html",
+      "sha256": "bc4c5d7475decb26656b10b3b54d24b555469b3da31b6a8ce3320e9c427c8acf",
+      "size": 18809
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/流行性角結膜炎.html",
+      "sha256": "8e4b0dbc3360d9d9ae05a767762c7ed03da84307b9ecb7fc2fd1a257df24fb34",
+      "size": 17585
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/淋菌感染症.html",
+      "sha256": "ce5539f19ed7276a4b29259a1cecf5fc6c2a6ff19a322a15ab460bf5d437b899",
+      "size": 18482
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/炭疽.html",
+      "sha256": "e59f92b75d857686663e10c59caeb772082c75ed7541c663dae7f2739b246ba3",
+      "size": 18158
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/無菌性髄膜炎.html",
+      "sha256": "1e7d773311ff799edf018c175ad7999b457701c6507fa87ec83574470cd05396",
+      "size": 17673
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/狂犬病.html",
+      "sha256": "9ad13024671c882ed0abefb5f3868837d4cc8acbaa1b72f29f698ffbbaf7b228",
+      "size": 18195
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/疥癬.html",
+      "sha256": "20ea7ffb7e246d7ad80bc8f37a52a1aaeb9605b2cf268742fde5b0dfe8daba6b",
+      "size": 17701
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/発しんチフス.html",
+      "sha256": "39ec7a6519112f2cf916cb3c9ef52f6861a67238f61ad07a7812c6a3d8476b36",
+      "size": 17137
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/百日咳.html",
+      "sha256": "d076502f8dcf717efc4dc76a9de572fb409a285380b616dbcf79b15ecee8e5da",
+      "size": 21548
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/破傷風.html",
+      "sha256": "95a71333cb2e04118c7742433990596a7b93e843eebe58bdaadc1b0e918889a7",
+      "size": 18421
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/突発性発しん.html",
+      "sha256": "27d195d15bee90fa140b52847842c115737bcb8d3435718dc78a011ce8e163d6",
+      "size": 17244
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/細菌性赤痢.html",
+      "sha256": "e098693c385b58875cdef57be5f541f243ae1a568fb37397ddc4e41f23feb447",
+      "size": 16930
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/細菌性髄膜炎（髄膜炎菌、肺炎球菌、インフルエンザ菌を原因として同定された場合を除く。）.html",
+      "sha256": "bbb27ada26bbaf86c34b794e9a6355ad19ba2f74bdc821261566eec007559510",
+      "size": 18092
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/結核.html",
+      "sha256": "505aedcd2881eaffff11f4705177c442f40c1478e2c1d4c91119d2298cec8f9e",
+      "size": 17131
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/肺吸虫症.html",
+      "sha256": "61e904639f0d60b65782a60a69309e3c7590f5c29cd8dddba6928a479e62c8f5",
+      "size": 17378
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/腎症候性出血熱.html",
+      "sha256": "9647e47d83daf47ea8cb7b4fd26e6bef0425745ef14f5a0360dfa9a7e4a8cdd3",
+      "size": 17150
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/腸チフス・パラチフス.html",
+      "sha256": "cb12fe996ec300036d99f7e4cf02e4025dc061b2fcf344ddd13ec11012134a69",
+      "size": 17452
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/腸炎ビブリオ感染症.html",
+      "sha256": "f34ecc11652f73f4347d3daa09ba46959266db17754be15cb030d524ae4f8ec2",
+      "size": 17596
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/腸管出血性大腸菌感染症.html",
+      "sha256": "54fb87b5eb0a0ff3fd6b1d678c74290d66c2a745085e9b7862a85ce7e9e04285",
+      "size": 25623
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/薬剤耐性アシネトバクター感染症.html",
+      "sha256": "98108e2c2b3c0ea0234a3b183e08d66f2c4a8dc94c7e0fe1bc8ea4fd593c197f",
+      "size": 16988
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/薬剤耐性菌感染症.html",
+      "sha256": "9cc0bc3130f9da106f23e0455ff81609789a0257815ebcd52675ba0ac4eeeb77",
+      "size": 18859
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/重症急性呼吸器症候群（SARS）.html",
+      "sha256": "f1bee643332528d0d4ed4472dfed90dd846a3757faf854385f4fb237de5430af",
+      "size": 17570
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/重症熱性血小板減少症候群（SFTS）.html",
+      "sha256": "a4d2a732ddb492c02aaf714c20bf4f6db61197cfc3ea0c6367eab9616e581df0",
+      "size": 18988
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/野兎病.html",
+      "sha256": "47b34879a8ba12dfe0b52e6f5e5c50a7c67135322e865cb7ed2aad59b234dbf0",
+      "size": 17601
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/風しん.html",
+      "sha256": "24c908cb83b28d0064fab2ec40814638b8d7c6d2c198e78294bdf9a2e24158fa",
+      "size": 25387
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/高病原性クリプトコックス症.html",
+      "sha256": "55d22fee2d11b6b063eeac6e4f3f69a07929ea9e624e26de54b252bd2c94e098",
+      "size": 24035
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/鳥インフルエンザ.html",
+      "sha256": "9b59b589d74fe72f81e6bb3508abcf7c0ae2c1c467f785b1b7860eb6ad97cac8",
+      "size": 18779
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/麻しん.html",
+      "sha256": "5e7e6c86f2964bb67d7b1c00e1431fc1040e278bf82074c816499b63b4820a2f",
+      "size": 26617
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/黄熱.html",
+      "sha256": "c25ca7275053e8671d151b2e448db4f4af4199ed3dbc1332c74317420e41b478",
+      "size": 17214
+    },
+    {
+      "path": "jp/传染病学/surveillance/感染症の話/鼻疽・類鼻疽.html",
+      "sha256": "f9110868963815a72a347041b2b8a28d0ab3153bae13daf8703e61f88e44ff75",
+      "size": 15246
+    },
+    {
+      "path": "jp/传染病学/wiki/感染症学.md",
+      "sha256": "9505aeb66336bf5c66bc8faa635a9b2b3fd2d1f0c2d19b392b6ae9171a1bfa1b",
+      "size": 641
+    },
+    {
+      "path": "jp/儿科学/guideline/新生児慢性肺疾患診療指針改訂委員会_科学的根拠に基づいた新生児慢性肺疾患の診療指針 改訂2版_chapter1.pdf",
+      "sha256": "c3d32b1c2029f4f4c77efcead8a30a3f4f7129da11f08591a936ad19ffa3f56c",
+      "size": 406756
+    },
+    {
+      "path": "jp/儿科学/guideline/新生児慢性肺疾患診療指針改訂委員会_科学的根拠に基づいた新生児慢性肺疾患の診療指針 改訂2版_chapter2.pdf",
+      "sha256": "994eed37e33d7cd4dc184b5653920ff5e9ac63756a9dcb14d25e096da8c307c5",
+      "size": 1923299
+    },
+    {
+      "path": "jp/儿科学/guideline/新生児慢性肺疾患診療指針改訂委員会_科学的根拠に基づいた新生児慢性肺疾患の診療指針 改訂2版_chapter3.pdf",
+      "sha256": "0681f6d9c7157d6f88d41f9948439395b2135c8848cab17ef3e63562c88d1c66",
+      "size": 1066607
+    },
+    {
+      "path": "jp/儿科学/guideline/新生児慢性肺疾患診療指針改訂委員会_科学的根拠に基づいた新生児慢性肺疾患の診療指針 改訂2版_chapter4.pdf",
+      "sha256": "338521080c6ea41d53cc187e031209facc05e2421ba3461244fddd19264475e3",
+      "size": 359407
+    },
+    {
+      "path": "jp/儿科学/guideline/新生児慢性肺疾患診療指針改訂委員会_科学的根拠に基づいた新生児慢性肺疾患の診療指針 改訂2版_chapter5.pdf",
+      "sha256": "5171391769ce7d1ceed917a9c81139bb785b940ba67447d4baa886e0e1d1a33c",
+      "size": 434593
+    },
+    {
+      "path": "jp/儿科学/guideline/新生児慢性肺疾患診療指針改訂委員会_科学的根拠に基づいた新生児慢性肺疾患の診療指針 改訂2版_chapter6.pdf",
+      "sha256": "20e6c15b9bded0d5b4c3d3dbba4d4c8c3d3b6f5bb71cea3ec272628670da6c46",
+      "size": 525955
+    },
+    {
+      "path": "jp/儿科学/guideline/新生児慢性肺疾患診療指針改訂委員会_科学的根拠に基づいた新生児慢性肺疾患の診療指針 改訂2版_maeduke.pdf",
+      "sha256": "ec39818617a895e5d42709645688d139409e73a95bf709afc3424f2dc0f28710",
+      "size": 858050
+    },
+    {
+      "path": "jp/儿科学/guideline/日本アレルギー学会_日本小児アレルギー学会_食物アレルギー診療ガイドライン2021_小児から成人まで.pdf",
+      "sha256": "7dd71ab04cb0c9a3aaa3837c041856059360fa3bdb5f0dc39795f2b5758780c9",
+      "size": 569003
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_01_発刊にあたって等.pdf",
+      "sha256": "402a0109bfef63c74f0f8598272335573b2cc9d47b85ff2c2e931041727021dd",
+      "size": 16360928
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_02_総論.pdf",
+      "sha256": "4b605a381d445fbe090d4aa31cfa9b402d88abf232ef23e6eb8e16a8d9ae5cf9",
+      "size": 1315822
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_03_初期対応.pdf",
+      "sha256": "2e8f6c051328b036beaffd1f4643df1000b286b37ac7e0f47d4e1b48f089d9e7",
+      "size": 1413360
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_04_熱性けいれん重積状態.pdf",
+      "sha256": "633ae56be48339ebad4fc17fac2657f918349f7eb6787f70a2c39f2daea7d904",
+      "size": 1237104
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_05_脳波検査.pdf",
+      "sha256": "73737188e74d0a778a595424dec628719614683f3967657fd2cd40dbdab2e4c4",
+      "size": 2218415
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_06_治療1_発熱時のジアゼパム坐薬.pdf",
+      "sha256": "eebe0357f40d2ae19c586c7c5f83745ae2acb013f020185fd8fb7dad923b3e5c",
+      "size": 1304530
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_07_治療2_抗てんかん薬内服.pdf",
+      "sha256": "b26000d98557ea011686742503c33edff9d5373e2f4ffdecd2f21aa8873a0868",
+      "size": 1203275
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_08_治療3_解熱薬.pdf",
+      "sha256": "8649d5ad080ae96855e162dc27b32b8dbbc6cb4f15633d2c30ea0ac580ff2d6d",
+      "size": 1483210
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_09_注意すべき薬剤.pdf",
+      "sha256": "298a006f5df85242385485d5285b8de78a899644fcbb995051870aec14e7b142",
+      "size": 1393006
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_10_予防接種.pdf",
+      "sha256": "5f726ec016088c64e7434a91babdcc03b1a7763471d0d607dadbf8eeccf708b7",
+      "size": 1462811
+    },
+    {
+      "path": "jp/儿科学/guideline/日本小児神経学会_熱性けいれん（熱性発作）診療ガイドライン2023_11_索引.pdf",
+      "sha256": "f2ea9cc50dbeaec15bc09c9a92b35244ca865dc3d32403e4b94333a44b3dc10c",
+      "size": 714407
+    },
+    {
+      "path": "jp/儿科学/paper/佐藤_健太_下痢・便秘症_Ⅱ._便秘_2012.pdf",
+      "sha256": "8261cc6ea12d4b5e4e5727ab72ffd2686dcbdedd82d99255505b3f34c65f7c55",
+      "size": 352966
+    },
+    {
+      "path": "jp/儿科学/paper/服部_康夫_小児の滲出性中耳炎_1994.pdf",
+      "sha256": "5f7acdbf31fb37fe30bdc7dce351bd839e839ff16375b02cbbc2e01006e52f93",
+      "size": 1568738
+    },
+    {
+      "path": "jp/儿科学/paper/西牟田_敏之_小児気管支喘息の予後_1998.pdf",
+      "sha256": "e9179dc85fbd13fc66b8837e70e1085eb2598ffc2bf8c34c010a71e559406341",
+      "size": 863300
+    },
+    {
+      "path": "jp/儿科学/wiki/小児科学.md",
+      "sha256": "df10029850e168e03c0d5639ae5cc8c27952296e59c7e4ddd1b257a41aac69da",
+      "size": 80796
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_00_前付け.pdf",
+      "sha256": "3078b295fe56d921d2bdf1e305d4d7e844bdd0f886620a343f0fd882aa5a8498",
+      "size": 1175248
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_01_第1章.pdf",
+      "sha256": "4cc4a5e4843b14937a914efe25ed70a33eefd31c64a4687a711e78fee73958d0",
+      "size": 1092497
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_02_第2章.pdf",
+      "sha256": "7a5fe0bd5488181507161f8fc40a57047c8b729261464ffabaa91ebb4b0ef067",
+      "size": 1392219
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_03_第3章.pdf",
+      "sha256": "5cf926d2d3e964c97c5096d71d449a9bc7dc446de1c97faea05cee9055dca5a0",
+      "size": 1490239
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_04_第4章.pdf",
+      "sha256": "08866c60ccfb7e0e5703a42f63c03d552a123abce02bfb2225001ebae5d80c28",
+      "size": 1475402
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_05_第5章.pdf",
+      "sha256": "0e35787ff0baabefe50e092c11d49421f97684af418ddcad06423e2b98eed800",
+      "size": 1610476
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_06_第6章.pdf",
+      "sha256": "d2a34ce62beea875d9249833daf4124bea74e44b779151881dcc78af7cbf2f6c",
+      "size": 2015147
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_07_第7章.pdf",
+      "sha256": "a6b66cfecd2cc8a61e1e894c9add69f6872daa92d04fc3ab4d0056e9727b7b6a",
+      "size": 2259770
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_08_第8章.pdf",
+      "sha256": "dbde93e7c0fe1d9ad89bb43cabe3658ca83689d681b6fff1bd8138011498e4dd",
+      "size": 1738167
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_09_第9章.pdf",
+      "sha256": "a10b6c7e068f3dd56112df36b18324de981314fd63ffadc1c43411c7f7509151",
+      "size": 1705431
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_10_第10章.pdf",
+      "sha256": "b9f66bd23b1dd401e9673d5f982346b4264bf94d11e8d15c8a69b13ad1da5aec",
+      "size": 1393323
+    },
+    {
+      "path": "jp/全科医学/guideline/関連8学会_急性腹症診療ガイドライン2025第2版_11_索引.pdf",
+      "sha256": "4f5984bbccdeb50c76a1326ec72e164ed641329f3e3ffdb2a3dc869f00c7179a",
+      "size": 1027950
+    },
+    {
+      "path": "jp/其他/guideline/小児期からの希少難治性消化管疾患の移行期を包含するガイドライン研究班_ヒルシュスプルング病類縁疾患診療ガイドライン詳細版_evidencetable.pdf",
+      "sha256": "01b71a15fb07822ce98bcb31c31be1c983a07bde6ff47ba450eea5a8e81b2d15",
+      "size": 3029615
+    },
+    {
+      "path": "jp/其他/guideline/小児期からの希少難治性消化管疾患の移行期を包含するガイドライン研究班_ヒルシュスプルング病類縁疾患診療ガイドライン詳細版_jitsuyou.pdf",
+      "sha256": "01c0198023ba3d635b5a7f4da97bc53bccbe565dd52729aa9685b59b977babf9",
+      "size": 2355181
+    },
+    {
+      "path": "jp/其他/guideline/日本ペインクリニック学会・日本麻酔科学会・日本区域麻酔学会_抗血栓療法中の区域麻酔・神経ブロックガイドライン_tsuiho.pdf",
+      "sha256": "01fd9389a85a36b38d0dfdc718dfb11b83a4f269f2ee778757b9464b2704f51e",
+      "size": 757112
+    },
+    {
+      "path": "jp/其他/wiki/医学.md",
+      "sha256": "f4e4730dacf5810152a83a455e3e61116f7318c2624ccd935ee139fb538a9f21",
+      "size": 35654
+    },
+    {
+      "path": "jp/其他/wiki/医療倫理.md",
+      "sha256": "2f4c76d1aff6d533f71edad8ff5d125ff44eddb291083d22b15ff29f7a47d289",
+      "size": 52675
+    },
+    {
+      "path": "jp/其他/wiki/皮膚科学.md",
+      "sha256": "755ad604705fa551b5eb27619685a63263a8998d917fedccfac07a9aa4f93f73",
+      "size": 7988
+    },
+    {
+      "path": "jp/其他/wiki/眼科学.md",
+      "sha256": "892656c3c6d5fa3d17d3667bb45fc922f019cda90132829f5745bf7c99f3d97d",
+      "size": 6679
+    },
+    {
+      "path": "jp/其他/wiki/神経学.md",
+      "sha256": "92150543489f35d4bf146736a2b7d7f90800a2a59e4cd4a8fee8d4cf375e9f39",
+      "size": 6725
+    },
+    {
+      "path": "jp/其他/wiki/精神医学.md",
+      "sha256": "7dc4756e19ce338273ed97f58510ac619f4168312fcdcb0be6f36b5662d0c211",
+      "size": 24215
+    },
+    {
+      "path": "jp/其他/wiki/精神科.md",
+      "sha256": "117598af3e045571dd38ad4ee3b99123c0e3508effccb721b1e319c3e2cd2387",
+      "size": 24474
+    },
+    {
+      "path": "jp/其他/wiki/細胞生物学.md",
+      "sha256": "758053ac89153a3b2e335f224754430acf837fb73fe44412ce1f74dbf653d635",
+      "size": 1763
+    },
+    {
+      "path": "jp/其他/wiki/組織学.md",
+      "sha256": "a3028069aa297d8df9bd4eeace079214821310caa0a132ee8c2813fe99b8f991",
+      "size": 20390
+    },
+    {
+      "path": "jp/其他/wiki/総合診療医.md",
+      "sha256": "150ae1029910430267d0c419c0202ab9cc4fea2f47014804191bf4542977d814",
+      "size": 6832
+    },
+    {
+      "path": "jp/其他/wiki/老年医学.md",
+      "sha256": "1e2b1b73daa6e6cac623dc6245d8d41c39e81f276fbc6b74e43526dc1c879b09",
+      "size": 4752
+    },
+    {
+      "path": "jp/其他/wiki/耳鼻咽喉科学.md",
+      "sha256": "000b7ed2f2e1a59cc56b10ca6100fe434d7dfd8f66de4502d335ce5c36a08d91",
+      "size": 6950
+    },
+    {
+      "path": "jp/其他/wiki/薬理学.md",
+      "sha256": "f9e0fb2a7c95796fa8f48065faeb1f31171b42ad4829f995a1c91a15d39fe119",
+      "size": 7445
+    },
+    {
+      "path": "jp/其他/wiki/血液学.md",
+      "sha256": "ac50029c94de7dbc9fa0369f91de4d3406ede40eeb75fa5e7be26c5237aecc8c",
+      "size": 10460
+    },
+    {
+      "path": "jp/其他/wiki/解剖学.md",
+      "sha256": "8d5dd3f44e1d1ec09ffcaa2b057a2dde61a3c983d6180068dc387bea686cebc5",
+      "size": 15557
+    },
+    {
+      "path": "jp/其他/wiki/麻酔科学.md",
+      "sha256": "fc28609d265d157bc0e32eab44b75fc2129c455d92f6dd25d540db2ad8336fd4",
+      "size": 46563
+    },
+    {
+      "path": "jp/内科学/guideline/JSH2025_高血圧管理治療ガイドライン_改訂ポイント_日大医誌.pdf",
+      "sha256": "aff097de1976ae68cd6ae041cbd54853a97610b8c31e5bb169b0a68601a92d9d",
+      "size": 1187180
+    },
+    {
+      "path": "jp/内科学/guideline/日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_1.pdf",
+      "sha256": "81068dff2ddd01d53598d3eae82e077ab773611e7386b3085e25464daddc1d93",
+      "size": 895147
+    },
+    {
+      "path": "jp/内科学/guideline/日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_2.pdf",
+      "sha256": "35bb605d4338f0f856d438f601ea90b53d2f573ecddc770d2072a5e955c19384",
+      "size": 890398
+    },
+    {
+      "path": "jp/内科学/guideline/日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_3.pdf",
+      "sha256": "ad832c48c87c82ca9190d15b033b6348bbcf07e2f3209fdcdda123562900c03e",
+      "size": 1088786
+    },
+    {
+      "path": "jp/内科学/guideline/日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_4.pdf",
+      "sha256": "409863688d648971d5c1678f1ab80667ddb0e264192c84345d8860fa0423bbf6",
+      "size": 884617
+    },
+    {
+      "path": "jp/内科学/guideline/日本内分泌学会_原発性アルドステロン症診療ガイドライン2021_5.pdf",
+      "sha256": "22e183cb53a2fa70ff7ef34c85443f247b582aa793439857804a632eb24fce05",
+      "size": 257830
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・尿酸核酸学会(第3版時点・日本痛風・核酸代謝学会)_高尿酸血症・痛風の治療ガイドライン 第3版_digest.pdf",
+      "sha256": "f8aa37276072a393af335978046c9f8809ac6a6aed05a6d5b5102b246f8f4f6c",
+      "size": 4168634
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・尿酸核酸学会(第3版時点・日本痛風・核酸代謝学会)_高尿酸血症・痛風の治療ガイドライン 第3版_supplementary.pdf",
+      "sha256": "a8dc94c95733a44a822e1b3cf75f2547f6332feb09be440d17e2589a469164c2",
+      "size": 7578577
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter1.pdf",
+      "sha256": "22ff3b070d995fd26874959b87144cbb0f46f2144e89d96f769b8d6c32ed4a91",
+      "size": 489067
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter2.pdf",
+      "sha256": "3a0404bdf3ea2358a2308a153567923e5e60c8afe512d9a9e30c30dc5ae2edb7",
+      "size": 1216550
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter3.pdf",
+      "sha256": "0949d1aa02c68eeb583fdcd7d43b8874edcfcf94fd9ec67630b4352ab9d6ba08",
+      "size": 1382709
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter4.pdf",
+      "sha256": "e2268ea6e5ca6c02fc7273cf847852fd2e01655527caedcef6d3aa3abf2ac3a1",
+      "size": 1566428
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter5.pdf",
+      "sha256": "0a6c067ea142f564da2c74eae9bcc64f8777f775144f30f4e3fd18ffcc7ee747",
+      "size": 1261920
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter6.pdf",
+      "sha256": "ecb031308850d732f17c41690305a4e94f5f2bf830317575e3a46cb7d898a765",
+      "size": 1123532
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_chapter7.pdf",
+      "sha256": "f2ee5af3b1dda40178a36053c31fae6e91ebc647f964c8df5c292ce6067066bc",
+      "size": 1161548
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_essence.pdf",
+      "sha256": "609e2c2caa75cf280fba15b04b77196bc3a41c6ad81222e6828a766f93d50a7a",
+      "size": 838693
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_huroku.pdf",
+      "sha256": "0d8367cb0fed3821022495efa53cfe77ae2ccaa1f371e1d3a639203bccee963a",
+      "size": 1252616
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_jyobun.pdf",
+      "sha256": "c74fc9109c0359587920a95da7720c175bfd69a90bad59152598e947b2a119d4",
+      "size": 1564531
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_sakuseiiin_list.pdf",
+      "sha256": "fd70c362ea5ac0604aac759ee02226c76815a23666e9f3ecb168030bb06cdbfb",
+      "size": 568173
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_syogen.pdf",
+      "sha256": "77b4568c1b073edd58ba0aa4f754fd37bf033740bed5ff9bc6f1cd0ea212c272",
+      "size": 2478359
+    },
+    {
+      "path": "jp/内科学/guideline/日本痛風・核酸代謝学会(現・日本痛風・尿酸核酸学会)等_腎性低尿酸血症診療ガイドライン_yougo_touitsu.pdf",
+      "sha256": "1bbcdf368b6a2e79bcb37174dba7d2fd6cf2fe8e530e3c9c75cc5b4383422dd6",
+      "size": 897133
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_00_表紙.pdf",
+      "sha256": "30bc13ecd1b042498606153dca971127ad807df6020f4d4cf439b1f874d0fb28",
+      "size": 1324473
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_01_本ガイドラインの読み方.pdf",
+      "sha256": "dd38ffb0f84a18ebd36686765bd8dcbf687002528586fe03ca482fbea86420dc",
+      "size": 4529204
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_02_「糖尿病診療ガイドライン2024」策定に関する委員会.pdf",
+      "sha256": "e676ab377820eba72a0dbe587e0ebce3d9a48934583511efd1adbba8dd791d50",
+      "size": 1660265
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_03_序文.pdf",
+      "sha256": "416894f607823db42fcce82cac851d1cf5833a9daadbc05c79488bb3f5a1de24",
+      "size": 1505577
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_04_「糖尿病診療ガイドライン2024」の策定にあたって.pdf",
+      "sha256": "78c17489426f00d2b750163545b77cb9333c9a2c7751740f653d7c657c8a6e69",
+      "size": 2018542
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_05_本書の構成.pdf",
+      "sha256": "38f345d3aab906362fef5934d7d06faa3f66e199cd1c4e8310403e059bf5ea21",
+      "size": 1007348
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_06_CQ・Q一覧.pdf",
+      "sha256": "245d4a362bff8b1f2b2271a1800ddd03bc1479ef9439bc27a9b4dfed518a8e50",
+      "size": 1048802
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_07_CQ・ステートメント・推奨グレード一覧.pdf",
+      "sha256": "a701db102564fcc84ae21f7f0542f492aab118c1fda7751d1161ffe0be652cbe",
+      "size": 1319868
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_08_略語一覧.pdf",
+      "sha256": "0a1f7aae3c3a10399af4ff2ed8d79b44422cb87f662383331540ab2d2258902e",
+      "size": 1018668
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_09_旧版序文［2019〜初版］.pdf",
+      "sha256": "f69dc52c05ba1789f6886d6c1747f1051b45627527728571ad3cf98bd3a9f7bc",
+      "size": 305522
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_10_旧版委員会一覧［2019〜初版］.pdf",
+      "sha256": "99d6a3ddaf8daffc4fddce082e14f2b1ca50a1b0dc5e11e5290fafe90c546232",
+      "size": 1029306
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_00_11_診療ガイドライン策定の方法論.pdf",
+      "sha256": "790ceedf7c69ef81519372e8b758660d2c5ea5e12fd77ea8eaf51b3041c692db",
+      "size": 1798767
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_01_診断の指針.pdf",
+      "sha256": "d5c17cb90245225b35d1c2207cc9db45ee1d9fb6e664e7a0bf5f09a8b5ed73f9",
+      "size": 2308965
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_02_治療の目標と指針.pdf",
+      "sha256": "4547a223b9e10414bcc4b9cc7665abe50916bc074394faa1055d3d38784de9b3",
+      "size": 2719685
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_03_1_食事療法.pdf",
+      "sha256": "c72dc9faecb82bd8fc7deda48546099f547d6606df7180212c72a1a22f33943d",
+      "size": 2320813
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_03_2_アブストラクトテーブル［3章 すべて］.pdf",
+      "sha256": "12031d9339ed020111acd6e2a3efbdefeb25fd9a7464857553cdceafc53ea94e",
+      "size": 837891
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_04_1_運動療法.pdf",
+      "sha256": "8476f84d652ba5758bbdf07f76f4ed60b703758699e8741f32d86edd636858c7",
+      "size": 2061023
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_04_2_アブストラクトテーブル［4章 すべて］.pdf",
+      "sha256": "b6db3b84d48880b87332208e70885aaa77eff2ab5410c3dc1445702ca7b9a1d8",
+      "size": 474364
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_05_血糖降下薬.pdf",
+      "sha256": "bf3c51a911b06e39bd0455a8376cf7b2a5cec56978a55964869ee76e912c6efb",
+      "size": 2043225
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_06_インスリン.pdf",
+      "sha256": "9348c79bb0a30b2a12a0350c5435ff8c98fd09e054aa1f672e953650cd940f63",
+      "size": 1332500
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_07_糖尿病の自己管理教育と治療支援.pdf",
+      "sha256": "7dae559a678823b3a688b68e2e928b8acf2dd85c876efec6b62e149156e9e214",
+      "size": 2179175
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_08_糖尿病網膜症.pdf",
+      "sha256": "52fadcedb97c98cc94e1f13cc0c7f15769ef83c18a0841df2eca280f67cff350",
+      "size": 2199162
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_09_糖尿病性腎症.pdf",
+      "sha256": "7d834b0279379432f6b2eced37adced8066225142decfb11abd1cba86532e93e",
+      "size": 2137358
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_10_糖尿病性神経障害.pdf",
+      "sha256": "6aee51af4868943e555ad95e2e5ec9c07165a1c5519c4642f14b5f1526138252",
+      "size": 2124209
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_11_1_糖尿病性足病変.pdf",
+      "sha256": "11a5304f59749768087f606ab7a108799f1f61c032fc3e3727335d3e80f95b86",
+      "size": 2138709
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_11_2_アブストラクトテーブル［11章 すべて］.pdf",
+      "sha256": "7206bcc930f3fbdfcafa22679070bf5a8a19fe6805352de28a54ba8474a9eee8",
+      "size": 520116
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_12_糖尿病性大血管症.pdf",
+      "sha256": "3eac4b05e61d808caf1cef8a5b376b6d5d0b3ee6f5e7860fa89e09b397aa3bb4",
+      "size": 2329129
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_13_1_肥満を伴う糖尿病.pdf",
+      "sha256": "4298e32f2374e77c33c76c4fc894857c11a68e81bde47b70ecfebbb000bb3fb2",
+      "size": 2186953
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_13_2_アブストラクトテーブル［13章 すべて］.pdf",
+      "sha256": "59e8610e6304ab3b9933e985e6782175b343a162f358f1a2f1c7989476c63ad9",
+      "size": 530448
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_14_1_糖尿病に合併した高血圧.pdf",
+      "sha256": "d3cab758c8e9624e54782b6d7a1cf4b942d90709256c094ac13164e84394d00b",
+      "size": 2154346
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_14_2_アブストラクトテーブル［14章 すべて］.pdf",
+      "sha256": "04d2ef160c530afb649aec7d6927366a8761cb7a425003645e4c3c10f683ada8",
+      "size": 480026
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_15_1_糖尿病に合併した脂質異常症.pdf",
+      "sha256": "b1f34b471b93269beaef18a5624e984a07101b4a139042686e8477bc1a3f6566",
+      "size": 2226494
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_15_2_アブストラクトテーブル［15章 すべて］.pdf",
+      "sha256": "2aadcdbac358ea27c1f42faa567c3ab469d88dbc6fcc1395a0de0714b25fe000",
+      "size": 525778
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_16_糖尿病と歯周病.pdf",
+      "sha256": "febd09c39b32881f4b69afdbe87195ddeee46f59d856239e4a8f6b3055c53c1e",
+      "size": 2017661
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_17_妊婦の糖代謝異常.pdf",
+      "sha256": "0b479dc983da831e42b000e21aa631f279ceaee0c2451865b9538bb520ba6681",
+      "size": 2434598
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_18_小児・思春期における糖尿病.pdf",
+      "sha256": "a2c1692d3c672c80fb6e8d440b7bb4f645862d4b9573c1a21c33ea47a496cc5a",
+      "size": 1423871
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_19_高齢者.pdf",
+      "sha256": "85892f3f4e513b2a270d18e1c601f438b37b3677ebfaecce094e8dd2afd82cc5",
+      "size": 1419006
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_20_急性代謝失調.pdf",
+      "sha256": "514e66ad16a697523be333d02917739c05995887d57e14ac3b1e13ab8de2a854",
+      "size": 2011154
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_21_2型糖尿病の発症予防.pdf",
+      "sha256": "757bc4e385fa3191553e39cdfdd73fe5b4c0d6e9bb2c0072841d24f3cc88b80f",
+      "size": 2086326
+    },
+    {
+      "path": "jp/内科学/guideline/日本糖尿病学会_糖尿病診療ガイドライン2024_22_トピックス.pdf",
+      "sha256": "74769cbdf84c27551d6f4f53bee19df7eb5ff5f5ab7bdf2663bc608ed77d59a1",
+      "size": 1973428
+    },
+    {
+      "path": "jp/内科学/paper/―2005年冬の入院症例から―_新ガイドラインからみた東京医療センターの市中肺炎治療_2008.pdf",
+      "sha256": "f07ca811fa2a2e692d24c898d319c180176db15247c80ebc3ea7448bffc2e930",
+      "size": 880266
+    },
+    {
+      "path": "jp/内科学/paper/大泉_耕太郎他_慢性気道感染症に対するTazobactam_Piperacillinの用量検討試験成績_1994.pdf",
+      "sha256": "1483516e0b33bf6e8080ec7079d598ec0148efa2d668d309665aaa4a80da39a9",
+      "size": 1624487
+    },
+    {
+      "path": "jp/内科学/paper/阿部_圭志_総説_腎性高血圧の病態・治療・予後_2003.pdf",
+      "sha256": "6a79bfa4f8fcf72a2d32550fa66cfaf70acbaba7f3153a0d129eff93cdd86de0",
+      "size": 3662659
+    },
+    {
+      "path": "jp/内科学/wiki/リウマチ学.md",
+      "sha256": "ab8679c4d8dc7178d8c7c4145c681bcf61e80d08423d7d0630b3a51b03e1808b",
+      "size": 14850
+    },
+    {
+      "path": "jp/内科学/wiki/内分泌学.md",
+      "sha256": "84df20c082f69fd027263fc8d4157ff272c6fad163212c9eb1a7ade2c4cd8020",
+      "size": 20781
+    },
+    {
+      "path": "jp/内科学/wiki/内科学.md",
+      "sha256": "1e1141f3174465c1c36097623060ba0b9d720330da7eeca0d8e1c62fec4eb712",
+      "size": 6944
+    },
+    {
+      "path": "jp/内科学/wiki/呼吸器学.md",
+      "sha256": "07cf4119e6b49b64b825c83c8b10095a3dca1883ada712761e6800a8edbc2437",
+      "size": 5264
+    },
+    {
+      "path": "jp/内科学/wiki/循環器学.md",
+      "sha256": "52b5997664b172269cd11a179dd212fb4a2e3e6171d0c0afc754d311f77202b0",
+      "size": 5352
+    },
+    {
+      "path": "jp/内科学/wiki/消化器学.md",
+      "sha256": "be7de7282e956c30150bb20f38466dcc85f711ba911f401ac1b97d42fb2c741a",
+      "size": 5912
+    },
+    {
+      "path": "jp/医学影像学/guideline/日本医学放射線学会_画像診断ガイドライン2021年版.pdf",
+      "sha256": "86e660fc06faa005f81a62ba415cf51d3e312435f576aaee10dbe3d9667a11ef",
+      "size": 20567093
+    },
+    {
+      "path": "jp/医学影像学/wiki/医学物理学.md",
+      "sha256": "c5741bfbb167de5bf5b86461dc6dfdf8e84eb883daf49278ee9ece4f8820e2ce",
+      "size": 1285
+    },
+    {
+      "path": "jp/医学影像学/wiki/医用画像.md",
+      "sha256": "96bb41e68930a796f91ee5ce69e57263d19275a3080ba47e372130d6b6507b18",
+      "size": 10785
+    },
+    {
+      "path": "jp/医学影像学/wiki/放射線医学.md",
+      "sha256": "791df407960f0e8807b320ff6698d91dbbc52be588eb0cd92773431d49051a61",
+      "size": 16120
+    },
+    {
+      "path": "jp/医学心理学/guideline/日本うつ病学会_うつ病診療ガイドライン2025第1.1版.pdf",
+      "sha256": "cd77ded0eedd26f269d46c974882ee8cd227fef04bf46fe740cfb4c42bf2f274",
+      "size": 15373629
+    },
+    {
+      "path": "jp/医学心理学/guideline/日本サイコオンコロジー学会_日本がんサポーティブケア学会_がん患者における気持ちのつらさガイドライン2024.pdf",
+      "sha256": "1d71bc4d9337941062de8e84a541773c22f050d325dd20583449fb096fc4b176",
+      "size": 9343753
+    },
+    {
+      "path": "jp/口腔科学/guideline/日本口腔外科学会_口唇裂・口蓋裂診療ガイドライン.pdf",
+      "sha256": "2c0afd2e322bf4eaf670d06783a9640074abdd36f16dc300c3f2923b925c66b2",
+      "size": 1274467
+    },
+    {
+      "path": "jp/口腔科学/guideline/日本口腔外科学会_日本口腔顎顔面外傷学会_口腔顎顔面外傷診療ガイドライン2025改訂版_第1部.pdf",
+      "sha256": "4caf3aa00d08e5ab3b04674d48be2c1bebe2db42bcba55e12a9711a97fbe4778",
+      "size": 6785392
+    },
+    {
+      "path": "jp/口腔科学/guideline/日本口腔外科学会_日本口腔顎顔面外傷学会_口腔顎顔面外傷診療ガイドライン2025改訂版_第2部総集編.pdf",
+      "sha256": "89f8a1ee5d0975698c7462e51af8e6b80edb9d5d394f23e12dc337502b00e0a2",
+      "size": 3661441
+    },
+    {
+      "path": "jp/口腔科学/guideline/日本歯科薬物療法学会_顎関節症の関節痛に対する消炎鎮痛薬診療ガイドライン_syuuseiban.pdf",
+      "sha256": "2819239f04518d7b216d4ebf4f213e7fbba4c8b627e4671b7c3737b937a9c5a6",
+      "size": 248628
+    },
+    {
+      "path": "jp/口腔科学/guideline/生活期におけるリハビリテーション・栄養・口腔管理の協働に関するケアガイドライン_作成手順.pdf",
+      "sha256": "71081bf4d86c17d1e02235df1e083e1011c4ffc3f0e6f85a2a2d8447b6940bf6",
+      "size": 1097389
+    },
+    {
+      "path": "jp/口腔科学/paper/三浦_香_高齢者における顎関節症の臨床的観察_1997.pdf",
+      "sha256": "5ae08a6eb7980d8451bdd12f09e12956bc7c7bc6f1628d4123d09b945946c832",
+      "size": 3769775
+    },
+    {
+      "path": "jp/口腔科学/paper/倉賀野_妙子_子どものう蝕予防に関する親の意識と子どもの間食に関する食行動_1999.pdf",
+      "sha256": "421cdf158217cde0134a32cd9e964242448b33488a77765bee56838be19055d9",
+      "size": 1138001
+    },
+    {
+      "path": "jp/口腔科学/paper/木下_可子_重度歯周病患者に対して欠損補綴を行った症例_2013.pdf",
+      "sha256": "8a623c6780f7f5404361712a93d46454246552ab7ad1b92f0e315e3847c8f399",
+      "size": 500323
+    },
+    {
+      "path": "jp/口腔科学/wiki/口腔外科.md",
+      "sha256": "1c66872fa4d34a264d43542ff2aed40c58a4b23943625deab0969729eb0b1d87",
+      "size": 3158
+    },
+    {
+      "path": "jp/口腔科学/wiki/口腔外科学.md",
+      "sha256": "7a9437314ab1520b5660614f8f3a131b30e3d7d4c5a071105e88ee3f18f85b3d",
+      "size": 2334
+    },
+    {
+      "path": "jp/基础医学/wiki/免疫学.md",
+      "sha256": "33901737eda560c92b64ee52c4f4347cab5c1c6fc4413fc4f48dbbd95670bb23",
+      "size": 3893
+    },
+    {
+      "path": "jp/基础医学/wiki/分子生物学.md",
+      "sha256": "1213e6fab6d418d148bb9e420f635145e28ea3b8d70d9f9302c361f8000187d2",
+      "size": 7226
+    },
+    {
+      "path": "jp/基础医学/wiki/有機化学.md",
+      "sha256": "1a38350f5652a5bc765b7a85a73ef356a0a5fe6a9f33872bf23485be6354d174",
+      "size": 31769
+    },
+    {
+      "path": "jp/基础医学/wiki/生化学.md",
+      "sha256": "ad7d30df69c38bdf3c0b4e9791d3a904d0faeae0e4d137f56499c08dcee9261b",
+      "size": 36593
+    },
+    {
+      "path": "jp/基础医学/wiki/生理学.md",
+      "sha256": "5bb61938bc700f2b4a6ddb7ee2d4d31d697136f7a62f79c02df053565a1c33af",
+      "size": 3685
+    },
+    {
+      "path": "jp/基础医学/wiki/病態生理学.md",
+      "sha256": "514c02b69cd28a0a6ab8a0158bab18b41fde3a778d99eb8b55a0e3e628fc1e36",
+      "size": 814
+    },
+    {
+      "path": "jp/基础医学/wiki/病理学.md",
+      "sha256": "5c632c2c2f54a1369dba738c8207f4f1e386ef9ff531ce9e424d79e12173de55",
+      "size": 7522
+    },
+    {
+      "path": "jp/基础医学/wiki/発生学.md",
+      "sha256": "3ff93af9d01228fcc75caec10e13a290210bd92d8cead97e270fc195b43df229",
+      "size": 4656
+    },
+    {
+      "path": "jp/外科学/guideline/日本化学療法学会_日本外科感染症学会_術後感染予防抗菌薬適正使用のための実践ガイドライン.pdf",
+      "sha256": "6708b9e7e9275b9e7d18e173a5c782d104f09edbf9aa981c9afa17bdef776b4d",
+      "size": 863492
+    },
+    {
+      "path": "jp/外科学/guideline/日本外科感染症学会_消化器外科SSI予防のための周術期管理ガイドライン2025.pdf",
+      "sha256": "c74fe943edaeff5f86c5b56091b6fd3920a9de23a46caa38c1b2c76414742245",
+      "size": 9989415
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_atoduke.pdf",
+      "sha256": "113620a69ad5eab7809dc0c55a9434bab4b9a60a60d2d2e0f34e2942aff46e05",
+      "size": 596190
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter1.pdf",
+      "sha256": "4b6de3c086ff2c8a5a6b29cf111da9bc33a64b7d937ae0bbe52662b4c32057d9",
+      "size": 494174
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter2.pdf",
+      "sha256": "4a2f189b06bb792e8166cbd79bac239e1b78f5e900b33c3b65418b161c149609",
+      "size": 627878
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter3.pdf",
+      "sha256": "6c5bfd1b9e1d3a1233547d5ebfadb80229d08e298b4f8ae8fc650f95036a5c5a",
+      "size": 552326
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter4.pdf",
+      "sha256": "d0c3204f3e69a39db1d6a5279c3da9c7f82a088fdc9b1665991659d5b70ffee3",
+      "size": 548357
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter5.pdf",
+      "sha256": "7b15e904f5dce1493e4ea607ec4289af0dbdb3b9ff62c4f383a77aa5635748e0",
+      "size": 585147
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_chapter6.pdf",
+      "sha256": "c3525f1a3546463d84ee55352d3b0b8e5b5179e08c3500beae330309d2af73ff",
+      "size": 483694
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_hajimeni・maegaki.pdf",
+      "sha256": "c66e8323a3bf7efa612afa3830a3c0c12f37f0ed6e34afaee28546f91b18a762",
+      "size": 429993
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会_手足のしびれ，歩きにくい症状がある方に：頚椎症性脊髄症ガイドブック【学会版解説】_maeduke.pdf",
+      "sha256": "7bca850445c321a60a2e2fae3ae93b6e3d66acd2ec3a593236d60647276b38ed",
+      "size": 452248
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_atoduke.pdf",
+      "sha256": "a108db26fc6cac8063c1bac42373a7d8f5e1d154012116a9edd603fee6ad1b59",
+      "size": 711249
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter1.pdf",
+      "sha256": "d16e970e2c097f892c1687eac84b1b7d8db4ef14951a7bef2aa60be71324964c",
+      "size": 1166506
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter2.pdf",
+      "sha256": "d1beead9b70baab7596682aa1d66d8aa426090f7116f0023600a0f65b06a330f",
+      "size": 1380898
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter3.pdf",
+      "sha256": "7bf91cf72d409aee0dc2d8fd0a3c5b84157630a413f1e0de591e48af74585adb",
+      "size": 843968
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter4.pdf",
+      "sha256": "6f69f363fb9d5a47db33e364f61956999c7bd901775a3d4615e66dd59830d058",
+      "size": 1106619
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter5.pdf",
+      "sha256": "6e102a36fac1ed7fc9b0f47a6c615d849fa04b931b018c444088a4bf83beb371",
+      "size": 1559711
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_chapter6.pdf",
+      "sha256": "243293231a524dd95320445304973cb3490ae99f08b62cac97c369e3e7bece78",
+      "size": 1380835
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会・日本肘関節学会_肘が痛い方のために：上腕骨外側上顆炎(テニス肘)ガイドブック【学会版解説】_maeduke.pdf",
+      "sha256": "178d96defde9ac730b6199f86f1b22243f095b5fac055c4b2a97a07da871bd01",
+      "size": 1478567
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_atoduke.pdf",
+      "sha256": "96b5b9aa0a47c98fb68a8cc3f49e89ed4f8d76769255180d145fa1f910b1e741",
+      "size": 631284
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter1.pdf",
+      "sha256": "41ea9eb8ed3da2f0e9762309d43a1cf068e2f691244e1c74adca429bf407f678",
+      "size": 770959
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter2.pdf",
+      "sha256": "35a513b5a6ea87c251107018f520807aee306a59f56d6145b4aa65ba8c230344",
+      "size": 989112
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter3.pdf",
+      "sha256": "5e5b8c642b1d0af46fe3bd267d6410c66abacdd555dda4dc10de723f8374889a",
+      "size": 745129
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter4.pdf",
+      "sha256": "94e43ce31c84482b7036ba86f98525cad1722767d3def57c30dcb2cb217b3606",
+      "size": 908732
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_chapter5.pdf",
+      "sha256": "a712171f830bf55ba7e25c5975fd623ae92db12ce032cf95da57ccf636815553",
+      "size": 906619
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_maeduke.pdf",
+      "sha256": "0c90248a437d7ca49707bcbc5eee2308f27b86b837ad795c6d47701b887244a4",
+      "size": 665767
+    },
+    {
+      "path": "jp/外科学/guideline/日本整形外科学会等_患者さんのための頚椎後縦靱帯骨化症ガイドブック【学会版解説】_shiryou.pdf",
+      "sha256": "d665df5a6d04416cb71b5b97cb00d9c24d63ba6b69dc4532b6476616baaa0357",
+      "size": 415240
+    },
+    {
+      "path": "jp/外科学/paper/仲村_真_〔症例報告〕胃集検により発見された早期食道癌の1例_1977.pdf",
+      "sha256": "f8e02e36294ca7be4e4a197255348793837a8301849a4d000c09c7127d26f17a",
+      "size": 13663814
+    },
+    {
+      "path": "jp/外科学/paper/矢加部_茂_鼠径ヘルニアにおける腹腔鏡下対側検索の客観的判定法の検討_2004.pdf",
+      "sha256": "10853ee2b2242b8e4a12176c8bb38e86aa8ee93bc1572ace4bf6b2621301be32",
+      "size": 2624669
+    },
+    {
+      "path": "jp/外科学/paper/近藤_秀則_DIC胆嚢陰性例および上腹部開腹既往症例に対する腹腔鏡下胆嚢摘出術の検討_1994.pdf",
+      "sha256": "19c3b574dd0661c1a8777533d7731556ddb6ce2c2a73f89e6fd9db87c41e5032",
+      "size": 480810
+    },
+    {
+      "path": "jp/外科学/wiki/外科学.md",
+      "sha256": "8009cf24df8bcc4626f6057a21b03ad3c94dc9961f5484f09d2823668855c9ca",
+      "size": 9438
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ1.pdf",
+      "sha256": "4d92696b1df5be64a0d2f3369071df1a947de38dda05c7c3c2c9fbcd888ba53f",
+      "size": 267928
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ10.pdf",
+      "sha256": "31e6e0f0d95133e51c9097830959772541004af56e5d929cf07887af2eca19d3",
+      "size": 214990
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ11.pdf",
+      "sha256": "e12198e4b52c3a3f017b61c86a9bcac373320dfd07d15b17d91864994e79799e",
+      "size": 258929
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ12.pdf",
+      "sha256": "4aee3a63f0f853405e96091bffdece383ed97f80cbc2c4924c29fbb798e90275",
+      "size": 273238
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ13.pdf",
+      "sha256": "6c22919e46e5e455dfb8ab71f207a94be17092131c2f35283372c09e9e6bc4a7",
+      "size": 166259
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ14.pdf",
+      "sha256": "9cd1d4713046d11f49f36bd94072d6bff203fa70459fddaa384c49992770169d",
+      "size": 271655
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ15.pdf",
+      "sha256": "afb56ddf065761a847202c6b7c3ad018fd2cfca57555ed611cbd38f5ac0bc218",
+      "size": 204189
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ2.pdf",
+      "sha256": "98a00261047f4e70cda37d6c7d80e2a8e0c8313b9a446544c7e6afda2e1fc288",
+      "size": 217812
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ3.pdf",
+      "sha256": "862c4b65c29e7713217f03381ff14c5151cf3e9fb719d29fc156be5a96cc09f4",
+      "size": 197111
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ4.pdf",
+      "sha256": "2e46402bd765490a7d6542e2d6fcb8eb0468e3f335689be3f0ae12dd64fe3d5d",
+      "size": 154650
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ5.pdf",
+      "sha256": "30cdc3215ad5d15bcd1601dd03f72bbdc4622ee38e61bea3c8932a6795ff1712",
+      "size": 210169
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ6.pdf",
+      "sha256": "3d4dc5f2916f2b8bb5b61de7af3abe9f6ad03280bbe3119fb97815df0300abd6",
+      "size": 219176
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ7.pdf",
+      "sha256": "f135046175cfcc5bf6d5e8ff1aeac1de1d8826b1e48e55f62b10758e1e53ba82",
+      "size": 197266
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ8.pdf",
+      "sha256": "f3981afbfca67139f5c1a7f0f3ad31fb05fc36d209825220833864ef558298a5",
+      "size": 238869
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_RQ9.pdf",
+      "sha256": "89b67f687f728c333afe7780ef47746b508e080e71dc35161b6ee68f090de375",
+      "size": 237959
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_hyou1.pdf",
+      "sha256": "5e627d9d24dd950475f4aa8c29d0e9c0e9a53701b66f4174d0453a820bf898c2",
+      "size": 126168
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_hyou2.pdf",
+      "sha256": "6e8ddb0ca042be801af40b6310e5a978a44d42c31512a2a94058b8a37f8c9b1b",
+      "size": 46455
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_shogon.pdf",
+      "sha256": "f799d50abf7e5146a7786f48d5bd0ee482867faddffa4dcf977b39c24211f01a",
+      "size": 380131
+    },
+    {
+      "path": "jp/妇产科学/guideline/妊娠出産ガイドライン改訂研究班(出版者欄空白)_科学的根拠に基づいた快適で安全な妊娠出産のためのガイドライン 改訂_siryou1.pdf",
+      "sha256": "f8f143b28292e04480abd37fb81dc280a5fa6cb6d5db2bad60e5556b21271040",
+      "size": 216889
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_CQ_推奨一覧.pdf",
+      "sha256": "435609f258283e3702a7e9ba278de7eeeccfff5b0b76e235a2a1dd390fd2b656",
+      "size": 864312
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_フローチャート.pdf",
+      "sha256": "40c6fb0820d5094f6fc0e685f2c2f7b9a485cfc71e3ce14cfa6ab7df8890f483",
+      "size": 724568
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_基本事項.pdf",
+      "sha256": "4dbe7cbcb562d016fb0a125f9810de8c549c48fcb4d914cfb59134730b7527b2",
+      "size": 3340617
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_委員一覧.pdf",
+      "sha256": "1cbec0b5e44294ca95bdc564331b7df1e81863393802c778b339f820373ff3c6",
+      "size": 635071
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_序文.pdf",
+      "sha256": "d91d81edcfad96de40f33f1bcf3ecea0461d8a239c251b292dd9be9df3b92712",
+      "size": 685714
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_目次.pdf",
+      "sha256": "0036b2c17c8b9d9cc455e4a9dfbea09f47b9d8c13ae0c0375d2dd5cb6923337c",
+      "size": 112814
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_第1章ガイドライン総説.pdf",
+      "sha256": "66138dc17e65066044130b2a74163b0070d3990aab2c7ee8cff71bb037c6c101",
+      "size": 1293704
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_第2章卵巣癌_卵管癌_腹膜癌.pdf",
+      "sha256": "ca7cf17d65c939b012037095b0e3037e1925ef4a6c6dc7bba22f5fec507f49dd",
+      "size": 8265169
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_第3章CQ32正誤表.pdf",
+      "sha256": "c90e0e705a5e1688bae9d43650bca99544ee4f9c35ecdc752837c16cb27b466e",
+      "size": 114607
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_第3章再発卵巣癌_卵管癌_腹膜癌.pdf",
+      "sha256": "efbb2ad4d37d6af921dc16d945eb0a01b135fee791188af4da50d1e48ba1d241",
+      "size": 3735822
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_第4章境界悪性腫瘍.pdf",
+      "sha256": "23154301329bb2fd814ccb427e26e02d9eef28713e3f3beac52679949458f4d4",
+      "size": 2572669
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_第5章胚細胞腫瘍_性索間質性腫瘍.pdf",
+      "sha256": "6e1cbbdd64efb4a482e517fe9ebfb5500f40ca64c908ebc561efbfd0f4d74b67",
+      "size": 3650276
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_第6章資料集.pdf",
+      "sha256": "35715abbc166e2efad8b832bc0bcee91f30c563b9d23bd59cda67428b8d53563",
+      "size": 1337597
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_索引.pdf",
+      "sha256": "0feb5eb7bd44f2f153f3d936553e307cefec54b034003a4224728f854d5469a5",
+      "size": 286032
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本婦人科腫瘍学会_卵巣がん・卵管癌・腹膜癌治療ガイドライン2025年版_表紙.pdf",
+      "sha256": "272bc47635855c7f5825a7b1d2028abd0ea7bcf4dd29d8940214c29feea82db2",
+      "size": 112081
+    },
+    {
+      "path": "jp/妇产科学/guideline/日本産科婦人科学会_日本産婦人科医会_産婦人科診療ガイドライン産科編2023.pdf",
+      "sha256": "7a68b458a056459e2007f16ea1ab89a27a940c802afcf2e779aae3703fa92874",
+      "size": 8560863
+    },
+    {
+      "path": "jp/妇产科学/paper/杉山_陽一_糖尿病および糖代謝異常妊婦の管理に関する内分泌学的検討_1976.pdf",
+      "sha256": "2441a157f63be8cd30a62a1d541fcca3e9507faa15b724a1b44a5c6c43f0672c",
+      "size": 1474523
+    },
+    {
+      "path": "jp/妇产科学/paper/満尾_瑞_切迫早産における予後因子の検討_1993.pdf",
+      "sha256": "683639fcabd9fb2ed90b92027f2bb0b75f3ce1627c262c0fbaa0fea6e6dcfe73",
+      "size": 1077020
+    },
+    {
+      "path": "jp/妇产科学/paper/石_和久_HPV検査とこれからの子宮頸癌検診_2013.pdf",
+      "sha256": "3dd6b7c87e877ff62be39c50c19721fb1fae132c4aafa21620b5e1fb027e2d0e",
+      "size": 821763
+    },
+    {
+      "path": "jp/妇产科学/wiki/婦人科学.md",
+      "sha256": "00d3d89a25d565ca6724b6db618383745f854660f57307850afa50450139b419",
+      "size": 2132
+    },
+    {
+      "path": "jp/妇产科学/wiki/産婦人科学.md",
+      "sha256": "151beb0a8756d1b4d7c71242a7bb150060bb4ae443d76a7ff3016c3f515bbf20",
+      "size": 1125
+    },
+    {
+      "path": "jp/妇产科学/wiki/産科学.md",
+      "sha256": "d8cf559775f91cfc6094f26764bd786cb38472c23bd276d973c4f2975edc7890",
+      "size": 5347
+    },
+    {
+      "path": "jp/急诊医学/guideline/J-SSCG2024_日本版敗血症診療ガイドライン2024.pdf",
+      "sha256": "e7f2f454aa9306a97795b9dbe5c12c4b5ee5ce2e330b13f6e3f5a8d3529c8b6d",
+      "size": 5466566
+    },
+    {
+      "path": "jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_atoduke.pdf",
+      "sha256": "0d456c78b9be2131eafd6ea607dc15f353e30597eb38b812ecbbcd008eb9185c",
+      "size": 131582
+    },
+    {
+      "path": "jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter1.pdf",
+      "sha256": "a030c609299dddd96c903916c6d23bb4a89bcea2e51a52ff05541ba350d963ba",
+      "size": 208774
+    },
+    {
+      "path": "jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter2.pdf",
+      "sha256": "b9cebcff368f5323c0a62c109f797c90eae9598e6b313b62d18dec9900dea251",
+      "size": 960707
+    },
+    {
+      "path": "jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter3.pdf",
+      "sha256": "bd35b226ee8f9128d2dcbf79c5d458277dc34119279fb98731c9beef23fdfd7f",
+      "size": 444784
+    },
+    {
+      "path": "jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_chapter4.pdf",
+      "sha256": "9ed384b512eddb01ab904cd6cd53fd0ba9c58c7de402006064c4d5c553c1cf79",
+      "size": 1721554
+    },
+    {
+      "path": "jp/急诊医学/guideline/国立大学病院集中治療部協議会ICU感染制御CPG改訂委員会_ICU感染防止ガイドライン 改訂第2版_maeduke.pdf",
+      "sha256": "68a934db697d321113315ec97a46d98b68da383a0b0fefd35fb60ab6c696bfda",
+      "size": 744322
+    },
+    {
+      "path": "jp/急诊医学/guideline/日本救急医学会_J-SSCG2024_付録バンドル.pdf",
+      "sha256": "ec789a508e86a77ff0cdd909254fb2699d756d66acc5724c355ffadbb92d824d",
+      "size": 2026914
+    },
+    {
+      "path": "jp/急诊医学/guideline/日本救急医学会_熱中症診療ガイドライン2015.pdf",
+      "sha256": "d90e1942631873a24ca53e3141cde7590c9bf219eff2e50af4694aec86896a8e",
+      "size": 3837132
+    },
+    {
+      "path": "jp/急诊医学/paper/─ランダム化単盲検プラセボ対照クロスオーバー比較試_経口補水液が熱中症脱水モデルにおける水分および電解質の補給・維持に及ぼす影響_2026.pdf",
+      "sha256": "870bfa3adba96339a61fd6718038de4dbbb148ac51bffe3733ac9a00586b68f4",
+      "size": 1064139
+    },
+    {
+      "path": "jp/急诊医学/paper/福島_英賢_若手救急医のためのオンラインでの緊急度判定講習会を開催して_2020.pdf",
+      "sha256": "2dee4f8b46ef7169c76cc8ede38e2a45cad0eea3a49cafc4a43609971dca29b2",
+      "size": 529824
+    },
+    {
+      "path": "jp/急诊医学/paper/福田_充宏_1.救急蘇生法_1998.pdf",
+      "sha256": "162d5ded84e7b3847ec23d73bfbabec507423790628345320b48a5e78ca5781c",
+      "size": 2955703
+    },
+    {
+      "path": "jp/急诊医学/wiki/救急医学.md",
+      "sha256": "d6cd095112b3bfb878326bee95100567bfa90e5037c9f9e199800d7d4efc2161",
+      "size": 1857
+    },
+    {
+      "path": "jp/核医学/guideline/日本核医学会_FDG_PET_petct診療ガイドライン2020.pdf",
+      "sha256": "b40790c7f576e5cb435cf87fc90cc9478d657209d01b6df84da3d1e1bc6184c5",
+      "size": 337076
+    },
+    {
+      "path": "jp/核医学/guideline/日本核医学会_呼吸器核医学診断（診療）ガイドライン第2版.pdf",
+      "sha256": "ee6f86490ec89bf0032f4088447a00731a30256b3d90e8ed25f38b1b3114dfa5",
+      "size": 3387995
+    },
+    {
+      "path": "jp/皮肤病学/paper/―国立病院10施設における平成7年度の患者調査結果_成人型アトピー性皮膚炎の諸問題に関する研究_1997.pdf",
+      "sha256": "969d5293a87e4c7f6f328b62d22f1b81e41b5148aea29c2d75b68f71ccd49007",
+      "size": 811449
+    },
+    {
+      "path": "jp/皮肤病学/paper/五十嵐_良典_帯状疱疹に併存する上部消化管病変の検討_1989.pdf",
+      "sha256": "1089384bf5acf42de5139b9aa460a9d4dbb12072e6f3f71f9d6d89210f7f6da4",
+      "size": 1091896
+    },
+    {
+      "path": "jp/皮肤病学/paper/原田_誠一_亀頭乾癬の3例_1967.pdf",
+      "sha256": "560990246a1841fcac0d2f844f5020961d3e49b98a478d470a7086c9525da6e0",
+      "size": 1371994
+    },
+    {
+      "path": "jp/眼科学/guideline/日本眼科学会_ウイルス性結膜炎診療ガイドライン2025年版.pdf",
+      "sha256": "2f1013c206d4be7efe9c6dff353088b943085b0a4b3239067138b05396accebf",
+      "size": 2731025
+    },
+    {
+      "path": "jp/眼科学/guideline/日本眼科学会_眼瞼けいれん診療ガイドライン第3版2026.pdf",
+      "sha256": "7634dd40d2900f9d98b89e5fc3ec15900c5374debfc31795825c065e8bee6a4c",
+      "size": 1749226
+    },
+    {
+      "path": "jp/眼科学/guideline/日本網膜硝子体学会_日本眼科学会_新生血管型加齢黄斑変性の診療ガイドライン.pdf",
+      "sha256": "4c16d56871fdfeaa79f095a27275638c4f322c1bdaa5fd12cb5d1d08d603b2c4",
+      "size": 2045460
+    },
+    {
+      "path": "jp/眼科学/paper/中山_真紀子_早期発見で視力を守る─加齢黄斑変性の診断・治療の現況_2026.pdf",
+      "sha256": "74691d7d0eeb1d20ba8a0ebdd1e4aa69c80859cb7ed363016b77621d62a17447",
+      "size": 2460007
+    },
+    {
+      "path": "jp/眼科学/paper/山本_昇吾_原発開放隅角緑内障に対する漢方治療の有用性_2015.pdf",
+      "sha256": "d914888278b7ad7efd33576be338381880a54346d168182fcfb56a219534b9e2",
+      "size": 485379
+    },
+    {
+      "path": "jp/眼科学/paper/市川_翔_Implantable_Collamer_Lens挿入術後白内障の病型_2016.pdf",
+      "sha256": "2e5e459c983e222c23df178fd87915db19a744c29875b6d60a8e533fd1261f93",
+      "size": 1205578
+    },
+    {
+      "path": "jp/精神病学/guideline/不安症学会_神経精神薬理学会_パニック症診療ガイドライン2025.pdf",
+      "sha256": "d06bba7c32128e9a18c455406317d9644deccb5e5b7925eb03807e95f3adb65b",
+      "size": 1683589
+    },
+    {
+      "path": "jp/精神病学/paper/松本_一記_強迫症の認知行動療法デジタル教材：ケースシリーズ_2020.pdf",
+      "sha256": "5275e50c8d5f9b79e8865db321185a18826cb6825844b89e1340a860e3f0a7c2",
+      "size": 2580357
+    },
+    {
+      "path": "jp/精神病学/paper/石川_亮太郎_強迫性障害に対する行動実験を用いた認知行動療法_2013.pdf",
+      "sha256": "d5b55efa170b7cc56db0348b532ed5f8709db71e934c9dcc6e2a402a5176365c",
+      "size": 415109
+    },
+    {
+      "path": "jp/精神病学/paper/高橋_史_価値の明確化を伴う行動活性化手続きの産後うつ症状改善効果―症例報告―_2017.pdf",
+      "sha256": "a7a2a48daada5e91cb8d84f4fff0cea105611df12bf7e1a43479c96e7317051d",
+      "size": 546049
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_00_表紙.pdf",
+      "sha256": "52cbce71365f213efe036f99189e4d81790171f271635896d78fff2ac8fc78b4",
+      "size": 647371
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_01_本ガイドラインの読み方.pdf",
+      "sha256": "3fb8e2bccd29bbeee40348e619a2abf5d4d6a270eec78f8921abeffd079b000d",
+      "size": 1972997
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_02_ガイドライン作成委員会.pdf",
+      "sha256": "df478613ee18374cc1dded9b16c00991de16456ebc4dbc49feb66dbc8259303a",
+      "size": 1471890
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_03_序文.pdf",
+      "sha256": "c2f405e1b01fce3fa0301b32d07786f7b290e2ed53742f90c4bcb4da8194f5d5",
+      "size": 1397072
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_04_策定にあたって.pdf",
+      "sha256": "a50475e195bfa5921f54895e0ce7efd569c0e30801ca3595bf3245b58953de59",
+      "size": 1908511
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_05_目次.pdf",
+      "sha256": "b3bf6117d7ab21cb46ec1d05acd362197cb44a525a1440e3706b8ea049e82070",
+      "size": 1148835
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_06_CQ_ステートメント_推奨グレード一覧.pdf",
+      "sha256": "34086327e5b9f87223db1e38676a06d837b51fc1f07642a27e53cbd97cdbf9bf",
+      "size": 1177932
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_07_略語一覧.pdf",
+      "sha256": "39284e584c2bffa62989dcfc4315db3517a1ee92675e1c4370bfb3d973c3df6a",
+      "size": 806179
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_08_Ⅰ高齢者糖尿病の背景_特徴.pdf",
+      "sha256": "dfd086d0c011477f6c9e604628122f539aafccddb6a01a78dba6b146803ea9f1",
+      "size": 1847929
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_09_Ⅱ高齢者糖尿病の診断_病型.pdf",
+      "sha256": "7a432653754a5d8ed7a3bfa337763184e94ca8ba7ed6eaae21478d1f0aa2c669",
+      "size": 1713105
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_10_Ⅲ高齢者糖尿病の総合機能評価.pdf",
+      "sha256": "b2fcd3a15fc6cdfbfbcff7fccd8b82f1e52402b9051f85440b096d1f5073ac53",
+      "size": 2139996
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_11_Ⅳ高齢者糖尿病の合併症.pdf",
+      "sha256": "2cac0ffee23ef47b9344243c44dcc57821fd4040e7ff9728b40cc4d8039aa168",
+      "size": 1999740
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_12_Ⅴ高齢者糖尿病の併存疾患.pdf",
+      "sha256": "514a43ce79091aead91ce3b9d6430617c5cd537ebd68c472167eca4ffed1251a",
+      "size": 2104537
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_13_Ⅵ血糖コントロール目標_治療方針.pdf",
+      "sha256": "aaf022677f3ef519a921c15ba6134b7471f4037eb43b0d0c172a5426a2a53442",
+      "size": 2248298
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_14_Ⅶ食事療法.pdf",
+      "sha256": "e5f6d848d07a43c7cb9ef545d93b1c54f3b94624870b1b283bc57e9489f42152",
+      "size": 2054454
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_15_Ⅷ運動療法.pdf",
+      "sha256": "bc256ab345442814a3a6dcd850300654dc2f4b150d595742969503ebb19e8d27",
+      "size": 2220665
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_16_Ⅸ経口血糖降下薬治療.pdf",
+      "sha256": "af8dcc54280b54b43e8643598eb1ae81f9f907d887f116cecb4c5949a734d131",
+      "size": 1949132
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_17_Ⅹ注射薬.pdf",
+      "sha256": "9898b991b283857f0831ab5197dbda33f63c77036cd4673f457f6be7420a13d8",
+      "size": 1990291
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_18_Ⅺ低血糖およびシックデイ対策.pdf",
+      "sha256": "e2f749e1cb1916c67efaa167e92d189db17477aba044c2c1bcccb867c73b2d86",
+      "size": 1781492
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_19_Ⅻ高血圧_脂質異常症_メタボリックシンドローム_サルコペニア肥満.pdf",
+      "sha256": "440f82653c73d85799ac124a78a6946b2f89549aedab7dd5a35782d8d71acbf3",
+      "size": 2131392
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_20_ⅩⅢさまざまな病態における糖尿病の治療.pdf",
+      "sha256": "1c5482cf49ffce2d0e5712f36f207d91441650226d12a19dd76260cb1dbd7876",
+      "size": 2059031
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_21_ⅩⅣ高齢者糖尿病をサポートする制度.pdf",
+      "sha256": "52fc15fa2ec92c72daaa7c9c5c42310dc0fa9c52dec213838910bcc895b17552",
+      "size": 1731368
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_22_付録.pdf",
+      "sha256": "73585c85cb16646fea52414226133e6217da0b610018a0e3548217e14d0bbbdb",
+      "size": 1359496
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_01_表紙.pdf",
+      "sha256": "b0e113f59df344b1f6ff5a9f3036e4894f4f04d9d6a0364ae9b9872a92caf382",
+      "size": 543321
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_02_作成組織.pdf",
+      "sha256": "cebb0fb5fda749643c86a3e5b7082a829345fb3a11f80f951d63565494b075f9",
+      "size": 1049581
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_03_目次.pdf",
+      "sha256": "a8951916160ffc1339023d73a29143f36cb39ec336114f3ca90c2a5bdf3c53f3",
+      "size": 665148
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_04_ガイドライン作成にあたって.pdf",
+      "sha256": "2aade9f24b430050f92959b6ffb6ab8c3dba39c1d133da3afd5f60150355e261",
+      "size": 1290243
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_05_本ガイドラインの使い方.pdf",
+      "sha256": "0f9e06523333b251f2bd21a0446faa5f8c70e63751a2bb6ba571d8b6758ab37b",
+      "size": 1280129
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_06_CGA総論.pdf",
+      "sha256": "49075ae5cca459f3ee4aa92b6b061868322e5421da58249f60132eb868a92944",
+      "size": 1676087
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_07_Ⅰ各要素とそのツールの効果.pdf",
+      "sha256": "87d8121d0afc2fe0d6b0d0ea89a421cc4fa70984d2c3a53f5fd13c94b1a503a3",
+      "size": 2150069
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_08_ⅡCGAを用いた老年疾患_老年症候群の管理.pdf",
+      "sha256": "bdd5dffea072d2a608d996fe79c49f07f58cc9e6e0d9c7ea4bb639d02fe5f54d",
+      "size": 2074315
+    },
+    {
+      "path": "jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_09_Ⅲ医療介護現場_関係職種によるCGAの利用.pdf",
+      "sha256": "203221fb7a4959ffe0ff053c25c5039cbc43f703852eb6e66283756b9b4b2631",
+      "size": 1779136
+    },
+    {
+      "path": "jp/老年医学/paper/内山_一郎_急性期病院における認知症ケアチーム活動報告～活動方法の改善と今後の課題～_2024.pdf",
+      "sha256": "56a2c63d08d1f64d84dab332df0e0588460e5ea767ba8e826e29b46d0594151c",
+      "size": 437641
+    },
+    {
+      "path": "jp/老年医学/paper/山口_潔_II．在宅医療におけるMulti-problem症例の対応法_2024.pdf",
+      "sha256": "0b92c0ac636fbd99fc87c96049e95b47344093115033a1fa94c5a57f10b4a9b2",
+      "size": 443180
+    },
+    {
+      "path": "jp/老年医学/paper/芳賀_博_転倒予防を中心とした地域での取り組みについて_2004.pdf",
+      "sha256": "57b39cc037a337b54e0792e3337e93d00fe021a86c91fbfd6ca45143ee9b1b45",
+      "size": 410782
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/アシクロビル_IF.pdf",
+      "sha256": "71f9065f47b12b44e4855e9f2e6169ad85eb41e58867dc01529c6cf0bf8a559f",
+      "size": 1740990
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/アセトアミノフェン_IF.pdf",
+      "sha256": "f1dbd1dfd29b3d776179267881c123872c8b373c403d33621b7c9fff6cb92210",
+      "size": 2253113
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/アトルバスタチン_IF.pdf",
+      "sha256": "cbacd0ea725d966dc30ea8d63ab4ec8b8dbbce4ccb7ee6e1a1d4d9675fbbaf67",
+      "size": 2683480
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/アムロジピン_IF.pdf",
+      "sha256": "391a0fef1c800e6050b6d0d2614c1234321ee735f153f83f21186dd40d5ad741",
+      "size": 3120722
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/アモキシシリン_IF.pdf",
+      "sha256": "b8a1185a8ae7bb50f37aa9d16d78818808f9acd6999d765d6458bdd3f45b3d47",
+      "size": 1518750
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/アリピプラゾール_IF.pdf",
+      "sha256": "a6212a6762a0ef60429a8adf35a70db26103d6b1e3679b1f45404079c56f89c3",
+      "size": 4387297
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/インスリン グラルギン_IF.pdf",
+      "sha256": "66d0ff19fdff24296abd6652fb6583b8901abd816012e0f5a8443cb5aff3f828",
+      "size": 1630481
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/エスシタロプラム_IF.pdf",
+      "sha256": "02ba5f97714b69a4f55793b686749728741c083dca83871059feb48bec013d79",
+      "size": 6842516
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/エソメプラゾール_IF.pdf",
+      "sha256": "23fcb74ed3269fb713e55857e3e0e679d5ae07e90939f9e03555efa999498841",
+      "size": 2652295
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/エパデール_IF.pdf",
+      "sha256": "d8a4279d0f4403b0ebc75fa93acca5272c1b8bc16208afdda548c71166cece24",
+      "size": 2414925
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/オセルタミビル_IF.pdf",
+      "sha256": "b55ea442ef2dfa7e31f5347023b24864571b276987786543aef418aa6d27c890",
+      "size": 1924224
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/オメプラゾール_IF.pdf",
+      "sha256": "da7a8cf13f9ac15efe82f722937fbdb4d85001d45fad97c1fc8fe4529d70dd23",
+      "size": 1902168
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/オランザピン_IF.pdf",
+      "sha256": "ad0ad81dcbec40b136b90db9c425f214784a00a0ead6f5c2e6a0454d90db1085",
+      "size": 3569072
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/カルベジロール_IF.pdf",
+      "sha256": "470b821c18eb6af7aa67836c7fc36dc9b5c9297f988874b169ca5ed22cc8632c",
+      "size": 2655966
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/スピロノラクトン_IF.pdf",
+      "sha256": "95c537fc5e27511019d6b5d789452a015bb4c11631b5b791c5086125bacb9403",
+      "size": 2135061
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/セフトリアキソン_IF.pdf",
+      "sha256": "7eec529137a2e7834445cc5491f7ade85a9fa34191fe89235ab454da6039f138",
+      "size": 1631493
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/セルトラリン_IF.pdf",
+      "sha256": "f6edd74285372062ed9c01b22501b00366c878ee7404ecd1920bf5dc6dca858a",
+      "size": 3721945
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/デュロキセチン_IF.pdf",
+      "sha256": "acb120bdadef1f297ba8c74a0fbbd6a807fe0657eed5e6d631e5a3300fe71ba4",
+      "size": 9461659
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/トラゾドン_IF.pdf",
+      "sha256": "8aed3788619c25b3c407d4a5456a9b03a34ca07a4976594032b6c419c32cbefd",
+      "size": 1056195
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/ドブタミン_IF.pdf",
+      "sha256": "b0a4017d2895c244e97d52fa4edc00be3f4e7425bfb6f5bb6e9dddf87108e313",
+      "size": 1358061
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/ノルアドレナリン_IF.pdf",
+      "sha256": "5f8d88adbaea607aae7c46562b4b567f399a74e65732f69ba9599fe3338af9a3",
+      "size": 1170220
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/ビソプロロール_IF.pdf",
+      "sha256": "36934e5d395792fd4fed7800cd731c27a9ac33dbeebd66be71f8fecdbaa6d9fc",
+      "size": 919323
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/フロセミド_IF.pdf",
+      "sha256": "7c545aa2a28df50ca0ed3950fa0763a0cb2df36bfc3744ca67f80e980d2d6368",
+      "size": 1263016
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/プレドニゾロン_IF.pdf",
+      "sha256": "017e1223365ac857f7e6fa866155c60ac12da17df44bcd7f229b0ef89327f55f",
+      "size": 1345375
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/ヘパリン_IF.pdf",
+      "sha256": "76fc87abcb360c7b479a18adc280d553dbc552e27970a2706b5666f8919c83ce",
+      "size": 739646
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/ミルタザピン_IF.pdf",
+      "sha256": "8b78529e8e64f97aa69d8a8c1ab4487d9b5750d1dd571e3b28ed931714b5cacf",
+      "size": 4251591
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/メトホルミン_IF.pdf",
+      "sha256": "2cbb1af169301bacf1be172760afb14fdac000a041bea56f9892381964eb9432",
+      "size": 2452245
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/ランソプラゾール_IF.pdf",
+      "sha256": "fb9c4875e7a9fddcaaf012f63f60a88674c523ac5c610dfcc144dc86842e6d2a",
+      "size": 4579633
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/リスペリドン_IF.pdf",
+      "sha256": "e39c8b0cb4c2c83f37c78d8e8347300c51c6862b9aa0e93b0644d61ab5cd0a49",
+      "size": 2291139
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/リマプロスト_IF.pdf",
+      "sha256": "c9155f5218a27cc9bef8ea508526377e3416553f88cd4b40f23cff27979adfd3",
+      "size": 2482046
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/レバミピド_IF.pdf",
+      "sha256": "468cf631218aa1595abc51d521bb81d8247093a104a31659d1900a6fff2b5d26",
+      "size": 1464156
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/レボフロキサシン_IF.pdf",
+      "sha256": "b2c1099044488f7a0c88b0437d07ba717df75f5e8414fbf27c8ed9e963597283",
+      "size": 2130602
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/ロキソプロフェン_IF.pdf",
+      "sha256": "4f8026b16a258c90c8aff69803b248db95597fe5ecb2333a22bbc47dd829606c",
+      "size": 1449643
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/ロスバスタチン_IF.pdf",
+      "sha256": "d56a331b936a47d6cf3561913019d1bf3955e9ff20db94a28ad40daba56752f0",
+      "size": 3098902
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/ロラゼパム_IF.pdf",
+      "sha256": "a93187aa6a6c3a4551dde10bd6b485d61ba42b940ab3be37155cd4d577b72018",
+      "size": 690017
+    },
+    {
+      "path": "jp/药理学/drug-label/IF/ワルファリン_IF.pdf",
+      "sha256": "1d4ff8f98393da78c99801086c931f23f180c57db700a9163b967b481f45054c",
+      "size": 1263801
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_うっ血性心不全.pdf",
+      "sha256": "c8b2dd89937af6d7d3677368a9b52849e802003ef099cd166d76c069368727a6",
+      "size": 394363
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_アカシジア.pdf",
+      "sha256": "c0bb7d6edba1bbe4140d22f90da14cc3c34eb7d178855623aed75ee450c95125",
+      "size": 391805
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_アナフィラキシー.pdf",
+      "sha256": "8fecc5e4c4b06bbd01177b4d23ab2b3506431a598fc520a91835aca9ac366048",
+      "size": 2205261
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_ギラン・バレー症候群.pdf",
+      "sha256": "3213f55cd06e0ad409bc47cbfdcdf370ab89482c35a9b03c8ecf0b21bf06641e",
+      "size": 232803
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_ジスキネジア.pdf",
+      "sha256": "ba5021a243098bd3d1dd03edc48f1a2a1780b92ddab7d05b4a406aaaaffd9e8d",
+      "size": 264125
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_スティーヴンス・ジョンソン症候群.pdf",
+      "sha256": "b3c208112eed2b7224e3a90926b8cecd1fd7e8d6c609b0eebfd1ee2d9b9849d8",
+      "size": 1119747
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_セロトニン症候群.pdf",
+      "sha256": "f39fe992d01a1869330e8eed7053f960fb8c0d444442fef09585b37aa9cf734d",
+      "size": 394039
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_ネフローゼ症候群.pdf",
+      "sha256": "ea663218862010f2761478f62f348368d90df20db2f43620d5029649f1ca51e8",
+      "size": 1570765
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_ヘパリン起因性血小板減少症（HIT）.pdf",
+      "sha256": "fead42b0fde0e8e774f909e102b89bba583380a0d91d34933c5ead603a3596a6",
+      "size": 5044248
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_ベンゾジアゼピン受容体作動薬の治療薬依存.pdf",
+      "sha256": "c743de70471e1b8c2f3b292432e8bf2c97aa16395f521f3ac4412d9baed25926",
+      "size": 380375
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_リチウム中毒.pdf",
+      "sha256": "02d6e690ca96370a796bef410964649e4f3215631be9abc0786afc5249f2bd7a",
+      "size": 537690
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_中毒性表皮壊死融解症（中毒性表皮壊死症）.pdf",
+      "sha256": "4981326b1edbadf8efa51ffe1836cbfe5f8aa2ff46c0917addce1600fd589109",
+      "size": 974804
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_低カリウム血症.pdf",
+      "sha256": "4af9cf33dc0660c2f43f7deac5cc3c836ba00ad8009b441d6313d38c10797052",
+      "size": 836526
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_低血糖.pdf",
+      "sha256": "a7bd103ab86e1a2d1960dd71dd408eecbcb7a141a94b8812b912f4cced7d3f4e",
+      "size": 428753
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_偽アルドステロン症.pdf",
+      "sha256": "b98f990c077f70388a1c7a690d9802cabc784a4b0cc728c67419b4bfca940c15",
+      "size": 186362
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_偽膜性大腸炎.pdf",
+      "sha256": "9a18b288641dba9a88fc29e8a2af6b39db9bed7950d112ae49060c374149e708",
+      "size": 1361687
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_再生不良性貧血.pdf",
+      "sha256": "668cbd7f0251ec5164dc6dc8b20345857a9415c20594b006be79ddd973338f21",
+      "size": 742328
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_出血傾向.pdf",
+      "sha256": "2dd0205b1378bfaeecce24a1740c37a0d835c14a6646fdfdb70ae79c41620993",
+      "size": 332195
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_出血性膀胱炎.pdf",
+      "sha256": "5e26d3e72187a46ec96feb898321da36c7be13bcdc8567fbae9b4ea049f61754",
+      "size": 1579200
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_卵巣過剰刺激症候群（OHSS）.pdf",
+      "sha256": "a6d68e0f689688d22ccbf2a161929da67a75df9ff0c16ef527b537fcfc0ce8da",
+      "size": 750007
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_多形紅斑.pdf",
+      "sha256": "4dff5f0f48c5cb8292e9a872c3d99bb67daae5643ce959f438a895b9ad203da0",
+      "size": 1187184
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_小児の急性脳症.pdf",
+      "sha256": "36b97439ed4edb5a4eb16ab111f377101e3b75714c5647f1b134025ab732e212",
+      "size": 617176
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_尿閉・排尿困難.pdf",
+      "sha256": "650f208bcbb0e8aade816970b62a6984138cdace495fd3f9db2b88d95198c60a",
+      "size": 1321015
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_心室頻拍.pdf",
+      "sha256": "c1acc84b8119897f547a8846e820b9e7e4c75000580a77900f3c0ac0cc1849e7",
+      "size": 2031486
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_急性呼吸窮迫症候群（急性呼吸促迫症候群）・肺水腫.pdf",
+      "sha256": "5badec5aa5e54752f12031d33863e521ab9f4d7f0baf90064a24549ef9a932e1",
+      "size": 2192319
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_急性散在性脳脊髄炎.pdf",
+      "sha256": "80d662792bfc1bd828eb9a495ce58fd73e41302d0f5081da970b9da200caf008",
+      "size": 781170
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_急性汎発性発疹性膿疱症.pdf",
+      "sha256": "17298cb744dccce0e34519e643d19703b9f55d184dab910e02b783ae340aa36d",
+      "size": 239293
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_急性腎障害（急性尿細管壊死）.pdf",
+      "sha256": "455dac5d5ac20a0bc46873d7c0dcc01e756de36bcd247b6c89be6a10ecc9f9a8",
+      "size": 1437421
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_急性膵炎（薬剤性膵炎）.pdf",
+      "sha256": "efc5227004d1dac2df42bca44c622a90a7a4347485bc3f9600847a34efcc356e",
+      "size": 735892
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_悪性症候群.pdf",
+      "sha256": "2527e0a2ddecdcded3f8b3c672c486b96a7e07ccc0fc0168c4b0a751976f042d",
+      "size": 776523
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_手足症候群.pdf",
+      "sha256": "b0f51f40bfec9bba0d6b8f10e34963dd52e1cbea91fd6d6191d3701af8ff2aa5",
+      "size": 13054470
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_抗がん剤による口内炎.pdf",
+      "sha256": "3932c1c6f94685a12663eddc25952ef5e94a92beb0af0659e0f57bdd68661e35",
+      "size": 1426763
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_播種性血管内凝固.pdf",
+      "sha256": "7badfb551eff7059a67c1adc6ae0d5f522abefecb68b044b1aed141e139d002e",
+      "size": 571474
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_新生児薬物離脱症候群.pdf",
+      "sha256": "4721caf69c497fa182760e9d4e67af6fcf2002d84727004a33ba478bf7d56484",
+      "size": 303106
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_末梢神経障害.pdf",
+      "sha256": "f0b863fe59fa3d2ab3f2857c392f509b4ef65d5cf6f80230fcbde8cfaedb86ab",
+      "size": 178008
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_横紋筋融解症.pdf",
+      "sha256": "6aa701e3872599ca891d5cb0babec947c40e1ace0bda614a3ce62b420f1f7740",
+      "size": 635415
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_消化性潰瘍.pdf",
+      "sha256": "50ec9d73b2fc83cd7f724edd4d47cda055fdcd07bb6201fab33ddfa0e43fd4e6",
+      "size": 314819
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_無菌性髄膜炎.pdf",
+      "sha256": "54cc8b64020b4dce69da4d02b64939be10ca80bfc1da083f586dfce04871c1ae",
+      "size": 728387
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_無顆粒球症.pdf",
+      "sha256": "a55eae6b2560532617da78db9259ac1076dc03a75a2184a7735176e4e851a620",
+      "size": 703379
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_甲状腺中毒症.pdf",
+      "sha256": "94b63292038867446a5d4682cacab75c0de3c5f6077f7556350e8d4a111fe4b3",
+      "size": 794066
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_甲状腺機能低下症.pdf",
+      "sha256": "75f526db878c9b4967ed3d7bdd595ac8cd1019f3f16bb0dd168acab83c920dd9",
+      "size": 1041113
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_痙攣・てんかん.pdf",
+      "sha256": "652fcabd9ca226f481a58a8926b9066a94ecb74af9b262a1b3c944736ba1cbf4",
+      "size": 98310
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_白質脳症.pdf",
+      "sha256": "2d27fd8c575ce17f71e6641742cd8b1c3dd3501bfceb9a33f06151e2e69eb61e",
+      "size": 774496
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_網膜・視路障害.pdf",
+      "sha256": "22d45be0fdbb765cfeaa4e3a4f4e5c3dee767a7dae95fac3485c4dd62846a608",
+      "size": 7889037
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_緑内障.pdf",
+      "sha256": "c0331c7a6f4dbc62577b5b7a2f4272c0cf7226d62a634e3a4d822dbc238b6868",
+      "size": 855439
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_肺胞出血.pdf",
+      "sha256": "9d0f9c20b3201811785e259132bc1876ce588068ceadbd1a4dfd72445a3814d1",
+      "size": 8382695
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_胸膜炎、胸水貯留.pdf",
+      "sha256": "428cee90e34a6b74c8ee7ab413275a72f11e3d49ce88bd4887f553c84d0dfa05",
+      "size": 26051665
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_腎性尿崩症.pdf",
+      "sha256": "5cf4438caf954edc2b2fe236dfad20cdd35b5810101e5264c23d748239da4451",
+      "size": 908357
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_腫瘍崩壊症候群.pdf",
+      "sha256": "85483ef1799df961ee62cfcd72f8eb8c20af42d084a0114cebd385eaa3123b3c",
+      "size": 1029626
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬剤による接触皮膚炎.pdf",
+      "sha256": "b087ffe14a5bb96f65a8cac96a7f27862a7ce2e2c276e942d4108627840a62bb",
+      "size": 897483
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬剤性せん妄.pdf",
+      "sha256": "ba31ed2f0d84e2bf6a788e31df8aa6534a8b10f4244c1b01b04e983024dfa452",
+      "size": 1138486
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬剤性パーキンソニズム.pdf",
+      "sha256": "74c72d6b9dc291eeb48d6734d3d4d11f59603b09cb3937ba8e9a8c744e2d196b",
+      "size": 441025
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬剤性好酸球性肺炎.pdf",
+      "sha256": "07fc2cee54ba241c05e8fb193cf709f15eadb4206f09024723551b71d5489fc3",
+      "size": 930005
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬剤性貧血.pdf",
+      "sha256": "cb3a98f324cc8698d65a65495ab7cb6509ec7ae6779127cb86bc05d8211aa088",
+      "size": 278315
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬剤性過敏症症候群.pdf",
+      "sha256": "0e1968a819324d223f6242496a4c1a485717978ed4d06ba93f338bca30acf883",
+      "size": 458942
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬剤惹起性うつ病.pdf",
+      "sha256": "1bfbafe262fd288dc32789aa34593476c0bdd7089379fe07dedaaf21d04f675e",
+      "size": 528732
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬剤関連顎骨壊死・顎骨骨髄炎.pdf",
+      "sha256": "4a369fa592e6ff7369c38acd590d4a44b5c84a2f66256c5a59d22d3db8475a1e",
+      "size": 5956732
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬物性口内炎.pdf",
+      "sha256": "26ec635d94199b220b592e97cad95e76bab5c2b3c7244aa4a00ed852adb80aaa",
+      "size": 1060720
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬物性味覚障害.pdf",
+      "sha256": "10311bd8cd78ed2cebaa1bdb6d17b9809d2c650c110592994d9bced64d301970",
+      "size": 370975
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_薬物性肝障害.pdf",
+      "sha256": "9e23a1070150a33f4e3a3fb31656aa308157fe46badcc8c2a8d62e9901df72de",
+      "size": 1261387
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_血小板減少症.pdf",
+      "sha256": "2a272508ca914a1a396f0068222188ca4fee530cb562b52f720fbb6d9907ce9d",
+      "size": 1080777
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_血栓性血小板減少性紫斑病（TTP）.pdf",
+      "sha256": "d93766a4e58053660fb428b3e68c47df58002bfeaa4c2eacab3f7429a8af06b9",
+      "size": 1609580
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_血栓症.pdf",
+      "sha256": "224f58f680779ba747f224cc95d1e1f2c0eb6779cc3e39a818ccda616cff3def",
+      "size": 223989
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_血管性浮腫（非ステロイド性抗炎症薬によらないもの）.pdf",
+      "sha256": "1de42150c05da4533f986339a0ea3639036243896d07a9b99e13ac6bae5cadbd",
+      "size": 1056512
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_血管炎による腎障害（ANCA関連含む）.pdf",
+      "sha256": "cbb8c72d1e0a41c58bcd435034eeeffcba3cedcc72b3de6172807935bed43107",
+      "size": 679333
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_角膜混濁.pdf",
+      "sha256": "34e471fd0c87846ed92ca38b57f530e1673613b72012479a7e5a10f501ad41d2",
+      "size": 976386
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_進行性多巣性白質脳症（PML）.pdf",
+      "sha256": "6cc6a14f7789c5efb17d4cdf7502e790fee7fc02206888ca76c9153eee7a0f78",
+      "size": 4023550
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_運動失調.pdf",
+      "sha256": "bfd3ad69742dce3f82dcb9d38bd75cc0d49dac191eab4adc72f498262d584409",
+      "size": 453400
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_重度の下痢.pdf",
+      "sha256": "d8ba8b94bbb50b50d05632e6de62dcc94c35fc06faec02d0bf7aa2f65704a629",
+      "size": 191960
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_重症高血圧.pdf",
+      "sha256": "c973cf656792f110db49e5fce139ae306b9a67f935b79c08256b6ce43ecd9804",
+      "size": 437418
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_間質性肺炎.pdf",
+      "sha256": "4ef5bae3df6f702b494ae2f1fc63adb1eb1a1616c272a166dfeb22606420a359",
+      "size": 3040196
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_間質性腎炎（尿細管間質性腎炎）.pdf",
+      "sha256": "a9678772aec268a5142a546a360086aec4ac7a7e928ef19099c457aa2727b7b9",
+      "size": 1230177
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_難聴.pdf",
+      "sha256": "6fed911a7a22ed3f013d66cff785c36f1f9ee355b563e3399ca3a99bbd8be6ee",
+      "size": 1611685
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_非ステロイド性抗炎症薬による喘息発作.pdf",
+      "sha256": "404802d4a834ab46c362cab4119d2e7f1bddd9d151d8dc51a0a48a3a0ebd39ef",
+      "size": 986686
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_非ステロイド性抗炎症薬（NSAIDs、解熱鎮痛薬）によるじんま疹_血管性浮腫.pdf",
+      "sha256": "3ef9db064620fba7c7cab64e68acda3b4746d6b1a3ad40ceb7d0986e6690e9e2",
+      "size": 576583
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_頭痛.pdf",
+      "sha256": "b459500ab61ebf94e46024ccc47ed62635da3b65f34f8c870451e80a8f18da93",
+      "size": 448719
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_骨粗鬆症.pdf",
+      "sha256": "0d9224ae9869f6f7b1aae0f2a0bbf1742c36c708c8181c2f64a9ce7e7714af47",
+      "size": 1321753
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_高血糖.pdf",
+      "sha256": "197c45931112d6eb44ef2296a5e528b57e088b43762a11796f3a655e8e28d4d3",
+      "size": 482420
+    },
+    {
+      "path": "jp/药理学/drug-label/副作用マニュアル/副作用マニュアル_麻痺性イレウス.pdf",
+      "sha256": "bf0e3cce772f2a825bbcd2afe76b0cae1ec3a393b57adf437163aaeee78cc514",
+      "size": 556352
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_アシクロビル.pdf",
+      "sha256": "0eae057e0468beba11935729025fff3ad16317c6b56b482fa9c3ddc9974a5d36",
+      "size": 353703
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_アセトアミノフェン.pdf",
+      "sha256": "14214a3e0ea5ade9934d2038936138c17eb0e84e0008153b6270ea8b6331e9f2",
+      "size": 316534
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_アトルバスタチン.pdf",
+      "sha256": "c0889c6cb3767849a5b13f610b8031fc06ea435ebd6a60fe527f0b8cf1589ddc",
+      "size": 342399
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_アムロジピン.pdf",
+      "sha256": "2922d91e0bb56e505a7eb51a0d3283b85209f25af5fb93b7cf2595ba40220b61",
+      "size": 437033
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_アリピプラゾール.pdf",
+      "sha256": "147d45f6853aba3fe7f4783e2b3cd0604c51b5b9f494299be126404a31d24e0c",
+      "size": 281304
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_インスリン グラルギン.pdf",
+      "sha256": "950e125bff5c6f67353a56d67faf686c08ab2884e852e351fc4240176cab1990",
+      "size": 858613
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_エスシタロプラム.pdf",
+      "sha256": "318083ad47497697b64eaa4c4d9c22bf304f26dc447d9f2c677c4e79bf88129f",
+      "size": 373358
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_エソメプラゾール.pdf",
+      "sha256": "282f0ff9a20b575ca4fc3a08b2e8dddde4895f63b4d7abc5c8ed13a7be2b3280",
+      "size": 782035
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_オセルタミビル.pdf",
+      "sha256": "03bd5a35815c09b6d4ec6f68248e94d4482af77b5601945b11472605f368b8fc",
+      "size": 313764
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_オランザピン.pdf",
+      "sha256": "162965a3a5c427ed446b47c38303962a01bb1971b13834d76d41f6c156a8fbbb",
+      "size": 588800
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_カルベジロール.pdf",
+      "sha256": "b4ebfdac4da72b7715bdf028a89e03a3f632fae700c7a569c5e4f58c5a721f52",
+      "size": 472467
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_セルトラリン.pdf",
+      "sha256": "2da909d429a71b6fb7ba0963c95e601118839729d70fc522b19f085f0442131d",
+      "size": 797046
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_デュロキセチン.pdf",
+      "sha256": "c0d2f075643b6751589df532487d1655c8a9b442e55bf5812974211aa2845a54",
+      "size": 448210
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_トラゾドン.pdf",
+      "sha256": "e72d53fb5f92d52f21ffdbf31ffa48fdc0db984b5b352637c4b2edf8c705d804",
+      "size": 351282
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_ビソプロロール.pdf",
+      "sha256": "97a630babf0810fa2bf3c56aa6bb729b131943476cfd8d699069a39805d45c72",
+      "size": 494603
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_フェンタニル.pdf",
+      "sha256": "934e4055bfd69ec4524ab615877fe47435f82879b0c1591e4b625293e3c5ef82",
+      "size": 282656
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_フロセミド.pdf",
+      "sha256": "411268b23aab49d9612474f64f2683a95f56e24a5b47f4954083f7d85427629c",
+      "size": 326468
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_プレドニゾロン.pdf",
+      "sha256": "39357ca7af4caffb2023b549f85eee2deb1314ad81d0c4629bbae4686c79c262",
+      "size": 584857
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_ミルタザピン.pdf",
+      "sha256": "b27be83d8b7a688392cb29600ad3b8d048f84abd458a8e34d8788452aac2dcce",
+      "size": 309484
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_メトホルミン.pdf",
+      "sha256": "bba7ad36ff01e84a8881fe3a8d4d8bd817e724403b571b8fd8d146bc54ef231d",
+      "size": 384714
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_リスペリドン.pdf",
+      "sha256": "72f7e64b88e56b80554cbba6352025239838d805b2c4dc24c569b493637f6dd4",
+      "size": 396699
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_レボフロキサシン.pdf",
+      "sha256": "fc0c3f1d500a470575b2479df5efc4b3c734f5104bb9b82eae648d12f42303b6",
+      "size": 366724
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_ロキソプロフェン.pdf",
+      "sha256": "7ecead9173f595762ac5fab18f39a5f6580dcbe0c9b10fe19472f4ddd962cb54",
+      "size": 456260
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_ロスバスタチン.pdf",
+      "sha256": "7ddef2ea8df5120135f93ab564d3e9054f99920350128ef65b6abc256a78fe45",
+      "size": 1146475
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_ロラゼパム.pdf",
+      "sha256": "ef30ff3713965e633801652758f8721c7b84efa9455b2b6f2db9565d7eaae442",
+      "size": 315165
+    },
+    {
+      "path": "jp/药理学/drug-label/患者向ガイド/患者向ガイド_ワルファリン.pdf",
+      "sha256": "7c64d81c00c0042c6176eeaead348be5d269a06d18d28dbabc7d88028ef64a84",
+      "size": 250287
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/アシクロビル_添付文書.pdf",
+      "sha256": "4aa7bd69e9d43e900be79ed7c8913228ff3817975d7fa041674f975663128e56",
+      "size": 562117
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/アセトアミノフェン_添付文書.pdf",
+      "sha256": "37129c7bea8613cc24d8e0f34e56ceacf3e2209f21f44c8ca549cfead7c6efa3",
+      "size": 381882
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/アトルバスタチン_添付文書.pdf",
+      "sha256": "b0de44e711ddbb63805cc94ee74a622e3d6a46ec764cf33b3bc489938a4a9011",
+      "size": 555626
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/アムロジピン_添付文書.pdf",
+      "sha256": "3e75ed381a9474bf00fd5f59f39be34628118abf968803b8fa1f03b157a2697a",
+      "size": 1239079
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/アモキシシリン_添付文書.pdf",
+      "sha256": "ae30d951bba4823dc2dbcff674f488cedc290c68eac673678a9b2c2a34736e43",
+      "size": 482210
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/アリピプラゾール_添付文書.pdf",
+      "sha256": "f44c1d528095440af8744bdead1663f5eabd9908b1ddd4305c36902b22b86247",
+      "size": 716507
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/インスリン グラルギン_添付文書.pdf",
+      "sha256": "26f44343da502604d08cc87f280f7eba35be989195a30558e07dc23051d3c45b",
+      "size": 529938
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/エスシタロプラム_添付文書.pdf",
+      "sha256": "bace7f93cc421ed0503572c4d8490804a74c2b3b9807879755e3947cc398c988",
+      "size": 562762
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/エソメプラゾール_添付文書.pdf",
+      "sha256": "2a7a90ceee8c30a3e9037263dc0f186b90a4e37dfdd4229ccbc10baf39948216",
+      "size": 545123
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/エパデール_添付文書.pdf",
+      "sha256": "6f78b646409cd230702285141ba2e612d44f1c2aa6be69ee375e416a76c5af73",
+      "size": 396080
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/オセルタミビル_添付文書.pdf",
+      "sha256": "817ce9c65bcbe2037ad1b134dd11c6163ae67e008ebd21680e0871955a4f268f",
+      "size": 655747
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/オメプラゾール_添付文書.pdf",
+      "sha256": "94ba60321d76ab9ef0ce0dab6c16e90bd20603b1b8ae6df9d6c3e53c4b8f6191",
+      "size": 879758
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/オランザピン_添付文書.pdf",
+      "sha256": "bc72668b041a19cad065cc6be1627cbd8c4361cd5ef0debef4c11e57b87c0eac",
+      "size": 718018
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/カルベジロール_添付文書.pdf",
+      "sha256": "12165441b2b8f9171c567782bbe46a4ca4ba8083b1623493b2961dbe84e460fe",
+      "size": 650351
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/スピロノラクトン_添付文書.pdf",
+      "sha256": "e678e16f265e248d3b402942960b655bf298b27b8e23036fd5b562afa6edc4c8",
+      "size": 357613
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/セフトリアキソン_添付文書.pdf",
+      "sha256": "97b1b03cbf49c0795d45487ec607380dd978a800f1772d68bb9853d6650b0b10",
+      "size": 1244243
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/セルトラリン_添付文書.pdf",
+      "sha256": "d34a11cb951f77b32c74bdb72707a64e66c1627d59fc4461d7ecc75493326dc6",
+      "size": 1299606
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/デュロキセチン_添付文書.pdf",
+      "sha256": "5e767549ef9cc451701910c699a57fac4f39e88a933f1b417c54ee78f3f7b79d",
+      "size": 880480
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/トラゾドン_添付文書.pdf",
+      "sha256": "d36b4bf5080965a641f6fa47ddf9b1fbbb49f5819b9a4fcbe71e6e670bae3ee9",
+      "size": 495082
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/ドブタミン_添付文書.pdf",
+      "sha256": "430739f819183eb6adbf957fbc08afb3e38de65ee5007c98ad52f882d9bfca04",
+      "size": 298520
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/ノルアドレナリン_添付文書.pdf",
+      "sha256": "c14f890efee633b5cd9fd7cdcc42cbf58153316642263fd5e00f1ebb84d2678c",
+      "size": 753474
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/ビソプロロール_添付文書.pdf",
+      "sha256": "86f508a727aa8a0576bad588dbddc66b6021aa659613e758bf1e01e2890ce2a2",
+      "size": 982455
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/フェンタニル_添付文書.pdf",
+      "sha256": "9eec12fdba346a8b45a588864a6a7d732a726310240a286d6b7d8f588f0cac40",
+      "size": 648871
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/フロセミド_添付文書.pdf",
+      "sha256": "14e67c3f13d3742a4ae33b6e490875f5bce6725a5abb972c00418b9770c9f35a",
+      "size": 390835
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/プレドニゾロン_添付文書.pdf",
+      "sha256": "ea96edb4b7d3bdb5e8ef33f98a3a8c689c81b1d8952b8d5d7b990c8cb05c8d0f",
+      "size": 662372
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/ヘパリン_添付文書.pdf",
+      "sha256": "ef14799da9d2cd4e2ead0cd457e34cccf889b2bb9703096cbed1b4d45fe6e21b",
+      "size": 349771
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/ミルタザピン_添付文書.pdf",
+      "sha256": "62ee77bb635ff33317afaea208cf96743b977b23c02a63a8c1d281d8f26eb05f",
+      "size": 664793
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/メトホルミン_添付文書.pdf",
+      "sha256": "a164b8b4f4535e43ffa5f678bbee171fc8687b4fea9623d7d0cae1d4b2a8d438",
+      "size": 534027
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/ランソプラゾール_添付文書.pdf",
+      "sha256": "a49133a80ff997d97f76bc2bc87c4d0106f2fbcb2ffe46b5a99df8ded6f47a99",
+      "size": 571365
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/リスペリドン_添付文書.pdf",
+      "sha256": "1b69cdf8ce5bfc2cd72f8e85b451c8f01e1c64d9b5aab6f71e0731956ca68bb3",
+      "size": 653597
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/リマプロスト_添付文書.pdf",
+      "sha256": "1f8482952244df8c0d223ed0ed07452717d9bfa0a96ebbc419b8641a5c424d26",
+      "size": 443464
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/レバミピド_添付文書.pdf",
+      "sha256": "e5eabead06a77e77588a94ba9a002a041da79423a69f8167253a00b64057c7e8",
+      "size": 419851
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/レボフロキサシン_添付文書.pdf",
+      "sha256": "6ab557b44ccf5b93be98c9958476c4b98211c4a2f9ded4568578702da9380c2d",
+      "size": 568996
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/ロキソプロフェン_添付文書.pdf",
+      "sha256": "554d2900cc784ef6a979f986aafc73ae11410470c6b5490ec672a88655718794",
+      "size": 527715
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/ロスバスタチン_添付文書.pdf",
+      "sha256": "05004426d34ab0cf70276c874723bc7df00f6c47f5da63f36143b2ed92e8f1d3",
+      "size": 509223
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/ロラゼパム_添付文書.pdf",
+      "sha256": "f5ce7508a0525a149fa131f67a69015077782cd5171b1d7573fd9f769cc9d9a1",
+      "size": 350192
+    },
+    {
+      "path": "jp/药理学/drug-label/添付文書/ワルファリン_添付文書.pdf",
+      "sha256": "e6ead67eb521767ad17277d033f33d91d74fd22541a2639cb6a00cbd0daa1bb7",
+      "size": 623458
+    },
+    {
+      "path": "jp/药理学/paper/佐藤_利之_30-P3-51_スタチン系薬剤使用患者におけるフィブラート系薬剤の併用に関する実態調査(_2007.pdf",
+      "sha256": "2d4457ea57df5489ff16f9b520e79363da7fcb54be9a0013c9e93a0471a910a1",
+      "size": 403735
+    },
+    {
+      "path": "jp/药理学/paper/秋葉_亨_I_Dihydroxymethylfuratrizine_I_-パンフランS-による細菌性_1969.pdf",
+      "sha256": "29ed330e08c5c004efd55eab66a6c5e87f7b97c9f08f89d2736bdeab84a5e9f4",
+      "size": 1054225
+    },
+    {
+      "path": "jp/药理学/paper/越川_昭三_薬剤性腎障害_1978.pdf",
+      "sha256": "23818fccd9af67bdaa057d0f7eb63dd3898f6c33dbf390bc24b8c89d4b88c10d",
+      "size": 586023
+    },
+    {
+      "path": "jp/预防医学/paper/中村_恵美子_健康測定・健康指導後の行動変容と血液生化学検査値との関連性_1996.pdf",
+      "sha256": "0f914059145747cc28e2f977be7637c829d6e5c2f76bac38eeea36a8da0b2b53",
+      "size": 195363
+    },
+    {
+      "path": "jp/预防医学/paper/稲垣_幸司_歯周治療における禁煙支援の手順書_2018.pdf",
+      "sha256": "637e4f6fff33097608158abd9d53f24c8583081e8798f89fcf6d0cf8795a6b88",
+      "size": 807535
+    },
+    {
+      "path": "jp/预防医学/paper/谷川_博美_糖尿病の一次予防,_二次予防,_三次予防への提言_1999.pdf",
+      "sha256": "ea2638483b4ad458df04a43939d0457f1d0db20ff60e0a9742ecbaf84de9af17",
+      "size": 2911159
+    },
+    {
+      "path": "jp/预防医学/wiki/公衆衛生.md",
+      "sha256": "3ecd60918021b18ab60be4eb156a859a025c2d6c94bf1a622f407eb608abb5f2",
+      "size": 67896
+    },
+    {
+      "path": "jp/预防医学/wiki/疫学.md",
+      "sha256": "9481967ede153dc5a87547424b48d8ab4f4e7b60b7487c3ee102d1e4a688bbda",
+      "size": 47999
+    },
+    {
+      "path": "zh/内科学/textbook/neikejibingjianbiezhenduanxue.pdf",
+      "sha256": "30e5c341d25dfbfbe42c7e45ae7df4218d3faccbe1b7bf60901f94c845e13c1b",
+      "size": 37689974
+    },
+    {
+      "path": "zh/内科学/textbook/xindiantu1.pdf",
+      "sha256": "d38503add15d9d32320331dda7a909f38610ba66d1b19acc044374725e507550",
+      "size": 48591539
+    },
+    {
+      "path": "zh/医学影像学/textbook/atlas1.pdf",
+      "sha256": "8c72f5aff332744f23788aa93ce8695419b7ba29dc2d0fa8c1774e89eb84fb19",
+      "size": 14371591
+    },
+    {
+      "path": "zh/医学影像学/textbook/ctzhenduanxue.pdf",
+      "sha256": "37830cbcd552767b9b504a22b44d46e52f0d3dd7bb2017a4c5399b5f36de0ecf",
+      "size": 46684640
+    },
+    {
+      "path": "zh/医学影像学/textbook/xray.pdf",
+      "sha256": "823d175f63fb8968f582233a2a6c74e5b776309f2f3eb4d952d007d50a2837b1",
+      "size": 36865057
+    },
+    {
+      "path": "zh/基础医学/textbook/immunology.pdf",
+      "sha256": "70a13da8098de18ea30dd9a51d1fd2afd200a686bb1ca54bd8eedeb6c60eb31a",
+      "size": 22171204
+    },
+    {
+      "path": "zh/基础医学/textbook/pathology.pdf",
+      "sha256": "cc1ac53b393040b184f36a54f279d4e52126edb98ad68a3d598546aa43d9aff2",
+      "size": 28239363
+    },
+    {
+      "path": "zh/基础医学/textbook/医学免疫学-第7版-曹雪涛主编2018彩图.pdf",
+      "sha256": "f85c7ce32c0f62b7e308da0cf554e08afb31c7ef39e813d4cf637b66afd9f909",
+      "size": 271881598
+    },
+    {
+      "path": "zh/急诊医学/textbook/icu.pdf",
+      "sha256": "42bb1edb511b6c2974bf886568779eaee0a083fcd5168a2e291a1bfa2a4cc981",
+      "size": 20031344
+    },
+    {
+      "path": "zh/急诊医学/textbook/neikejizhenxue.pdf",
+      "sha256": "f1176a62610d53f8336129016e44cf71453a8a5c6d5505d5e1ef6751a55f744b",
+      "size": 44690275
+    },
+    {
+      "path": "zh/精神病学/textbook/psychiastry.pdf",
+      "sha256": "8f7bfac9f6a80083c4937f4293d648c4f2e457d8113ba71d4d320bfc4114f7e4",
+      "size": 2018659
+    },
+    {
+      "path": "zh/药理学/textbook/pharmacotherapeutics.pdf",
+      "sha256": "28e99a5ce0d50591b36c1d7e6fdd2f52e8905f0e11de5797d53edec66a53a9d8",
+      "size": 1886555
+    }
+  ]
+}

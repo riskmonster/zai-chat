@@ -84,7 +84,7 @@ async def _loaded_registry() -> McpModuleRegistry:
 def test_build_module_registry_scans_real_modules() -> None:
     registry = build_module_registry()
     names = {entry.name for entry in registry.entries()}
-    assert {"medrag", "profile"} <= names
+    assert names == {"corpus", "profile"}
 
 
 async def test_registry_load_fetches_manifests() -> None:
@@ -110,7 +110,7 @@ async def test_registry_load_is_idempotent() -> None:
 
 
 def test_split_tool_id() -> None:
-    assert split_tool_id("medrag.search") == ("medrag", "search")
+    assert split_tool_id("alpha.beta") == ("alpha", "beta")
     assert split_tool_id("profile.get_user_profile") == (
         "profile",
         "get_user_profile",
@@ -268,11 +268,10 @@ async def test_host_yaml_local_mcp_override_merges_args_map(
 
 
 # ---------------------------------------------------------------------------
-# real registry smoke (medrag/profile manifests)
+# real registry smoke (profile manifests)
 # ---------------------------------------------------------------------------
 
 
 async def test_ensure_mcp_modules_loads_real_manifests() -> None:
     registry = await ensure_mcp_modules()
-    assert registry.has_tool("medrag", "search")
     assert registry.has_tool("profile", "get_user_profile")

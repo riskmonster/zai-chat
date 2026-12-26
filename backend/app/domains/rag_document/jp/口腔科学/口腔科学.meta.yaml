@@ -1,0 +1,104 @@
+discipline: 口腔科学
+lang: jp
+entries:
+- corpus_path: jp/口腔科学/guideline/日本口腔外科学会_口唇裂・口蓋裂診療ガイドライン.pdf
+  kind: guideline
+  title: 口唇裂・口蓋裂診療ガイドライン
+  source_url: https://www.jsoms.or.jp/medical/pdf/work/guideline_5.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本口腔外科学会
+    year: 2008
+  book_title: 日本口腔外科学会_口唇裂・口蓋裂診療ガイドライン
+- corpus_path: jp/口腔科学/guideline/日本口腔外科学会_日本口腔顎顔面外傷学会_口腔顎顔面外傷診療ガイドライン2025改訂版_第1部.pdf
+  kind: guideline
+  title: 口腔顎顔面外傷診療ガイドライン2025改訂版 第1部
+  source_url: https://www.jsoms.or.jp/medical/pdf/work/guideline_202604_1-3.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本口腔外科学会・日本口腔顎顔面外傷学会
+    year: 2025
+  book_title: 日本口腔外科学会_日本口腔顎顔面外傷学会_口腔顎顔面外傷診療ガイドライン2025改訂版_第1部
+- corpus_path: jp/口腔科学/guideline/日本口腔外科学会_日本口腔顎顔面外傷学会_口腔顎顔面外傷診療ガイドライン2025改訂版_第2部総集編.pdf
+  kind: guideline
+  title: 口腔顎顔面外傷診療ガイドライン2025改訂版 第2部総集編
+  source_url: https://www.jsoms.or.jp/medical/pdf/work/guideline_202604_2-2.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本口腔外科学会・日本口腔顎顔面外傷学会
+    year: 2025
+  book_title: 日本口腔外科学会_日本口腔顎顔面外傷学会_口腔顎顔面外傷診療ガイドライン2025改訂版_第2部総集編
+- corpus_path: jp/口腔科学/guideline/日本歯科薬物療法学会_顎関節症の関節痛に対する消炎鎮痛薬診療ガイドライン_syuuseiban.pdf
+  kind: guideline
+  title: 顎関節症の関節痛に対する消炎鎮痛薬診療ガイドライン
+  source_url: https://minds.jcqhc.or.jp/summary/c00095/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本歯科薬物療法学会
+    year: 2011
+    summary_html_path: _derived/guideline-summary/c00095.html
+  note: 由 pdfs/ 遗留编码文件重命名归档；书目信息取自 Minds 摘要索引，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 日本歯科薬物療法学会_顎関節症の関節痛に対する消炎鎮痛薬診療ガイドライン_syuuseiban
+- corpus_path: jp/口腔科学/guideline/生活期におけるリハビリテーション・栄養・口腔管理の協働に関するケアガイドライン_作成手順.pdf
+  kind: guideline
+  title: 生活期におけるリハビリテーション・栄養・口腔管理の協働に関するケアガイドライン 作成手順
+  source_url: https://minds.jcqhc.or.jp/summary/c00862/
+  license: paid-book-chapters-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 厚生労働科学研究班
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00862.html
+  note: 由 pdfs/ 遗留文件归档；书目信息取自 Minds 摘要索引(c00862)，原始下载来源见 pdfs-legacy-manifest.md
+  book_title: 生活期におけるリハビリテーション・栄養・口腔管理の協働に関するケアガイドライン_作成手順
+- corpus_path: jp/口腔科学/paper/三浦_香_高齢者における顎関節症の臨床的観察_1997.pdf
+  kind: paper
+  title: 高齢者における顎関節症の臨床的観察
+  source_url: https://www.jstage.jst.go.jp/article/jsg1987/12/1/12_26/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 三浦 香
+    journal: 老年歯科医学
+    year: 1997
+  book_title: 三浦_香_高齢者における顎関節症の臨床的観察_1997
+- corpus_path: jp/口腔科学/paper/木下_可子_重度歯周病患者に対して欠損補綴を行った症例_2013.pdf
+  kind: paper
+  title: 重度歯周病患者に対して欠損補綴を行った症例
+  source_url: https://www.jstage.jst.go.jp/article/ajps/5/2/5_5.204/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 木下 可子
+    journal: 日本補綴歯科学会誌
+    year: 2013
+  book_title: 木下_可子_重度歯周病患者に対して欠損補綴を行った症例_2013
+- corpus_path: jp/口腔科学/paper/倉賀野_妙子_子どものう蝕予防に関する親の意識と子どもの間食に関する食行動_1999.pdf
+  kind: paper
+  title: 子どものう蝕予防に関する親の意識と子どもの間食に関する食行動
+  source_url: https://www.jstage.jst.go.jp/article/eiyogakuzashi1941/57/3/57_3_135/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 倉賀野 妙子
+    journal: 栄養学雑誌
+    year: 1999
+  book_title: 倉賀野_妙子_子どものう蝕予防に関する親の意識と子どもの間食に関する食行動_1999
+- corpus_path: jp/口腔科学/wiki/口腔外科.md
+  kind: wiki
+  title: 口腔外科
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/口腔外科
+- corpus_path: jp/口腔科学/wiki/口腔外科学.md
+  kind: wiki
+  title: 口腔外科学
+  source_url: ja.wikipedia.org
+  license: cc-by-sa
+  fetched_at: '2026-12-24'
+  book_title: 日文维基/口腔外科学

@@ -1,0 +1,388 @@
+discipline: 老年医学
+lang: jp
+entries:
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_00_表紙.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 00 表紙
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_00.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_00_表紙
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_01_本ガイドラインの読み方.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 01 本ガイドラインの読み方
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_01.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_01_本ガイドラインの読み方
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_02_ガイドライン作成委員会.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 02 ガイドライン作成委員会
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_02.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_02_ガイドライン作成委員会
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_03_序文.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 03 序文
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_03.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_03_序文
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_04_策定にあたって.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 04 策定にあたって
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_04.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_04_策定にあたって
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_05_目次.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 05 目次
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_05.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_05_目次
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_06_CQ_ステートメント_推奨グレード一覧.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 06 CQ ステートメント 推奨グレード一覧
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_06.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_06_CQ_ステートメント_推奨グレード一覧
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_07_略語一覧.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 07 略語一覧
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_07.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_07_略語一覧
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_08_Ⅰ高齢者糖尿病の背景_特徴.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 08 Ⅰ高齢者糖尿病の背景 特徴
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_08.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_08_Ⅰ高齢者糖尿病の背景_特徴
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_09_Ⅱ高齢者糖尿病の診断_病型.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 09 Ⅱ高齢者糖尿病の診断 病型
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_09.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_09_Ⅱ高齢者糖尿病の診断_病型
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_10_Ⅲ高齢者糖尿病の総合機能評価.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 10 Ⅲ高齢者糖尿病の総合機能評価
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_10.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_10_Ⅲ高齢者糖尿病の総合機能評価
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_11_Ⅳ高齢者糖尿病の合併症.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 11 Ⅳ高齢者糖尿病の合併症
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_11.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_11_Ⅳ高齢者糖尿病の合併症
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_12_Ⅴ高齢者糖尿病の併存疾患.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 12 Ⅴ高齢者糖尿病の併存疾患
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_12.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_12_Ⅴ高齢者糖尿病の併存疾患
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_13_Ⅵ血糖コントロール目標_治療方針.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 13 Ⅵ血糖コントロール目標 治療方針
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_13.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_13_Ⅵ血糖コントロール目標_治療方針
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_14_Ⅶ食事療法.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 14 Ⅶ食事療法
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_14.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_14_Ⅶ食事療法
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_15_Ⅷ運動療法.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 15 Ⅷ運動療法
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_15.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_15_Ⅷ運動療法
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_16_Ⅸ経口血糖降下薬治療.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 16 Ⅸ経口血糖降下薬治療
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_16.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_16_Ⅸ経口血糖降下薬治療
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_17_Ⅹ注射薬.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 17 Ⅹ注射薬
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_17.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_17_Ⅹ注射薬
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_18_Ⅺ低血糖およびシックデイ対策.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 18 Ⅺ低血糖およびシックデイ対策
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_18.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_18_Ⅺ低血糖およびシックデイ対策
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_19_Ⅻ高血圧_脂質異常症_メタボリックシンドローム_サルコペニア肥満.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 19 Ⅻ高血圧 脂質異常症 メタボリックシンドローム サルコペニア肥満
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_19.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_19_Ⅻ高血圧_脂質異常症_メタボリックシンドローム_サルコペニア肥満
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_20_ⅩⅢさまざまな病態における糖尿病の治療.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 20 ⅩⅢさまざまな病態における糖尿病の治療
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_20.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_20_ⅩⅢさまざまな病態における糖尿病の治療
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_21_ⅩⅣ高齢者糖尿病をサポートする制度.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 21 ⅩⅣ高齢者糖尿病をサポートする制度
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_21.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_21_ⅩⅣ高齢者糖尿病をサポートする制度
+- corpus_path: jp/老年医学/guideline/日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_22_付録.pdf
+  kind: guideline
+  title: 高齢者糖尿病診療ガイドライン2023 22 付録
+  source_url: https://www.jpn-geriat-soc.or.jp/publications/other/pdf/diabetes_treatment_guideline_22.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会・日本糖尿病学会
+    year: 2023
+    summary_html_path: _derived/guideline-summary/c00783.html
+  book_title: 日本老年医学会_日本糖尿病学会_高齢者糖尿病診療ガイドライン2023_22_付録
+- corpus_path: jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_01_表紙.pdf
+  kind: guideline
+  title: 高齢者総合機能評価（CGA）に基づく診療・ケアガイドライン2024 01 表紙
+  source_url: https://www.jpn-geriat-soc.or.jp/guideline/pdf/web/load.php?fl=CGA-GL_2024_01.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00874.html
+  book_title: 日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_01_表紙
+- corpus_path: jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_02_作成組織.pdf
+  kind: guideline
+  title: 高齢者総合機能評価（CGA）に基づく診療・ケアガイドライン2024 02 作成組織
+  source_url: https://www.jpn-geriat-soc.or.jp/guideline/pdf/web/load.php?fl=CGA-GL_2024_02.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00874.html
+  book_title: 日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_02_作成組織
+- corpus_path: jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_03_目次.pdf
+  kind: guideline
+  title: 高齢者総合機能評価（CGA）に基づく診療・ケアガイドライン2024 03 目次
+  source_url: https://www.jpn-geriat-soc.or.jp/guideline/pdf/web/load.php?fl=CGA-GL_2024_03.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00874.html
+  book_title: 日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_03_目次
+- corpus_path: jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_04_ガイドライン作成にあたって.pdf
+  kind: guideline
+  title: 高齢者総合機能評価（CGA）に基づく診療・ケアガイドライン2024 04 ガイドライン作成にあたって
+  source_url: https://www.jpn-geriat-soc.or.jp/guideline/pdf/web/load.php?fl=CGA-GL_2024_04.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00874.html
+  book_title: 日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_04_ガイドライン作成にあたって
+- corpus_path: jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_05_本ガイドラインの使い方.pdf
+  kind: guideline
+  title: 高齢者総合機能評価（CGA）に基づく診療・ケアガイドライン2024 05 本ガイドラインの使い方
+  source_url: https://www.jpn-geriat-soc.or.jp/guideline/pdf/web/load.php?fl=CGA-GL_2024_05.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00874.html
+  book_title: 日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_05_本ガイドラインの使い方
+- corpus_path: jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_06_CGA総論.pdf
+  kind: guideline
+  title: 高齢者総合機能評価（CGA）に基づく診療・ケアガイドライン2024 06 CGA総論
+  source_url: https://www.jpn-geriat-soc.or.jp/guideline/pdf/web/load.php?fl=CGA-GL_2024_06.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00874.html
+  book_title: 日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_06_CGA総論
+- corpus_path: jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_07_Ⅰ各要素とそのツールの効果.pdf
+  kind: guideline
+  title: 高齢者総合機能評価（CGA）に基づく診療・ケアガイドライン2024 07 Ⅰ各要素とそのツールの効果
+  source_url: https://www.jpn-geriat-soc.or.jp/guideline/pdf/web/load.php?fl=CGA-GL_2024_07.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00874.html
+  book_title: 日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_07_Ⅰ各要素とそのツールの効果
+- corpus_path: jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_08_ⅡCGAを用いた老年疾患_老年症候群の管理.pdf
+  kind: guideline
+  title: 高齢者総合機能評価（CGA）に基づく診療・ケアガイドライン2024 08 ⅡCGAを用いた老年疾患 老年症候群の管理
+  source_url: https://www.jpn-geriat-soc.or.jp/guideline/pdf/web/load.php?fl=CGA-GL_2024_08.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00874.html
+  book_title: 日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_08_ⅡCGAを用いた老年疾患_老年症候群の管理
+- corpus_path: jp/老年医学/guideline/日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_09_Ⅲ医療介護現場_関係職種によるCGAの利用.pdf
+  kind: guideline
+  title: 高齢者総合機能評価（CGA）に基づく診療・ケアガイドライン2024 09 Ⅲ医療介護現場 関係職種によるCGAの利用
+  source_url: https://www.jpn-geriat-soc.or.jp/guideline/pdf/web/load.php?fl=CGA-GL_2024_09.pdf
+  license: society-public
+  fetched_at: '2026-12-24'
+  attrs:
+    society: 日本老年医学会
+    year: 2024
+    summary_html_path: _derived/guideline-summary/c00874.html
+  book_title: 日本老年医学会_高齢者総合機能評価CGAに基づく診療・ケアガイドライン2024_09_Ⅲ医療介護現場_関係職種によるCGAの利用
+- corpus_path: jp/老年医学/paper/内山_一郎_急性期病院における認知症ケアチーム活動報告～活動方法の改善と今後の課題～_2024.pdf
+  kind: paper
+  title: 急性期病院における認知症ケアチーム活動報告～活動方法の改善と今後の課題～
+  source_url: https://www.jstage.jst.go.jp/article/dij/7/1/7_144/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 内山 一郎
+    journal: 道南医学会ジャーナル
+    year: 2024
+  book_title: 内山_一郎_急性期病院における認知症ケアチーム活動報告～活動方法の改善と今後の課題～_2024
+- corpus_path: jp/老年医学/paper/山口_潔_II．在宅医療におけるMulti-problem症例の対応法_2024.pdf
+  kind: paper
+  title: II．在宅医療におけるMulti-problem症例の対応法
+  source_url: https://www.jstage.jst.go.jp/article/naika/113/12/113_2221/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 山口 潔
+    journal: 日本内科学会雑誌
+    year: 2024
+  book_title: 山口_潔_II．在宅医療におけるMulti-problem症例の対応法_2024
+- corpus_path: jp/老年医学/paper/芳賀_博_転倒予防を中心とした地域での取り組みについて_2004.pdf
+  kind: paper
+  title: 転倒予防を中心とした地域での取り組みについて
+  source_url: https://www.jstage.jst.go.jp/article/geriatrics1964/41/6/41_6_637/_pdf/-char/ja
+  license: journal-public
+  fetched_at: '2026-12-24'
+  attrs:
+    author: 芳賀 博
+    journal: 日本老年医学会雑誌
+    year: 2004
+  book_title: 芳賀_博_転倒予防を中心とした地域での取り組みについて_2004
