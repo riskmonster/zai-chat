@@ -13,6 +13,7 @@ from app.db.models.generation_run import GenerationRun
 from app.db.models.message import Message
 from app.db.session import async_session_factory
 from app.domains.chat.schemas.message import message_content_to_text
+from app.domains.chat.skill_context import normalize_skill_context
 from app.repositories.chat.messages import (
     get_message_by_id,
     list_conversation_history,
@@ -80,6 +81,10 @@ async def prepare_run(run_id: UUID) -> PreparedRun:
             text="",
             status="streaming",
         )
+        normalized = normalize_skill_context(
+            run.skill_id or DEFAULT_SKILL_ID,
+            run.sub_skill_id,
+        )
         return PreparedRun(
             run=run,
             question=message_content_to_text(user_message.content),
@@ -88,9 +93,13 @@ async def prepare_run(run_id: UUID) -> PreparedRun:
             conversation_id=run.conversation_id,
             assistant_message_id=run.assistant_message_id,
             request_id=run.request_id,
-            skill_id=run.skill_id or DEFAULT_SKILL_ID,
-            sub_skill_id=run.sub_skill_id,
-            skill_params=(dict(run.skill_params) if run.skill_params is not None else None),
+            skill_id=normalized.skill_id or DEFAULT_SKILL_ID,
+            sub_skill_id=normalized.sub_skill_id,
+            skill_params=(
+                None
+                if normalized.is_migrated
+                else (dict(run.skill_params) if run.skill_params is not None else None)
+            ),
         )
 
 

@@ -1,10 +1,10 @@
-import Taro from '@tarojs/taro'
-import { useEffect, useState } from 'react'
+import Taro, { useDidShow } from '@tarojs/taro'
+import { useState } from 'react'
 import { Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
 import { useRequireAuth } from '@/shared/auth/auth-hooks'
-import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
+import { useSkillCatalog } from '@/shared/skills/hooks/useSkillCatalog'
 
 import {
   filterSkillCards,
@@ -17,15 +17,14 @@ import { createSkillsPageStore } from '../store/skills-page.store'
 export function useSkillsPage(): SkillsPageController {
   useRequireAuth()
   const [pageStore] = useState(() => createSkillsPageStore())
-  const categories = useStore(useSkillCatalogStore, (state) =>
-    state.status === 'ready' ? state.skills : null,
-  )
+  const { status, skills: catalogSkills, refresh } = useSkillCatalog()
+  const categories = status === 'ready' ? catalogSkills : null
   const query = useStore(pageStore, (state) => state.query)
   const expandedSkillId = useStore(pageStore, (state) => state.expandedSkillId)
 
-  useEffect(() => {
-    void useSkillCatalogStore.getState().load()
-  }, [])
+  useDidShow(() => {
+    void refresh()
+  })
 
   const cards: readonly SkillCardData[] = (categories ?? []).map((skill, index) => ({
     id: skill.id,

@@ -5,7 +5,7 @@ import { useStore } from 'zustand'
 
 import { useRequireAuth } from '@/shared/auth/auth-hooks'
 import { resolveChatSkillPreset } from '@/shared/config/chat-skills'
-import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
+import { useSkillCatalog } from '@/shared/skills/hooks/useSkillCatalog'
 import type { ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
 
@@ -111,10 +111,7 @@ export function useChatDetailPage(): ChatDetailPageController {
     parseChatPanelEntry(Router.getParams()),
   )
   const { entry } = entryContext
-  const catalogSkills = useStore(useSkillCatalogStore, (state) => state.skills)
-  useEffect(() => {
-    void useSkillCatalogStore.getState().load()
-  }, [])
+  const { skills: catalogSkills, refresh: refreshSkillCatalog } = useSkillCatalog()
   const baseConversationId = resolveEntryConversationId(entry)
   const [pageStore] = useState(() => createChatDetailPageStore())
   const sessionConversationId = useStore(pageStore, (state) => state.sessionConversationId)
@@ -163,6 +160,7 @@ export function useChatDetailPage(): ChatDetailPageController {
     if (user === null) {
       return
     }
+    void refreshSkillCatalog()
     void Taro.setNavigationBarTitle({ title: CHAT_DETAIL_PAGE_COPY.navigationTitle })
     if (entry.kind === 'history' && entry.conversationId !== null) {
       void chatController.openConversation(entry.conversationId)

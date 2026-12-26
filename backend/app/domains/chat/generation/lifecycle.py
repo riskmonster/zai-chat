@@ -7,7 +7,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.capabilities.llm import KEY_SOURCE_PLATFORM, platform_default_credential
 from app.capabilities.prompts import (
+    SkillManifest,
     SkillParamsError,
+    SkillSubSkill,
     find_sub_skill,
     get_skill_manifest,
     merge_skill_params,
@@ -23,6 +25,7 @@ from app.domains.chat.message import (
     persist_message,
     require_conversation,
 )
+from app.domains.chat.skill_context import normalize_skill_context
 from app.repositories.chat.messages import update_assistant_message
 from app.repositories.chat.runs import (
     count_user_runs_since,
@@ -55,18 +58,23 @@ async def create_generation_run(
     # skill/sub_skill, 避免历史会话重开后退回默认技能; 显式携带时以本次为准。
     explicit_skill_id = skill_id
     explicit_sub_skill_id = sub_skill_id
-    effective_skill_id = (
+    raw_effective_skill_id = (
         explicit_skill_id if explicit_skill_id is not None else conversation.skill_id
     )
-    manifest = get_skill_manifest(effective_skill_id)
-    if manifest is None:
-        raise ApiError(400, "SKILL_UNKNOWN", "未知的技能")
-
-    effective_sub_skill_id = (
+    raw_effective_sub_skill_id = (
         explicit_sub_skill_id
         if explicit_sub_skill_id is not None
         else (conversation.sub_skill_id if explicit_skill_id is None else None)
     )
+    normalized = normalize_skill_context(
+        raw_effective_skill_id,
+        raw_effective_sub_skill_id,
+    )
+    manifest = get_skill_manifest(normalized.skill_id)
+    if manifest is None:
+        raise ApiError(400, "SKILL_UNKNOWN", "未知的技能")
+
+    effective_sub_skill_id = normalized.sub_skill_id
     sub_skill = find_sub_skill(manifest, effective_sub_skill_id)
     if effective_sub_skill_id is not None and sub_skill is None:
         raise ApiError(400, "SKILL_SUB_UNKNOWN", "未知的技能子类")
@@ -82,7 +90,8 @@ async def create_generation_run(
         if binding_changed or conversation.skill_params is None
         else dict(conversation.skill_params)
     )
-    accumulated_params.update(params or {})
+    if not normalized.is_migrated:
+        accumulated_params.update(params or {})
     effective_params = merge_skill_params(
         manifest,
         sub_skill=sub_skill,
@@ -194,6 +203,17 @@ async def create_retry_run(
     if source_run.status in ("queued", "streaming"):
         raise ApiError(409, "RUN_IN_PROGRESS", "生成任务仍在进行中")
 
+    normalized = normalize_skill_context(source_run.skill_id, source_run.sub_skill_id)
+    migrated_manifest: SkillManifest | None = None
+    migrated_sub_skill: SkillSubSkill | None = None
+    if normalized.is_migrated:
+        migrated_manifest = get_skill_manifest(normalized.skill_id)
+        if migrated_manifest is None:
+            raise ApiError(400, "SKILL_UNKNOWN", "未知的技能")
+        migrated_sub_skill = find_sub_skill(migrated_manifest, normalized.sub_skill_id)
+        if normalized.sub_skill_id is not None and migrated_sub_skill is None:
+            raise ApiError(400, "SKILL_SUB_UNKNOWN", "未知的技能子类")
+
     run_id = uuid4()
     assistant_message = await persist_assistant_message(
         session,
@@ -214,13 +234,22 @@ async def create_retry_run(
         assistant_message_id=assistant_message.id,
         request_id=request_id,
     )
-    run.skill_id = source_run.skill_id
-    run.skill_version = source_run.skill_version
-    run.manifest_digest = source_run.manifest_digest
-    run.sub_skill_id = source_run.sub_skill_id
-    run.skill_params = (
-        dict(source_run.skill_params) if source_run.skill_params is not None else None
-    )
+    if migrated_manifest is not None:
+        run.skill_id = migrated_manifest.skill_id
+        run.skill_version = migrated_manifest.version
+        run.manifest_digest = migrated_manifest.manifest_digest
+        run.sub_skill_id = (
+            migrated_sub_skill.sub_skill_id if migrated_sub_skill is not None else None
+        )
+        run.skill_params = None
+    else:
+        run.skill_id = source_run.skill_id
+        run.skill_version = source_run.skill_version
+        run.manifest_digest = source_run.manifest_digest
+        run.sub_skill_id = source_run.sub_skill_id
+        run.skill_params = (
+            dict(source_run.skill_params) if source_run.skill_params is not None else None
+        )
     run.credential_source = source_run.credential_source
     await session.flush()
     return run, assistant_message.id

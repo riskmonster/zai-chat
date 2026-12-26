@@ -32,20 +32,20 @@ corpus 模块结构（`app/capabilities/mcp_modules/corpus/`）：`registry.py`�
 | 模块注册                   | `McpModuleRegistry` 自动扫描 → `corpus`+`profile`；`MCP_MODULES` allowlist                                                                                                    | unit                 | `tests/unit/capabilities/mcp_modules/test_registry.py`、`test_local_mcp.py`                                    |
 | 文档翻译门禁               | 意图判定与 skill 无关：方向关键词 / 泛化翻译措辞+ja `target_lang` / 显式非日文方向通知；params 单独永不触发                                                                   | unit                 | `test_document_translation.py`（新签名无 skill_id）                                                            |
 | 翻译子技能 doc_type        | `translate-clinical`→paper（literature 子技能，现行）；`translate-general`/`translate-medical` 已删→other                                                                     | unit                 | `test_document_translation.py::test_resolve_doc_type_*`                                                        |
-| 技能目录下发               | `/skills` 返回 literature + translate-clinical，与前端 `CHAT_SKILLS` 对齐                                                                                                     | contract+integration | `tests/integration/api/test_skills.py`、前端 `tests/contract`                                                  |
+| 技能目录下发               | `/skills` 返回 literature + translate-clinical；前端由 `useSkillCatalog` 动态拉取，每次页面显示刷新                                                                           | contract+integration | `tests/integration/api/test_skills.py`、前端 `tests/unit/shared/skills/useSkillCatalog.test.ts`                |
 | 翻译流水线 e2e             | 显式非日文 `target_lang`+翻译措辞 → notice 不建 job；附件继承 follow-up 派发                                                                                                  | integration          | `tests/integration/api/test_document_translation_flow.py`                                                      |
 
 ## 兼容性说明
 
-- `translate` skill 已从目录移除，`document_translation.py`
-  不再感知 skill_id：判定只依赖文本方向关键词与 `target_lang`/`source_lang`/`doc_type`
-  参数；历史会话中的旧 skill_id 仅作为普通字符串存储，不再影响派发。
+- `translate` skill 已从目录移除，历史会话在读取、发送、重试和已排队运行执行前统一归一化：
+  `translate-medical` → `literature/translate-clinical`，`translate-general` 与无子域绑定 →
+  `chat/chat-write`，同时丢弃不兼容的旧参数。
 - 文献远程检索工具链（`tools/literature/`、`config/tools/literature/`、`deploy/mcp-servers/`
   jstage+pubmed-cinii sidecar）已整体移除——语料事实源唯一收敛至 corpus MCP。
 - corpus 工具超时/预算覆盖在 `config/tools/corpus/*.yaml`；excerpt 产出 ~2.8KB < dispatcher
   `tool_note_max_chars=3000`，不依赖全局配置。
-- 子技能 id `translate-clinical` 为历史命名（现承载临床医学域），改名会破坏 `/skills` 契约与前端
-  `CHAT_SKILLS` 对齐，保留不动。
+- 子技能 id `translate-clinical` 为历史命名（现承载临床医学域）；它是稳定接口 ID，既用于 `/skills`
+  契约，也用于旧会话兼容映射，因此保留不动。
 
 ## 已知遗留（非测试缺口，待修复项）
 

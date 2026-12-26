@@ -1,70 +1,53 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
-import type { SkillList } from '@/generated/openapi/types'
+import type { ChatSkill } from '@/shared/config/chat-skills'
 import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
 
-const { listSkillsMock } = vi.hoisted(() => ({
-  listSkillsMock: vi.fn(),
-}))
-
-vi.mock('@/shared/api/skills', () => ({
-  skillsApi: { listSkills: listSkillsMock },
-}))
-
-const CATALOG: SkillList = {
-  items: [
-    {
-      id: 'wear',
-      name: '穿搭',
-      description: '按场合、天气和风格，给你能直接照着穿的搭配方案。',
-      shortLabel: '穿',
-      placeholder: '描述场合、天气，或上传想搭配的单品',
-      suggestions: ['今天通勤怎么穿'],
-      paramsSchema: {},
-      subSkills: [
-        {
-          id: 'wear-commute',
-          name: '通勤穿搭',
-          description: '写字楼、通勤路上与差旅场合的得体搭配。',
-          placeholder: '说说通勤场景、公司着装要求和天气',
-          suggestions: ['通勤一周穿搭计划'],
-        },
-      ],
-    },
-  ],
-}
+const SKILLS: readonly ChatSkill[] = [
+  {
+    id: 'literature',
+    shortLabel: '文献',
+    name: '文献解答',
+    description: '基于医学文献库的临床问答，给出有出处、有证据等级的循证解答。',
+    placeholder: '提出临床问题，说说学科与想了解的深度',
+    suggestions: ['高血压一线用药怎么选'],
+    subSkills: [],
+  },
+]
 
 describe('skill catalog store', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
     useSkillCatalogStore.setState({ status: 'idle', skills: [] })
   })
 
-  it('loads and maps the backend catalog once', async () => {
-    listSkillsMock.mockResolvedValue(CATALOG)
+  it('applies a loaded catalog and transitions to ready', () => {
+    useSkillCatalogStore.getState().beginRefresh()
+    expect(useSkillCatalogStore.getState().status).toBe('loading')
 
-    await useSkillCatalogStore.getState().load()
+    useSkillCatalogStore.getState().applyCatalog(SKILLS)
 
     const state = useSkillCatalogStore.getState()
     expect(state.status).toBe('ready')
-    expect(state.skills).toHaveLength(1)
-    expect(state.skills[0]?.id).toBe('wear')
-    expect(state.skills[0]?.subSkills[0]?.id).toBe('wear-commute')
-    expect(listSkillsMock).toHaveBeenCalledTimes(1)
-
-    await useSkillCatalogStore.getState().load()
-    expect(listSkillsMock).toHaveBeenCalledTimes(1)
+    expect(state.skills).toEqual(SKILLS)
   })
 
-  it('transitions to error and retries on next load', async () => {
-    listSkillsMock.mockRejectedValueOnce(new Error('network'))
-    listSkillsMock.mockResolvedValueOnce(CATALOG)
+  it('marks an initial refresh failure as error', () => {
+    useSkillCatalogStore.getState().beginRefresh()
+    useSkillCatalogStore.getState().markRefreshFailed()
 
-    await useSkillCatalogStore.getState().load()
     expect(useSkillCatalogStore.getState().status).toBe('error')
+  })
 
-    await useSkillCatalogStore.getState().load()
+  it('keeps the previous catalog visible when a refresh fails', () => {
+    useSkillCatalogStore.getState().applyCatalog(SKILLS)
+    useSkillCatalogStore.getState().beginRefresh()
+
     expect(useSkillCatalogStore.getState().status).toBe('ready')
-    expect(listSkillsMock).toHaveBeenCalledTimes(2)
+
+    useSkillCatalogStore.getState().markRefreshFailed()
+
+    const state = useSkillCatalogStore.getState()
+    expect(state.status).toBe('ready')
+    expect(state.skills).toEqual(SKILLS)
   })
 })

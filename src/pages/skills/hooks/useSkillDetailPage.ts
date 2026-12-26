@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useDidShow } from '@tarojs/taro'
+import { useState } from 'react'
 import { Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
 import { useRequireAuth } from '@/shared/auth/auth-hooks'
-import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
+import { useSkillCatalog } from '@/shared/skills/hooks/useSkillCatalog'
 
 import type {
   SkillDetailData,
@@ -17,15 +18,14 @@ export function useSkillDetailPage(): SkillDetailPageController {
   const routeParams = Router.getParams<{ id?: string }>()
   useRequireAuth()
   const routeSkillId = routeParams.id ?? ''
-  const categories = useStore(useSkillCatalogStore, (state) =>
-    state.status === 'ready' ? state.skills : null,
-  )
+  const { status, skills: catalogSkills, refresh } = useSkillCatalog()
+  const categories = status === 'ready' ? catalogSkills : null
   const [pageStore] = useState(() => createSkillDetailPageStore())
   const selectedSubSkillId = useStore(pageStore, (state) => state.selectedSubSkillId)
 
-  useEffect(() => {
-    void useSkillCatalogStore.getState().load()
-  }, [])
+  useDidShow(() => {
+    void refresh()
+  })
 
   const skillIndex = (categories ?? []).findIndex((skill) => skill.id === routeSkillId)
   const source = skillIndex >= 0 ? categories?.[skillIndex] : undefined

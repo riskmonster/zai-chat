@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 import httpx
 from sqlalchemy import select
 
+from app.db.models.conversation import Conversation
 from app.db.models.generation_run import GenerationRun
 from app.db.session import async_session_factory
 from tests.helpers import LAST_LLM_MESSAGES, cleanup_user, login
@@ -34,6 +35,102 @@ async def test_skills_catalog_endpoint(client: httpx.AsyncClient) -> None:
         assert literature["shortLabel"] == "文献"
         literature_sub_ids = {sub["id"] for sub in literature["subSkills"]}
         assert "translate-clinical" in literature_sub_ids
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_legacy_translate_conversation_is_normalized_on_read_and_send(
+    client: httpx.AsyncClient,
+) -> None:
+    openid = f"test-{uuid4().hex}"
+    try:
+        auth = await login(client, openid)
+        headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+        cases = [
+            (
+                "translate-medical",
+                "literature",
+                "translate-clinical",
+                "你是文献解答技能",
+            ),
+            ("translate-general", "chat", "chat-write", "写作与文本加工"),
+        ]
+        for legacy_sub_id, expected_skill_id, expected_sub_id, prompt_marker in cases:
+            created = await client.post(
+                "/api/v1/conversations",
+                headers=headers,
+                json={"title": "legacy skill"},
+            )
+            assert created.status_code == 201, created.text
+            conversation_id = UUID(created.json()["data"]["id"])
+
+            async with async_session_factory() as session:
+                conversation = await session.get(Conversation, conversation_id)
+                assert conversation is not None
+                conversation.skill_id = "translate"
+                conversation.sub_skill_id = legacy_sub_id
+                conversation.skill_params = {"target_lang": "English"}
+                await session.commit()
+
+            detail = await client.get(
+                f"/api/v1/conversations/{conversation_id}",
+                headers=headers,
+            )
+            assert detail.status_code == 200, detail.text
+            normalized = detail.json()["data"]
+            assert normalized["skillId"] == expected_skill_id
+            assert normalized["subSkillId"] == expected_sub_id
+            assert normalized["skillParams"] is None
+
+            accepted = await client.post(
+                f"/api/v1/conversations/{conversation_id}/messages",
+                headers=headers,
+                json={
+                    "clientMessageId": str(uuid4()),
+                    "content": {"type": "text", "text": "继续上一个话题"},
+                    "stream": True,
+                    "skillId": "translate",
+                    "subSkillId": legacy_sub_id,
+                    "params": {"target_lang": "English"},
+                },
+            )
+            assert accepted.status_code == 201, accepted.text
+            run_id = UUID(accepted.json()["data"]["runId"])
+
+            async with async_session_factory() as session:
+                run = await session.get(GenerationRun, run_id)
+                assert run is not None
+                assert run.skill_id == expected_skill_id
+                assert run.sub_skill_id == expected_sub_id
+                assert not (run.skill_params or {}).get("target_lang")
+
+            system_message = next(
+                message for message in LAST_LLM_MESSAGES if message.role == "system"
+            )
+            assert prompt_marker in system_message.content
+
+            async with async_session_factory() as session:
+                run = await session.get(GenerationRun, run_id)
+                assert run is not None
+                run.skill_id = "translate"
+                run.sub_skill_id = legacy_sub_id
+                run.skill_params = {"target_lang": "English"}
+                await session.commit()
+
+            retried = await client.post(
+                f"/api/v1/runs/{run_id}/retry",
+                headers=headers,
+                json={},
+            )
+            assert retried.status_code == 201, retried.text
+            retried_run_id = UUID(retried.json()["data"]["id"])
+
+            async with async_session_factory() as session:
+                retried_run = await session.get(GenerationRun, retried_run_id)
+                assert retried_run is not None
+                assert retried_run.skill_id == expected_skill_id
+                assert retried_run.sub_skill_id == expected_sub_id
+                assert not (retried_run.skill_params or {}).get("target_lang")
     finally:
         await cleanup_user(openid)
 
