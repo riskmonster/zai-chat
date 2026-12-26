@@ -176,10 +176,7 @@
   padding: var(--chat-document-padding-block) var(--chat-content-gutter) 0;
 }
 
-.chat-message__bubble--assistant:not(
-    .chat-message__bubble--document,
-    .chat-message__bubble--structured
-  )::before {
+.chat-message__bubble--assistant.chat-message__bubble--plain::before {
   position: absolute;
   top: 26px;
   right: 100%;

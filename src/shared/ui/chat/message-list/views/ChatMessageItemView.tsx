@@ -76,6 +76,8 @@ export function ChatMessageItemView(props: ChatMessageItemViewProps): ReactEleme
   if (message.role === 'assistant') {
     roleClass = isDocument ? 'chat-message__row--document' : 'chat-message__row--assistant'
   }
+  const plainBubbleClass =
+    message.role === 'assistant' && !isDocument ? ' chat-message__bubble--plain' : ''
   return (
     <View
       className={`chat-message__row-wrap${isDocument ? ' chat-message__row-wrap--document' : ''}`}
@@ -116,7 +118,7 @@ export function ChatMessageItemView(props: ChatMessageItemViewProps): ReactEleme
           <View
             className={`chat-message__bubble chat-message__bubble--${message.role}${
               message.isErrorState === true ? ' chat-message__bubble--error' : ''
-            }${isDocument ? ' chat-message__bubble--document' : ' chat-message__bubble--bubble'}`}
+            }${isDocument ? ' chat-message__bubble--document' : ' chat-message__bubble--bubble'}${plainBubbleClass}`}
           >
             {isDocument ? (
               <View className='chat-message__document-content'>{renderBubbleContent(props)}</View>
