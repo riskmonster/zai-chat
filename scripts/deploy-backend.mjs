@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -34,13 +34,29 @@ const syncExcludes = [
   '*/.venv',
 ]
 
+const backendRootExcludes = new Set([
+  '.env',
+  '.mypy_cache',
+  '.pytest_cache',
+  '.ruff_cache',
+  '.venv',
+  '__pycache__',
+  'shared_documents',
+])
+
+const backendTarPaths = readdirSync(path.join(rootDir, 'backend'), { withFileTypes: true })
+  .map((entry) => entry.name)
+  .filter((name) => !backendRootExcludes.has(name))
+  .sort()
+  .map((name) => `backend/${name}`)
+
 const tarArgs = [
   '-czf',
   '-',
   ...syncExcludes.flatMap((pattern) => ['--exclude', pattern]),
   '-C',
   rootDir,
-  'backend',
+  ...backendTarPaths,
   'deploy',
 ]
 
@@ -165,10 +181,11 @@ async function main() {
 
   if (!skipBuild) {
     killStaleCompose()
-    const compose = `cd ${deployDirectory} && docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml`
+    const compose =
+      'docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml'
     // 先构建镜像并物化语料卷（manifest 增量下载），再启动 api/worker。
     remote(
-      `${compose} build && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} run --rm corpus-sync && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} up -d`,
+      `cd ${deployDirectory} && ${compose} build && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} run --rm corpus-sync && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} up -d`,
     )
   }
 
