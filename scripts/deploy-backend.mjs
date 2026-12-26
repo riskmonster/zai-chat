@@ -91,6 +91,31 @@ function runOrThrow(command, args, options = {}) {
   }
 }
 
+function remoteMirrorSyncCommand() {
+  return [
+    'set -eu',
+    `stage_dir="$(mktemp -d '${deployDirectory}/.deploy-stage.XXXXXX')"`,
+    'cleanup() { rm -rf -- "$stage_dir"; }',
+    'trap cleanup EXIT',
+    'tar -xzf - -C "$stage_dir" --no-same-owner',
+    'for item in .env .mypy_cache .pytest_cache .ruff_cache .venv shared_documents; do',
+    `  if [ -e "${deployDirectory}/backend/$item" ] || [ -L "${deployDirectory}/backend/$item" ]; then`,
+    `    mv "${deployDirectory}/backend/$item" "$stage_dir/backend/$item"`,
+    '  fi',
+    'done',
+    `for path in "${deployDirectory}"/deploy/backend.env.production* "${deployDirectory}"/deploy/production.local.json; do`,
+    '  if [ -e "$path" ] || [ -L "$path" ]; then',
+    '    mv "$path" "$stage_dir/deploy/"',
+    '  fi',
+    'done',
+    `rm -rf -- "${deployDirectory}/backend" "${deployDirectory}/deploy"`,
+    `mv "$stage_dir/backend" "${deployDirectory}/backend"`,
+    `mv "$stage_dir/deploy" "${deployDirectory}/deploy"`,
+    'trap - EXIT',
+    'rm -rf -- "$stage_dir"',
+  ].join('\n')
+}
+
 function syncCode() {
   const tar = spawnSync('tar', tarArgs, {
     cwd: rootDir,
@@ -104,15 +129,11 @@ function syncCode() {
     throw new Error(`tar pack failed with exit code ${tar.status}.`)
   }
 
-  const ssh = spawnSync(
-    'ssh',
-    [...sshBaseArgs, sshTarget, `tar -xzf - -C ${deployDirectory} --no-same-owner`],
-    {
-      cwd: rootDir,
-      input: tar.stdout,
-      stdio: ['pipe', 'inherit', 'inherit'],
-    },
-  )
+  const ssh = spawnSync('ssh', [...sshBaseArgs, sshTarget, remoteMirrorSyncCommand()], {
+    cwd: rootDir,
+    input: tar.stdout,
+    stdio: ['pipe', 'inherit', 'inherit'],
+  })
   if (ssh.error !== undefined) {
     throw ssh.error
   }
