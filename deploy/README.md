@@ -52,7 +52,7 @@ docker compose \
 docker compose \
   --env-file deploy/backend.env.production \
   -f deploy/docker-compose.production.yml \
-  run --rm corpus-sync
+  run --rm --build corpus-sync
 docker compose \
   --env-file deploy/backend.env.production \
   -f deploy/docker-compose.production.yml \
@@ -81,7 +81,7 @@ docker compose \
    `corpus/`），私有 bucket 通过 V1 签名 URL 读写。
 
 3. **服务器物化**：`deploy-backend.mjs` 在 `up -d` 前自动执行
-   `docker compose run --rm corpus-sync`——按 manifest 校验 `zai-chat-corpus`
+   `docker compose run --rm --build corpus-sync`——按 manifest 校验 `zai-chat-corpus`
    卷内文件（size+sha256），缺失/不一致的从 OSS 增量下载，api/worker 以只读方式挂载该卷到
    `/app/shared_documents`。
 

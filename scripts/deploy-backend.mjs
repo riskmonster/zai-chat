@@ -206,9 +206,11 @@ async function main() {
     const compose =
       'docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml'
     // 先构建镜像并物化语料卷（manifest 增量下载），再启动 api/worker。
+    // corpus-sync 属于 corpus-tools profile，`compose build` 不会构建它；
+    // 必须靠 `run --build` 保证同步容器跑的是本次部署的最新代码。
     const corpusSync = skipCorpusSync
       ? ''
-      : ` && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} run --rm corpus-sync`
+      : ` && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} run --rm --build corpus-sync`
     remote(
       `cd ${deployDirectory} && ${compose} build${corpusSync} && timeout ${COMPOSE_TIMEOUT_SECONDS}s ${compose} up -d`,
     )

@@ -109,7 +109,8 @@ services:
 
   # 一次性语料同步：按 app/domains/rag_document/corpus-manifest.json 从
   # 对象存储增量物化到 zai-chat-corpus 卷；deploy 时在 up 前执行
-  # `docker compose run --rm corpus-sync`。
+  # `docker compose run --rm --build corpus-sync`（--build 必需：本服务属
+  # corpus-tools profile，`compose build` 不会构建它，避免跑到旧镜像）。
   corpus-sync:
     profiles:
       - corpus-tools
