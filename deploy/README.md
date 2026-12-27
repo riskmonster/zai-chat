@@ -85,8 +85,14 @@ docker compose \
    卷内文件（size+sha256），缺失/不一致的从 OSS 增量下载，api/worker 以只读方式挂载该卷到
    `/app/shared_documents`。
 
-服务器 `backend.env.production` 需配置 `OSS_BUCKET`、`OSS_ENDPOINT`、
-`OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`（建议只读 AK 供 sync；push 用另行持有的写 AK 在本机执行）。
+   校验全量命中时不发起任何网络请求，也不要求 OSS 凭据；仅当存在缺失/过期文件时才读取
+   `OSS_*`。语料 manifest 未变更的常规发版无需配置 OSS。
+
+服务器 `backend.env.production` 仅在语料 manifest 变更、需要增量下载时才需配置
+`OSS_BUCKET`、`OSS_ENDPOINT`、`OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`
+（建议只读 AK 供 sync；push 用另行持有的写 AK 在本机执行）。未配置时若语料卷缺文件，`corpus-sync`
+会以 `missing OSS env vars` 明确失败——此时应先在本机 `distribution push`
+上传语料并补齐服务器凭据，或人工把语料同步进卷后用 `--skip-corpus-sync` 部署。
 
 Nginx 必须在现有 `flumenflow.net` server block 中加入 `/api/` 反代，然后执行：
 

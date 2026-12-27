@@ -128,6 +128,45 @@ def test_sync_corpus_downloads_only_missing(tmp_path: Path) -> None:
     assert (current_dir / "stale.md").read_bytes() == b"new-bytes"
 
 
+def test_sync_corpus_fully_verified_needs_no_oss_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = b"corpus-bytes"
+    entry = _entry("jp/x/a.md", content)
+    manifest = CorpusManifest(generated_at="", prefix="corpus/", files=(entry,))
+    root = tmp_path / "corpus"
+    target = root / "jp/x/a.md"
+    target.parent.mkdir(parents=True)
+    target.write_bytes(content)
+    for name in (
+        "OSS_BUCKET",
+        "OSS_ENDPOINT",
+        "OSS_ACCESS_KEY_ID",
+        "OSS_ACCESS_KEY_SECRET",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+    verified, downloaded, failed = sync_corpus(root, manifest)
+    assert (verified, downloaded, failed) == (1, 0, 0)
+
+
+def test_sync_corpus_missing_file_requires_oss_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    entry = _entry("jp/x/a.md", b"expected")
+    manifest = CorpusManifest(generated_at="", prefix="corpus/", files=(entry,))
+    for name in (
+        "OSS_BUCKET",
+        "OSS_ENDPOINT",
+        "OSS_ACCESS_KEY_ID",
+        "OSS_ACCESS_KEY_SECRET",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+    with pytest.raises(DistributionError, match="OSS_BUCKET"):
+        sync_corpus(tmp_path, manifest)
+
+
 def test_sync_corpus_reports_sha_mismatch(tmp_path: Path) -> None:
     entry = _entry("jp/x/a.md", b"expected")
     manifest = CorpusManifest(generated_at="", prefix="corpus/", files=(entry,))

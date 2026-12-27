@@ -8,7 +8,9 @@ from object storage. Application code keeps consuming local paths only;
 network access lives exclusively in this provisioning layer.
 
 Object storage is Aliyun OSS (V1 signed URLs), implemented with stdlib
-only — no SDK dependency. Credentials come from ``OSS_*`` env vars.
+only — no SDK dependency. Credentials come from ``OSS_*`` env vars and are
+required only when the local corpus volume is missing or stale entries
+that must be downloaded; a fully verified volume syncs without them.
 
 CLI::
 
@@ -296,10 +298,24 @@ def _download_one(
     return "downloaded"
 
 
+def _scan_pending(
+    root: Path, manifest: CorpusManifest
+) -> tuple[int, list[ManifestEntry]]:
+    """Split manifest entries into verified-on-disk and pending-download."""
+    verified = 0
+    pending: list[ManifestEntry] = []
+    for entry in manifest.files:
+        if is_current(root / entry.path, entry):
+            verified += 1
+        else:
+            pending.append(entry)
+    return verified, pending
+
+
 def sync_corpus(
     root: Path,
     manifest: CorpusManifest,
-    config: OssConfig,
+    config: OssConfig | None = None,
     *,
     fetch: Callable[[str], bytes] | None = None,
     workers: int = _DOWNLOAD_WORKERS,
@@ -309,15 +325,17 @@ def sync_corpus(
     Returns ``(verified, downloaded, failed)``. Existing files whose
     size+sha256 already match are skipped; mismatches are re-downloaded.
     Extra files under ``root`` are left untouched (registry gates access).
+
+    ``config`` may be omitted: OSS credentials are resolved lazily and only
+    when at least one manifest entry is missing or stale on disk.
     """
-    verified = downloaded = failed = 0
-    pending: list[ManifestEntry] = []
-    for entry in manifest.files:
-        target = root / entry.path
-        if is_current(target, entry):
-            verified += 1
-        else:
-            pending.append(entry)
+    verified, pending = _scan_pending(root, manifest)
+    if not pending:
+        return verified, 0, 0
+    if config is None:
+        config = OssConfig.from_env()
+
+    downloaded = failed = 0
 
     def _job(entry: ManifestEntry) -> bool:
         try:
@@ -370,10 +388,9 @@ def _cmd_manifest(args: argparse.Namespace) -> int:
 
 
 def _cmd_sync(args: argparse.Namespace) -> int:
-    config = OssConfig.from_env()
     manifest = load_manifest(Path(args.manifest) if args.manifest else MANIFEST_PATH)
     root = Path(args.root) if args.root else catalog.corpus_root()
-    verified, downloaded, failed = sync_corpus(root, manifest, config)
+    verified, downloaded, failed = sync_corpus(root, manifest)
     print(
         f"corpus sync: verified={verified} downloaded={downloaded} failed={failed}"
     )
