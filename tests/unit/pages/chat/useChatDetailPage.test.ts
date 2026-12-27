@@ -146,7 +146,7 @@ describe('useChatDetailPage', () => {
       expect(controllerMock.openConversation).toHaveBeenCalledWith('conv-1')
     })
     expect(result.current.model.sessionKey).toBe('history:conv-1')
-    expect(result.current.model.initialPrompt).toBe('你好')
+    expect(result.current.model.draftSeed).toEqual({ text: '你好', seq: 1 })
     expect(controllerMock.startNewConversation).not.toHaveBeenCalled()
 
     await act(async () => {

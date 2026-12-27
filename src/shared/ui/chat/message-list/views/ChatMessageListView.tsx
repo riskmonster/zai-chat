@@ -13,6 +13,9 @@ export default function ChatMessageListView(props: ChatMessageListViewProps): Re
   const { model, actions } = props
   return (
     <View className='chat-message-list'>
+      {model.listHeader !== null && model.listHeader !== undefined ? (
+        <View className='chat-message-list__header'>{model.listHeader}</View>
+      ) : null}
       <ScrollView
         className='chat-message-list__scroll'
         enableFlex

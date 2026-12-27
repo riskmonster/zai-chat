@@ -29,6 +29,13 @@ routes:
     tag: Skills
     auth: bearer
     response: envelope
+  - id: meta.corpus_catalog
+    method: GET
+    path: /api/v1/corpus/catalog
+    operation_id: getCorpusCatalog
+    tag: Corpus
+    auth: bearer
+    response: envelope
   - id: meta.about
     method: GET
     path: /api/v1/about

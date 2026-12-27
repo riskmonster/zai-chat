@@ -11,6 +11,10 @@ export function displayDocTypeEnum(field: API.DocTypeEnum) {
   }[field];
 }
 
+export function displayLangEnum(field: API.LangEnum) {
+  return { zh: 'zh', ja: 'ja', en: 'en' }[field];
+}
+
 export function displayRoleEnum(field: API.RoleEnum) {
   return {
     user: 'user',

@@ -43,8 +43,6 @@ export const CHAT_COMPOSER_COPY = {
   sendAria: '发送消息',
   stopAria: '停止生成',
   generating: '当前正在生成，请先停止',
-  sendLabel: '发送',
-  stopLabel: '停止',
   inputPlaceholder: '输入消息',
   holdToTalk: '按住 说话',
   voiceRelease: '松开 发送',
@@ -54,7 +52,6 @@ export const CHAT_COMPOSER_COPY = {
   voiceUnavailable: '当前环境不支持语音输入',
   voiceToggleAria: '切换语音输入',
   keyboardToggleAria: '切换键盘输入',
-  pickDocumentAria: '选择文档',
   maxLength: 15000,
   charCountThreshold: 14000,
 } as const

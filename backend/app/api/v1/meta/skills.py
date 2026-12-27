@@ -8,7 +8,12 @@ from app.capabilities.prompts import (
 from app.core.request_context import get_request_id
 from app.domains.auth.dependencies import CurrentUserDep
 from app.schemas.common import ApiEnvelope
-from app.schemas.skill import SkillListOut, SkillOut, SkillSubSkillOut
+from app.schemas.skill import (
+    SkillListOut,
+    SkillOut,
+    SkillSubSkillOut,
+    greeting_to_out,
+)
 
 router = APIRouter(prefix="/skills", tags=["Skills"])
 
@@ -21,6 +26,7 @@ def _to_sub_skill_out(item: SkillSubSkill) -> SkillSubSkillOut:
         description=item.description,
         placeholder=ui.placeholder if ui is not None else "",
         suggestions=list(ui.suggestions) if ui is not None else [],
+        greeting=greeting_to_out(ui.greeting) if ui is not None else None,
     )
 
 
@@ -37,6 +43,7 @@ def _to_skill_out(manifest: SkillManifest) -> SkillOut:
         suggestions=list(ui.suggestions),
         params_schema=dict(manifest.params_schema),
         sub_skills=[_to_sub_skill_out(item) for item in manifest.sub_skills.values()],
+        greeting=greeting_to_out(ui.greeting),
     )
 
 

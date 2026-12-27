@@ -393,6 +393,48 @@ export type ConversationsUsingPostResponses = {
   500: ErrorResponse;
 };
 
+export type CorpusCatalog = {
+  disciplines: CorpusCatalogDiscipline[];
+};
+
+export type CorpusCatalogDiscipline = {
+  /** Discipline name shared by the zh/jp registry layers */
+  name: string;
+  items: CorpusCatalogItem[];
+};
+
+export type CorpusCatalogItem = {
+  /** Document kind (textbook/guideline/paper/drug-label/surveillance/wiki/other) */
+  kind: string;
+  /** Book title when declared, otherwise the entry title */
+  title: string;
+  lang: 'zh' | 'ja' | 'en';
+  year?: number | null;
+  society?: string | null;
+  journal?: string | null;
+};
+
+export type CorpusCatalogResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: CorpusCatalog;
+  };
+
+export type CorpusCatalogUsingGetResponses = {
+  /**
+   * Corpus catalog grouped by discipline
+   */
+  200: CorpusCatalogResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
 export type CreateConversationRequest = {
   title?: string;
 };
@@ -469,6 +511,14 @@ export type HealthUsingGetResponses = {
    */
   500: HealthUsingGetResponse;
 };
+
+export enum LangEnum {
+  zh = 'zh',
+  ja = 'ja',
+  en = 'en',
+}
+
+export type ILangEnum = keyof typeof LangEnum;
 
 export type ListBlock = {
   type: 'list';
@@ -765,6 +815,28 @@ export type Skill = {
   /** JSON Schema validating the `params` field of SendMessageRequest */
   paramsSchema: Record<string, unknown>;
   subSkills: SkillSubSkill[];
+  /** Entry greeting rendered on the skill chat empty state */
+  greeting?: SkillGreeting | null;
+};
+
+export type SkillCapability = {
+  label: string;
+  description: string;
+};
+
+export type SkillGreeting = {
+  title: string;
+  subtitle: string;
+  steps: SkillGuideStep[];
+  capabilities: SkillCapability[];
+};
+
+export type SkillGuideStep = {
+  title: string;
+  /** Secondary copy shown under the step title */
+  hint: string;
+  /** Draft text injected into the composer when the step is tapped */
+  prompt: string;
 };
 
 export type SkillList = {
@@ -785,6 +857,8 @@ export type SkillSubSkill = {
   placeholder: string;
   /** Suggested prompts shown for this sub-skill */
   suggestions: string[];
+  /** Entry greeting override for this sub-skill */
+  greeting?: SkillGreeting | null;
 };
 
 export type SkillsUsingGetResponses = {

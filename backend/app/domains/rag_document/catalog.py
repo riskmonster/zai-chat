@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import logging
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from app.core.config import BACKEND_DIR, get_settings
@@ -37,6 +38,9 @@ class DocumentSpec:
     course: str | None = None
     source_url: str | None = None
     license: str | None = None
+    year: int | None = None
+    society: str | None = None
+    journal: str | None = None
 
     @property
     def suffix(self) -> str:
@@ -84,6 +88,10 @@ def scan_corpus(
         if not abs_path.is_file():
             continue
         seen.add(entry.corpus_path)
+        attrs = entry.attrs or {}
+        year = attrs.get("year")
+        society = attrs.get("society")
+        journal = attrs.get("journal")
         specs.append(
             DocumentSpec(
                 corpus_path=entry.corpus_path,
@@ -94,7 +102,62 @@ def scan_corpus(
                 book_title=entry.book_title or entry.title,
                 source_url=entry.source_url,
                 license=entry.license,
+                year=year if isinstance(year, int) else None,
+                society=society if isinstance(society, str) else None,
+                journal=journal if isinstance(journal, str) else None,
             )
         )
     logger.info("corpus scan: %d documents under %s", len(specs), base)
     return specs
+
+
+@dataclass(frozen=True, slots=True)
+class CatalogDiscipline:
+    """One discipline group of the corpus catalog (zh/jp items mixed)."""
+
+    name: str
+    items: tuple[DocumentSpec, ...]
+
+
+def _registry_stamp(domain_dir: Path = rag_loader.DOMAIN_DIR) -> tuple[int, int]:
+    """Cheap change detector over the file-system registry meta files."""
+    meta_files = rag_loader.iter_meta_files(domain_dir)
+    latest = max((path.stat().st_mtime_ns for path in meta_files), default=0)
+    index = domain_dir / "index.json"
+    count = len(meta_files)
+    if index.is_file():
+        latest = max(latest, index.stat().st_mtime_ns)
+        count += 1
+    return latest, count
+
+
+@lru_cache(maxsize=4)
+def _catalog_cached(stamp_mtime_ns: int, stamp_count: int) -> tuple[CatalogDiscipline, ...]:
+    specs = scan_corpus()
+    grouped: dict[str, list[DocumentSpec]] = {}
+    for spec in specs:
+        grouped.setdefault(spec.discipline, []).append(spec)
+    disciplines = tuple(
+        CatalogDiscipline(
+            name=name,
+            items=tuple(
+                sorted(
+                    grouped[name],
+                    key=lambda spec: (
+                        0 if spec.lang == "zh" else 1,
+                        spec.kind,
+                        spec.book_title,
+                    ),
+                )
+            ),
+        )
+        for name in sorted(grouped)
+    )
+    logger.info("corpus catalog cached: %d disciplines", len(disciplines))
+    return disciplines
+
+
+def corpus_catalog() -> tuple[CatalogDiscipline, ...]:
+    """Discipline-grouped catalog of every registered corpus document."""
+    mtime_ns, count = _registry_stamp()
+    return _catalog_cached(mtime_ns, count)

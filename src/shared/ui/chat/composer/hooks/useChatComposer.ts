@@ -21,16 +21,15 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
   const {
     runState = 'idle',
     placeholder = CHAT_COMPOSER_COPY.inputPlaceholder,
-    initialDraft = '',
+    draftSeed,
     composerNotice,
-    isMinimal = false,
-    onPickDocument,
+    isVoiceDisabled = false,
     onSubmit,
     onStop,
     onVoiceSubmit,
   } = props
 
-  const [composerStore] = useState(() => createChatComposerStore(initialDraft))
+  const [composerStore] = useState(() => createChatComposerStore(''))
   const draft = useStore(composerStore, (state) => state.draft)
   const isWaitingForSubmit = useStore(composerStore, (state) => state.isWaitingForSubmit)
   const composerMode = useStore(composerStore, (state) => state.composerMode)
@@ -51,8 +50,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
   const isSubmitting = isWaitingForSubmit || runState === 'submitting'
   const canUseTools = runState === 'idle'
   const canSubmit = canUseTools && draft.trim().length > 0
-  const hasVoiceToggle = !isMinimal
-  const hasDocumentPicker = typeof onPickDocument === 'function'
+  const hasVoiceToggle = !isVoiceDisabled
 
   const submit = async () => {
     if (composerStore.getState().isSubmittingRequest || !canSubmit) {
@@ -72,14 +70,6 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
 
   const handleInput = (event: ChatInputEvent) => {
     composerStore.getState().setDraft(event.detail.value)
-  }
-
-  const handlePickDocument = () => {
-    if (!canUseTools || onPickDocument === undefined) {
-      void Taro.showToast({ title: CHAT_COMPOSER_COPY.generating, icon: 'none' })
-      return
-    }
-    onPickDocument()
   }
 
   const handlePrimaryAction = () => {
@@ -103,6 +93,16 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     voiceCancelRef.current = false
     composerStore.getState().resetVoice()
   }, [composerStore, stopVoiceTimer])
+
+  const draftSeedRef = useRef(draftSeed)
+  draftSeedRef.current = draftSeed
+  const draftSeedSeq = draftSeed?.seq
+  useEffect(() => {
+    const seed = draftSeedRef.current
+    if (seed !== undefined) {
+      composerStore.getState().setDraft(seed.text)
+    }
+  }, [composerStore, draftSeedSeq])
 
   useEffect(() => stopVoiceTimer, [stopVoiceTimer])
 
@@ -265,7 +265,6 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     shouldShowCount: draft.length >= CHAT_COMPOSER_COPY.charCountThreshold,
     composerNotice,
     hasVoiceToggle,
-    hasDocumentPicker,
     composerMode: effectiveComposerMode,
     isVoiceRecording,
     isVoiceCancelHint,
@@ -274,7 +273,6 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
 
   const actions: ChatComposerActions = {
     handleInput,
-    handlePickDocument,
     handlePrimaryAction,
     handleToggleVoiceMode,
     handleVoiceTouchStart,

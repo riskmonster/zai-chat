@@ -66,6 +66,41 @@ describe('resolveChatSkillPreset', () => {
   })
 })
 
+const GREETING = {
+  title: '文献问答',
+  subtitle: '基于语料库',
+  steps: [{ title: '选学科', hint: '18 个学科', prompt: '我要查内科学' }],
+  capabilities: [{ label: '语料检索', description: '中日文语料' }],
+} as const
+
+describe('resolveChatSkillPreset greeting', () => {
+  it('passes through the level-1 greeting', () => {
+    const skills: readonly ChatSkill[] = [{ ...SKILLS[0], greeting: GREETING }, SKILLS[1]]
+
+    expect(resolveChatSkillPreset(skills, 'wear', null)?.greeting).toEqual(GREETING)
+  })
+
+  it('sub-skill greeting overrides the level-1 greeting', () => {
+    const subGreeting = { ...GREETING, title: '文献翻译' }
+    const skills: readonly ChatSkill[] = [
+      {
+        ...SKILLS[0],
+        greeting: GREETING,
+        subSkills: [{ ...SKILLS[0].subSkills[0], greeting: subGreeting }],
+      },
+      SKILLS[1],
+    ]
+
+    expect(resolveChatSkillPreset(skills, 'wear', 'wear-commute')?.greeting).toEqual(subGreeting)
+  })
+
+  it('keeps the level-1 greeting when the sub skill declares none', () => {
+    const skills: readonly ChatSkill[] = [{ ...SKILLS[0], greeting: GREETING }, SKILLS[1]]
+
+    expect(resolveChatSkillPreset(skills, 'wear', 'wear-commute')?.greeting).toEqual(GREETING)
+  })
+})
+
 describe('filterVisibleChatSkills', () => {
   it('keeps only the literature skill during the staged rollout', () => {
     const skills: readonly ChatSkill[] = [

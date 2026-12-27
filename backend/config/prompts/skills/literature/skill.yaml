@@ -54,6 +54,28 @@ ui:
   - 高血压一线用药怎么选
   - 儿科学教材里热性惊厥怎么讲
   - 这个指南推荐的检查流程是什么
+  greeting:
+    title: 你好，我是文献解答助手
+    subtitle: 基于院内医学语料库的循证问答，覆盖中日文教材、指南与论文
+    steps:
+    - title: 选学科
+      hint: 内科学、精神病学、药理学等 18 个学科
+      prompt: 我想查内科学相关文献
+    - title: 描述问题
+      hint: 越具体越好，可以直接写教材名或指南名
+      prompt: 高血压一线用药怎么选
+    - title: 选深度
+      hint: 简明速览、详细展开或循证详解
+      prompt: 用循证详解讲一下这个问题
+    capabilities:
+    - label: 语料检索
+      description: 覆盖中日文教材、指南、共识与论文
+    - label: 教材原文
+      description: 按书名与章节返回语料库原文
+    - label: 循证分级
+      description: 区分指南推荐、共识、教材与单项研究
+    - label: 中日互译
+      description: 中文提问可返回对应日文语料原文
 prompts:
   main:
     tools:
@@ -73,3 +95,23 @@ prompts:
         - 这个病的发病机制和诊疗要点
         - 指南对这类患者的推荐级别和证据等级
         - 内科学教材原文讲了什么
+        greeting:
+          title: 你好，我是临床文献助手
+          subtitle: 面向临床诊疗的循证问答，优先引用指南与教材原文
+          steps:
+          - title: 选学科
+            hint: 内科学、儿科学、急诊医学等临床学科
+            prompt: 我想查内科学相关临床文献
+          - title: 描述病情
+            hint: 写清楚诊断、用药或检查场景
+            prompt: 高血压患者合并肾功能不全，降压药怎么选
+          - title: 选深度
+            hint: 简明速览、详细展开或循证详解
+            prompt: 用循证详解讲一下这个问题
+          capabilities:
+          - label: 指南共识
+            description: 优先引用最新指南与专家共识
+          - label: 教材章节
+            description: 按教材章节定位原文出处
+          - label: 证据分级
+            description: 标注推荐级别与证据等级

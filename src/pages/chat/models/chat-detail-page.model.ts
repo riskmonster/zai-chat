@@ -1,6 +1,10 @@
 import { formatChatDayLabel } from '@/shared/lib/datetime'
 import type { ChatRunState, ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage, ChatMessageAction } from '@/shared/ui/chat/models/chat-message.model'
+import type {
+  ChatCatalogDiscipline,
+  ChatGreeting,
+} from '@/shared/ui/chat/entry-guide/models/chat-entry-guide.model'
 import type { ChatDetailModel, ChatMessageView } from './chat-view-model'
 import type { ChatTranslationJobPanelModel } from './chat-translation-job.model'
 
@@ -22,11 +26,18 @@ interface ChatDetailPageModel extends ChatDetailModel {
   chatRunState: ChatRunState
   /** 入口会话标识：history/skill/new，由路由参数解析 */
   sessionKey: string
-  initialPrompt: string
   /** 技能入口预设的输入框占位文案 */
   composerPlaceholder: string | undefined
-  /** 技能模块新建入口：空态不渲染欢迎区，输入栏进入极简模式 */
+  /** 技能模块新建入口：空态渲染引导，输入栏禁用语音切换 */
   isSkillEntry: boolean
+  /** 技能入口打招呼块（后端 ui.greeting 下发）；无 greeting 时为空态不渲染引导 */
+  entryGreeting: ChatGreeting | undefined
+  /** 语料库目录（GET /corpus/catalog）；undefined 表示加载中 */
+  corpusCatalog: readonly ChatCatalogDiscipline[] | undefined
+  /** 引导步骤点击后的输入框草稿注入 */
+  draftSeed: { text: string; seq: number } | undefined
+  /** 文档翻译直传进行中（禁用入口按钮） */
+  isDocumentTranslating: boolean
   /** 消息区底部的独立翻译任务卡片（直传创建，不绑定消息） */
   translationJobPanels: readonly { jobId: string; panel: ChatTranslationJobPanelModel }[]
   /** messageId → 气泡下方附加内容（翻译任务卡片） */
@@ -40,6 +51,7 @@ interface ChatDetailPageActions {
   sendText: (text: string) => Promise<boolean>
   submitChatText: (text: string) => Promise<boolean>
   handleVoiceSubmit: (voice: ChatVoiceMessage) => void
+  pressGuideStep: (prompt: string) => void
   handleTranslateDocument: () => void
   handleFormSubmit: (messageId: string, values: Record<string, string>) => void
   resolveMessageActions: (message: ChatMessage) => readonly ChatMessageAction[]
@@ -72,13 +84,12 @@ export const CHAT_DETAIL_PAGE_COPY = {
   stoppingActivity: '正在停止',
   sendErrorFallback: '发送失败',
   sendErrorHint: '请检查网络后重试',
-  attachFromWeChat: '从微信聊天选择 PDF 文档',
-  attachFromAlbum: '从相册或拍摄选择图片',
-  attachUploading: '文档上传中',
-  attachUploadFailed: '文档上传失败，请重试',
+  translateFromWeChat: '从微信聊天选择 PDF 文档',
+  translateFromAlbum: '从相册或拍摄选择图片',
   exportOpened: '译文文件已生成',
   translationJobCreating: '创建翻译任务中',
   translationJobCreated: '已创建翻译任务',
+  translateDocument: '文档翻译',
   translationJobCreateFailed: '翻译任务创建失败，请重试',
   translationJobDownloadFailed: '译文下载失败，请重试',
   translationJobCancelFailed: '取消任务失败，请重试',

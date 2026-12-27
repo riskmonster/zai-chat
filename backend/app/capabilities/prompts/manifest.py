@@ -37,6 +37,55 @@ class PromptFileError(ValueError):
     """Raised when a prompt file or skill spec is malformed."""
 
 
+class GuideStepSpec(BaseModel):
+    """One ordered greeting step shown on the skill entry empty state.
+
+    ``prompt`` is the draft text injected into the composer when the user
+    taps the step, so every step must be a valid standalone question seed.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=40)
+    hint: str = Field(default="", max_length=120)
+    prompt: str = Field(min_length=1, max_length=200)
+
+
+class CapabilitySpec(BaseModel):
+    """One user-facing capability chip declared for the greeting block."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    label: str = Field(min_length=1, max_length=24)
+    description: str = Field(default="", max_length=120)
+
+
+def _empty_guide_steps() -> list["GuideStepSpec"]:
+    return []
+
+
+def _empty_capabilities() -> list["CapabilitySpec"]:
+    return []
+
+
+class GreetingSpec(BaseModel):
+    """Skill entry greeting: salutation, SOP-style steps and capability chips.
+
+    Declarative UI copy served through ``GET /skills``; the frontend renders
+    it with native components (never markdown) and never persists it as a
+    message.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=60)
+    subtitle: str = Field(default="", max_length=120)
+    steps: list[GuideStepSpec] = Field(default_factory=_empty_guide_steps, max_length=6)
+    capabilities: list[CapabilitySpec] = Field(
+        default_factory=_empty_capabilities, max_length=8
+    )
+
+
 class UiFrontMatter(BaseModel):
     """UI-facing presentation metadata declared under the ``ui:`` key.
 
@@ -52,6 +101,7 @@ class UiFrontMatter(BaseModel):
     placeholder: str = Field(default="", max_length=200)
     description: str = Field(default="", max_length=500)
     suggestions: list[str] = Field(default_factory=list, max_length=10)
+    greeting: GreetingSpec | None = None
 
     @field_validator("suggestions")
     @classmethod

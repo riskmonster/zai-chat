@@ -35,6 +35,16 @@ async def test_skills_catalog_endpoint(client: httpx.AsyncClient) -> None:
         assert literature["shortLabel"] == "文献"
         literature_sub_ids = {sub["id"] for sub in literature["subSkills"]}
         assert "translate-clinical" in literature_sub_ids
+        # ui.greeting is the backend-driven entry guide contract.
+        greeting = literature["greeting"]
+        assert greeting["title"]
+        assert greeting["steps"]
+        assert all(step["title"] and step["prompt"] for step in greeting["steps"])
+        assert all(cap["label"] for cap in greeting["capabilities"])
+        translate = next(
+            sub for sub in literature["subSkills"] if sub["id"] == "translate-clinical"
+        )
+        assert translate["greeting"]["title"]
     finally:
         await cleanup_user(openid)
 

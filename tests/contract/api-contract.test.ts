@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { audioApi } from '@/shared/api/audio'
 import { authApi } from '@/shared/auth/auth-api'
 import { chatApi } from '@/shared/api/chat'
+import { corpusApi } from '@/shared/api/corpus/corpus-api'
 import { configureApiClient, resetApiClientConfiguration } from '@/shared/api/openapi-request'
 import { skillsApi } from '@/shared/api/skills'
 import { usersApi } from '@/shared/api/users'
@@ -161,6 +162,17 @@ const cases: ContractCase[] = [
     location: { path: '/api/v1/skills', method: 'get', direction: 'response' },
     statusCode: 200,
     invoke: () => skillsApi.listSkills(),
+  },
+  {
+    name: 'getCorpusCatalog',
+    fixture: 'corpus-catalog',
+    location: {
+      path: '/api/v1/corpus/catalog',
+      method: 'get',
+      direction: 'response',
+    },
+    statusCode: 200,
+    invoke: () => corpusApi.getCatalog(),
   },
 ]
 

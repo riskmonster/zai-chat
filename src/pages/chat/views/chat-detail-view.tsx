@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react'
 
-import { Button, Chat as ChatIcon, Empty, Text, View } from '@/shared/ui/shell'
+import { Button, Chat as ChatIcon, Description, Empty, Text, View } from '@/shared/ui/shell'
 import { Chat } from '@/shared/ui/chat/Chat'
+import { ChatEntryGuide } from '@/shared/ui/chat/entry-guide/ChatEntryGuide'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
 
 import { CHAT_DETAIL_PAGE_COPY } from '../models/chat-detail-page.model'
@@ -92,9 +93,15 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
         </Empty>
       )
     }
-    // 技能入口极简模式：不渲染任何空态内容，技能信息只通过输入框 placeholder 体现
+    // 技能入口：渲染后端下发的打招呼引导（问答步骤 + 能力 + 语料目录）
     if (model.isSkillEntry) {
-      return null
+      return (
+        <ChatEntryGuide
+          catalog={model.corpusCatalog}
+          greeting={model.entryGreeting}
+          onStepPress={actions.pressGuideStep}
+        />
+      )
     }
     return (
       <View className='chat-detail-welcome'>
@@ -110,6 +117,22 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
 
   const emptyContent = renderEmptyContent()
 
+  const listHeader = (
+    <View className='chat-detail-toolbar'>
+      <Button
+        className='chat-detail-toolbar__translate'
+        disabled={model.isDocumentTranslating}
+        icon={<Description size={30} />}
+        loading={model.isDocumentTranslating}
+        size='small'
+        variant='text'
+        onClick={actions.handleTranslateDocument}
+      >
+        {CHAT_DETAIL_PAGE_COPY.translateDocument}
+      </Button>
+    </View>
+  )
+
   const listFooter =
     retryFooter !== null || model.translationJobPanels.length > 0 ? (
       <>
@@ -124,11 +147,12 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
         key={model.sessionKey}
         className='chat-detail-panel'
         composerNotice={model.composerNotice}
+        draftSeed={model.draftSeed}
         emptyContent={emptyContent}
-        initialDraft={model.initialPrompt}
         isLoading={model.messagePhase === 'loading'}
-        isMinimal={model.isSkillEntry}
+        isVoiceDisabled={model.isSkillEntry}
         listFooter={listFooter}
+        listHeader={listHeader}
         messages={model.chatMessages}
         notice={notice}
         placeholder={model.composerPlaceholder}
@@ -139,7 +163,6 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
         onMessageAction={actions.handleMessageAction}
         onStop={actions.stopGeneration}
         onSubmit={actions.submitChatText}
-        onPickDocument={actions.handleTranslateDocument}
         onVoiceSubmit={actions.handleVoiceSubmit}
       />
     </View>

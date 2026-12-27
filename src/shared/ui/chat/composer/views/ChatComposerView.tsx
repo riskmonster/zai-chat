@@ -1,9 +1,19 @@
 import type { ReactElement } from 'react'
 
-import { Audio, Button, Flex, Icon, SafeArea, Text, Textarea, View } from '@/shared/ui/shell'
+import {
+  Audio,
+  Button,
+  Flex,
+  Icon,
+  SafeArea,
+  Stop,
+  Text,
+  Textarea,
+  Tosend,
+  View,
+} from '@/shared/ui/shell'
 
 import micIcon from '@/assets/icons/mic.svg'
-import plusIcon from '@/assets/icons/plus.svg'
 
 import '@/styles/shared/ui/chat/composer.scss'
 
@@ -32,48 +42,24 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
           ariaLabel={CHAT_COMPOSER_COPY.stopAria}
           className='chat-composer__action'
           color='danger'
+          icon={<Stop size={34} />}
+          shape='round'
           size='small'
           onClick={actions.handlePrimaryAction}
-        >
-          {CHAT_COMPOSER_COPY.stopLabel}
-        </Button>
+        />
       )
-    }
-    if (model.canSubmit) {
-      return (
-        <Button
-          ariaLabel={CHAT_COMPOSER_COPY.sendAria}
-          className='chat-composer__action'
-          color='primary'
-          loading={model.isSubmitting}
-          size='small'
-          onClick={actions.handlePrimaryAction}
-        >
-          {CHAT_COMPOSER_COPY.sendLabel}
-        </Button>
-      )
-    }
-    return null
-  }
-
-  const renderPickDocumentButton = (): ReactElement | null => {
-    if (!model.hasDocumentPicker) {
-      return null
     }
     return (
       <Button
-        ariaLabel={CHAT_COMPOSER_COPY.pickDocumentAria}
-        className='chat-composer__icon-button'
-        disabled={!model.canUseTools}
-        icon={
-          <Icon
-            src={plusIcon}
-            size={40}
-          />
-        }
+        ariaLabel={CHAT_COMPOSER_COPY.sendAria}
+        className='chat-composer__action'
+        color='primary'
+        disabled={!model.canSubmit}
+        icon={<Tosend size={34} />}
+        loading={model.isSubmitting}
         shape='round'
-        variant='text'
-        onClick={actions.handlePickDocument}
+        size='small'
+        onClick={actions.handlePrimaryAction}
       />
     )
   }
@@ -157,7 +143,6 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
             />
           </View>
         )}
-        {renderPickDocumentButton()}
         {renderPrimaryAction()}
       </Flex>
 

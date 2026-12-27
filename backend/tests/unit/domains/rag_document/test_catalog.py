@@ -1,5 +1,6 @@
 """Unit tests for the rag_document corpus catalog over rag_document."""
 
+import dataclasses
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,9 @@ entries:
     book_title: gl2024
     source_url: https://example.com/gl
     license: society-public
+    attrs:
+      society: 日本高血圧学会
+      year: 2024
   - corpus_path: japan/wiki/内科学.md
     kind: wiki
     title: 内科学
@@ -57,6 +61,8 @@ def test_scan_corpus_maps_registry_entries(tmp_path: Path) -> None:
     assert gl.discipline == "内科学"
     assert gl.book_title == "gl2024"
     assert gl.source_url == "https://example.com/gl"
+    assert gl.year == 2024
+    assert gl.society == "日本高血圧学会"
     assert gl.abs_path == corpus / "japan/guidelines/内科学/gl2024.pdf"
     wiki = by_path["japan/wiki/内科学.md"]
     assert wiki.book_title == "内科学"  # falls back to title
@@ -75,3 +81,41 @@ def test_scan_corpus_raises_on_registry_errors(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="registry invalid"):
         catalog.scan_corpus(corpus, domain_dir=domain)
+
+
+def test_corpus_catalog_groups_specs_by_discipline(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    corpus, domain = _fixture(tmp_path)
+    specs = catalog.scan_corpus(corpus, domain_dir=domain)
+    monkeypatch.setattr(catalog, "scan_corpus", lambda: specs)
+    monkeypatch.setattr(catalog, "_registry_stamp", lambda: (1, 2))
+
+    disciplines = catalog.corpus_catalog()
+
+    assert [d.name for d in disciplines] == ["内科学"]
+    items = disciplines[0].items
+    assert {item.corpus_path for item in items} == {
+        "japan/guidelines/内科学/gl2024.pdf",
+        "japan/wiki/内科学.md",
+    }
+    by_path = {item.corpus_path: item for item in items}
+    gl = by_path["japan/guidelines/内科学/gl2024.pdf"]
+    assert gl.year == 2024
+    assert gl.society == "日本高血圧学会"
+
+
+def test_corpus_catalog_sorts_zh_first_then_kind(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    corpus, domain = _fixture(tmp_path)
+    specs = catalog.scan_corpus(corpus, domain_dir=domain)
+    # Give one spec a zh lang so ordering is observable.
+    zh = dataclasses.replace(specs[0], lang="zh", corpus_path="china/x.md")
+    monkeypatch.setattr(catalog, "scan_corpus", lambda: [zh, *specs[1:]])
+    monkeypatch.setattr(catalog, "_registry_stamp", lambda: (2, 3))
+
+    disciplines = catalog.corpus_catalog()
+
+    langs = [item.lang for item in disciplines[0].items]
+    assert langs[0] == "zh"

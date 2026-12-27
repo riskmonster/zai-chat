@@ -17,6 +17,8 @@ export interface ChatMessageListProps {
   isLoading?: boolean | undefined
   /** 消息区顶部的提示条（错误/通知），业务方注入 */
   notice?: ReactNode
+  /** 消息列表顶部的常驻工具条（如文档翻译入口），业务方注入 */
+  listHeader?: ReactNode
   /** 消息列表末尾的附加内容（如失败重试条），业务方注入 */
   listFooter?: ReactNode
   /** 无消息时的欢迎区，业务方注入 */
@@ -33,6 +35,7 @@ export interface ChatMessageListModel {
   isLoading: boolean
   isEmpty: boolean
   notice: ReactNode
+  listHeader: ReactNode
   listFooter: ReactNode
   emptyContent: ReactNode
   scrollIntoView: string

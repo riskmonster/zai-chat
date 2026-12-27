@@ -9,6 +9,7 @@ export * from './about';
 export * from './health';
 export * from './messages';
 export * from './conversations';
+export * from './corpus';
 export * from './skills';
 export * from './audio';
 export * from './translations';

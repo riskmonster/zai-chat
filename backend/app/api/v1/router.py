@@ -4,11 +4,12 @@ from app.api.v1.audio import router as audio_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.auth import users as auth_users_router
 from app.api.v1.chat import conversations, messages, runs
-from app.api.v1.meta import about, health, skills
+from app.api.v1.meta import about, corpus, health, skills
 from app.api.v1.translation import router as translation_router
 
 router = APIRouter(prefix="/api/v1")
 router.include_router(about.router)
+router.include_router(corpus.router)
 router.include_router(health.router)
 router.include_router(auth_router.router)
 router.include_router(auth_users_router.router)

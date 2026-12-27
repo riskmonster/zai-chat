@@ -18,6 +18,7 @@ tags:
   - name: Messages
   - name: Runs
   - name: Skills
+  - name: Corpus
   - name: Audio
 security:
   - bearerAuth: []
@@ -399,6 +400,28 @@ paths:
           $ref: "#/components/responses/Conflict"
         "429":
           $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/v1/corpus/catalog:
+    get:
+      tags: [Corpus]
+      operationId: getCorpusCatalog
+      summary: List the medical corpus catalog grouped by discipline
+      description: |
+        Read-only catalog of registered corpus documents (textbooks,
+        guidelines, papers, drug labels, surveillance reports) grouped by
+        discipline. Each item carries its language layer (`zh`/`ja`), kind,
+        title and provenance attributes; the catalog is backed by the
+        file-system registry under `app/domains/rag_document/`.
+      responses:
+        "200":
+          description: Corpus catalog grouped by discipline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CorpusCatalogResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/ServerError"
   /api/v1/skills:
@@ -1777,6 +1800,11 @@ components:
             type: string
             maxLength: 100
           description: Suggested prompts shown for this sub-skill
+        greeting:
+          anyOf:
+            - $ref: "#/components/schemas/SkillGreeting"
+            - type: "null"
+          description: Entry greeting override for this sub-skill
     Skill:
       type: object
       additionalProperties: false
@@ -1827,6 +1855,63 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SkillSubSkill"
+        greeting:
+          anyOf:
+            - $ref: "#/components/schemas/SkillGreeting"
+            - type: "null"
+          description: Entry greeting rendered on the skill chat empty state
+    SkillGuideStep:
+      type: object
+      additionalProperties: false
+      required: [title, hint, prompt]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 40
+        hint:
+          type: string
+          maxLength: 120
+          description: Secondary copy shown under the step title
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Draft text injected into the composer when the step is tapped
+    SkillCapability:
+      type: object
+      additionalProperties: false
+      required: [label, description]
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 24
+        description:
+          type: string
+          maxLength: 120
+    SkillGreeting:
+      type: object
+      additionalProperties: false
+      required: [title, subtitle, steps, capabilities]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 60
+        subtitle:
+          type: string
+          maxLength: 120
+        steps:
+          type: array
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/SkillGuideStep"
+        capabilities:
+          type: array
+          maxItems: 8
+          items:
+            $ref: "#/components/schemas/SkillCapability"
     SkillList:
       type: object
       additionalProperties: false
@@ -1845,6 +1930,62 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/SkillList"
+    CorpusCatalogItem:
+      type: object
+      additionalProperties: false
+      required: [kind, title, lang]
+      properties:
+        kind:
+          type: string
+          description: Document kind (textbook/guideline/paper/drug-label/surveillance/wiki/other)
+        title:
+          type: string
+          description: Book title when declared, otherwise the entry title
+        lang:
+          type: string
+          enum: [zh, ja, en]
+        year:
+          anyOf:
+            - type: integer
+            - type: "null"
+        society:
+          anyOf:
+            - type: string
+            - type: "null"
+        journal:
+          anyOf:
+            - type: string
+            - type: "null"
+    CorpusCatalogDiscipline:
+      type: object
+      additionalProperties: false
+      required: [name, items]
+      properties:
+        name:
+          type: string
+          description: Discipline name shared by the zh/jp registry layers
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CorpusCatalogItem"
+    CorpusCatalog:
+      type: object
+      additionalProperties: false
+      required: [disciplines]
+      properties:
+        disciplines:
+          type: array
+          items:
+            $ref: "#/components/schemas/CorpusCatalogDiscipline"
+    CorpusCatalogResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/CorpusCatalog"
     TranscriptionResult:
       type: object
       additionalProperties: false

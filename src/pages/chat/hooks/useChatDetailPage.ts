@@ -8,6 +8,7 @@ import { resolveChatSkillPreset } from '@/shared/config/chat-skills'
 import { useSkillCatalog } from '@/shared/skills/hooks/useSkillCatalog'
 import type { ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
+import type { ChatCatalogDiscipline } from '@/shared/ui/chat/entry-guide/models/chat-entry-guide.model'
 
 import { imageFileNameFromPath, TRANSLATION_PICK_EXTENSIONS } from '../models/chat-document.model'
 import {
@@ -24,6 +25,7 @@ import {
   type ChatPanelEntryContext,
 } from '../models/chat-entry.model'
 import { composeFormSubmitText, pickSkillParams } from '../models/chat-params.model'
+import { corpusCatalogService } from '../services/corpus-catalog.service'
 import { selectMessages } from '../models/chat-selectors'
 import type { ChatTranslationJobRef } from '../models/chat-types'
 import { chatService } from '../services/chat.service'
@@ -74,7 +76,10 @@ async function pickTranslationFile(): Promise<PickedTranslationFile | null> {
   let tapIndex: number
   try {
     const sheet = await Taro.showActionSheet({
-      itemList: [CHAT_DETAIL_PAGE_COPY.attachFromWeChat, CHAT_DETAIL_PAGE_COPY.attachFromAlbum],
+      itemList: [
+        CHAT_DETAIL_PAGE_COPY.translateFromWeChat,
+        CHAT_DETAIL_PAGE_COPY.translateFromAlbum,
+      ],
     })
     tapIndex = sheet.tapIndex
   } catch {
@@ -131,6 +136,16 @@ export function useChatDetailPage(): ChatDetailPageController {
   // 直传翻译任务：独立于消息的页面级任务列表；历史消息卡片仍走 messageExtras
   const [standaloneJobIds, setStandaloneJobIds] = useState<string[]>([])
   const [isUploadingDocument, setIsUploadingDocument] = useState(false)
+  // 技能入口引导：语料目录（懒加载一次）+ 步骤点击的草稿注入序号
+  const [corpusCatalog, setCorpusCatalog] = useState<readonly ChatCatalogDiscipline[] | undefined>(
+    undefined,
+  )
+  // 草稿注入单轨：路由预填与引导步骤点击统一走 draftSeed（seq 单调递增）
+  const [draftSeed, setDraftSeed] = useState<{ text: string; seq: number } | undefined>(() => {
+    const prompt = entryContext.initialPrompt.trim()
+    return prompt.length > 0 ? { text: prompt, seq: 1 } : undefined
+  })
+  const draftSeedSeqRef = useRef(1)
   // 翻译任务实时状态：jobId → 详情/页详情/展开态；SSE 驱动，历史消息回读时懒加载
   const [jobStates, setJobStates] = useState<Record<string, TranslationJobLiveState>>({})
   const jobStatesRef = useRef<Record<string, TranslationJobLiveState>>({})
@@ -181,6 +196,38 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
     chatController.startNewConversation()
   })
+
+  // 技能入口空态：拉取一次语料目录供引导块展示；失败静默（目录为增强信息）
+  useEffect(() => {
+    if (!isSkillEntry || corpusCatalog !== undefined) {
+      return
+    }
+    let isCancelled = false
+    void corpusCatalogService
+      .getCatalog()
+      .then((catalog) => {
+        if (!isCancelled) {
+          setCorpusCatalog(catalog)
+        }
+      })
+      .catch(() => {
+        if (!isCancelled) {
+          setCorpusCatalog([])
+        }
+      })
+    return () => {
+      isCancelled = true
+    }
+  }, [isSkillEntry, corpusCatalog])
+
+  const pressGuideStep = useCallback((prompt: string) => {
+    const content = prompt.trim()
+    if (content.length === 0) {
+      return
+    }
+    draftSeedSeqRef.current += 1
+    setDraftSeed({ text: content, seq: draftSeedSeqRef.current })
+  }, [])
 
   const bumpJobStates = useCallback(() => {
     jobStatesVersionRef.current += 1
@@ -749,9 +796,12 @@ export function useChatDetailPage(): ChatDetailPageController {
       chatMessages,
       chatRunState: toChatRunState(detailModel.runPhase),
       sessionKey: entryContext.sessionKey,
-      initialPrompt: entryContext.initialPrompt,
       composerPlaceholder: presetSkill?.placeholder,
       isSkillEntry,
+      entryGreeting: presetSkill?.greeting,
+      corpusCatalog,
+      draftSeed,
+      isDocumentTranslating: isUploadingDocument,
       translationJobPanels,
       messageExtras,
       composerNotice:
@@ -768,6 +818,7 @@ export function useChatDetailPage(): ChatDetailPageController {
       sendText,
       submitChatText,
       handleVoiceSubmit,
+      pressGuideStep,
       handleTranslateDocument,
       handleFormSubmit,
       resolveMessageActions,

@@ -11,7 +11,9 @@
   display: flex;
   align-items: flex-end;
   width: 100%;
+  max-width: 760px;
   gap: var(--app-space-3);
+  margin: 0 auto;
   padding: 14px 20px 10px;
 }
 
@@ -45,13 +47,11 @@
 }
 
 .chat-composer__action {
-  --button-height-small: 60px;
-  --button-padding-small: 0 28px;
+  --button-height-small: 64px;
+  --button-width-small: 64px;
+  --button-padding-small: 0;
 
   flex-shrink: 0;
-  border-radius: var(--app-radius-pill);
-  font-size: var(--app-font-size-sm);
-  font-weight: var(--app-font-weight-semibold);
 }
 
 .chat-composer__voice-field {
@@ -128,6 +128,9 @@
 
 .chat-composer__count {
   display: block;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
   padding: 0 28px 8px;
   color: var(--app-muted);
   font-size: 20px;
@@ -136,6 +139,9 @@
 
 .chat-composer__notice {
   display: block;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
   padding: 0 28px 6px;
   color: var(--app-danger);
   font-size: 22px;

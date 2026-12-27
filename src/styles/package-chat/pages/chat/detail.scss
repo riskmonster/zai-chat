@@ -11,6 +11,19 @@
   min-height: 0;
 }
 
+.chat-detail-toolbar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.chat-detail-toolbar__translate {
+  color: var(--app-primary);
+  font-size: var(--app-font-size-xs);
+  font-weight: var(--app-font-weight-semibold);
+}
+
 .chat-detail-error {
   display: flex;
   align-items: center;
