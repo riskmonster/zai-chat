@@ -5,7 +5,7 @@
 - 产品：微信小程序优先的 AI 聊天智能体。
 - 技术栈：Taro 4.3.2 + React 18 + TypeScript + Sass + Taroify + Zustand。
 - 后端：FastAPI + PostgreSQL，通过 OpenAPI/SSE 契约对接。
-- 当前阶段：微信登录、默认会话消息持久化和回读已接入；AI run/SSE 待接入。
+- 当前阶段：微信登录、会话消息持久化/回读与 AI run/SSE 已接入。
 
 ## 必须遵守
 
@@ -129,17 +129,25 @@ pnpm test:run
 pnpm test:contract        # 仅跑 tests/contract 契约层
 pnpm contract:check
 pnpm build:weapp
-pnpm check:release-env
+# 小程序发版 canonical 入口是 release:all / sop:*（sop.mjs，含 doctor 与状态机）；
+pnpm release:all               # 质量门禁 → sop:doctor → 构建 → 上传开发版 → 提审材料
+pnpm release:all -- --dry-run  # 本地演练，不联网上传
+pnpm sop:doctor                # 环境体检（私钥/GitHub Env/后端健康/产物）
+pnpm sop:preview               # 预览二维码
+pnpm sop:upload                # 上传开发版（体验版）
+pnpm sop:status                # 状态机与下一步
+pnpm sop:stage / sop:packet    # 人工节点打卡 / 重新生成提审材料
+# 以下为 CI workflow 与排障用的底层入口（run.mjs/preflight/build/verify），
+# 不写状态机、不跑 doctor，本地发版勿用：
 pnpm release:preflight
 pnpm build:weapp:release
 pnpm release:preview
 pnpm release:upload
-pnpm sop:doctor
-pnpm sop:preview
-pnpm sop:upload
-pnpm sop:status
+pnpm release:verify
 pnpm build:h5
-pnpm deploy:backend          # 同步 backend/+deploy/ 到阿里云并 docker compose 重建（--sync-only 仅同步）
+pnpm deploy:backend            # 同步 backend/+deploy/ → corpus-sync 物化语料卷 → 服务器 compose 重建 → 健康检查
+                              # （--sync-only 仅同步；--skip-health 跳过健康检查；
+                              #   --skip-corpus-sync 仅在语料卷已按 manifest 校验后使用）
 
 cd backend
 .\.venv\Scripts\alembic.exe upgrade head
@@ -221,13 +229,18 @@ Windows 使用 `pnpm.cmd`。
 ### 后端部署（阿里云）
 
 ```bash
-pnpm deploy:backend          # tar 同步 backend/+deploy/（排除 .env/.venv/密钥）→ 服务器 docker compose up -d --build → 健康检查
-pnpm deploy:backend -- --sync-only   # 只同步代码不重建
+pnpm deploy:backend          # tar 同步 backend/+deploy/（排除 .env/.venv/密钥）→ corpus-sync 校验语料卷 → 服务器 docker compose build + up -d → 健康检查
+pnpm deploy:backend -- --sync-only        # 只同步代码不重建
+pnpm deploy:backend -- --skip-corpus-sync # 跳过语料同步（仅当 zai-chat-corpus 卷已按 manifest 校验完整时使用）
 ```
 
 服务器非 Git 仓库，部署一律走该脚本；`backend.env.production`
 只存在于服务器，同步时被排除不会被覆盖。容器启动自动执行 `alembic upgrade heads`。Nginx 变更仍按
 `deploy/README.md` 手动执行并先备份到 `/root/zai-chat-deploy-backups/`。
+
+语料分发（ADR-0011）：`corpus-sync` 是 `corpus-tools` profile 的一次性服务， `compose build`
+不会构建它，部署脚本用 `run --rm --build` 保证跑最新代码；卷内文件全部命中 `corpus-manifest.json`
+时不读 `OSS_*` 凭据、零网络请求，仅 manifest 变更需增量下载时才要求服务器 env 配置 OSS 只读 AK。
 
 ### 一键发版
 
@@ -260,6 +273,8 @@ pnpm build:weapp:release / pnpm release:verify       # 仅构建/校验
 
 状态机：`prepared → built → preview-generated → uploaded → experience-verified → submitted → approved|rejected → released|rolled-back`，详见
 `docs/release/wechat-release.md`。
+
+前后端一体化发版 SOP 已封装为 skill：`.devin/skills/release/SKILL.md`（触发词：发版/发生产/部署/release:all/deploy:backend）。
 
 ## 交付门禁
 

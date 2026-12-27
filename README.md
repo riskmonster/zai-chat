@@ -151,11 +151,14 @@ pnpm deploy:backend
 1. 本地 `tar` 打包 `backend/` + `deploy/`（排除 `.env`、`.venv`、缓存、
    `backend.env.production`、`*.local.yaml` 等敏感/本地产物）；
 2. `scp`/`ssh` 管道解包到服务器 `/opt/zai-chat`；
-3. 服务器执行
-   `docker compose --env-file deploy/backend.env.production -f deploy/docker-compose.production.yml up -d --build`；
-4. 轮询公网健康检查，30 次 × 10s 超时判失败。
+3. 服务器执行 `docker compose build`，随后 `run --rm --build corpus-sync` 按 `corpus-manifest.json`
+   校验/增量物化 `zai-chat-corpus` 语料卷（卷内文件全部命中时不读 `OSS_*`
+   凭据；仅 manifest 变更需下载时才要求 OSS 配置，见 `deploy/README.md`）；
+4. `docker compose up -d` 重建并启动 `api`/`worker`（`api` 启动自动执行 `alembic upgrade heads`）；
+5. 轮询公网健康检查，30 次 × 10s 超时判失败，最后清理悬空镜像/停止容器/>24h 构建缓存。
 
-可选参数：`--sync-only` 只同步代码不重建容器；`--skip-health` 跳过健康检查（仅排障用）。
+可选参数：`--sync-only` 只同步代码不重建容器；`--skip-health` 跳过健康检查（仅排障用）；
+`--skip-corpus-sync` 跳过语料卷同步（仅当卷已按 manifest 校验完整时使用，见 `deploy/README.md`）。
 
 ### 数据库迁移
 

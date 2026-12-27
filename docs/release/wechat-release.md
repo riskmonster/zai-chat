@@ -75,6 +75,16 @@ CI 使用 GitHub Environment Secret：
 
 ## 4. 命令
 
+入口分两层，日常发版只使用第一层：
+
+- **canonical（本地发版唯一入口）**：`release:all` 与 `sop:*`，统一走
+  `scripts/release/sop.mjs`——含 doctor 环境体检、质量门禁和 `.release/weapp/release-stage.json`
+  状态机。
+- **底层/CI 入口**：`release:preview`、`release:upload`（`scripts/release/run.mjs`）、
+  `release:preflight`、`build:weapp:release`、`release:verify`。它们不写状态机、不跑 doctor，仅供
+  `.github/workflows/ci.yml` 的 `workflow_dispatch` 与排障使用；本地不要用它们代替
+  `sop:*`，否则会绕过体检与阶段记录。
+
 一键发版（质量门禁 → doctor → 构建 → 上传开发版 → 提审材料）：
 
 ```powershell
@@ -82,47 +92,25 @@ pnpm release:all
 pnpm release:all -- --dry-run   # 本地演练，不联网上传
 ```
 
-检查环境：
-
-```powershell
-pnpm release:preflight
-pnpm release:preflight -- --check-backend
-```
-
-生成正式构建和发布清单：
-
-```powershell
-pnpm build:weapp:release
-pnpm release:verify
-```
-
-预览：
-
-```powershell
-pnpm release:preview
-```
-
-上传开发版：
-
-```powershell
-pnpm release:upload
-```
-
-本地模拟完整流程但不联网：
-
-```powershell
-$env:RELEASE_VERSION = 'v1.0.0-preview'
-pnpm release:preview -- --allow-dirty --skip-health-check --dry-run
-```
-
 `--allow-dirty` 只用于本地预览或诊断。正式上传必须从干净提交执行。
+
+分步（同一状态机）：
+
+```powershell
+pnpm sop:doctor         # 环境体检
+pnpm sop:preview        # 预览二维码
+pnpm sop:upload         # 上传开发版 + 生成提审材料
+pnpm sop:status         # 状态机与下一步
+pnpm sop:stage -- <stage> --note "..."   # 人工节点打卡
+pnpm sop:packet         # 重新生成提审材料
+```
 
 ## 5. 发布状态机
 
 ```text
 prepared
   → built
-  → preview-verified
+  → preview-generated
   → uploaded
   → experience-verified
   → submitted
