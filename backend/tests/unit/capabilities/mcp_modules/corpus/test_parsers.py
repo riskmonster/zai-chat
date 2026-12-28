@@ -73,6 +73,32 @@ def test_pdf_to_markdown_respects_page_cap(tmp_path: Path) -> None:
     assert "仅解析前 2 页" in markdown
 
 
+def test_pdf_start_page_reads_middle_range(tmp_path: Path) -> None:
+    target = tmp_path / "doc3.pdf"
+    _make_pdf(target, ["page one alpha", "page two beta", "page three gamma"])
+    markdown, meta = document_to_markdown(
+        target, max_chars=8000, max_pages=1, start_page=2
+    )
+    assert meta["page_from"] == 2
+    assert meta["page_to"] == 2
+    assert "page two beta" in markdown
+    assert "page one alpha" not in markdown
+    assert "page three gamma" not in markdown
+    assert "本次解析第 2–2 页" in markdown
+
+
+def test_pdf_start_page_beyond_end_returns_empty(tmp_path: Path) -> None:
+    target = tmp_path / "doc4.pdf"
+    _make_pdf(target, ["only page"])
+    markdown, meta = document_to_markdown(
+        target, max_chars=8000, max_pages=5, start_page=99
+    )
+    assert meta["parsed_pages"] == 0
+    assert meta["page_from"] == 99
+    assert meta["page_to"] == 98
+    assert "only page" not in markdown
+
+
 def test_pdf_truncation_marker_when_pages_capped(tmp_path: Path) -> None:
     target = tmp_path / "doc2.pdf"
     _make_pdf(target, ["only page"])

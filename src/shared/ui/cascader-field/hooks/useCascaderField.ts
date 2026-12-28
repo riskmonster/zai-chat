@@ -1,9 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useStore } from 'zustand'
 
-import { useCascader } from '@/shared/ui/shell'
-import type { CascaderOption } from '@/shared/ui/shell'
-
 import { createCascaderFieldStore } from '../cascader-field.store'
 import type {
   CascaderFieldController,
@@ -12,21 +9,22 @@ import type {
 } from '../models/cascader-field.model'
 import {
   CASCADER_FIELD_COPY,
+  deriveCascaderColumns,
+  findCascaderNode,
   normalizeCascaderPath,
   resolveCascaderDisplayText,
   toCascaderFieldNodes,
 } from '../models/cascader-field.model'
 
 function findNodeInColumn(
-  column: readonly CascaderOption[] | undefined,
+  column: readonly CascaderFieldNode[] | undefined,
   value: string,
 ): CascaderFieldNode | undefined {
-  const found = column?.find((option) => option.value === value)
-  return found as CascaderFieldNode | undefined
+  return column?.find((option) => option.value === value)
 }
 
 function nodesForPath(
-  columns: readonly (readonly CascaderOption[])[],
+  columns: readonly (readonly CascaderFieldNode[])[],
   path: readonly string[],
 ): CascaderFieldNode[] {
   const result: CascaderFieldNode[] = []
@@ -45,19 +43,21 @@ export function useCascaderField({
   value,
   placeholder = CASCADER_FIELD_COPY.defaultPlaceholder,
   title,
+  levelLabels = [],
   disabled = false,
   onChange,
   loadData,
   className = '',
 }: CascaderFieldProps): CascaderFieldController {
   const [fieldStore] = useState(() => createCascaderFieldStore())
+  const [isLoading, setIsLoading] = useState(false)
   const isOpen = useStore(fieldStore, (state) => state.isOpen)
   const draftPath = useStore(fieldStore, (state) => state.draftPath)
   const committedPath = useMemo(() => normalizeCascaderPath(value), [value])
   const cascaderOptions = useMemo(() => toCascaderFieldNodes(options), [options])
   const activePath = isOpen ? draftPath : committedPath
-  const hookValue = useMemo(() => [...activePath], [activePath])
-  const { columns } = useCascader({ options: cascaderOptions, value: hookValue })
+  // 每次渲染直算：懒加载结果会原地注入 node.children，useMemo 无法感知该突变
+  const columns = deriveCascaderColumns(cascaderOptions, activePath)
 
   const displayNodes = useMemo(() => nodesForPath(columns, committedPath), [columns, committedPath])
   const displayText = resolveCascaderDisplayText(
@@ -73,6 +73,46 @@ export function useCascaderField({
     [loadData],
   )
 
+  const commitPath = (nextPath: string[]): void => {
+    const nextColumns = deriveCascaderColumns(cascaderOptions, nextPath)
+    onChange?.(nextPath, nodesForPath(nextColumns, nextPath))
+    fieldStore.getState().close()
+  }
+
+  const handleOptionPress = (levelIndex: number, option: CascaderFieldNode): void => {
+    if (option.disabled === true) {
+      return
+    }
+    const nextPath = [...activePath.slice(0, levelIndex), option.value]
+    fieldStore.getState().setDraftPath(nextPath)
+    const hasChildren = option.children !== undefined && option.children.length > 0
+    if (hasChildren) {
+      return
+    }
+    if (handleLoadData === undefined) {
+      commitPath(nextPath)
+      return
+    }
+    setIsLoading(true)
+    void handleLoadData(nextPath)
+      .then((loaded) => {
+        if (loaded.length === 0) {
+          commitPath(nextPath)
+          return
+        }
+        const target = findCascaderNode(cascaderOptions, nextPath)
+        if (target !== undefined) {
+          target.children = loaded
+        }
+      })
+      .catch(() => {
+        fieldStore.getState().setDraftPath(activePath.slice(0, levelIndex))
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
+  }
+
   return {
     model: {
       label,
@@ -81,9 +121,10 @@ export function useCascaderField({
       displayText,
       isOpen,
       isTriggerDisabled,
+      isLoading,
       activePath,
-      cascaderOptions,
-      loadData: handleLoadData,
+      columns,
+      levelLabels,
       className,
     },
     actions: {
@@ -93,12 +134,12 @@ export function useCascaderField({
         }
         fieldStore.getState().open(committedPath)
       },
-      handleSelect: (values) => {
-        fieldStore.getState().setDraftPath(values)
-      },
-      handleChange: (values) => {
-        onChange?.([...values], nodesForPath(columns, values))
-        fieldStore.getState().close()
+      handleOptionPress,
+      handleTabPress: (levelIndex) => {
+        if (levelIndex >= activePath.length) {
+          return
+        }
+        fieldStore.getState().setDraftPath([...activePath.slice(0, levelIndex)])
       },
       handleDismiss: () => {
         fieldStore.getState().close()

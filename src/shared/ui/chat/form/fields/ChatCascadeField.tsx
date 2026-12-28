@@ -27,6 +27,7 @@ export function ChatCascadeField({
       <CascaderField
         disabled={disabled}
         label={field.label}
+        levelLabels={field.levels?.map((level) => level.label) ?? []}
         loadData={loadData}
         options={rootOptions}
         placeholder='请选择'

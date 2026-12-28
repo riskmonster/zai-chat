@@ -65,7 +65,6 @@ function CatalogItemRow({
     <View className='chat-entry-guide__catalog-item'>
       {selection !== undefined && onPress !== undefined ? (
         <View
-          className='chat-entry-guide__catalog-item-press'
           onClick={() => {
             onPress(selection)
           }}
@@ -104,9 +103,12 @@ function DisciplineRow({
           gutter={12}
         >
           <Text className='chat-entry-guide__catalog-discipline-name'>{discipline.name}</Text>
-          <Text className='chat-entry-guide__catalog-discipline-count'>
+          <Tag
+            size='small'
+            variant='outlined'
+          >
             {String(discipline.items.length)}
-          </Text>
+          </Tag>
         </Flex>
         {isExpanded ? <ArrowDown size={28} /> : <ArrowRight size={28} />}
       </Flex>
@@ -162,7 +164,13 @@ function GreetingSection({
                     align='center'
                     gutter={12}
                   >
-                    <View className='chat-entry-guide__step-index'>{index + 1}</View>
+                    <Tag
+                      color='primary'
+                      shape='rounded'
+                      size='small'
+                    >
+                      {index + 1}
+                    </Tag>
                     <Text className='chat-entry-guide__step-title'>{step.title}</Text>
                   </Flex>
                   {step.hint.length > 0 ? (

@@ -47,6 +47,7 @@ params_schema:
       - 简明速览
       - 详细展开
       - 循证详解
+      - 查看原文
 ui:
   visible: true
   order: 6
@@ -61,6 +62,7 @@ ui:
   - 围绕刚才的答案继续追问细节
   - 换一种深度重新解答这个问题
   - 换一个学科问类似问题
+  - 继续读下一部分原文
   tour_steps:
   - target: chat-composer
     content: 在这里输入临床问题，或点击下方建议直接开始
@@ -85,7 +87,7 @@ ui:
       hint: 教材、指南、论文，或不限定单一文献综合检索
       prompt: 高血压管理指南里怎么讲
     - title: 选深度
-      hint: 简明速览、详细展开或循证详解
+      hint: 简明速览、详细展开、循证详解或查看原文
       prompt: 用循证详解讲一下这个问题
     capabilities:
     - label: 语料检索
@@ -145,6 +147,7 @@ prompts:
           - 简明速览
           - 详细展开
           - 循证详解
+          - 查看原文
     - id: answer
       kind: answer
   subs:
@@ -175,7 +178,7 @@ prompts:
             hint: 教材、指南、论文，或综合检索
             prompt: 内科学教材里怎么讲
           - title: 选深度
-            hint: 简明速览、详细展开或循证详解
+            hint: 简明速览、详细展开、循证详解或查看原文
             prompt: 用循证详解讲一下这个问题
           capabilities:
           - label: 指南共识

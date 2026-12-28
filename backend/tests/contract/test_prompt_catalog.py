@@ -221,6 +221,6 @@ def test_literature_sop_cascade_collects_four_levels() -> None:
     assert "综合检索" in " ".join(levels[2].options or [])
     depth = next(field for field in form.fields if field.key == "depth")
     assert depth.type == "select"
-    assert depth.options == ["简明速览", "详细展开", "循证详解"]
+    assert depth.options == ["简明速览", "详细展开", "循证详解", "查看原文"]
     # cascade gating: the form fires while any of the four params is missing
     assert steps[0].when is not None and "any" in str(steps[0].when)

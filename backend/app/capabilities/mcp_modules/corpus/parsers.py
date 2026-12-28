@@ -36,6 +36,8 @@ class UnsupportedFormatError(ValueError):
 class _PdfMeta(TypedDict):
     total_pages: int
     parsed_pages: int
+    page_from: int
+    page_to: int
 
 
 def _truncate(text: str, max_chars: int) -> str:
@@ -62,7 +64,7 @@ def denoise_markdown(markdown: str) -> str:
 
 
 def _pdf_to_markdown(
-    path: Path, *, max_chars: int, max_pages: int
+    path: Path, *, max_chars: int, max_pages: int, start_page: int = 1
 ) -> tuple[str, _PdfMeta]:
     from typing import Any
 
@@ -72,21 +74,34 @@ def _pdf_to_markdown(
     doc: Any = pymupdf.open(path)
     try:
         total_pages = int(doc.page_count)
-        pages = list(range(min(total_pages, max_pages)))
-        p4l: Any = pymupdf4llm
-        markdown_raw: Any = p4l.to_markdown(
-            doc,
-            pages=pages,
-            show_progress=False,
-            use_ocr=False,
-        )
-        raw = markdown_raw if isinstance(markdown_raw, str) else ""
+        first = max(1, start_page)
+        last = min(total_pages, first + max(0, max_pages) - 1)
+        pages = list(range(first - 1, last)) if first <= last else []
+        raw = ""
+        if pages:
+            p4l: Any = pymupdf4llm
+            markdown_raw: Any = p4l.to_markdown(
+                doc,
+                pages=pages,
+                show_progress=False,
+                use_ocr=False,
+            )
+            raw = markdown_raw if isinstance(markdown_raw, str) else ""
     finally:
         doc.close()
-    meta = _PdfMeta(total_pages=total_pages, parsed_pages=len(pages))
+    meta = _PdfMeta(
+        total_pages=total_pages,
+        parsed_pages=len(pages),
+        page_from=first,
+        page_to=last if pages else first - 1,
+    )
     markdown = denoise_markdown(raw)
     note = ""
-    if total_pages > len(pages):
+    if not pages and total_pages > 0:
+        note = f"\n\n（PDF 共 {total_pages} 页，start_page={first} 超出页码范围）"
+    elif first > 1:
+        note = f"\n\n（PDF 共 {total_pages} 页，本次解析第 {first}–{meta['page_to']} 页）"
+    elif total_pages > len(pages):
         note = f"\n\n（PDF 共 {total_pages} 页，仅解析前 {len(pages)} 页）"
     budget = max_chars - len(note)
     markdown = _truncate(markdown, budget) if budget > 0 else ""
@@ -112,6 +127,7 @@ def document_to_markdown(
     *,
     max_chars: int = 8000,
     max_pages: int = 12,
+    start_page: int = 1,
 ) -> tuple[str, dict[str, object]]:
     """Parse one corpus file into markdown.
 
@@ -123,11 +139,11 @@ def document_to_markdown(
     meta: dict[str, object] = {"suffix": suffix, "truncated": False}
     if suffix in PDF_SUFFIXES:
         markdown, pdf_meta = _pdf_to_markdown(
-            path, max_chars=max_chars, max_pages=max_pages
+            path, max_chars=max_chars, max_pages=max_pages, start_page=start_page
         )
         meta.update(pdf_meta)
         meta["truncated"] = (
-            pdf_meta["total_pages"] > pdf_meta["parsed_pages"]
+            pdf_meta["page_to"] < pdf_meta["total_pages"]
             or len(markdown) >= max_chars
         )
         return markdown, meta

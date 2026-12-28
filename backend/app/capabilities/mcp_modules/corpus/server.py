@@ -61,6 +61,7 @@ async def read_corpus_document(
     corpus_path: str,
     max_chars: int = 8000,
     max_pages: int = 12,
+    start_page: int = 1,
 ) -> str:
     """按 corpus_path 读取单个语料文件并转为 markdown。
 
@@ -68,7 +69,9 @@ async def read_corpus_document(
         corpus_path: 语料库相对路径(如 jp/传染病学/textbook/xxx.pdf),
             可先用 list_discipline_documents 获取;必须是注册表登记路径。
         max_chars: 返回内容字符上限(默认 8000)。
-        max_pages: PDF 最多解析页数(默认 12,从首页起)。
+        max_pages: PDF 最多解析页数(默认 12)。
+        start_page: PDF 起始页码,1 基(默认 1,从首页起);用于原文分段续读。
+            非 PDF 文件忽略此参数。
     """
     rel = posixpath.normpath(
         corpus_path.strip().replace("\\", "/").lstrip("/")
@@ -89,6 +92,7 @@ async def read_corpus_document(
             resolved,
             max_chars=max_chars,
             max_pages=max_pages,
+            start_page=start_page,
         )
     except UnsupportedFormatError as exc:
         return str(exc)

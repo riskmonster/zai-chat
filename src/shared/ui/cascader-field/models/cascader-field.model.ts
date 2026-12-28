@@ -11,7 +11,7 @@ export interface CascaderFieldOption {
   children?: readonly CascaderFieldOption[]
 }
 
-/** 级联数据节点：children 可变，供 Taroify Cascader / useCascader 消费的内部形态 */
+/** 级联数据节点：children 可变，供懒加载结果注入的内部形态 */
 export interface CascaderFieldNode {
   value: string
   label: string
@@ -31,6 +31,8 @@ export interface CascaderFieldProps {
   placeholder?: string
   /** 弹层标题，缺省用 label */
   title?: string
+  /** 各级名称（语言/学科/文献…），用于抽屉 Tab 展示；缺省按层级序号 */
+  levelLabels?: readonly string[]
   /** 禁用态：触发器不可点开 */
   disabled?: boolean
   /** 选到叶子节点时回调；path 为完整值路径，selected 为路径上各级领域选项 */
@@ -50,16 +52,20 @@ interface CascaderFieldModel {
   displayText: string
   isOpen: boolean
   isTriggerDisabled: boolean
+  isLoading: boolean
   activePath: readonly string[]
-  cascaderOptions: CascaderFieldNode[]
-  loadData: ((values: string[]) => Promise<CascaderFieldNode[]>) | undefined
+  /** 每级一个选项列；第 i 列对应第 i 级待选/已选层级 */
+  columns: readonly (readonly CascaderFieldNode[])[]
+  levelLabels: readonly string[]
   className: string
 }
 
 interface CascaderFieldActions {
   handleTriggerPress: () => void
-  handleSelect: (values: string[]) => void
-  handleChange: (values: string[]) => void
+  /** 点击某级某个选项；levelIndex 为该选项所在列下标 */
+  handleOptionPress: (levelIndex: number, option: CascaderFieldNode) => void
+  /** 点击已完成层级的 Tab，截断到该级重新选择 */
+  handleTabPress: (levelIndex: number) => void
   handleDismiss: () => void
 }
 
@@ -71,7 +77,21 @@ export interface CascaderFieldController {
 export const CASCADER_FIELD_COPY = {
   defaultPlaceholder: '请选择',
   pathSeparator: ' / ',
+  levelFallback: '第{index}级',
+  loadingText: '加载中…',
+  emptyText: '暂无可选项',
 } as const
+
+/** 层级 Tab 文案：优先 levelLabels 声明，缺省回退「第N级」 */
+export function resolveCascaderLevelLabel(
+  levelLabels: readonly string[],
+  levelIndex: number,
+): string {
+  return (
+    levelLabels[levelIndex] ??
+    CASCADER_FIELD_COPY.levelFallback.replace('{index}', String(levelIndex + 1))
+  )
+}
 
 /** 领域选项 → 可变数据节点，递归映射 children */
 export function toCascaderFieldNodes(options: readonly CascaderFieldOption[]): CascaderFieldNode[] {
@@ -98,4 +118,38 @@ export function resolveCascaderDisplayText(labels: readonly string[], placeholde
     return placeholder
   }
   return labels.join(CASCADER_FIELD_COPY.pathSeparator)
+}
+
+/** 按选中路径从选项树推导各级列；遇到无 children 的节点即止 */
+export function deriveCascaderColumns(
+  roots: readonly CascaderFieldNode[],
+  path: readonly string[],
+): CascaderFieldNode[][] {
+  const columns: CascaderFieldNode[][] = [[...roots]]
+  for (const value of path) {
+    const column = columns[columns.length - 1]
+    const node = column?.find((option) => option.value === value)
+    if (node?.children === undefined || node.children.length === 0) {
+      break
+    }
+    columns.push(node.children)
+  }
+  return columns
+}
+
+/** 在选项树中按路径定位节点（用于懒加载结果注入 children） */
+export function findCascaderNode(
+  roots: readonly CascaderFieldNode[],
+  path: readonly string[],
+): CascaderFieldNode | undefined {
+  let column: readonly CascaderFieldNode[] | undefined = roots
+  let found: CascaderFieldNode | undefined
+  for (const value of path) {
+    found = column?.find((option) => option.value === value)
+    if (found === undefined) {
+      return undefined
+    }
+    column = found.children
+  }
+  return found
 }

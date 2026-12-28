@@ -33,11 +33,13 @@ def _parse_cached(
     size: int,
     max_chars: int,
     max_pages: int,
+    start_page: int,
 ) -> tuple[str, dict[str, object]]:
     return document_to_markdown(
         Path(abs_path_str),
         max_chars=max_chars,
         max_pages=max_pages,
+        start_page=start_page,
     )
 
 
@@ -46,6 +48,7 @@ def parse_abs_path(
     *,
     max_chars: int,
     max_pages: int,
+    start_page: int = 1,
 ) -> tuple[str, dict[str, object]]:
     """Parse one corpus file with stat-keyed caching (shared by all tools)."""
     stat = abs_path.stat()
@@ -55,6 +58,7 @@ def parse_abs_path(
         stat.st_size,
         max_chars,
         max_pages,
+        start_page,
     )
 
 
@@ -63,8 +67,14 @@ def parse_file(
     *,
     max_chars: int,
     max_pages: int,
+    start_page: int = 1,
 ) -> tuple[str, dict[str, object]]:
-    return parse_abs_path(item.abs_path, max_chars=max_chars, max_pages=max_pages)
+    return parse_abs_path(
+        item.abs_path,
+        max_chars=max_chars,
+        max_pages=max_pages,
+        start_page=start_page,
+    )
 
 
 def _try_parse(
@@ -72,11 +82,12 @@ def _try_parse(
     *,
     max_chars: int,
     max_pages: int,
+    start_page: int = 1,
 ) -> tuple[dict[str, object], str] | str:
     """Parse one file; returns ``(meta, markdown)`` or an error line."""
     try:
         markdown, meta = parse_file(
-            item, max_chars=max_chars, max_pages=max_pages
+            item, max_chars=max_chars, max_pages=max_pages, start_page=start_page
         )
     except UnsupportedFormatError as exc:
         return str(exc)
@@ -135,7 +146,12 @@ def document_header(item: CorpusFile, meta: dict[str, object]) -> str:
         f"- discipline: {item.discipline} / lang: {item.lang} / kind: {item.kind}"
     )
     if str(meta.get("suffix", "")) == ".pdf":
-        header += f" / pages: {meta.get('parsed_pages')}/{meta.get('total_pages')}"
+        page_from = meta.get("page_from")
+        page_to = meta.get("page_to")
+        if page_from is not None and page_to is not None:
+            header += f" / pages: {page_from}-{page_to}/{meta.get('total_pages')}"
+        else:
+            header += f" / pages: {meta.get('parsed_pages')}/{meta.get('total_pages')}"
     return header
 
 
