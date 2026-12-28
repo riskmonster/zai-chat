@@ -8,6 +8,7 @@ class CorpusCatalogItemOut(CamelModel):
     kind: str
     title: str
     lang: str
+    corpus_path: str
     year: int | None = None
     society: str | None = None
     journal: str | None = None
@@ -43,6 +44,7 @@ def catalog_to_out(disciplines: tuple[CatalogDiscipline, ...]) -> CorpusCatalogO
                         kind=spec.kind,
                         title=spec.book_title,
                         lang=spec.lang,
+                        corpus_path=spec.corpus_path,
                         year=spec.year,
                         society=spec.society,
                         journal=spec.journal,

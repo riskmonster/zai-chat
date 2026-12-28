@@ -12,7 +12,10 @@ import type { ChatMessageListViewProps } from './chat-message-list-view.model'
 export default function ChatMessageListView(props: ChatMessageListViewProps): ReactElement {
   const { model, actions } = props
   return (
-    <View className='chat-message-list'>
+    <View
+      className='chat-message-list'
+      id='chat-message-list'
+    >
       {model.listHeader !== null && model.listHeader !== undefined ? (
         <View className='chat-message-list__header'>{model.listHeader}</View>
       ) : null}
@@ -77,6 +80,7 @@ export default function ChatMessageListView(props: ChatMessageListViewProps): Re
                       renderers={props.renderers}
                       renderMessageExtra={props.renderMessageExtra}
                       onFormSubmit={props.onFormSubmit}
+                      resolveFormOptions={props.resolveFormOptions}
                       onLongPress={() => {
                         actions.handleMessageLongPress(message)
                       }}

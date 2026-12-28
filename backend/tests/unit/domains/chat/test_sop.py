@@ -1,14 +1,19 @@
 """Unit tests for skill SOP collect-step evaluation."""
 
+from pathlib import Path
 from uuid import uuid4
+
+import pytest
 
 from app.capabilities.prompts.manifest import SkillManifest, SopStep
 from app.capabilities.tools.base import ToolContext
+from app.capabilities.tools.runtime.rules import RouteConfigError
 from app.domains.chat.generation.sop import (
     collect_form_for_run,
     form_message_content,
 )
 from app.domains.chat.schemas.message import FormMessageContent, FormResult
+from app.domains.rag_document.catalog import CatalogDiscipline, DocumentSpec
 
 
 def _form() -> FormResult:
@@ -136,3 +141,189 @@ def test_form_message_content_envelope_shape() -> None:
     assert parsed.type == "form"
     assert parsed.result.submit_label == "开始"
     assert parsed.result.fields[0].key == "destination"
+
+
+def _options_form() -> FormResult:
+    return FormResult.model_validate(
+        {
+            "fields": [
+                {
+                    "key": "discipline",
+                    "label": "学科",
+                    "type": "select",
+                    "required": True,
+                    "options_from": "corpus.disciplines",
+                },
+                {
+                    "key": "document",
+                    "label": "文献",
+                    "type": "select",
+                    "required": True,
+                    "options": ["综合检索"],
+                    "options_from": "corpus.documents",
+                },
+            ],
+        }
+    )
+
+
+def _options_step(when: dict[str, object], step_id: str = "collect-opts") -> SopStep:
+    return SopStep.model_validate(
+        {
+            "id": step_id,
+            "kind": "collect",
+            "when": when,
+            "form": _options_form().model_dump(mode="json", by_alias=True),
+        }
+    )
+
+
+def _catalog_spec() -> tuple[CatalogDiscipline, ...]:
+    spec = DocumentSpec(
+        corpus_path="zh/内科学/textbook/a.pdf",
+        abs_path=Path("/nonexistent/a.pdf"),
+        discipline="内科学",
+        lang="zh",
+        kind="textbook",
+        book_title="内科学教材",
+    )
+    return (CatalogDiscipline(name="内科学", items=(spec,)),)
+
+
+def test_options_from_materializes_dynamic_options(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import app.domains.rag_document.form_options as form_options
+
+    monkeypatch.setattr(form_options.catalog, "corpus_catalog", _catalog_spec)
+    manifest = _manifest((_options_step({"param_exists": "lang"}),))
+    form = collect_form_for_run(
+        manifest, None, _ctx("q", {"lang": "中文", "discipline": "内科学"})
+    )
+    assert form is not None
+    assert form.fields[0].options == ["内科学"]
+    # static escape option stays first, dynamic document options follow
+    assert form.fields[1].options == ["综合检索", "内科学教材（教材）"]
+
+
+def test_options_from_unknown_source_raises() -> None:
+    step = SopStep.model_validate(
+        {
+            "id": "collect-bogus",
+            "kind": "collect",
+            "when": {"param_exists": "lang"},
+            "form": {
+                "fields": [
+                    {
+                        "key": "x",
+                        "label": "x",
+                        "type": "select",
+                        "options_from": "bogus.source",
+                    }
+                ]
+            },
+        }
+    )
+    manifest = _manifest((step,))
+    with pytest.raises(RouteConfigError, match="unknown form options_from"):
+        collect_form_for_run(manifest, None, _ctx("q", {"lang": "中文"}))
+
+
+def test_required_select_with_no_options_skips_step(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # corpus.disciplines resolves empty when no catalog groups exist -> the
+    # required select cannot be submitted, so the scan must continue.
+    import app.domains.rag_document.form_options as form_options
+
+    monkeypatch.setattr(form_options.catalog, "corpus_catalog", lambda: ())
+    manifest = _manifest((_options_step({"param_exists": "lang"}),))
+    assert collect_form_for_run(manifest, None, _ctx("q", {"lang": "中文"})) is None
+
+
+def _cascade_step() -> SopStep:
+    return SopStep.model_validate(
+        {
+            "id": "collect-scope",
+            "kind": "collect",
+            "when": {"param_exists": "lang"},
+            "form": {
+                "fields": [
+                    {
+                        "key": "scope",
+                        "label": "范围",
+                        "type": "cascade",
+                        "required": True,
+                        "levels": [
+                            {
+                                "key": "lang",
+                                "label": "语言",
+                                "options": ["中文", "日本語"],
+                            },
+                            {
+                                "key": "discipline",
+                                "label": "学科",
+                                "options_from": "corpus.disciplines",
+                            },
+                            {
+                                "key": "document",
+                                "label": "文献",
+                                "options": ["综合检索（不限定单一文献）"],
+                                "options_from": "corpus.documents",
+                            },
+                        ],
+                    },
+                    {
+                        "key": "depth",
+                        "label": "深度",
+                        "type": "select",
+                        "options": ["简明速览"],
+                    },
+                ]
+            },
+        }
+    )
+
+
+def test_cascade_field_emitted_unresolved() -> None:
+    """Cascade levels keep their ``options_from`` sources: the client
+    resolves each level lazily through ``POST /api/v1/form-options``."""
+    manifest = _manifest((_cascade_step(),))
+    form = collect_form_for_run(manifest, None, _ctx("q", {"lang": "中文"}))
+    assert form is not None
+    cascade = form.fields[0]
+    assert cascade.type == "cascade"
+    levels = cascade.levels or []
+    assert levels[1].options_from == "corpus.disciplines"
+    assert levels[1].options is None
+    assert levels[2].options == ["综合检索（不限定单一文献）"]
+
+
+def test_cascade_unknown_level_source_raises() -> None:
+    step = SopStep.model_validate(
+        {
+            "id": "collect-bad",
+            "kind": "collect",
+            "when": {"param_exists": "lang"},
+            "form": {
+                "fields": [
+                    {
+                        "key": "scope",
+                        "label": "范围",
+                        "type": "cascade",
+                        "levels": [
+                            {"key": "a", "label": "a", "options": ["x"]},
+                            {
+                                "key": "b",
+                                "label": "b",
+                                "options_from": "bogus.source",
+                            },
+                        ],
+                    }
+                ]
+            },
+        }
+    )
+    manifest = _manifest((step,))
+    with pytest.raises(RouteConfigError, match="unknown form options_from"):
+        collect_form_for_run(manifest, None, _ctx("q", {"lang": "中文"}))

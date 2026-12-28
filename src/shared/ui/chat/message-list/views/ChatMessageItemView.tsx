@@ -40,12 +40,19 @@ function renderBubbleContent(props: ChatMessageItemViewProps): ReactElement | nu
       return null
     }
     const context: ChatRenderContext | undefined =
-      props.onFormSubmit === undefined
+      props.onFormSubmit === undefined && props.resolveFormOptions === undefined
         ? undefined
         : {
-            onFormSubmit: (values) => {
-              void props.onFormSubmit?.(message.id, values)
-            },
+            ...(props.onFormSubmit === undefined
+              ? {}
+              : {
+                  onFormSubmit: (values: Record<string, string>) => {
+                    void props.onFormSubmit?.(message.id, values)
+                  },
+                }),
+            ...(props.resolveFormOptions === undefined
+              ? {}
+              : { resolveFormOptions: props.resolveFormOptions }),
           }
     const content = (
       <ChatRender

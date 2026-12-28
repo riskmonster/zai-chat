@@ -56,7 +56,6 @@ from app.capabilities.mcp_modules import ensure_mcp_modules  # noqa: E402
 from app.capabilities.tools import Context7Tool, DesignReferenceTool, ToolHost  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.core.events import RunEventBroker, RunEventPublisher  # noqa: E402
-from app.core.job_events import JobEventBroker  # noqa: E402
 from app.domains.auth.wechat import get_wechat_client  # noqa: E402
 from app.domains.chat.generation import (  # noqa: E402
     execute_run,
@@ -102,7 +101,6 @@ def _build_dispatcher() -> InlineRunDispatcher:
 async def client(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[httpx.AsyncClient]:
     app.dependency_overrides[get_wechat_client] = lambda: FakeWechatSessionClient()
     app.state.run_event_broker = RunEventBroker()
-    app.state.job_event_broker = JobEventBroker()
     await ensure_mcp_modules()
     app.state.run_dispatcher = _build_dispatcher()
     monkeypatch.setattr(
@@ -133,8 +131,7 @@ async def client(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[httpx.AsyncCl
         "context7_client",
         "tool_host",
         "run_event_broker",
-        "job_event_broker",
         "run_dispatcher",
     ):
-        with contextlib.suppress(AttributeError):
+        with contextlib.suppress(AttributeError, KeyError):
             delattr(app.state, attr)

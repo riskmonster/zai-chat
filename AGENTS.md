@@ -184,7 +184,7 @@ Windows 使用 `pnpm.cmd`。
    `.env.development` 的生产域名。
 3. 四个进程：`backend/.venv/Scripts/python.exe -m uvicorn tests.mocks.mock_wechat_server:app --port 8010`、`backend/.venv/Scripts/python.exe backend/run_dev_server.py`（必须走该脚本：uvicorn 自建 ProactorEventLoop，直接
    `uvicorn app.main:app`
-   会让 psycopg 异步池在 Windows 上崩溃）、`backend/.venv/Scripts/python.exe -m app.worker`（翻译/聊天队列消费者）、`pnpm exec taro build --type weapp --watch`（必须带
+   会让 psycopg 异步池在 Windows 上崩溃）、`backend/.venv/Scripts/python.exe -m app.worker`（聊天/后台任务队列消费者）、`pnpm exec taro build --type weapp --watch`（必须带
    `--watch` 才会加载 development 环境变量；`pnpm build:weapp`
    是 production 模式会打生产域名）。重启 worker/后端前必须确认旧 python 进程已退出（`Get-CimInstance Win32_Process -Filter "Name='python.exe'"`
    按 CommandLine 匹配 `app.worker`/`app.main` 清理），多个 worker 并存会用旧代码抢任务。

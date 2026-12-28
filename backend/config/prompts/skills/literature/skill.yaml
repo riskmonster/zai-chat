@@ -38,6 +38,9 @@ params_schema:
       - 老年医学
       - 药理学
       - 预防医学
+    document:
+      type: string
+      maxLength: 500
     depth:
       type: string
       enum:
@@ -54,16 +57,33 @@ ui:
   - 高血压一线用药怎么选
   - 儿科学教材里热性惊厥怎么讲
   - 这个指南推荐的检查流程是什么
+  follow_up_suggestions:
+  - 围绕刚才的答案继续追问细节
+  - 换一种深度重新解答这个问题
+  - 换一个学科问类似问题
+  tour_steps:
+  - target: chat-composer
+    content: 在这里输入临床问题，或点击下方建议直接开始
+    placement: top
+  - target: chat-entry-guide
+    content: 语料目录可按语言、学科、文献三级浏览，点击即带参数提问
+    placement: bottom
+  - target: chat-message-list
+    content: 级联表单会逐级收敛语言、学科与文献，选完即可开始解答
+    placement: top
   greeting:
     title: 你好，我是文献解答助手
     subtitle: 基于院内医学语料库的循证问答，覆盖中日文教材、指南与论文
     steps:
+    - title: 选语言
+      hint: 中文或日文语料问答，选定后全程强制该语言
+      prompt: 我想用中文查内科学相关文献
     - title: 选学科
-      hint: 内科学、精神病学、药理学等 18 个学科
-      prompt: 我想查内科学相关文献
-    - title: 描述问题
-      hint: 越具体越好，可以直接写教材名或指南名
+      hint: 学科选项按所选语言过滤
       prompt: 高血压一线用药怎么选
+    - title: 选文献
+      hint: 教材、指南、论文，或不限定单一文献综合检索
+      prompt: 高血压管理指南里怎么讲
     - title: 选深度
       hint: 简明速览、详细展开或循证详解
       prompt: 用循证详解讲一下这个问题
@@ -83,6 +103,48 @@ prompts:
     - corpus.read_corpus_document
     - corpus.read_discipline_documents
     sop:
+    - id: collect-scope
+      kind: collect
+      when:
+        any:
+        - not:
+            param_exists: lang
+        - not:
+            param_exists: discipline
+        - not:
+            param_exists: document
+        - not:
+            param_exists: depth
+      form:
+        title: 选择问答范围
+        submit_label: 开始解答
+        fields:
+        - key: scope
+          label: 语言 / 学科 / 文献
+          type: cascade
+          required: true
+          levels:
+          - key: lang
+            label: 语言
+            options:
+            - 中文
+            - 日本語
+          - key: discipline
+            label: 学科
+            options_from: corpus.disciplines
+          - key: document
+            label: 文献
+            options:
+            - 综合检索（不限定单一文献）
+            options_from: corpus.documents
+        - key: depth
+          label: 深度
+          type: select
+          required: true
+          options:
+          - 简明速览
+          - 详细展开
+          - 循证详解
     - id: answer
       kind: answer
   subs:
@@ -95,16 +157,23 @@ prompts:
         - 这个病的发病机制和诊疗要点
         - 指南对这类患者的推荐级别和证据等级
         - 内科学教材原文讲了什么
+        follow_up_suggestions:
+        - 围绕刚才的答案继续追问诊疗细节
+        - 查一下相关指南的推荐级别
+        - 换一个学科问类似问题
         greeting:
           title: 你好，我是临床文献助手
           subtitle: 面向临床诊疗的循证问答，优先引用指南与教材原文
           steps:
+          - title: 选语言
+            hint: 中文或日文语料问答
+            prompt: 我想用中文查临床文献
           - title: 选学科
-            hint: 内科学、儿科学、急诊医学等临床学科
-            prompt: 我想查内科学相关临床文献
-          - title: 描述病情
-            hint: 写清楚诊断、用药或检查场景
-            prompt: 高血压患者合并肾功能不全，降压药怎么选
+            hint: 学科选项按所选语言过滤
+            prompt: 这个病的发病机制和诊疗要点
+          - title: 选文献
+            hint: 教材、指南、论文，或综合检索
+            prompt: 内科学教材里怎么讲
           - title: 选深度
             hint: 简明速览、详细展开或循证详解
             prompt: 用循证详解讲一下这个问题

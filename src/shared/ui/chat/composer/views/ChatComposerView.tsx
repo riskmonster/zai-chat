@@ -101,7 +101,10 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
   }
 
   return (
-    <View className='chat-composer'>
+    <View
+      className='chat-composer'
+      id='chat-composer'
+    >
       <Flex
         align='end'
         className='chat-composer__bar'

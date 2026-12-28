@@ -10,6 +10,7 @@ from app.capabilities.llm import (
 )
 from app.capabilities.llm.structured import envelope_output_instruction
 from app.capabilities.prompts import (
+    SkillManifest,
     find_sub_skill,
     get_global_prompt,
     get_skill_manifest,
@@ -43,6 +44,20 @@ from app.domains.chat.schemas.message import (
 logger = logging.getLogger(__name__)
 
 
+def _follow_up_suggestions(
+    manifest: SkillManifest | None,
+    sub_skill_id: str | None,
+) -> list[str]:
+    """Sub-skill ``follow_up_suggestions`` win over the skill-level list."""
+    if manifest is None:
+        return []
+    if sub_skill_id is not None:
+        sub = find_sub_skill(manifest, sub_skill_id)
+        if sub is not None and sub.ui is not None and sub.ui.follow_up_suggestions:
+            return list(sub.ui.follow_up_suggestions)
+    return list(manifest.ui.follow_up_suggestions)
+
+
 async def execute_run(
     run_id: UUID,
     tools: ToolRegistry,
@@ -68,6 +83,7 @@ async def execute_run(
     # SOP collect steps run before credential resolution: emitting a declared
     # form envelope is deterministic and must not depend on model availability.
     manifest = get_skill_manifest(prepared.skill_id)
+    follow_up = _follow_up_suggestions(manifest, prepared.sub_skill_id)
     try:
         collect_form = collect_form_for_run(
             manifest,
@@ -162,6 +178,7 @@ async def execute_run(
             publisher=publisher,
             answer=dispatch.direct_answer,
             content=markdown_message_content(dispatch.direct_answer),
+            suggestions=follow_up,
         )
         return
 
@@ -174,6 +191,7 @@ async def execute_run(
         messages=messages,
         publisher=publisher,
         settings=settings,
+        suggestions=follow_up,
     )
 
 

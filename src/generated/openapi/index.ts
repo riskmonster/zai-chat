@@ -10,7 +10,7 @@ export * from './health';
 export * from './messages';
 export * from './conversations';
 export * from './corpus';
+export * from './meta';
 export * from './skills';
 export * from './audio';
-export * from './translations';
 export * from './runs';

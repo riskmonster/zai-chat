@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 
 import { Button, Flex, Form, Text } from '@/shared/ui/shell'
 
+import { ChatCascadeField } from '../fields/ChatCascadeField'
 import { ChatNumberField } from '../fields/ChatNumberField'
 import { ChatSelectField } from '../fields/ChatSelectField'
 import { ChatTextareaField } from '../fields/ChatTextareaField'
@@ -47,6 +48,17 @@ function renderField(
         onToggleExpand={() => {
           props.controller.toggleSelect(field.key)
         }}
+      />
+    )
+  }
+  if (field.type === 'cascade') {
+    return (
+      <ChatCascadeField
+        key={field.key}
+        {...controlProps}
+        resolveOptions={props.resolveFormOptions}
+        value={props.controller.values[field.key] ?? ''}
+        onChange={props.controller.setValue}
       />
     )
   }

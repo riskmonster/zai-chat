@@ -1,0 +1,19 @@
+.steps__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.steps__title {
+  display: block;
+  font-size: 26px;
+  line-height: 1.4;
+  color: var(--app-text);
+}
+
+.steps__desc {
+  display: block;
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--app-muted);
+}

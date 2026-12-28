@@ -23,6 +23,8 @@ export interface ChatMessageView {
   isThinking: boolean
   stateLabel: string | null
   isErrorState: boolean
+  /** 答后追问建议 chips；仅 assistant 消息且后端下发时存在 */
+  suggestions?: readonly string[]
 }
 
 export interface ConversationListModel {
@@ -93,6 +95,7 @@ export function toChatMessageViews(messages: Message[]): ChatMessageView[] {
       isThinking,
       stateLabel,
       isErrorState: message.status === 'failed',
+      ...(message.suggestions !== undefined ? { suggestions: message.suggestions } : {}),
     }
   })
 }

@@ -13,6 +13,7 @@ from app.schemas.skill import (
     SkillOut,
     SkillSubSkillOut,
     greeting_to_out,
+    tour_steps_to_out,
 )
 
 router = APIRouter(prefix="/skills", tags=["Skills"])
@@ -26,7 +27,11 @@ def _to_sub_skill_out(item: SkillSubSkill) -> SkillSubSkillOut:
         description=item.description,
         placeholder=ui.placeholder if ui is not None else "",
         suggestions=list(ui.suggestions) if ui is not None else [],
+        follow_up_suggestions=(
+            list(ui.follow_up_suggestions) if ui is not None else []
+        ),
         greeting=greeting_to_out(ui.greeting) if ui is not None else None,
+        tour_steps=tour_steps_to_out(ui.tour_steps) if ui is not None else [],
     )
 
 
@@ -41,9 +46,11 @@ def _to_skill_out(manifest: SkillManifest) -> SkillOut:
         short_label=ui.short_label,
         placeholder=ui.placeholder,
         suggestions=list(ui.suggestions),
+        follow_up_suggestions=list(ui.follow_up_suggestions),
         params_schema=dict(manifest.params_schema),
         sub_skills=[_to_sub_skill_out(item) for item in manifest.sub_skills.values()],
         greeting=greeting_to_out(ui.greeting),
+        tour_steps=tour_steps_to_out(ui.tour_steps),
     )
 
 

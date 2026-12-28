@@ -189,6 +189,106 @@ describe('chat mappers', () => {
     })
   })
 
+  it('maps cascade form fields with levels and envelope suggestions', () => {
+    const message = toMessage({
+      id: 'message-cascade',
+      conversationId: 'conversation-1',
+      role: 'assistant',
+      content: {
+        type: 'form',
+        suggestions: ['继续追问', '换个学科'],
+        result: {
+          title: '选择问答范围',
+          fields: [
+            {
+              key: 'scope',
+              label: '语言 / 学科 / 文献',
+              type: 'cascade',
+              required: true,
+              levels: [
+                { key: 'lang', label: '语言', options: ['中文', '日本語'] },
+                { key: 'discipline', label: '学科', optionsFrom: 'corpus.disciplines' },
+                {
+                  key: 'document',
+                  label: '文献',
+                  options: ['综合检索（不限定单一文献）'],
+                  optionsFrom: 'corpus.documents',
+                },
+              ],
+            },
+            {
+              key: 'depth',
+              label: '深度',
+              type: 'select',
+              required: true,
+              options: ['简明速览'],
+            },
+          ],
+        },
+      },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+
+    expect(message.suggestions).toEqual(['继续追问', '换个学科'])
+    expect(message.content).toEqual({
+      type: 'form',
+      result: {
+        title: '选择问答范围',
+        fields: [
+          {
+            key: 'scope',
+            label: '语言 / 学科 / 文献',
+            type: 'cascade',
+            required: true,
+            levels: [
+              { key: 'lang', label: '语言', options: ['中文', '日本語'] },
+              { key: 'discipline', label: '学科', optionsFrom: 'corpus.disciplines' },
+              {
+                key: 'document',
+                label: '文献',
+                options: ['综合检索（不限定单一文献）'],
+                optionsFrom: 'corpus.documents',
+              },
+            ],
+          },
+          {
+            key: 'depth',
+            label: '深度',
+            type: 'select',
+            required: true,
+            options: ['简明速览'],
+          },
+        ],
+      },
+    })
+  })
+
+  it('drops malformed cascade levels and falls back', () => {
+    const message = toMessage({
+      id: 'message-bad-cascade',
+      conversationId: 'conversation-1',
+      role: 'assistant',
+      content: {
+        type: 'form',
+        result: {
+          fields: [
+            {
+              key: 'scope',
+              label: '范围',
+              type: 'cascade',
+              levels: [{ key: 'lang' }],
+            },
+          ],
+        },
+      },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+
+    expect(message.content).toEqual({ type: 'text', text: '' })
+  })
+
   it('drops invalid table payloads and falls back', () => {
     const message = toMessage({
       id: 'message-bad-table',

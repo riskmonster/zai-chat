@@ -132,8 +132,10 @@ def test_literature_prompt_keeps_deterministic_orchestration_contract() -> None:
     # source and the no-hit reply is a fixed receipt, not free-form.
     for token in ("唯一事实源", "语料库未收录相关文献"):
         assert token in main, f"main.md missing deterministic-source token: {token}"
-    # Discipline enumeration is delegated to the corpus tool listing.
-    assert "学科清单" in main
+    # Discipline enumeration is delegated to the SOP collect form (options
+    # materialized from the corpus catalog), never hardcoded in the prompt.
+    assert "学科清单" not in main
+    assert "SOP 表单收敛" in main
     # Sub-skill must not redefine gates owned by main (dedup invariant).
     assert "## 语言边界" not in sub
     assert "## 输出契约" not in sub
@@ -163,33 +165,62 @@ def test_declared_greetings_have_complete_contract() -> None:
 
 
 def test_literature_greeting_covers_entry_sop() -> None:
-    """The literature greeting mirrors its guided-enum params: discipline,
-    question and depth steps plus corpus capability chips."""
+    """The literature greeting mirrors its four-level cascade: language,
+    discipline, document and depth steps plus corpus capability chips."""
     snapshot = load_prompt_catalog(PROMPTS_DIR, RULES_DIR)
     manifest = snapshot.skills["literature"]
     greeting = manifest.ui.greeting
     assert greeting is not None
     step_titles = [step.title for step in greeting.steps]
-    assert step_titles == ["选学科", "描述问题", "选深度"]
+    assert step_titles == ["选语言", "选学科", "选文献", "选深度"]
     sub = manifest.sub_skills["translate-clinical"]
     assert sub.ui is not None and sub.ui.greeting is not None
     assert sub.ui.greeting.title
 
 
-def test_literature_params_are_guided_enum_selections() -> None:
-    """User-facing params must be guided selections: every param except the
-    internal ``sub_skill`` marker declares a closed ``enum`` so downstream
-    orchestration stays deterministic (no free-text inputs)."""
+def test_literature_params_are_guided_selections() -> None:
+    """User-facing params must be guided selections: enum-backed params stay
+    closed enums; ``document`` is a dynamic select materialized from the
+    corpus catalog via ``options_from`` at form-emit time."""
     spec_path = PROMPTS_DIR / SKILLS_DIR_NAME / "literature" / "skill.yaml"
     data = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
     spec = SkillSpec.model_validate(data)
     properties = cast("dict[str, Any]", spec.params_schema["properties"])
     assert properties, "literature params_schema must declare properties"
     for name, raw_schema in properties.items():
-        if name == "sub_skill":
+        if name in {"sub_skill", "document"}:
             continue
         schema = cast("dict[str, Any]", raw_schema)
         enum = schema.get("enum")
         assert isinstance(enum, list) and enum, (
             f"param {name!r} must be a guided enum selection, got {schema!r}"
         )
+    document = cast("dict[str, Any]", properties["document"])
+    assert document.get("type") == "string"
+
+
+def test_literature_sop_cascade_collects_four_levels() -> None:
+    """The literature SOP is a single deterministic cascade collect: one
+    ``cascade`` field converges lang → discipline → document (levels lazily
+    resolved via ``options_from``) plus a depth select, then the answer step."""
+    spec_path = PROMPTS_DIR / SKILLS_DIR_NAME / "literature" / "skill.yaml"
+    data = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+    spec = SkillSpec.model_validate(data)
+    steps = spec.prompts.main.sop or []
+    kinds = [(step.id, step.kind) for step in steps]
+    assert kinds == [("collect-scope", "collect"), ("answer", "answer")]
+    form = steps[0].form
+    assert form is not None
+    cascade = next(field for field in form.fields if field.type == "cascade")
+    assert cascade.key == "scope"
+    levels = cascade.levels or []
+    assert [level.key for level in levels] == ["lang", "discipline", "document"]
+    assert levels[0].options == ["中文", "日本語"]
+    assert levels[1].options_from == "corpus.disciplines"
+    assert levels[2].options_from == "corpus.documents"
+    assert "综合检索" in " ".join(levels[2].options or [])
+    depth = next(field for field in form.fields if field.key == "depth")
+    assert depth.type == "select"
+    assert depth.options == ["简明速览", "详细展开", "循证详解"]
+    # cascade gating: the form fires while any of the four params is missing
+    assert steps[0].when is not None and "any" in str(steps[0].when)

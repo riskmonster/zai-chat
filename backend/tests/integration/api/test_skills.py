@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from app.db.models.conversation import Conversation
 from app.db.models.generation_run import GenerationRun
+from app.db.models.message import Message
 from app.db.session import async_session_factory
 from tests.helpers import LAST_LLM_MESSAGES, cleanup_user, login
 
@@ -56,16 +57,14 @@ async def test_legacy_translate_conversation_is_normalized_on_read_and_send(
     try:
         auth = await login(client, openid)
         headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+        # Migrated legacy bindings always drop skill_params, so the
+        # literature cascade SOP emits its first collect form without an LLM
+        # call; the chat surface has no collect steps and reaches the LLM.
         cases = [
-            (
-                "translate-medical",
-                "literature",
-                "translate-clinical",
-                "你是文献解答技能",
-            ),
-            ("translate-general", "chat", "chat-write", "写作与文本加工"),
+            ("translate-medical", "literature", "translate-clinical", True),
+            ("translate-general", "chat", "chat-write", False),
         ]
-        for legacy_sub_id, expected_skill_id, expected_sub_id, prompt_marker in cases:
+        for legacy_sub_id, expected_skill_id, expected_sub_id, expect_form in cases:
             created = await client.post(
                 "/api/v1/conversations",
                 headers=headers,
@@ -114,10 +113,16 @@ async def test_legacy_translate_conversation_is_normalized_on_read_and_send(
                 assert run.sub_skill_id == expected_sub_id
                 assert not (run.skill_params or {}).get("target_lang")
 
-            system_message = next(
-                message for message in LAST_LLM_MESSAGES if message.role == "system"
-            )
-            assert prompt_marker in system_message.content
+            if expect_form:
+                async with async_session_factory() as session:
+                    assistant = await session.get(Message, run.assistant_message_id)
+                    assert assistant is not None
+                    assert assistant.content["type"] == "form"
+            else:
+                system_message = next(
+                    message for message in LAST_LLM_MESSAGES if message.role == "system"
+                )
+                assert "写作与文本加工" in system_message.content
 
             async with async_session_factory() as session:
                 run = await session.get(GenerationRun, run_id)

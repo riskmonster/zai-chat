@@ -424,6 +424,35 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/ServerError"
+  /api/v1/form-options:
+    post:
+      tags: [Meta]
+      operationId: resolveFormOptions
+      summary: Resolve options for one dynamic form option source
+      description: |
+        Lazy option resolution for collect-form `optionsFrom` sources and
+        cascade-picker levels. `selections` carries the ancestor picks made
+        inside a cascade picker (level key → chosen option string); static
+        sources ignore it. Unknown sources return 400.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormOptionsRequest"
+      responses:
+        "200":
+          description: Resolved option strings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormOptionsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
   /api/v1/skills:
     get:
       tags: [Skills]
@@ -490,200 +519,6 @@ paths:
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/translations/upload:
-    post:
-      tags: [Translations]
-      operationId: uploadTranslationDocument
-      summary: Upload a document and create a translation job
-      description: |
-        Accepts a multipart PDF or single image (size limited by server
-        configuration), stages it server-side and creates a translation job.
-        Progress streams via `streamTranslationJobEvents`; the rendered docx is
-        downloaded via `downloadTranslationArtifact`.
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [file]
-              properties:
-                file:
-                  type: string
-                  format: binary
-                  description: PDF or image document to translate
-                docType:
-                  type: string
-                  enum: [paper, guideline, textbook, other]
-                  default: other
-                  description: Document kind hint for the pipeline
-                filename:
-                  type: string
-                  maxLength: 255
-                  description: >-
-                    Optional original filename override; multipart filename and this field are both
-                    honored, with this field taking precedence when present.
-      responses:
-        "200":
-          description: Created translation job
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TranslationJobResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
-        "429":
-          $ref: "#/components/responses/TooManyRequests"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/translations/{jobId}:
-    parameters:
-      - $ref: "#/components/parameters/JobId"
-    get:
-      tags: [Translations]
-      operationId: getTranslationJob
-      summary: Get translation job status and per-page progress
-      responses:
-        "200":
-          description: Translation job detail
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TranslationJobResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/translations/{jobId}/cancel:
-    parameters:
-      - $ref: "#/components/parameters/JobId"
-    post:
-      tags: [Translations]
-      operationId: cancelTranslationJob
-      summary: Request cancellation of a translation job
-      description: |
-        Sets the job's `cancelRequested` flag; the worker checks it at every
-        pipeline stage boundary and finalizes the job as `cancelled`
-        (emitting a `job` SSE event and syncing the bound message). The call
-        is idempotent: terminal jobs are returned unchanged.
-      responses:
-        "200":
-          description: Translation job with cancel requested
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TranslationJobResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/translations/{jobId}/artifact:
-    parameters:
-      - $ref: "#/components/parameters/JobId"
-    get:
-      tags: [Translations]
-      operationId: downloadTranslationArtifact
-      summary: Download the rendered translated docx artifact
-      responses:
-        "200":
-          description: Translated document attachment
-          content:
-            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
-              schema:
-                type: string
-                format: binary
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/translations/{jobId}/pages/{pageNo}:
-    parameters:
-      - $ref: "#/components/parameters/JobId"
-      - $ref: "#/components/parameters/PageNo"
-    get:
-      tags: [Translations]
-      operationId: getTranslationPage
-      summary: Get one page's source blocks, translation and verify report
-      responses:
-        "200":
-          description: Page-level translation detail
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TranslationPageResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-  /api/v1/translations/{jobId}/events:
-    parameters:
-      - $ref: "#/components/parameters/JobId"
-    get:
-      tags: [Translations]
-      operationId: streamTranslationJobEvents
-      summary: Stream translation job progress events (SSE)
-      description: |
-        Server-Sent Events feed mirroring `streamRunEvents`: durable
-        `job_events` rows are replayed by `sequence` cursor, `Last-Event-ID`
-        or `?after=` resumes an interrupted stream, and heartbeat events keep
-        the connection alive during long stages. Event types are `job`
-        (stage/status transitions, payload carries `status`, `pageCount`) and `page` (per-page transitions, payload carries
-        `pageNo`, `status`, `errorCode`). The stream closes after the job
-        reaches a terminal status (`completed`/`partial`/`failed`/`cancelled`).
-        See `docs/api/sse-events.md` for the wire format.
-      parameters:
-        - name: after
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 0
-            default: 0
-        - name: Last-Event-ID
-          in: header
-          required: false
-          schema:
-            type: string
-      responses:
-        "200":
-          description: SSE event stream (`text/event-stream`)
-          content:
-            text/event-stream:
-              schema:
-                type: string
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
         "500":
           $ref: "#/components/responses/ServerError"
         "503":
@@ -854,20 +689,6 @@ components:
       schema:
         type: string
         minLength: 1
-    JobId:
-      name: jobId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    PageNo:
-      name: pageNo
-      in: path
-      required: true
-      schema:
-        type: integer
-        minimum: 1
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -1263,6 +1084,12 @@ components:
           enum: [markdown]
         result:
           $ref: "#/components/schemas/MarkdownResult"
+        suggestions:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+          description: Optional follow-up suggestion chips rendered under the answer.
     MarkdownResult:
       type: object
       additionalProperties: false
@@ -1281,6 +1108,11 @@ components:
           enum: [table]
         result:
           $ref: "#/components/schemas/TableResult"
+        suggestions:
+          type: array
+          maxItems: 10
+          items:
+            type: string
     TableResult:
       type: object
       additionalProperties: false
@@ -1306,6 +1138,11 @@ components:
           enum: [form]
         result:
           $ref: "#/components/schemas/FormResult"
+        suggestions:
+          type: array
+          maxItems: 10
+          items:
+            type: string
     FormResult:
       type: object
       additionalProperties: false
@@ -1337,7 +1174,7 @@ components:
           maxLength: 80
         type:
           type: string
-          enum: [text, textarea, select, number]
+          enum: [text, textarea, select, number, cascade]
           default: text
         required:
           type: boolean
@@ -1349,6 +1186,49 @@ components:
                 type: string
             - type: "null"
           description: Required when type is select.
+        optionsFrom:
+          anyOf:
+            - type: string
+              maxLength: 64
+            - type: "null"
+          description: >-
+            Optional dynamic option source resolved server-side at form-emit time (e.g.
+            corpus.disciplines); resolved options are merged after any static `options` entries. Not
+            allowed on cascade fields — cascade levels resolve lazily via POST /api/v1/form-options.
+        levels:
+          anyOf:
+            - type: array
+              minItems: 2
+              items:
+                $ref: "#/components/schemas/CascadeLevel"
+            - type: "null"
+          description: Required when type is cascade; forbidden otherwise.
+    CascadeLevel:
+      type: object
+      additionalProperties: false
+      required: [key, label]
+      properties:
+        key:
+          type: string
+          maxLength: 64
+          description: params_schema property the picked value is submitted under.
+        label:
+          type: string
+          maxLength: 80
+        options:
+          anyOf:
+            - type: array
+              items:
+                type: string
+            - type: "null"
+        optionsFrom:
+          anyOf:
+            - type: string
+              maxLength: 64
+            - type: "null"
+          description: >-
+            Dynamic option source resolved lazily by the client through POST /api/v1/form-options
+            using ancestor level selections.
     BlocksMessageContent:
       type: object
       additionalProperties: false
@@ -1359,6 +1239,11 @@ components:
           enum: [blocks]
         result:
           $ref: "#/components/schemas/BlocksResult"
+        suggestions:
+          type: array
+          maxItems: 10
+          items:
+            type: string
     BlocksResult:
       type: object
       additionalProperties: false
@@ -1372,6 +1257,8 @@ components:
           items:
             $ref: "#/components/schemas/ChatBlock"
     TranslationJobsMessageContent:
+      deprecated: true
+      description: Legacy translation-job card content; read-only compatibility for historical rows.
       type: object
       additionalProperties: false
       required: [type, result]
@@ -1404,7 +1291,7 @@ components:
           maxLength: 255
         status:
           type: string
-          description: Current translation job status (same enum as TranslationJob)
+          description: Translation job status snapshot at write time
     DocMessageContent:
       deprecated: true
       description: Legacy multi-block document content; read-only compatibility for historical rows.
@@ -1693,7 +1580,7 @@ components:
     SendMessageAccepted:
       type: object
       additionalProperties: false
-      required: [userMessage, assistantMessageId]
+      required: [userMessage, assistantMessageId, runId]
       properties:
         userMessage:
           $ref: "#/components/schemas/Message"
@@ -1701,10 +1588,8 @@ components:
           type: string
           format: uuid
         runId:
-          anyOf:
-            - type: string
-              format: uuid
-            - type: "null"
+          type: string
+          format: uuid
           description: Generation run id
     SendMessageResponse:
       allOf:
@@ -1800,11 +1685,24 @@ components:
             type: string
             maxLength: 100
           description: Suggested prompts shown for this sub-skill
+        followUpSuggestions:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 100
+          description: Follow-up suggestion chips emitted after answers under this sub-skill
         greeting:
           anyOf:
             - $ref: "#/components/schemas/SkillGreeting"
             - type: "null"
           description: Entry greeting override for this sub-skill
+        tourSteps:
+          type: array
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/SkillTourStep"
+          description: First-entry guided tour steps for this sub-skill
     Skill:
       type: object
       additionalProperties: false
@@ -1847,6 +1745,13 @@ components:
             type: string
             maxLength: 100
           description: Suggested prompts shown on the skill entry
+        followUpSuggestions:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 100
+          description: Follow-up suggestion chips emitted after answers under this skill
         paramsSchema:
           type: object
           additionalProperties: true
@@ -1860,6 +1765,30 @@ components:
             - $ref: "#/components/schemas/SkillGreeting"
             - type: "null"
           description: Entry greeting rendered on the skill chat empty state
+        tourSteps:
+          type: array
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/SkillTourStep"
+          description: First-entry guided tour steps rendered once per skill
+    SkillTourStep:
+      type: object
+      additionalProperties: false
+      required: [target, content, placement]
+      properties:
+        target:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Element id highlighted by the tour bubble
+        content:
+          type: string
+          minLength: 1
+          maxLength: 200
+        placement:
+          type: string
+          maxLength: 32
+          description: Bubble placement hint (e.g. top, bottom); empty uses the default
     SkillGuideStep:
       type: object
       additionalProperties: false
@@ -1930,10 +1859,44 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/SkillList"
+    FormOptionsRequest:
+      type: object
+      additionalProperties: false
+      required: [source]
+      properties:
+        source:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: options_from source id (e.g. corpus.disciplines)
+        selections:
+          type: object
+          additionalProperties: true
+          description: >-
+            Ancestor picks inside a cascade picker (level key → chosen option string); static
+            sources ignore it.
+    FormOptionsOut:
+      type: object
+      additionalProperties: false
+      required: [options]
+      properties:
+        options:
+          type: array
+          items:
+            type: string
+    FormOptionsResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/FormOptionsOut"
     CorpusCatalogItem:
       type: object
       additionalProperties: false
-      required: [kind, title, lang]
+      required: [kind, title, lang, corpusPath]
       properties:
         kind:
           type: string
@@ -1944,6 +1907,9 @@ components:
         lang:
           type: string
           enum: [zh, ja, en]
+        corpusPath:
+          type: string
+          description: Registry-relative posix path of the corpus file
         year:
           anyOf:
             - type: integer
@@ -2003,189 +1969,3 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/TranscriptionResult"
-    TranslationJobStatus:
-      type: string
-      enum:
-        - queued
-        - scanning
-        - glossaring
-        - transcribing
-        - translating
-        - verifying
-        - rendering
-        - completed
-        - partial
-        - failed
-        - cancelled
-      description: Pipeline stage or terminal state of a translation job
-    TranslationPageStatus:
-      type: string
-      enum:
-        - pending
-        - transcribing
-        - translating
-        - verifying
-        - succeeded
-        - failed
-        - needs_review
-        - cancelled
-    TranslationJob:
-      type: object
-      additionalProperties: false
-      required:
-        - id
-        - filename
-        - pageCount
-        - status
-        - docType
-        - sourceLang
-        - targetLang
-        - hasTextLayer
-        - counters
-        - errorCode
-        - errorMessage
-        - cancelRequested
-        - createdAt
-        - updatedAt
-        - completedAt
-      properties:
-        id:
-          type: string
-          format: uuid
-        filename:
-          type: string
-        pageCount:
-          type: integer
-          minimum: 1
-        status:
-          $ref: "#/components/schemas/TranslationJobStatus"
-        docType:
-          type: string
-          enum: [paper, guideline, textbook, other]
-        sourceLang:
-          type: string
-          example: zh
-        targetLang:
-          type: string
-          example: ja
-        hasTextLayer:
-          type: boolean
-          nullable: true
-          description: Whether the source PDF carries extractable text (false means scanned)
-        counters:
-          type: object
-          nullable: true
-          additionalProperties: true
-          description: Stage counters such as per-status page counts
-        errorCode:
-          type: string
-          nullable: true
-        errorMessage:
-          type: string
-          nullable: true
-        cancelRequested:
-          type: boolean
-          description: Cancellation was requested; the worker finalizes at the next stage boundary
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        completedAt:
-          type: string
-          format: date-time
-          nullable: true
-    TranslationPageStatusEntry:
-      type: object
-      additionalProperties: false
-      required: [pageNo, status, attempts]
-      properties:
-        pageNo:
-          type: integer
-          minimum: 1
-        status:
-          $ref: "#/components/schemas/TranslationPageStatus"
-        attempts:
-          type: integer
-          minimum: 0
-    TranslationJobDetail:
-      allOf:
-        - $ref: "#/components/schemas/TranslationJob"
-        - type: object
-          additionalProperties: false
-          required: [pages]
-          properties:
-            pages:
-              type: array
-              items:
-                $ref: "#/components/schemas/TranslationPageStatusEntry"
-    TranslationBlock:
-      type: object
-      additionalProperties: false
-      required: [type, text]
-      properties:
-        type:
-          type: string
-          description: Block kind such as title, para, table, ref, caption
-        text:
-          type: string
-    TranslationPage:
-      type: object
-      additionalProperties: false
-      required:
-        - pageNo
-        - status
-        - attempts
-        - sourceBlocks
-        - translatedBlocks
-        - verifyReport
-        - errorCode
-        - errorMessage
-      properties:
-        pageNo:
-          type: integer
-          minimum: 1
-        status:
-          $ref: "#/components/schemas/TranslationPageStatus"
-        attempts:
-          type: integer
-          minimum: 0
-        sourceBlocks:
-          type: array
-          nullable: true
-          items:
-            $ref: "#/components/schemas/TranslationBlock"
-        translatedBlocks:
-          type: array
-          nullable: true
-          items:
-            $ref: "#/components/schemas/TranslationBlock"
-        verifyReport:
-          type: object
-          nullable: true
-          additionalProperties: true
-        errorCode:
-          type: string
-          nullable: true
-        errorMessage:
-          type: string
-          nullable: true
-    TranslationJobResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              $ref: "#/components/schemas/TranslationJobDetail"
-    TranslationPageResponse:
-      allOf:
-        - $ref: "#/components/schemas/ApiResponseBase"
-        - type: object
-          additionalProperties: false
-          required: [data]
-          properties:
-            data:
-              $ref: "#/components/schemas/TranslationPage"

@@ -18,6 +18,8 @@ export interface ChatMessage {
   /** 气泡下方状态文案，如「已停止」「生成失败」 */
   stateLabel?: string | null | undefined
   isErrorState?: boolean | undefined
+  /** 答后追问建议 chips（后端 content.suggestions 下发）；仅 assistant 消息 */
+  suggestions?: readonly string[] | undefined
 }
 
 export interface ChatMessageView extends ChatMessage {

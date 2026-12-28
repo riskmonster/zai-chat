@@ -1,13 +1,56 @@
 import type { ReactElement } from 'react'
 
-import { Button, Chat as ChatIcon, Description, Empty, Text, View } from '@/shared/ui/shell'
+import {
+  Button,
+  Chat as ChatIcon,
+  Empty,
+  Text,
+  Tour,
+  View,
+  type TourPlacement,
+  type TourStep,
+} from '@/shared/ui/shell'
 import { Chat } from '@/shared/ui/chat/Chat'
 import { ChatEntryGuide } from '@/shared/ui/chat/entry-guide/ChatEntryGuide'
+import { SuggestionChips } from '@/shared/ui/chat/suggestion-chips/SuggestionChips'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
 
-import { CHAT_DETAIL_PAGE_COPY } from '../models/chat-detail-page.model'
-import TranslationJobPanelView from './translation-job-panel-view'
+import {
+  CHAT_DETAIL_PAGE_COPY,
+  isChatRunBusy,
+  type ChatSkillTourStep,
+} from '../models/chat-detail-page.model'
 import type { ChatDetailViewProps } from './chat-detail-view.model'
+
+const TOUR_PLACEMENTS: ReadonlySet<string> = new Set([
+  'top',
+  'top-start',
+  'top-end',
+  'bottom',
+  'bottom-start',
+  'bottom-end',
+  'left',
+  'left-start',
+  'left-end',
+  'right',
+  'right-start',
+  'right-end',
+])
+
+function toTourPlacement(raw: string): TourPlacement | undefined {
+  return TOUR_PLACEMENTS.has(raw) ? (raw as TourPlacement) : undefined
+}
+
+function toTourSteps(steps: readonly ChatSkillTourStep[]): TourStep[] {
+  return steps.map((step) => {
+    const placement = toTourPlacement(step.placement)
+    return {
+      target: step.target,
+      content: step.content,
+      ...(placement !== undefined ? { placement } : {}),
+    }
+  })
+}
 
 export default function ChatDetailView({ model, actions }: ChatDetailViewProps): ReactElement {
   const notice =
@@ -43,38 +86,6 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
     </View>
   ) : null
 
-  const renderJobPanel = (job: {
-    jobId: string
-    panel: Parameters<typeof TranslationJobPanelView>[0]['model']
-  }): ReactElement => (
-    <TranslationJobPanelView
-      key={job.jobId}
-      model={job.panel}
-      actions={{
-        onDismiss: () => {
-          actions.dismissTranslationJob(job.jobId)
-        },
-        onTogglePage: (pageNo) => {
-          actions.toggleTranslationJobPage(job.jobId, pageNo)
-        },
-        onCancel: () => {
-          actions.cancelTranslationJob(job.jobId)
-        },
-        onDownload: () => {
-          actions.downloadTranslationJob(job.jobId)
-        },
-      }}
-    />
-  )
-
-  const renderMessageExtra = (message: ChatMessage): ReactElement | null => {
-    const extra = model.messageExtras[message.id]
-    if (extra === undefined) {
-      return null
-    }
-    return <>{extra.jobs.map(renderJobPanel)}</>
-  }
-
   const isSendErrorEmpty = model.messages.length === 0 && model.runPhase === 'failed'
 
   const renderEmptyContent = (): ReactElement | null => {
@@ -99,6 +110,7 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
         <ChatEntryGuide
           catalog={model.corpusCatalog}
           greeting={model.entryGreeting}
+          onCatalogItemPress={actions.pressCatalogItem}
           onStepPress={actions.pressGuideStep}
         />
       )
@@ -116,30 +128,33 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
   }
 
   const emptyContent = renderEmptyContent()
+  const isRunBusy = isChatRunBusy(model.runPhase)
+  const lastAssistantId = [...model.chatMessages]
+    .reverse()
+    .find((item) => item.role === 'assistant')?.id
 
-  const listHeader = (
-    <View className='chat-detail-toolbar'>
-      <Button
-        className='chat-detail-toolbar__translate'
-        disabled={model.isDocumentTranslating}
-        icon={<Description size={30} />}
-        loading={model.isDocumentTranslating}
-        size='small'
-        variant='text'
-        onClick={actions.handleTranslateDocument}
-      >
-        {CHAT_DETAIL_PAGE_COPY.translateDocument}
-      </Button>
-    </View>
-  )
-
-  const listFooter =
-    retryFooter !== null || model.translationJobPanels.length > 0 ? (
-      <>
-        {retryFooter}
-        {model.translationJobPanels.map(renderJobPanel)}
-      </>
-    ) : null
+  // 答后建议 chips：仅最后一条 assistant 消息展示，点击即发送
+  const renderMessageExtra = (message: ChatMessage): ReactElement | null => {
+    if (
+      message.id !== lastAssistantId ||
+      message.role !== 'assistant' ||
+      message.suggestions === undefined ||
+      message.suggestions.length === 0 ||
+      message.isStreaming === true ||
+      message.isThinking === true
+    ) {
+      return null
+    }
+    return (
+      <SuggestionChips
+        disabled={isRunBusy}
+        suggestions={message.suggestions}
+        onPress={(suggestion) => {
+          void actions.submitChatText(suggestion)
+        }}
+      />
+    )
+  }
 
   return (
     <View className='chat-detail-page'>
@@ -151,13 +166,13 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
         emptyContent={emptyContent}
         isLoading={model.messagePhase === 'loading'}
         isVoiceDisabled={model.isSkillEntry}
-        listFooter={listFooter}
-        listHeader={listHeader}
+        listFooter={retryFooter}
         messages={model.chatMessages}
         notice={notice}
         placeholder={model.composerPlaceholder}
         renderMessageExtra={renderMessageExtra}
         resolveMessageActions={actions.resolveMessageActions}
+        resolveFormOptions={actions.resolveFormOptions}
         runState={model.chatRunState}
         onFormSubmit={actions.handleFormSubmit}
         onMessageAction={actions.handleMessageAction}
@@ -165,6 +180,15 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
         onSubmit={actions.submitChatText}
         onVoiceSubmit={actions.handleVoiceSubmit}
       />
+      {model.isSkillTourOpen && model.skillTourSteps.length > 0 ? (
+        <Tour
+          closeOnOverlayClick
+          lock={false}
+          list={toTourSteps(model.skillTourSteps)}
+          open={model.isSkillTourOpen}
+          onClose={actions.closeSkillTour}
+        />
+      ) : null}
     </View>
   )
 }

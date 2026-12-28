@@ -3,7 +3,11 @@
  * 纯函数层，不依赖 React/Taro/传输。
  */
 
-import type { ChatRender } from '@/shared/ui/chat/models/chat-content.model'
+import {
+  parseCascadePath,
+  type ChatFormField,
+  type ChatRender,
+} from '@/shared/ui/chat/models/chat-content.model'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -85,21 +89,62 @@ export function pickSkillParams(
 }
 
 /**
+ * 表单提交值 → params 键值扁平化：cascade 字段的 JSON 路径按 levels.key
+ * 展开为独立参数（如 scope → lang/discipline/document），其余字段原样透传。
+ * 展开结果交给 pickSkillParams 按 params_schema 过滤。
+ */
+export function expandCascadeFormValues(
+  fields: readonly ChatFormField[],
+  values: Record<string, string>,
+): Record<string, string> {
+  const expanded: Record<string, string> = {}
+  for (const field of fields) {
+    const raw = values[field.key]
+    if (field.type === 'cascade') {
+      const path = parseCascadePath(raw)
+      ;(field.levels ?? []).forEach((level, index) => {
+        const picked = path[index]
+        if (picked !== undefined && picked.length > 0) {
+          expanded[level.key] = picked
+        }
+      })
+      continue
+    }
+    if (raw !== undefined) {
+      expanded[field.key] = raw
+    }
+  }
+  return expanded
+}
+
+/** cascade 字段的可读摘要行：按层级 label 逐项展开（「语言：中文」…） */
+function cascadeSummaryLines(field: ChatFormField, raw: string | undefined): string[] {
+  const path = parseCascadePath(raw)
+  return (field.levels ?? [])
+    .map((level, index) => {
+      const picked = path[index]
+      return picked !== undefined && picked.length > 0 ? `${level.label}：${picked}` : ''
+    })
+    .filter((line) => line.length > 0)
+}
+
+/**
  * 表单提交的用户消息文案：优先用表单字段 label 生成中文摘要
  * （「目的地：成都；预算：人均2000」），对 LLM 历史与 SOP 关键词门控
- * 都比裸 key 更可读；找不到表单消息时回退 key: value 行。
+ * 都比裸 key 更可读；cascade 字段按层级展开；找不到表单消息时回退 key: value 行。
  */
 export function composeFormSubmitText(
   render: ChatRender | undefined,
   values: Record<string, string>,
 ): string {
   if (render?.kind === 'form') {
-    const lines = render.fields
-      .map((field) => {
-        const value = values[field.key]?.trim()
-        return value !== undefined && value.length > 0 ? `${field.label}：${value}` : ''
-      })
-      .filter((line) => line.length > 0)
+    const lines = render.fields.flatMap((field) => {
+      if (field.type === 'cascade') {
+        return cascadeSummaryLines(field, values[field.key])
+      }
+      const value = values[field.key]?.trim()
+      return value !== undefined && value.length > 0 ? [`${field.label}：${value}`] : []
+    })
     if (lines.length > 0) {
       return lines.join('；')
     }

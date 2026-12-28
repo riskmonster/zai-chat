@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal, cast
 from uuid import UUID
 
-from pydantic import Field, ValidationError, field_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
 
 from app.schemas.common import CamelModel
 
@@ -76,7 +76,23 @@ class TableResult(CamelModel):
     rows: list[list[str]]
 
 
-FormFieldType = Literal["text", "textarea", "select", "number"]
+FormFieldType = Literal["text", "textarea", "select", "number", "cascade"]
+
+
+class CascadeLevel(CamelModel):
+    """One level of a ``cascade`` form field.
+
+    ``key`` doubles as the ``params_schema`` property the picked value is
+    submitted under, so a cascade path expands directly into skill params.
+    ``options_from`` sources are resolved lazily by the client through
+    ``POST /api/v1/form-options`` — never at form emit time, because each
+    level's options depend on the ancestor selections made in the picker.
+    """
+
+    key: str = Field(min_length=1, max_length=64)
+    label: str = Field(min_length=1, max_length=80)
+    options: list[str] | None = None
+    options_from: str | None = Field(default=None, max_length=64)
 
 
 class FormField(CamelModel):
@@ -85,6 +101,22 @@ class FormField(CamelModel):
     type: FormFieldType = "text"
     required: bool = False
     options: list[str] | None = None
+    options_from: str | None = Field(default=None, max_length=64)
+    levels: list[CascadeLevel] | None = None
+
+    @model_validator(mode="after")
+    def _validate_cascade_levels(self) -> "FormField":
+        if self.type == "cascade":
+            if not self.levels or len(self.levels) < 2:
+                raise ValueError("cascade field requires at least two levels")
+            if self.options is not None or self.options_from is not None:
+                raise ValueError("cascade field options live on its levels")
+            keys = [level.key for level in self.levels]
+            if len(set(keys)) != len(keys):
+                raise ValueError("duplicate cascade level key")
+        elif self.levels is not None:
+            raise ValueError("levels are only allowed on cascade fields")
+        return self
 
 
 class FormResult(CamelModel):
@@ -93,17 +125,23 @@ class FormResult(CamelModel):
     fields: list[FormField] = Field(min_length=1)
 
 
-class MarkdownMessageContent(CamelModel):
+class _AssistantContentBase(CamelModel):
+    """Optional follow-up suggestion chips persisted with assistant content."""
+
+    suggestions: list[str] | None = Field(default=None, max_length=10)
+
+
+class MarkdownMessageContent(_AssistantContentBase):
     type: Literal["markdown"] = "markdown"
     result: MarkdownResult
 
 
-class TableMessageContent(CamelModel):
+class TableMessageContent(_AssistantContentBase):
     type: Literal["table"] = "table"
     result: TableResult
 
 
-class FormMessageContent(CamelModel):
+class FormMessageContent(_AssistantContentBase):
     type: Literal["form"] = "form"
     result: FormResult
 
@@ -112,12 +150,14 @@ class BlocksResult(CamelModel):
     blocks: list[ChatBlock] = Field(min_length=1, max_length=12)
 
 
-class BlocksMessageContent(CamelModel):
+class BlocksMessageContent(_AssistantContentBase):
     type: Literal["blocks"] = "blocks"
     result: BlocksResult
 
 
 class TranslationJobRef(CamelModel):
+    """Legacy read model: translation jobs were removed; historical rows only."""
+
     job_id: UUID
     file_name: str = Field(min_length=1, max_length=255)
     status: str = Field(min_length=1, max_length=32)
@@ -237,10 +277,18 @@ def message_content_to_text(content: Mapping[str, object]) -> str:
     return ""
 
 
+def dump_message_content(content: CamelModel) -> dict[str, Any]:
+    """Serialize a message content envelope, omitting unset ``suggestions``."""
+    data = content.model_dump(mode="json", by_alias=True)
+    if data.get("suggestions") is None:
+        data.pop("suggestions", None)
+    return data
+
+
 def markdown_message_content(text: str) -> dict[str, Any]:
     """Normalize plain assistant text into the canonical markdown envelope."""
     content = MarkdownMessageContent.model_validate({"result": {"text": text}})
-    return content.model_dump(mode="json", by_alias=True)
+    return dump_message_content(content)
 
 
 class CreatePersistedMessageRequest(CamelModel):

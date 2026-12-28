@@ -1,0 +1,39 @@
+.cascader-field--disabled .cascader-field__trigger {
+  opacity: 0.5;
+}
+
+.cascader-field__value {
+  display: block;
+  max-width: 420px;
+  overflow: hidden;
+  font-size: 28px;
+  line-height: 1.4;
+  color: var(--app-text);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cascader-field__value--placeholder {
+  color: var(--app-muted);
+}
+
+.cascader-field__option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cascader-field__option-label {
+  display: block;
+  font-size: 28px;
+  line-height: 1.4;
+  color: var(--app-text);
+}
+
+.cascader-field__option-desc {
+  display: block;
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--app-muted);
+}

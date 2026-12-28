@@ -43,8 +43,7 @@ export type ChatDomainAction =
       conversationId: string
       userMessage: Message
       assistantMessageId: string
-      /** 翻译任务派发时为 null：无 generation run，run 状态保持 idle */
-      runId: string | null
+      runId: string
     }
   | {
       type: 'persisted_message_sent'
@@ -208,21 +207,14 @@ export function chatDomainReducer(
         {
           runsByConversation: {
             ...state.runsByConversation,
-            [action.conversationId]:
-              action.runId === null
-                ? {
-                    ...createIdleRunState(),
-                    userMessageId: action.userMessage.id,
-                    assistantMessageId: action.assistantMessageId,
-                  }
-                : {
-                    phase: 'queued',
-                    runId: action.runId,
-                    userMessageId: action.userMessage.id,
-                    assistantMessageId: action.assistantMessageId,
-                    lastSequence: -1,
-                    error: null,
-                  },
+            [action.conversationId]: {
+              phase: 'queued',
+              runId: action.runId,
+              userMessageId: action.userMessage.id,
+              assistantMessageId: action.assistantMessageId,
+              lastSequence: -1,
+              error: null,
+            },
           },
         },
       )

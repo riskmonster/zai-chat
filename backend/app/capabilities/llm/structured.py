@@ -24,6 +24,7 @@ from app.domains.chat.schemas.message import (
     FormMessageContent,
     MarkdownMessageContent,
     TableMessageContent,
+    dump_message_content,
     markdown_message_content,
 )
 
@@ -145,4 +146,4 @@ def parse_envelope_content(text: str) -> dict[str, Any] | None:
     except ValidationError:
         logger.info("structured output failed schema validation, falling back to markdown")
         return None
-    return content.model_dump(mode="json", by_alias=True)
+    return dump_message_content(content)

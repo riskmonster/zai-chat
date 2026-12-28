@@ -158,6 +158,7 @@ export type AuthWxLoginUsingPostResponses = {
 export type BlocksMessageContent = {
   type: 'blocks';
   result: BlocksResult;
+  suggestions?: string[];
 };
 
 export type BlocksResult = {
@@ -170,6 +171,15 @@ export type CardBlock = {
   title: string;
   /** Markdown body rendered inside the card. */
   body: string;
+};
+
+export type CascadeLevel = {
+  /** params_schema property the picked value is submitted under. */
+  key: string;
+  label: string;
+  options?: string[] | null;
+  /** Dynamic option source resolved lazily by the client through POST /api/v1/form-options using ancestor level selections. */
+  optionsFrom?: string | null;
 };
 
 export type ChatBlock = Record<string, unknown>;
@@ -409,6 +419,8 @@ export type CorpusCatalogItem = {
   /** Book title when declared, otherwise the entry title */
   title: string;
   lang: 'zh' | 'ja' | 'en';
+  /** Registry-relative posix path of the corpus file */
+  corpusPath: string;
   year?: number | null;
   society?: string | null;
   journal?: string | null;
@@ -450,15 +462,6 @@ export type DocMessageContent = {
   blocks: ChatBlock[];
 };
 
-export enum DocTypeEnum {
-  paper = 'paper',
-  guideline = 'guideline',
-  textbook = 'textbook',
-  other = 'other',
-}
-
-export type IDocTypeEnum = keyof typeof DocTypeEnum;
-
 export type ErrorResponse = {
   /** Stable machine-readable error code */
   code: string;
@@ -469,15 +472,56 @@ export type ErrorResponse = {
 export type FormField = {
   key: string;
   label: string;
-  type?: 'text' | 'textarea' | 'select' | 'number';
+  type?: 'text' | 'textarea' | 'select' | 'number' | 'cascade';
   required?: boolean;
   /** Required when type is select. */
   options?: string[] | null;
+  /** Optional dynamic option source resolved server-side at form-emit time (e.g. corpus.disciplines); resolved options are merged after any static `options` entries. Not allowed on cascade fields — cascade levels resolve lazily via POST /api/v1/form-options. */
+  optionsFrom?: string | null;
+  /** Required when type is cascade; forbidden otherwise. */
+  levels?: CascadeLevel[] | null;
 };
 
 export type FormMessageContent = {
   type: 'form';
   result: FormResult;
+  suggestions?: string[];
+};
+
+export type FormOptionsOut = {
+  options: string[];
+};
+
+export type FormOptionsRequest = {
+  /** options_from source id (e.g. corpus.disciplines) */
+  source: string;
+  /** Ancestor picks inside a cascade picker (level key → chosen option string); static sources ignore it. */
+  selections?: Record<string, unknown>;
+};
+
+export type FormOptionsResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: FormOptionsOut;
+  };
+
+export type FormOptionsUsingPostResponses = {
+  /**
+   * Resolved option strings
+   */
+  200: FormOptionsResponse;
+  /**
+   * Invalid request
+   */
+  400: ErrorResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
 };
 
 export type FormResult = {
@@ -533,6 +577,8 @@ export type MarkdownBlock = {
 export type MarkdownMessageContent = {
   type: 'markdown';
   result: MarkdownResult;
+  /** Optional follow-up suggestion chips rendered under the answer. */
+  suggestions?: string[];
 };
 
 export type MarkdownResult = {
@@ -780,7 +826,7 @@ export type SendMessageAccepted = {
   userMessage: Message;
   assistantMessageId: string;
   /** Generation run id */
-  runId?: string | null;
+  runId: string;
 };
 
 export type SendMessageRequest = {
@@ -812,11 +858,15 @@ export type Skill = {
   placeholder: string;
   /** Suggested prompts shown on the skill entry */
   suggestions: string[];
+  /** Follow-up suggestion chips emitted after answers under this skill */
+  followUpSuggestions?: string[];
   /** JSON Schema validating the `params` field of SendMessageRequest */
   paramsSchema: Record<string, unknown>;
   subSkills: SkillSubSkill[];
   /** Entry greeting rendered on the skill chat empty state */
   greeting?: SkillGreeting | null;
+  /** First-entry guided tour steps rendered once per skill */
+  tourSteps?: SkillTourStep[];
 };
 
 export type SkillCapability = {
@@ -857,8 +907,12 @@ export type SkillSubSkill = {
   placeholder: string;
   /** Suggested prompts shown for this sub-skill */
   suggestions: string[];
+  /** Follow-up suggestion chips emitted after answers under this sub-skill */
+  followUpSuggestions?: string[];
   /** Entry greeting override for this sub-skill */
   greeting?: SkillGreeting | null;
+  /** First-entry guided tour steps for this sub-skill */
+  tourSteps?: SkillTourStep[];
 };
 
 export type SkillsUsingGetResponses = {
@@ -874,6 +928,14 @@ export type SkillsUsingGetResponses = {
    * Internal error without provider or secret details
    */
   500: ErrorResponse;
+};
+
+export type SkillTourStep = {
+  /** Element id highlighted by the tour bubble */
+  target: string;
+  content: string;
+  /** Bubble placement hint (e.g. top, bottom); empty uses the default */
+  placement: string;
 };
 
 export type SourceBlock = {
@@ -940,6 +1002,7 @@ export type TableBlock = {
 export type TableMessageContent = {
   type: 'table';
   result: TableResult;
+  suggestions?: string[];
 };
 
 export type TableResult = {
@@ -978,51 +1041,12 @@ export type TranscriptionResult = {
   text: string;
 };
 
-export type TranslationBlock = {
-  /** Block kind such as title, para, table, ref, caption */
-  type: string;
-  text: string;
-};
-
-export type TranslationJob = {
-  id: string;
-  filename: string;
-  pageCount: number;
-  status: TranslationJobStatus;
-  docType: 'paper' | 'guideline' | 'textbook' | 'other';
-  sourceLang: string;
-  targetLang: string;
-  /** Whether the source PDF carries extractable text (false means scanned) */
-  hasTextLayer: boolean;
-  /** Stage counters such as per-status page counts */
-  counters: Record<string, unknown>;
-  errorCode: string;
-  errorMessage: string;
-  /** Cancellation was requested; the worker finalizes at the next stage boundary */
-  cancelRequested: boolean;
-  createdAt: string;
-  updatedAt: string;
-  completedAt: string;
-};
-
-export type TranslationJobDetail =
-  // #/components/schemas/TranslationJob
-  TranslationJob & {
-    pages: TranslationPageStatusEntry[];
-  };
-
 export type TranslationJobRef = {
   jobId: string;
   fileName: string;
-  /** Current translation job status (same enum as TranslationJob) */
+  /** Translation job status snapshot at write time */
   status: string;
 };
-
-export type TranslationJobResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: TranslationJobDetail;
-  };
 
 export type TranslationJobsMessageContent = {
   type: 'translation_jobs';
@@ -1031,239 +1055,6 @@ export type TranslationJobsMessageContent = {
 
 export type TranslationJobsResult = {
   jobs: TranslationJobRef[];
-};
-
-export enum TranslationJobStatus {
-  queued = 'queued',
-  scanning = 'scanning',
-  glossaring = 'glossaring',
-  transcribing = 'transcribing',
-  translating = 'translating',
-  verifying = 'verifying',
-  rendering = 'rendering',
-  completed = 'completed',
-  partial = 'partial',
-  failed = 'failed',
-  cancelled = 'cancelled',
-}
-
-export type ITranslationJobStatus = keyof typeof TranslationJobStatus;
-
-export type TranslationPage = {
-  pageNo: number;
-  status: TranslationPageStatus;
-  attempts: number;
-  sourceBlocks: TranslationBlock[];
-  translatedBlocks: TranslationBlock[];
-  verifyReport: Record<string, unknown>;
-  errorCode: string;
-  errorMessage: string;
-};
-
-export type TranslationPageResponse =
-  // #/components/schemas/ApiResponseBase
-  ApiResponseBase & {
-    data: TranslationPage;
-  };
-
-export enum TranslationPageStatus {
-  pending = 'pending',
-  transcribing = 'transcribing',
-  translating = 'translating',
-  verifying = 'verifying',
-  succeeded = 'succeeded',
-  failed = 'failed',
-  needs_review = 'needs_review',
-  cancelled = 'cancelled',
-}
-
-export type ITranslationPageStatus = keyof typeof TranslationPageStatus;
-
-export type TranslationPageStatusEntry = {
-  pageNo: number;
-  status: TranslationPageStatus;
-  attempts: number;
-};
-
-export type TranslationsJobIdArtifactUsingGetParams = {
-  jobId: string;
-};
-
-export type TranslationsJobIdArtifactUsingGetResponses = {
-  /**
-   * Translated document attachment
-   */
-  200: string;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Resource does not exist or is not owned by the current user
-   */
-  404: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type TranslationsJobIdCancelUsingPostParams = {
-  jobId: string;
-};
-
-export type TranslationsJobIdCancelUsingPostResponses = {
-  /**
-   * Translation job with cancel requested
-   */
-  200: TranslationJobResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Resource does not exist or is not owned by the current user
-   */
-  404: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type TranslationsJobIdEventsUsingGetParams = {
-  after?: number;
-  jobId: string;
-};
-
-export type TranslationsJobIdEventsUsingGetResponses = {
-  /**
-   * SSE event stream (`text/event-stream`)
-   */
-  200: string;
-  /**
-   * Invalid request
-   */
-  400: ErrorResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Resource does not exist or is not owned by the current user
-   */
-  404: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type TranslationsJobIdPagesPageNoUsingGetParams = {
-  jobId: string;
-  pageNo: number;
-};
-
-export type TranslationsJobIdPagesPageNoUsingGetResponses = {
-  /**
-   * Page-level translation detail
-   */
-  200: TranslationPageResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Resource does not exist or is not owned by the current user
-   */
-  404: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type TranslationsJobIdUsingGetParams = {
-  jobId: string;
-};
-
-export type TranslationsJobIdUsingGetResponses = {
-  /**
-   * Translation job detail
-   */
-  200: TranslationJobResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Resource does not exist or is not owned by the current user
-   */
-  404: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type TranslationsUploadUsingPostBody = {
-  /** PDF or image document to translate */
-  file: string;
-  /** Document kind hint for the pipeline */
-  docType?: 'paper' | 'guideline' | 'textbook' | 'other';
-  /** Optional original filename override; multipart filename and this field are both honored, with this field taking precedence when present. */
-  filename?: string;
-};
-
-export type TranslationsUploadUsingPostResponses = {
-  /**
-   * Created translation job
-   */
-  200: TranslationJobResponse;
-  /**
-   * Invalid request
-   */
-  400: ErrorResponse;
-  /**
-   * Missing, invalid, or expired authentication
-   */
-  401: ErrorResponse;
-  /**
-   * Uploaded file exceeds the server size limit
-   */
-  413: ErrorResponse;
-  /**
-   * Rate limit or token quota exceeded
-   */
-  429: ErrorResponse;
-  /**
-   * Internal error without provider or secret details
-   */
-  500: ErrorResponse;
-  /**
-   * Upstream transcription provider is temporarily unavailable
-   */
-  503: ErrorResponse;
 };
 
 export enum TypeEnum {
@@ -1295,6 +1086,7 @@ export enum TypeEnum5 {
   textarea = 'textarea',
   select = 'select',
   number = 'number',
+  cascade = 'cascade',
 }
 
 export type ITypeEnum5 = keyof typeof TypeEnum5;

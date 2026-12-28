@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { ChatFormSubmitHandler, ChatRunState, ChatVoiceMessage } from './chat-composer.model'
-import type { ChatRenderers } from './chat-content.model'
+import type { ChatFormOptionsResolver, ChatRenderers } from './chat-content.model'
 import type { ChatMessage, ChatMessageAction } from './chat-message.model'
 
 export interface ChatProps {
@@ -27,6 +27,8 @@ export interface ChatProps {
   renderers?: ChatRenderers | undefined
   /** 表单提交回调；form 类型消息的字段值经此回传业务层 */
   onFormSubmit?: ChatFormSubmitHandler | undefined
+  /** cascade 表单字段懒解析选项回调；缺省时仅渲染静态 options */
+  resolveFormOptions?: ChatFormOptionsResolver | undefined
   /** 语音消息回调：按住说话松开且时长达标时触发，携带录音文件与时长 */
   onVoiceSubmit?: ((voice: ChatVoiceMessage) => void) | undefined
   /** 长按消息返回的操作项；缺省返回空数组 */

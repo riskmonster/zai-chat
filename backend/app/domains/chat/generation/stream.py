@@ -42,6 +42,7 @@ async def stream_llm_answer(
     messages: list[LlmChatMessage],
     publisher: RunEventPublisher,
     settings: Settings,
+    suggestions: list[str] | None = None,
 ) -> None:
     for _attempt in range(LLM_EMPTY_ANSWER_ATTEMPTS):
         outcome = await _collect_llm_stream(
@@ -96,6 +97,7 @@ async def stream_llm_answer(
         publisher=publisher,
         answer=answer,
         content=content,
+        suggestions=suggestions,
     )
 
 
@@ -244,8 +246,16 @@ async def finalize_stream_completed(
     publisher: RunEventPublisher,
     answer: str,
     content: dict[str, object] | None = None,
+    suggestions: list[str] | None = None,
 ) -> None:
     completed_at = datetime.now(UTC)
+    persisted_content = content
+    if (
+        suggestions
+        and persisted_content is not None
+        and persisted_content.get("type") != "form"
+    ):
+        persisted_content = {**persisted_content, "suggestions": list(suggestions)}
     async with async_session_factory() as session, session.begin():
         current_run = await get_run_by_id(session, run_id=run_id)
         if current_run is None:
@@ -261,7 +271,7 @@ async def finalize_stream_completed(
                 text=answer,
                 status="completed",
                 now=completed_at,
-                content=content,
+                content=persisted_content,
             )
             current_run.status = "completed"
             current_run.error_code = None
@@ -276,7 +286,13 @@ async def finalize_stream_completed(
     if cancelled:
         await publish_done(publisher, run_id, prepared.assistant_message_id, "cancelled")
         return
-    await publish_done(publisher, run_id, prepared.assistant_message_id, "completed")
+    await publish_done(
+        publisher,
+        run_id,
+        prepared.assistant_message_id,
+        "completed",
+        suggestions=suggestions,
+    )
 
 
 async def finalize_cancelled_in_session(
@@ -355,13 +371,18 @@ async def publish_done(
     run_id: UUID,
     assistant_message_id: UUID,
     status: str,
+    *,
+    suggestions: list[str] | None = None,
 ) -> None:
+    data: dict[str, object] = {
+        "status": status,
+        "completedAt": datetime.now(UTC).isoformat(),
+    }
+    if status == "completed" and suggestions:
+        data["suggestions"] = list(suggestions)
     await publisher.publish(
         run_id=run_id,
         event_type="done",
         message_id=assistant_message_id,
-        data={
-            "status": status,
-            "completedAt": datetime.now(UTC).isoformat(),
-        },
+        data=data,
     )

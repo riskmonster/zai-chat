@@ -9,6 +9,7 @@
 
 import type {
   ChatBlock,
+  ChatCascadeLevel,
   ChatFormField,
   ChatFormFieldType,
 } from '@/shared/ui/chat/models/chat-content.model'
@@ -78,7 +79,31 @@ function toContentBlock(raw: unknown): ChatBlock | undefined {
   return undefined
 }
 
-const FORM_FIELD_TYPES: readonly ChatFormFieldType[] = ['text', 'textarea', 'select', 'number']
+const FORM_FIELD_TYPES: readonly ChatFormFieldType[] = [
+  'text',
+  'textarea',
+  'select',
+  'number',
+  'cascade',
+]
+
+function toCascadeLevel(raw: unknown): ChatCascadeLevel | undefined {
+  if (!isRecord(raw) || typeof raw.key !== 'string' || typeof raw.label !== 'string') {
+    return undefined
+  }
+  const rawOptions = orUndefined(raw.options)
+  const options = rawOptions === undefined ? undefined : toStringList(rawOptions)
+  if (rawOptions !== undefined && options === undefined) {
+    return undefined
+  }
+  const optionsFrom = orUndefined(raw.optionsFrom)
+  return {
+    key: raw.key,
+    label: raw.label,
+    ...(options !== undefined ? { options } : {}),
+    ...(typeof optionsFrom === 'string' && optionsFrom.length > 0 ? { optionsFrom } : {}),
+  }
+}
 
 function toFormField(raw: unknown): ChatFormField | undefined {
   if (!isRecord(raw)) {
@@ -93,12 +118,25 @@ function toFormField(raw: unknown): ChatFormField | undefined {
   if (rawOptions !== undefined && options === undefined) {
     return undefined
   }
+  const rawLevels = orUndefined(raw.levels)
+  let levels: ChatCascadeLevel[] | undefined
+  if (rawLevels !== undefined) {
+    if (!Array.isArray(rawLevels)) {
+      return undefined
+    }
+    const parsed = rawLevels.map(toCascadeLevel)
+    if (parsed.some((level) => level === undefined)) {
+      return undefined
+    }
+    levels = parsed.filter((level): level is ChatCascadeLevel => level !== undefined)
+  }
   return {
     key: raw.key,
     label: raw.label,
     type,
     required: raw.required === true,
     ...(options !== undefined ? { options } : {}),
+    ...(levels !== undefined ? { levels } : {}),
   }
 }
 
@@ -209,6 +247,7 @@ export function toConversationPage(dto: ConversationPageDto): ConversationPage {
 
 export function toMessage(dto: MessageDto): Message {
   const errorCode = orUndefined(dto.errorCode)
+  const suggestions = isRecord(dto.content) ? toStringList(dto.content.suggestions) : undefined
   return {
     id: dto.id,
     conversationId: dto.conversationId,
@@ -216,6 +255,7 @@ export function toMessage(dto: MessageDto): Message {
     content: toMessageContent(dto.content),
     status: dto.status,
     ...(errorCode !== undefined ? { errorCode } : {}),
+    ...(suggestions !== undefined && suggestions.length > 0 ? { suggestions } : {}),
     createdAt: dto.createdAt,
     ...(dto.completedAt !== undefined ? { completedAt: dto.completedAt } : {}),
   }
@@ -249,6 +289,6 @@ export function toSendMessageAccepted(dto: SendMessageAcceptedDto): SendMessageA
   return {
     userMessage: toMessage(dto.userMessage),
     assistantMessageId: dto.assistantMessageId,
-    runId: dto.runId ?? null,
+    runId: dto.runId,
   }
 }

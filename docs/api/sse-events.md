@@ -62,6 +62,9 @@ data: {"sequence":12,"type":"delta","runId":"run_x","messageId":"msg_a","data":{
 - `completed`
 - `cancelled`
 
+`status=completed` 时 `data` 可携带可选 `suggestions: string[]`——技能 `follow_up_suggestions`
+下发的答后建议 chips，与最终消息 `content.suggestions` 同源；历史回读以消息 content 为准。
+
 `done` 到达后客户端应拉取最终消息或 run，确认落库。
 
 ### error
@@ -108,69 +111,3 @@ queued -> streaming -> completed
 - 所有终止路径都必须落最终状态；
 - 客户端断开后按产品策略继续完成生成或取消，不能不更新 run；
 - SSE 事件与最终数据库内容必须一致。
-
----
-
-# 翻译任务事件（job_events）
-
-文档翻译任务（`translation_jobs`）使用独立的 SSE 通道，传输约定与 run 事件一致（chunked、heartbeat、`Last-Event-ID`/`?after=`
-恢复）。
-
-- Endpoint：`GET /api/v1/translations/{jobId}/events`
-- 事件表：`job_events`（`job_id` + `sequence` 唯一递增），`pg_notify`
-  仅作唤醒，丢失通知只影响延迟不丢数据。
-
-## Wire Format
-
-```text
-id: 7
-event: page
-data: {"sequence":7,"type":"page","jobId":"job_x","data":{"pageNo":12,"status":"succeeded","errorCode":null}}
-
-```
-
-约束与 run 事件相同：`id` 等于 `sequence`、`data` 单行 JSON、客户端按 `sequence` 去重。
-
-## 事件类型
-
-仅两种业务事件；终止语义由任务状态承载（流在终态后服务端主动关闭）：
-
-### job
-
-任务级状态迁移。`data` 字段：
-
-- `status`：`queued` / `scanning` / `transcribing` / `glossaring` / `translating` / `verifying` /
-  `rendering` / `completed` / `partial` / `failed` / `cancelled`；
-- `filename`、`pageCount`：仅 `queued` 事件携带；
-- `errorCode`：`failed` 时携带稳定错误码；
-- 产物 docx 就绪后经 `GET /api/v1/translations/{jobId}/artifact` 下载（任务 `artifact_path`
-  就位即可下载，SSE 事件不再携带文件 id）。
-
-### page
-
-单页状态迁移（处理完一页即回显一页）。`data` 字段：
-
-- `pageNo`：页码（1 起）；
-- `status`：`transcribing`（转录开始）/ `translating`（转录完成、翻译开始）/
-  `verifying`（翻译完成、校验中）/ `succeeded` / `needs_review` / `failed` / `cancelled`；
-- `errorCode`：失败时携带；
-- `translatedBlocks`（可选）：页原子内容快照，`[{"type","text"}]`，仅当该页 `translated_blocks`
-  非空时携带——覆盖 `verifying`（校验中草稿）与
-  `succeeded`/`needs_review`（终稿）两个时点；同一页后续事件携带更新快照，客户端按 `sequence`
-  最新者生效；
-- `charCount`（可选）：`translatedBlocks` 全部块文本总长度，便于列表预览。
-
-内容回显约定：`translatedBlocks` 为完整可渲染快照（非增量），客户端以页为单位整体替换；
-`GET /api/v1/translations/{jobId}/pages/{pageNo}` 保留为历史任务与兜底回读。
-
-### heartbeat
-
-保活事件，payload 含 `jobId` 与 `serverTime`，不改变任务状态。
-
-## 终止与恢复
-
-- 任务进入 `completed`/`partial`/`failed`/`cancelled` 且所有事件已回放后，服务端关闭流；
-- 断线重连用 `Last-Event-ID` 或 `?after=`，历史事件从 `job_events` 表完整回放，无需种子事件；
-- 历史消息中 `content.type=translation_jobs`
-  的卡片仍可回读（旧会话数据），新任务不再写入该卡片——翻译任务由 `POST /api/v1/translations/upload`
-  直接创建，与聊天消息解耦。

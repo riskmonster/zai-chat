@@ -36,6 +36,13 @@ routes:
     tag: Corpus
     auth: bearer
     response: envelope
+  - id: meta.resolve_form_options
+    method: POST
+    path: /api/v1/form-options
+    operation_id: resolveFormOptions
+    tag: Meta
+    auth: bearer
+    response: envelope
   - id: meta.about
     method: GET
     path: /api/v1/about
@@ -89,50 +96,6 @@ routes:
     tag: Audio
     auth: bearer
     response: envelope
-
-  # ---- Translations ----
-  - id: translations.upload
-    method: POST
-    path: /api/v1/translations/upload
-    operation_id: uploadTranslationDocument
-    tag: Translations
-    auth: bearer
-    response: envelope
-  - id: translations.get
-    method: GET
-    path: /api/v1/translations/{job_id}
-    operation_id: getTranslationJob
-    tag: Translations
-    auth: bearer
-    response: envelope
-  - id: translations.cancel
-    method: POST
-    path: /api/v1/translations/{job_id}/cancel
-    operation_id: cancelTranslationJob
-    tag: Translations
-    auth: bearer
-    response: envelope
-  - id: translations.get_artifact
-    method: GET
-    path: /api/v1/translations/{job_id}/artifact
-    operation_id: downloadTranslationArtifact
-    tag: Translations
-    auth: bearer
-    response: raw
-  - id: translations.get_page
-    method: GET
-    path: /api/v1/translations/{job_id}/pages/{page_no}
-    operation_id: getTranslationPage
-    tag: Translations
-    auth: bearer
-    response: envelope
-  - id: translations.stream_events
-    method: GET
-    path: /api/v1/translations/{job_id}/events
-    operation_id: streamTranslationJobEvents
-    tag: Translations
-    auth: bearer
-    response: sse
 
   # ---- Chat: conversations ----
   - id: chat.list_conversations

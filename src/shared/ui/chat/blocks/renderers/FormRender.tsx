@@ -14,6 +14,7 @@ export function FormRender({ render, context }: FormRenderProps): ReactElement {
         ...(render.submitLabel !== undefined ? { submitLabel: render.submitLabel } : {}),
         fields: render.fields,
       }}
+      resolveFormOptions={context?.resolveFormOptions}
       onSubmit={(values) => {
         void onSubmit?.(values)
       }}

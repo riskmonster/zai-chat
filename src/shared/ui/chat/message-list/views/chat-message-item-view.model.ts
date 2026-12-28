@@ -1,6 +1,6 @@
 ﻿import type { ReactNode } from 'react'
 
-import type { ChatRenderers } from '../../models/chat-content.model'
+import type { ChatFormOptionsResolver, ChatRenderers } from '../../models/chat-content.model'
 import type { ChatMessage, ChatMessageView } from '../../models/chat-message.model'
 
 export type ChatFormSubmitForMessage = (
@@ -14,5 +14,6 @@ export interface ChatMessageItemViewProps {
   renderers?: ChatRenderers | undefined
   renderMessageExtra?: ((message: ChatMessage) => ReactNode) | undefined
   onFormSubmit?: ChatFormSubmitForMessage | undefined
+  resolveFormOptions?: ChatFormOptionsResolver | undefined
   onLongPress: () => void
 }

@@ -60,11 +60,25 @@ class CapabilitySpec(BaseModel):
     description: str = Field(default="", max_length=120)
 
 
+class TourStepSpec(BaseModel):
+    """One step of the first-entry guided tour rendered by the frontend."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    target: str = Field(min_length=1, max_length=120)
+    content: str = Field(min_length=1, max_length=200)
+    placement: str = Field(default="", max_length=32)
+
+
 def _empty_guide_steps() -> list["GuideStepSpec"]:
     return []
 
 
 def _empty_capabilities() -> list["CapabilitySpec"]:
+    return []
+
+
+def _empty_tour_steps() -> list["TourStepSpec"]:
     return []
 
 
@@ -101,9 +115,13 @@ class UiFrontMatter(BaseModel):
     placeholder: str = Field(default="", max_length=200)
     description: str = Field(default="", max_length=500)
     suggestions: list[str] = Field(default_factory=list, max_length=10)
+    follow_up_suggestions: list[str] = Field(default_factory=list, max_length=10)
     greeting: GreetingSpec | None = None
+    tour_steps: list[TourStepSpec] = Field(
+        default_factory=_empty_tour_steps, max_length=6
+    )
 
-    @field_validator("suggestions")
+    @field_validator("suggestions", "follow_up_suggestions")
     @classmethod
     def _limit_suggestion_length(cls, value: list[str]) -> list[str]:
         for item in value:

@@ -168,6 +168,7 @@ const chatRunEventSchema = v.variant('type', [
     data: v.object({
       status: v.picklist(['completed', 'cancelled', 'failed']),
       completedAt: nonEmptyString,
+      suggestions: v.optional(v.array(nonEmptyString)),
     }),
   }),
   v.object({

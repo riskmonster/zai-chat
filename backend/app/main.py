@@ -19,7 +19,6 @@ from app.capabilities.tools import ToolHost
 from app.core.config import get_settings
 from app.core.errors import ApiError
 from app.core.events import RunEventBroker, RunEventPublisher
-from app.core.job_events import JobEventBroker
 from app.core.logging import configure_logging
 from app.core.request_context import create_request_id, get_request_id
 from app.db.session import engine
@@ -46,12 +45,10 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
     # Load MCP module manifests so local_mcp tools resolve <module>.<tool> ids.
     await ensure_mcp_modules()
     broker = RunEventBroker()
-    job_broker = JobEventBroker()
     publisher = RunEventPublisher()
     await broker.start()
-    await job_broker.start()
-    # Translation jobs always enqueue through procrastinate, so the app must
-    # be open even when chat runs use the inline dispatcher.
+    # Chat runs enqueue through procrastinate in queue mode, so the app must
+    # be open even when the inline dispatcher is used.
     await task_app.open_async()
     if settings.run_execution_mode == "queue":
         dispatcher = QueueRunDispatcher()
@@ -63,7 +60,6 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
         dispatcher = InlineRunDispatcher(_execute)
     application.state.tool_host = tool_host
     application.state.run_event_broker = broker
-    application.state.job_event_broker = job_broker
     application.state.run_dispatcher = dispatcher
     mcp_apps = getattr(application.state, "mcp_apps", {})
     async with AsyncExitStack() as mcp_stack:
@@ -73,7 +69,6 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
             yield
         finally:
             await broker.stop()
-            await job_broker.stop()
             await tool_host.aclose()
             wechat_client = get_wechat_client()
             aclose = getattr(wechat_client, "aclose", None)

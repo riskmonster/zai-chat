@@ -6,7 +6,6 @@ import type {
   ChatGreeting,
 } from '@/shared/ui/chat/entry-guide/models/chat-entry-guide.model'
 import type { ChatDetailModel, ChatMessageView } from './chat-view-model'
-import type { ChatTranslationJobPanelModel } from './chat-translation-job.model'
 
 export enum ChatMessageActionId {
   COPY = 'copy',
@@ -15,10 +14,11 @@ export enum ChatMessageActionId {
   RETRY = 'retry',
 }
 
-/** 消息气泡下方的业务附加内容：助手翻译任务卡片（历史消息回读） */
-export interface ChatMessageExtra {
-  kind: 'translationJobs'
-  jobs: readonly { jobId: string; panel: ChatTranslationJobPanelModel }[]
+/** 首进引导 Tour 步骤（结构对齐后端 ui.tour_steps / ChatTourStep） */
+export interface ChatSkillTourStep {
+  target: string
+  content: string
+  placement: string
 }
 
 interface ChatDetailPageModel extends ChatDetailModel {
@@ -32,16 +32,14 @@ interface ChatDetailPageModel extends ChatDetailModel {
   isSkillEntry: boolean
   /** 技能入口打招呼块（后端 ui.greeting 下发）；无 greeting 时为空态不渲染引导 */
   entryGreeting: ChatGreeting | undefined
+  /** 首进引导 Tour 步骤（后端 ui.tour_steps 下发，二级覆盖一级） */
+  skillTourSteps: readonly ChatSkillTourStep[]
+  /** 首进 Tour 是否打开（每个一级 skillId 仅首次空态展示一次） */
+  isSkillTourOpen: boolean
   /** 语料库目录（GET /corpus/catalog）；undefined 表示加载中 */
   corpusCatalog: readonly ChatCatalogDiscipline[] | undefined
-  /** 引导步骤点击后的输入框草稿注入 */
+  /** 引导步骤/目录条目点击后的输入框草稿注入 */
   draftSeed: { text: string; seq: number } | undefined
-  /** 文档翻译直传进行中（禁用入口按钮） */
-  isDocumentTranslating: boolean
-  /** 消息区底部的独立翻译任务卡片（直传创建，不绑定消息） */
-  translationJobPanels: readonly { jobId: string; panel: ChatTranslationJobPanelModel }[]
-  /** messageId → 气泡下方附加内容（翻译任务卡片） */
-  messageExtras: Readonly<Record<string, ChatMessageExtra>>
   composerNotice: string | undefined
 }
 
@@ -50,17 +48,20 @@ interface ChatDetailPageActions {
   retryGeneration: () => void
   sendText: (text: string) => Promise<boolean>
   submitChatText: (text: string) => Promise<boolean>
+  /** cascade 表单字段懒解析选项（透传给 Chat → 表单渲染上下文） */
+  resolveFormOptions: (
+    source: string,
+    selections: Record<string, string>,
+  ) => Promise<readonly string[]>
+  /** 关闭首进 Tour 并写入 seen 标记 */
+  closeSkillTour: () => void
   handleVoiceSubmit: (voice: ChatVoiceMessage) => void
   pressGuideStep: (prompt: string) => void
-  handleTranslateDocument: () => void
+  pressCatalogItem: (selection: { params: Record<string, unknown>; draft: string }) => void
   handleFormSubmit: (messageId: string, values: Record<string, string>) => void
   resolveMessageActions: (message: ChatMessage) => readonly ChatMessageAction[]
   handleMessageAction: (messageId: string, actionId: string) => void
   stopGeneration: () => void
-  dismissTranslationJob: (jobId: string) => void
-  toggleTranslationJobPage: (jobId: string, pageNo: number) => void
-  cancelTranslationJob: (jobId: string) => void
-  downloadTranslationJob: (jobId: string) => void
 }
 
 export interface ChatDetailPageController {
@@ -84,15 +85,6 @@ export const CHAT_DETAIL_PAGE_COPY = {
   stoppingActivity: '正在停止',
   sendErrorFallback: '发送失败',
   sendErrorHint: '请检查网络后重试',
-  translateFromWeChat: '从微信聊天选择 PDF 文档',
-  translateFromAlbum: '从相册或拍摄选择图片',
-  exportOpened: '译文文件已生成',
-  translationJobCreating: '创建翻译任务中',
-  translationJobCreated: '已创建翻译任务',
-  translateDocument: '文档翻译',
-  translationJobCreateFailed: '翻译任务创建失败，请重试',
-  translationJobDownloadFailed: '译文下载失败，请重试',
-  translationJobCancelFailed: '取消任务失败，请重试',
 } as const
 
 const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {
@@ -159,6 +151,7 @@ export function toChatMessages(
       isStreaming: message.isStreaming,
       stateLabel: message.stateLabel,
       isErrorState: message.isErrorState,
+      ...(message.suggestions !== undefined ? { suggestions: message.suggestions } : {}),
       activityLabel: message.isThinking ? activityLabel : undefined,
     }
   })

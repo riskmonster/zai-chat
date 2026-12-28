@@ -1,4 +1,5 @@
 import type { ChatFormField } from '../../models/chat-content.model'
+import type { ChatCascadeOptionsResolver } from '../fields/fields.model'
 
 export interface ChatFormSchema {
   title?: string | undefined
@@ -13,8 +14,10 @@ export type ChatFormSelectPresentation = 'chips' | 'grid' | 'picker'
 export interface ChatFormProps {
   /** 后端下发的表单 schema */
   form: ChatFormSchema
-  /** 校验通过后的提交回调；values 为字段 key → 字符串值 */
+  /** 校验通过后的提交回调；values 为字段 key → 字符串值（cascade 字段为 JSON 路径） */
   onSubmit: (values: ChatFormValues) => void | Promise<void>
+  /** cascade 字段懒解析选项；缺省时仅渲染各级静态 options */
+  resolveFormOptions?: ChatCascadeOptionsResolver | undefined
   /** 外部禁用（如生成中） */
   disabled?: boolean | undefined
 }

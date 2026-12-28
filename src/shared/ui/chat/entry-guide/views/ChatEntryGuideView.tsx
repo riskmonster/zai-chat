@@ -7,48 +7,74 @@ import '@/styles/shared/ui/chat/entry-guide.scss'
 import type {
   ChatCatalogDiscipline,
   ChatCatalogItem,
+  ChatCatalogItemSelection,
   ChatGreeting,
 } from '../models/chat-entry-guide.model'
 import {
+  CHAT_CATALOG_LANG_GROUP_LABELS,
   CHAT_ENTRY_GUIDE_COPY,
   catalogItemMeta,
+  catalogItemSelection,
   catalogKindLabel,
   CHAT_CATALOG_LANG_LABELS,
 } from '../models/chat-entry-guide.model'
 
 import type { ChatEntryGuideViewProps } from './chat-entry-guide-view.model'
 
-function CatalogItemRow({ item }: { item: ChatCatalogItem }): ReactElement {
+function CatalogItemRow({
+  disciplineName,
+  item,
+  onPress,
+}: {
+  disciplineName: string
+  item: ChatCatalogItem
+  onPress: ((selection: ChatCatalogItemSelection) => void) | undefined
+}): ReactElement {
   const meta = catalogItemMeta(item)
-  return (
-    <View className='chat-entry-guide__catalog-item'>
+  const selection = catalogItemSelection(disciplineName, item)
+  const head = (
+    <Flex
+      align='center'
+      className='chat-entry-guide__catalog-item-head'
+      justify='space-between'
+    >
+      <Text className='chat-entry-guide__catalog-item-title'>{item.title}</Text>
       <Flex
         align='center'
-        className='chat-entry-guide__catalog-item-head'
-        justify='space-between'
+        className='chat-entry-guide__catalog-item-tags'
+        gutter={8}
       >
-        <Text className='chat-entry-guide__catalog-item-title'>{item.title}</Text>
-        <Flex
-          align='center'
-          className='chat-entry-guide__catalog-item-tags'
-          gutter={8}
+        <Tag
+          shape='rounded'
+          size='medium'
+          variant='outlined'
         >
-          <Tag
-            shape='rounded'
-            size='medium'
-            variant='outlined'
-          >
-            {CHAT_CATALOG_LANG_LABELS[item.lang]}
-          </Tag>
-          <Tag
-            shape='rounded'
-            size='medium'
-            variant='outlined'
-          >
-            {catalogKindLabel(item.kind)}
-          </Tag>
-        </Flex>
+          {CHAT_CATALOG_LANG_LABELS[item.lang]}
+        </Tag>
+        <Tag
+          shape='rounded'
+          size='medium'
+          variant='outlined'
+        >
+          {catalogKindLabel(item.kind)}
+        </Tag>
       </Flex>
+    </Flex>
+  )
+  return (
+    <View className='chat-entry-guide__catalog-item'>
+      {selection !== undefined && onPress !== undefined ? (
+        <View
+          className='chat-entry-guide__catalog-item-press'
+          onClick={() => {
+            onPress(selection)
+          }}
+        >
+          {head}
+        </View>
+      ) : (
+        head
+      )}
       {meta.length > 0 ? <Text className='chat-entry-guide__catalog-item-meta'>{meta}</Text> : null}
     </View>
   )
@@ -58,10 +84,12 @@ function DisciplineRow({
   discipline,
   isExpanded,
   onToggle,
+  onItemPress,
 }: {
   discipline: ChatCatalogDiscipline
   isExpanded: boolean
   onToggle: () => void
+  onItemPress: ((selection: ChatCatalogItemSelection) => void) | undefined
 }): ReactElement {
   return (
     <View className='chat-entry-guide__catalog-discipline'>
@@ -86,8 +114,10 @@ function DisciplineRow({
         <View className='chat-entry-guide__catalog-items'>
           {discipline.items.map((item, index) => (
             <CatalogItemRow
-              key={`${item.lang}-${item.kind}-${String(index)}`}
+              key={`${item.corpusPath}-${String(index)}`}
+              disciplineName={discipline.name}
               item={item}
+              onPress={onItemPress}
             />
           ))}
         </View>
@@ -172,15 +202,17 @@ function GreetingSection({
 }
 
 function CatalogSection({
-  catalog,
+  catalogGroups,
   expandedDisciplines,
   onToggle,
+  onItemPress,
 }: {
-  catalog: readonly ChatCatalogDiscipline[] | undefined
+  catalogGroups: ChatEntryGuideViewProps['model']['catalogGroups']
   expandedDisciplines: Record<string, boolean>
-  onToggle: (name: string) => void
+  onToggle: (key: string) => void
+  onItemPress: ((selection: ChatCatalogItemSelection) => void) | undefined
 }): ReactElement | null {
-  if (catalog === undefined) {
+  if (catalogGroups === undefined) {
     return (
       <View className='chat-entry-guide__section'>
         <Text className='chat-entry-guide__block-title'>{CHAT_ENTRY_GUIDE_COPY.catalogTitle}</Text>
@@ -190,25 +222,39 @@ function CatalogSection({
       </View>
     )
   }
-  if (catalog.length === 0) {
+  if (catalogGroups.length === 0) {
     return null
   }
   return (
     <View className='chat-entry-guide__section'>
       <Text className='chat-entry-guide__block-title'>{CHAT_ENTRY_GUIDE_COPY.catalogTitle}</Text>
       <Text className='chat-entry-guide__catalog-hint'>{CHAT_ENTRY_GUIDE_COPY.catalogHint}</Text>
-      <View className='chat-entry-guide__catalog'>
-        {catalog.map((discipline) => (
-          <DisciplineRow
-            key={discipline.name}
-            discipline={discipline}
-            isExpanded={expandedDisciplines[discipline.name] === true}
-            onToggle={() => {
-              onToggle(discipline.name)
-            }}
-          />
-        ))}
-      </View>
+      {catalogGroups.map((group) => (
+        <View
+          key={group.lang}
+          className='chat-entry-guide__catalog-lang'
+        >
+          <Text className='chat-entry-guide__catalog-lang-title'>
+            {CHAT_CATALOG_LANG_GROUP_LABELS[group.lang]}
+          </Text>
+          <View className='chat-entry-guide__catalog'>
+            {group.disciplines.map((discipline) => {
+              const disciplineKey = `${group.lang}:${discipline.name}`
+              return (
+                <DisciplineRow
+                  key={disciplineKey}
+                  discipline={discipline}
+                  isExpanded={expandedDisciplines[disciplineKey] === true}
+                  onToggle={() => {
+                    onToggle(disciplineKey)
+                  }}
+                  onItemPress={onItemPress}
+                />
+              )
+            })}
+          </View>
+        </View>
+      ))}
     </View>
   )
 }
@@ -217,9 +263,12 @@ export default function ChatEntryGuideView({
   model,
   actions,
 }: ChatEntryGuideViewProps): ReactElement {
-  const { greeting, catalog, expandedDisciplines } = model
+  const { greeting, catalogGroups, expandedDisciplines } = model
   return (
-    <View className='chat-entry-guide'>
+    <View
+      className='chat-entry-guide'
+      id='chat-entry-guide'
+    >
       {greeting !== undefined ? (
         <GreetingSection
           greeting={greeting}
@@ -227,9 +276,10 @@ export default function ChatEntryGuideView({
         />
       ) : null}
       <CatalogSection
-        catalog={catalog}
+        catalogGroups={catalogGroups}
         expandedDisciplines={expandedDisciplines}
         onToggle={actions.toggleDiscipline}
+        onItemPress={actions.pressCatalogItem}
       />
     </View>
   )

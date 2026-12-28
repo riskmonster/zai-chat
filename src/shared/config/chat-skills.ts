@@ -18,6 +18,13 @@ export interface ChatGreeting {
   capabilities: readonly ChatCapability[]
 }
 
+/** 首进引导 Tour 步骤：target 为页面元素 id，content 为气泡文案 */
+export interface ChatTourStep {
+  target: string
+  content: string
+  placement: string
+}
+
 export interface ChatSubSkill {
   id: string
   name: string
@@ -25,6 +32,7 @@ export interface ChatSubSkill {
   placeholder?: string
   suggestions?: readonly string[]
   greeting?: ChatGreeting | undefined
+  tourSteps?: readonly ChatTourStep[] | undefined
 }
 
 export interface ChatSkill {
@@ -41,6 +49,7 @@ export interface ChatSkill {
   /** 后端下发的 params_schema（JSON Schema）；表单值→params 收敛的键契约 */
   paramsSchema?: Record<string, unknown>
   greeting?: ChatGreeting | undefined
+  tourSteps?: readonly ChatTourStep[] | undefined
 }
 
 export interface ChatSkillPreset {
@@ -51,6 +60,7 @@ export interface ChatSkillPreset {
   placeholder: string
   suggestions: readonly string[]
   greeting?: ChatGreeting | undefined
+  tourSteps?: readonly ChatTourStep[] | undefined
 }
 
 /** 前端新会话入口暂时只开放文献技能；后端目录仍保留其他技能以便灰度恢复。 */
@@ -86,5 +96,6 @@ export function resolveChatSkillPreset(
     placeholder: subSkill?.placeholder ?? category.placeholder,
     suggestions: subSkill?.suggestions ?? category.suggestions,
     greeting: subSkill?.greeting ?? category.greeting,
+    tourSteps: subSkill?.tourSteps ?? category.tourSteps,
   }
 }

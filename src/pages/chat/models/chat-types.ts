@@ -30,7 +30,7 @@ export interface ConversationPage {
   nextCursor?: string
 }
 
-/** 翻译任务卡片引用：历史消息 content 回读用（新任务不再写入消息卡片） */
+/** 翻译任务卡片引用：历史消息 content 回读用（功能已下线，仅存量数据） */
 export interface ChatTranslationJobRef {
   jobId: string
   fileName: string
@@ -69,7 +69,7 @@ export type MessageContent =
       blocks: ChatBlock[]
     }
   | {
-      /** 文档翻译任务卡片：jobs 由 worker 回写 status，产物经 /translations/{id}/artifact 下载 */
+      /** 历史翻译任务卡片（功能已下线）：按文本投影回读 */
       type: 'translation_jobs'
       result: { jobs: ChatTranslationJobRef[] }
     }
@@ -103,7 +103,7 @@ export function toMessageRender(content: MessageContent): ChatRender {
 }
 
 /** 翻译任务卡片的纯文本投影：会话列表预览、复制、兜底渲染共用 */
-export function translationJobsToText(jobs: readonly ChatTranslationJobRef[]): string {
+function translationJobsToText(jobs: readonly ChatTranslationJobRef[]): string {
   const names = jobs.map((job) => job.fileName).filter((name) => name.length > 0)
   return names.length > 0 ? `翻译任务：${names.join('、')}` : '翻译任务'
 }
@@ -176,6 +176,8 @@ export interface Message {
   content: MessageContent
   status: 'pending' | 'streaming' | 'completed' | 'cancelled' | 'failed'
   errorCode?: string
+  /** 答后追问建议（content 信封根级 suggestions）；仅 assistant 消息 */
+  suggestions?: string[]
   createdAt: string
   completedAt?: string
 }
@@ -200,7 +202,7 @@ export interface Run {
 export interface SendMessageAccepted {
   userMessage: Message
   assistantMessageId: string
-  runId: string | null
+  runId: string
 }
 
 export interface RunToolActivity {

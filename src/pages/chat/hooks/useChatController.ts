@@ -332,11 +332,7 @@ export function createChatController({
           assistantMessageId: accepted.assistantMessageId,
           runId: accepted.runId,
         })
-        if (accepted.runId !== null) {
-          startRunStream(targetConversationId, accepted.runId)
-        } else {
-          void refreshConversationMessages(targetConversationId)
-        }
+        startRunStream(targetConversationId, accepted.runId)
         return { accepted: true, conversationId: targetConversationId }
       } catch (error) {
         store.getState().applyDomainAction({

@@ -145,6 +145,17 @@ def _resolve_prompt_sops(
             if step.form is None:
                 continue
             for form_field in step.form.fields:
+                if form_field.type == "cascade":
+                    # Cascade level keys are the params the picked path
+                    # expands into; the field key itself is UI-only.
+                    for level in form_field.levels or []:
+                        if level.key not in param_keys:
+                            raise PromptFileError(
+                                f"{skill_dir / SKILL_SPEC_FILE}: prompts.{node_key}.sop."
+                                f"{step.id} cascade level key {level.key!r} is not "
+                                f"declared in params_schema.properties"
+                            )
+                    continue
                 if form_field.key not in param_keys:
                     raise PromptFileError(
                         f"{skill_dir / SKILL_SPEC_FILE}: prompts.{node_key}.sop."

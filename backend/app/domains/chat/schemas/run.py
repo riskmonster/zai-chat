@@ -36,7 +36,7 @@ class SendMessageRequest(CamelModel):
 class SendMessageAcceptedOut(CamelModel):
     user_message: MessageOut
     assistant_message_id: UUID
-    run_id: UUID | None = None
+    run_id: UUID
 
 
 class RunOut(CamelModel):

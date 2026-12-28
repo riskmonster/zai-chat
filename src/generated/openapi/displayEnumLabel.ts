@@ -2,15 +2,6 @@
 // @ts-ignore
 import * as API from './types';
 
-export function displayDocTypeEnum(field: API.DocTypeEnum) {
-  return {
-    paper: 'paper',
-    guideline: 'guideline',
-    textbook: 'textbook',
-    other: 'other',
-  }[field];
-}
-
 export function displayLangEnum(field: API.LangEnum) {
   return { zh: 'zh', ja: 'ja', en: 'en' }[field];
 }
@@ -78,39 +69,6 @@ export function displayStatusEnum5(field: API.StatusEnum5) {
   }[field];
 }
 
-export function displayTranslationJobStatusEnum(
-  field: API.TranslationJobStatus
-) {
-  return {
-    queued: 'queued',
-    scanning: 'scanning',
-    glossaring: 'glossaring',
-    transcribing: 'transcribing',
-    translating: 'translating',
-    verifying: 'verifying',
-    rendering: 'rendering',
-    completed: 'completed',
-    partial: 'partial',
-    failed: 'failed',
-    cancelled: 'cancelled',
-  }[field];
-}
-
-export function displayTranslationPageStatusEnum(
-  field: API.TranslationPageStatus
-) {
-  return {
-    pending: 'pending',
-    transcribing: 'transcribing',
-    translating: 'translating',
-    verifying: 'verifying',
-    succeeded: 'succeeded',
-    failed: 'failed',
-    needs_review: 'needs_review',
-    cancelled: 'cancelled',
-  }[field];
-}
-
 export function displayTypeEnum(field: API.TypeEnum) {
   return { text: 'text' }[field];
 }
@@ -133,6 +91,7 @@ export function displayTypeEnum5(field: API.TypeEnum5) {
     textarea: 'textarea',
     select: 'select',
     number: 'number',
+    cascade: 'cascade',
   }[field];
 }
 

@@ -15,9 +15,57 @@ from app.capabilities.tools.runtime.rules import (
     RouteConfigError,
     compile_condition,
 )
-from app.domains.chat.schemas.message import FormMessageContent, FormResult
+from app.domains.chat.schemas.message import (
+    FormField,
+    FormMessageContent,
+    FormResult,
+    dump_message_content,
+)
+from app.domains.rag_document.form_options import FORM_OPTIONS_RESOLVERS
 
 _condition_cache: dict[tuple[str, str], Condition] = {}
+
+
+def _resolve_form_options(form: FormResult, ctx: ToolContext) -> FormResult | None:
+    """Materialize ``options_from`` fields; ``None`` skips the step.
+
+    Static ``options`` are kept as leading entries (escape hatches such as
+    "综合检索" stay selectable). A required ``select`` that resolves to zero
+    options makes the step unreachable for this run — e.g. a discipline with
+    no corpus in the chosen language — so the scan continues instead of
+    emitting a form the user cannot submit.
+
+    ``cascade`` fields are emitted unresolved: their levels' ``options_from``
+    depend on ancestor picks made inside the picker, so the client resolves
+    them lazily through ``POST /api/v1/form-options``.
+    """
+    fields: list[FormField] = []
+    for field in form.fields:
+        if field.type == "cascade":
+            for level in field.levels or []:
+                if (
+                    level.options_from is not None
+                    and level.options_from not in FORM_OPTIONS_RESOLVERS
+                ):
+                    raise RouteConfigError(
+                        f"unknown form options_from source {level.options_from!r}"
+                    )
+            fields.append(field)
+            continue
+        source = field.options_from
+        if source is None:
+            fields.append(field)
+            continue
+        resolver = FORM_OPTIONS_RESOLVERS.get(source)
+        if resolver is None:
+            raise RouteConfigError(f"unknown form options_from source {source!r}")
+        options = list(
+            dict.fromkeys([*(field.options or []), *resolver(ctx.params)])
+        )
+        if field.type == "select" and field.required and not options:
+            return None
+        fields.append(field.model_copy(update={"options": options or None}))
+    return form.model_copy(update={"fields": fields})
 
 
 def _compiled_condition(manifest: SkillManifest, step: SopStep) -> Condition:
@@ -58,15 +106,17 @@ def collect_form_for_run(
             break
         if step.when is None or step.form is None:
             continue
-        if _compiled_condition(manifest, step).matches(ctx):
-            return step.form
+        if not _compiled_condition(manifest, step).matches(ctx):
+            continue
+        form = _resolve_form_options(step.form, ctx)
+        if form is not None:
+            return form
     return None
 
 
 def form_message_content(form: FormResult) -> dict[str, object]:
     """Serialize a collect form into the persisted message envelope."""
-    content = FormMessageContent(result=form)
-    return content.model_dump(mode="json", by_alias=True)
+    return dump_message_content(FormMessageContent(result=form))
 
 
 __all__ = [

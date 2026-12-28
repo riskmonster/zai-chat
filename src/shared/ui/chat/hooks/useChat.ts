@@ -22,6 +22,7 @@ export function useChat(props: ChatProps): ChatController {
     isVoiceDisabled = false,
     renderers,
     onFormSubmit,
+    resolveFormOptions,
     onVoiceSubmit,
     resolveMessageActions,
     renderMessageExtra,
@@ -47,6 +48,7 @@ export function useChat(props: ChatProps): ChatController {
       onMessageAction,
       renderers,
       onFormSubmit,
+      resolveFormOptions,
     },
     composerProps: {
       runState,

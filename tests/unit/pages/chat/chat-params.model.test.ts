@@ -2,10 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import {
   composeFormSubmitText,
+  expandCascadeFormValues,
   pickSkillParams,
   skillParamKeys,
 } from '@/pages/chat/models/chat-params.model'
-import type { ChatRender } from '@/shared/ui/chat/models/chat-content.model'
+import {
+  serializeCascadePath,
+  type ChatFormField,
+  type ChatRender,
+} from '@/shared/ui/chat/models/chat-content.model'
 
 const TRAVEL_SCHEMA: Record<string, unknown> = {
   type: 'object',
@@ -111,5 +116,65 @@ describe('composeFormSubmitText', () => {
 
   it('returns empty string when all values are blank', () => {
     expect(composeFormSubmitText(view, { destination: '  ' })).toBe('')
+  })
+})
+
+const CASCADE_FIELDS: readonly ChatFormField[] = [
+  {
+    key: 'scope',
+    label: '语言 / 学科 / 文献',
+    type: 'cascade',
+    required: true,
+    levels: [
+      { key: 'lang', label: '语言', options: ['中文', '日本語'] },
+      { key: 'discipline', label: '学科', optionsFrom: 'corpus.disciplines' },
+      { key: 'document', label: '文献', optionsFrom: 'corpus.documents' },
+    ],
+  },
+  {
+    key: 'depth',
+    label: '深度',
+    type: 'select',
+    required: true,
+    options: ['简明速览', '详细展开', '循证详解'],
+  },
+]
+
+const CASCADE_RENDER: ChatRender = {
+  kind: 'form',
+  title: '选择问答范围',
+  fields: CASCADE_FIELDS,
+}
+
+describe('expandCascadeFormValues', () => {
+  it('expands cascade JSON path into per-level param keys', () => {
+    const expanded = expandCascadeFormValues(CASCADE_FIELDS, {
+      scope: serializeCascadePath(['中文', '内科学', '内科学教材（教材）']),
+      depth: '循证详解',
+    })
+    expect(expanded).toEqual({
+      lang: '中文',
+      discipline: '内科学',
+      document: '内科学教材（教材）',
+      depth: '循证详解',
+    })
+  })
+
+  it('skips malformed cascade paths and keeps other fields', () => {
+    const expanded = expandCascadeFormValues(CASCADE_FIELDS, {
+      scope: 'not-json',
+      depth: '简明速览',
+    })
+    expect(expanded).toEqual({ depth: '简明速览' })
+  })
+})
+
+describe('composeFormSubmitText with cascade', () => {
+  it('summarizes cascade path per level label', () => {
+    const text = composeFormSubmitText(CASCADE_RENDER, {
+      scope: serializeCascadePath(['中文', '内科学', '内科学教材（教材）']),
+      depth: '循证详解',
+    })
+    expect(text).toBe('语言：中文；学科：内科学；文献：内科学教材（教材）；深度：循证详解')
   })
 })

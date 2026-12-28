@@ -11,6 +11,7 @@ function toCatalogItem(dto: CatalogDisciplineDto['items'][number]): ChatCatalogI
     kind: dto.kind,
     title: dto.title,
     lang: dto.lang,
+    corpusPath: dto.corpusPath,
     year: dto.year ?? null,
     society: dto.society ?? null,
     journal: dto.journal ?? null,
