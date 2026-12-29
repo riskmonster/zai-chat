@@ -157,9 +157,133 @@ export const MARKDOWN_THEME: Theme = [
   },
 ]
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function blockToMarkdown(block: unknown): string {
+  if (!isRecord(block)) {
+    return ''
+  }
+  if (block.type === 'markdown' && typeof block.text === 'string') {
+    return block.text
+  }
+  if (block.type === 'card') {
+    const title = typeof block.title === 'string' ? block.title : ''
+    const body = typeof block.body === 'string' ? block.body : ''
+    return title ? `## ${title}\n\n${body}` : body
+  }
+  if (block.type === 'list' && Array.isArray(block.items)) {
+    return block.items
+      .filter((item): item is string => typeof item === 'string')
+      .map((item) => `- ${item}`)
+      .join('\n')
+  }
+  if (block.type === 'source' && typeof block.title === 'string') {
+    const url = typeof block.url === 'string' ? block.url : ''
+    return `[${block.title}](${url})`
+  }
+  return ''
+}
+
+function envelopeResultToMarkdown(result: unknown): string | undefined {
+  if (!isRecord(result)) {
+    return undefined
+  }
+  if (typeof result.text === 'string' && result.text.trim().length > 0) {
+    return result.text
+  }
+  if (Array.isArray(result.blocks)) {
+    const markdown = result.blocks.map(blockToMarkdown).filter(Boolean).join('\n\n')
+    return markdown.length > 0 ? markdown : undefined
+  }
+  return undefined
+}
+
+/**
+ * 历史消息兜底：content 持久化异常时 result.text 可能是整段原始 envelope
+ * JSON（如模型把 response_format 的 json_object 当成 type 输出）。整体或
+ * 首尾大括号切片可解析为 envelope 时还原展示文本，否则原样返回。
+ */
+function extractEnvelopeMarkdown(text: string): string | undefined {
+  const trimmed = text.trim()
+  if (!trimmed.startsWith('{')) {
+    return undefined
+  }
+  const firstBrace = trimmed.indexOf('{')
+  const lastBrace = trimmed.lastIndexOf('}')
+  const candidates =
+    firstBrace === 0 && lastBrace === trimmed.length - 1
+      ? [trimmed]
+      : [trimmed.slice(firstBrace, lastBrace + 1)]
+  for (const candidate of candidates) {
+    try {
+      const parsed: unknown = JSON.parse(candidate)
+      if (isRecord(parsed)) {
+        const markdown = envelopeResultToMarkdown(parsed.result)
+        if (markdown !== undefined) {
+          return markdown
+        }
+      }
+    } catch {
+      continue
+    }
+  }
+  return undefined
+}
+
+const FENCE_SEGMENT_RE = /(```[\s\S]*?(?:```|$))/g
+const ESCAPE_CHARS: Record<string, string> = {
+  n: '\n',
+  r: '\r',
+  t: '\t',
+  '"': '"',
+  "'": "'",
+  '\\': '\\',
+  '/': '/',
+  b: '\b',
+  f: '\f',
+}
+
+function decodeEscapedSegment(segment: string): string {
+  let decoded = ''
+  for (let index = 0; index < segment.length; index += 1) {
+    const char = segment.charAt(index)
+    const escaped = char === '\\' ? ESCAPE_CHARS[segment.charAt(index + 1)] : undefined
+    if (escaped !== undefined) {
+      decoded += escaped
+      index += 1
+      continue
+    }
+    decoded += char
+  }
+  return decoded
+}
+
+/**
+ * 模型偶发把换行双重转义（JSON 源中的 \\n 落到文本里成为字面量 \n）。
+ * 仅当字面量 \n 出现 2 次及以上时才解码，避免误伤 "C:\new" 这类单次
+ * 反斜杠文本；围栏代码块内的内容不解码。
+ */
+function decodeLiteralEscapes(text: string): string {
+  const literalNewlines = text.match(/\\n/g)
+  if (literalNewlines === null || literalNewlines.length < 2) {
+    return text
+  }
+  return text
+    .split(FENCE_SEGMENT_RE)
+    .map((segment, index) => (index % 2 === 1 ? segment : decodeEscapedSegment(segment)))
+    .join('')
+}
+
+function normalizeMarkdownText(raw: string): string {
+  const extracted = extractEnvelopeMarkdown(raw)
+  return decodeLiteralEscapes(extracted ?? raw)
+}
+
 export function toMarkdownModel(props: MarkdownProps): MarkdownModel {
   return {
-    text: props.text,
+    text: normalizeMarkdownText(props.text),
     isStreaming: props.isStreaming === true,
     className: props.className ?? '',
   }

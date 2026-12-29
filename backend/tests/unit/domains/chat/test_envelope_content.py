@@ -98,6 +98,34 @@ def test_parse_envelope_content_accepts_blocks_with_source() -> None:
     assert blocks[1]["url"] == "https://example.com/weather"
 
 
+def test_parse_envelope_content_rescues_drifted_type_with_result_text() -> None:
+    raw = json.dumps(
+        {"type": "json_object", "result": {"text": " rescued "}},
+        ensure_ascii=False,
+    )
+    content = parse_envelope_content(raw)
+    assert content == {"type": "markdown", "result": {"text": " rescued "}}
+
+
+def test_parse_envelope_content_rescues_missing_type_with_result_text() -> None:
+    raw = json.dumps({"result": {"text": "answer"}})
+    content = parse_envelope_content(raw)
+    assert content == {"type": "markdown", "result": {"text": "answer"}}
+
+
+def test_parse_envelope_content_extracts_text_from_truncated_json() -> None:
+    raw = '{"type":"markdown","result":{"text":"第一段\\n\\n第二段'
+    content = parse_envelope_content(raw)
+    assert content is not None
+    assert content["type"] == "markdown"
+    assert content["result"]["text"] == "第一段\n\n第二段"
+
+
+def test_parse_envelope_content_still_rejects_non_envelope_json() -> None:
+    assert parse_envelope_content('{"foo":"bar"}') is None
+    assert parse_envelope_content('{"type":"unknown","result":{"text":""}}') is None
+
+
 def test_parse_envelope_content_rejects_empty_blocks() -> None:
     raw = json.dumps({"type": "blocks", "result": {"blocks": []}})
     assert parse_envelope_content(raw) is None

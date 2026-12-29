@@ -11,12 +11,13 @@ normalization used for every assistant response.
 
 import json
 import logging
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from functools import lru_cache
 from typing import Any, cast
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
+from app.capabilities.llm.envelope_stream import EnvelopeDeltaExtractor
 from app.domains.chat.schemas.message import (
     OUTPUT_TYPES,
     BlocksMessageContent,
@@ -137,7 +138,7 @@ def parse_envelope_content(text: str) -> dict[str, Any] | None:
         parsed = json.loads(stripped)
     except json.JSONDecodeError:
         logger.info("structured output is not valid JSON, falling back to markdown")
-        return None
+        return _lenient_envelope_text(stripped)
     if not isinstance(parsed, dict):
         return None
     payload = cast("dict[str, Any]", parsed)
@@ -145,5 +146,30 @@ def parse_envelope_content(text: str) -> dict[str, Any] | None:
         content = _ENVELOPE_ADAPTER.validate_python(payload)
     except ValidationError:
         logger.info("structured output failed schema validation, falling back to markdown")
-        return None
+        return _result_text_content(payload) or _lenient_envelope_text(stripped)
     return dump_message_content(content)
+
+
+def _result_text_content(payload: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Rescue ``result.text`` when the envelope ``type`` drifted from the contract.
+
+    Models occasionally echo the ``response_format`` name (``json_object``) or
+    omit/rename ``type``; the payload is still a usable markdown answer, so we
+    persist it as a markdown envelope instead of leaking raw JSON to clients.
+    """
+    result = payload.get("result")
+    if isinstance(result, Mapping):
+        text = cast("Mapping[str, Any]", result).get("text")
+        if isinstance(text, str) and text.strip():
+            return markdown_message_content(text)
+    return None
+
+
+def _lenient_envelope_text(text: str) -> dict[str, Any] | None:
+    """Best-effort display-text extraction for malformed/truncated envelopes."""
+    if not text.startswith("{"):
+        return None
+    display_text = EnvelopeDeltaExtractor().feed(text)
+    if display_text.strip():
+        return markdown_message_content(display_text)
+    return None
