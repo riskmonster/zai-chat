@@ -36,16 +36,59 @@ async def test_skills_catalog_endpoint(client: httpx.AsyncClient) -> None:
         assert literature["shortLabel"] == "文献"
         literature_sub_ids = {sub["id"] for sub in literature["subSkills"]}
         assert "translate-clinical" in literature_sub_ids
-        # ui.greeting is the backend-driven entry guide contract.
-        greeting = literature["greeting"]
-        assert greeting["title"]
-        assert greeting["steps"]
-        assert all(step["title"] and step["prompt"] for step in greeting["steps"])
-        assert all(cap["label"] for cap in greeting["capabilities"])
+        # entry-step collect form is served by GET /skills/{id}/entry-form,
+        # not inlined into the catalog payload.
+        assert "greeting" not in literature
         translate = next(
             sub for sub in literature["subSkills"] if sub["id"] == "translate-clinical"
         )
-        assert translate["greeting"]["title"]
+        assert "greeting" not in translate
+    finally:
+        await cleanup_user(openid)
+
+
+async def test_skill_entry_form_endpoint(client: httpx.AsyncClient) -> None:
+    openid = f"test-{uuid4().hex}"
+    try:
+        auth = await login(client, openid)
+        headers = {"Authorization": f"Bearer {auth['accessToken']}"}
+
+        # literature declares entry_step -> FormResult payload
+        response = await client.get(
+            "/api/v1/skills/literature/entry-form", headers=headers
+        )
+        assert response.status_code == 200, response.text
+        form = response.json()["data"]
+        assert form is not None
+        assert form["title"] == "选择问答范围"
+        field_types = {field["key"]: field["type"] for field in form["fields"]}
+        assert field_types == {"scope": "cascade", "depth": "select"}
+        # flat select options_from is materialized at emit time
+        depth = next(f for f in form["fields"] if f["key"] == "depth")
+        assert depth["options"]
+
+        # sub-skill resolves through the same entry step
+        sub_response = await client.get(
+            "/api/v1/skills/literature/entry-form",
+            headers=headers,
+            params={"subSkillId": "translate-clinical"},
+        )
+        assert sub_response.status_code == 200, sub_response.text
+        assert sub_response.json()["data"] is not None
+
+        # skills without entry_step return null data
+        empty = await client.get(
+            "/api/v1/skills/wear/entry-form", headers=headers
+        )
+        assert empty.status_code == 200, empty.text
+        assert empty.json()["data"] is None
+
+        # unknown skill also resolves to null
+        missing = await client.get(
+            "/api/v1/skills/nope/entry-form", headers=headers
+        )
+        assert missing.status_code == 200, missing.text
+        assert missing.json()["data"] is None
     finally:
         await cleanup_user(openid)
 

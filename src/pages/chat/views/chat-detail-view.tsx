@@ -11,7 +11,7 @@ import {
   type TourStep,
 } from '@/shared/ui/shell'
 import { Chat } from '@/shared/ui/chat/Chat'
-import { ChatEntryGuide } from '@/shared/ui/chat/entry-guide/ChatEntryGuide'
+import { ChatForm } from '@/shared/ui/chat/form/ChatForm'
 import { SuggestionChips } from '@/shared/ui/chat/suggestion-chips/SuggestionChips'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
 
@@ -104,16 +104,23 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
         </Empty>
       )
     }
-    // 技能入口：渲染后端下发的打招呼引导（问答步骤 + 能力 + 语料目录）
+    // 技能入口：优先渲染入口表单（collect 步 FormResult）；加载中留白，
+    // 无入口表单的技能回退欢迎态
     if (model.isSkillEntry) {
-      return (
-        <ChatEntryGuide
-          catalog={model.corpusCatalog}
-          greeting={model.entryGreeting}
-          onCatalogItemPress={actions.pressCatalogItem}
-          onStepPress={actions.pressGuideStep}
-        />
-      )
+      if (model.isEntryFormLoading) {
+        return null
+      }
+      if (model.entryForm !== undefined) {
+        return (
+          <ChatForm
+            form={model.entryForm}
+            resolveFormOptions={actions.resolveFormOptions}
+            onSubmit={(values) => {
+              actions.handleEntryFormSubmit(values)
+            }}
+          />
+        )
+      }
     }
     return (
       <View className='chat-detail-welcome'>

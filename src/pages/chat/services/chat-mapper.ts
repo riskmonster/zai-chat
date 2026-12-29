@@ -140,6 +140,26 @@ function toFormField(raw: unknown): ChatFormField | undefined {
   }
 }
 
+/** FormResult（消息信封 result / entry-form data）→ ChatFormSchema 归一化 */
+export function toChatFormResult(
+  raw: unknown,
+): { title?: string; submitLabel?: string; fields: ChatFormField[] } | undefined {
+  if (!isRecord(raw) || !Array.isArray(raw.fields)) {
+    return undefined
+  }
+  const fields = raw.fields.map(toFormField)
+  if (!fields.every((field): field is ChatFormField => field !== undefined)) {
+    return undefined
+  }
+  const title = typeof raw.title === 'string' ? raw.title : undefined
+  const submitLabel = typeof raw.submitLabel === 'string' ? raw.submitLabel : undefined
+  return {
+    ...(title !== undefined ? { title } : {}),
+    ...(submitLabel !== undefined ? { submitLabel } : {}),
+    fields,
+  }
+}
+
 function toTranslationJobRefs(raw: unknown): ChatTranslationJobRef[] {
   if (!isRecord(raw) || !Array.isArray(raw.jobs)) {
     return []
@@ -181,20 +201,10 @@ function toMessageContent(raw: MessageDto['content']): MessageContent {
       return { type: 'table', result: { columns, rows } }
     }
   }
-  if (raw.type === 'form' && isRecord(raw.result) && Array.isArray(raw.result.fields)) {
-    const fields = raw.result.fields.map(toFormField)
-    if (fields.every((field): field is ChatFormField => field !== undefined)) {
-      const title = typeof raw.result.title === 'string' ? raw.result.title : undefined
-      const submitLabel =
-        typeof raw.result.submitLabel === 'string' ? raw.result.submitLabel : undefined
-      return {
-        type: 'form',
-        result: {
-          ...(title !== undefined ? { title } : {}),
-          ...(submitLabel !== undefined ? { submitLabel } : {}),
-          fields,
-        },
-      }
+  if (raw.type === 'form' && isRecord(raw.result)) {
+    const form = toChatFormResult(raw.result)
+    if (form !== undefined) {
+      return { type: 'form', result: form }
     }
   }
   if (raw.type === 'blocks' && isRecord(raw.result) && Array.isArray(raw.result.blocks)) {

@@ -11,6 +11,7 @@ from app.capabilities.tools.runtime.rules import RouteConfigError
 from app.domains.chat.generation.sop import (
     collect_form_for_run,
     form_message_content,
+    resolve_entry_form,
 )
 from app.domains.chat.schemas.message import FormMessageContent, FormResult
 from app.domains.rag_document.catalog import CatalogDiscipline, DocumentSpec
@@ -48,6 +49,7 @@ def _collect_step(
 def _manifest(
     steps: tuple[SopStep, ...],
     sub_steps: tuple[SopStep, ...] | None = None,
+    entry_steps: dict[str, str] | None = None,
 ) -> SkillManifest:
     prompt_sops: dict[str, tuple[SopStep, ...]] = {"main": steps}
     if sub_steps is not None:
@@ -65,6 +67,7 @@ def _manifest(
         sub_skills={},
         prompt_tools={},
         prompt_sops=prompt_sops,
+        prompt_entry_steps=entry_steps or {},
         prompt_body="body",
     )
 
@@ -239,6 +242,42 @@ def test_required_select_with_no_options_skips_step(
     monkeypatch.setattr(form_options.catalog, "corpus_catalog", lambda: ())
     manifest = _manifest((_options_step({"param_exists": "lang"}),))
     assert collect_form_for_run(manifest, None, _ctx("q", {"lang": "中文"})) is None
+
+
+def test_resolve_entry_form_ignores_when_and_materializes_options(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The entry surface returns the declared collect form without evaluating
+    ``when`` (no question exists yet); flat ``options_from`` is materialized
+    against empty params."""
+    import app.domains.rag_document.form_options as form_options
+
+    monkeypatch.setattr(form_options.catalog, "corpus_catalog", _catalog_spec)
+    step = _options_step({"keyword_any": ["永不命中"]}, step_id="collect-entry")
+    manifest = _manifest((step,), entry_steps={"main": "collect-entry"})
+    form = resolve_entry_form(manifest, None)
+    assert form is not None
+    assert form.fields[0].options == ["内科学"]
+    # undeclared entry surfaces resolve to None
+    assert resolve_entry_form(_manifest((step,)), None) is None
+    assert resolve_entry_form(None, None) is None
+    # unknown sub falls back to main's entry step
+    assert resolve_entry_form(manifest, "unknown-sub") is not None
+
+
+def test_resolve_entry_form_falls_back_to_main_for_sub() -> None:
+    step = _collect_step("collect-entry")
+    sub_step = _collect_step("collect-sub", title="子表单")
+    # catalog merges main steps before a sub node's own steps, so the sub's
+    # resolved SOP contains both — the main entry step stays reachable.
+    manifest = _manifest(
+        (step,),
+        sub_steps=(step, sub_step),
+        entry_steps={"main": "collect-entry"},
+    )
+    form = resolve_entry_form(manifest, "sub-a")
+    assert form is not None
+    assert form.title == "出行信息"
 
 
 def _cascade_step() -> SopStep:

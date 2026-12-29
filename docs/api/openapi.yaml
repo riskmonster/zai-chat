@@ -473,6 +473,46 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/ServerError"
+  /api/v1/skills/{skillId}/entry-form:
+    get:
+      tags: [Skills]
+      operationId: getSkillEntryForm
+      summary: Resolve the skill entry collect form
+      description: |
+        Returns the `FormResult` declared by the skill's `entry_step` SOP
+        reference — the same schema as a run-time `form` message envelope.
+        The entry form is a UI surface only: it is not persisted as a message
+        and the collect step's `when` clause is not evaluated. Submitted values
+        travel through the message `params` channel on the first send.
+        `data` is null when the skill declares no entry step or the resolved
+        form is unreachable (e.g. a required dynamic select has no options).
+      parameters:
+        - name: skillId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+        - name: subSkillId
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+          description: Optional sub-skill whose own `entry_step` declaration wins over `main`'s
+      responses:
+        "200":
+          description: Entry form or null when the skill has none
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkillEntryFormResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
   /api/v1/audio/transcriptions:
     post:
       tags: [Audio]
@@ -1692,11 +1732,6 @@ components:
             type: string
             maxLength: 100
           description: Follow-up suggestion chips emitted after answers under this sub-skill
-        greeting:
-          anyOf:
-            - $ref: "#/components/schemas/SkillGreeting"
-            - type: "null"
-          description: Entry greeting override for this sub-skill
         tourSteps:
           type: array
           maxItems: 6
@@ -1760,11 +1795,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SkillSubSkill"
-        greeting:
-          anyOf:
-            - $ref: "#/components/schemas/SkillGreeting"
-            - type: "null"
-          description: Entry greeting rendered on the skill chat empty state
         tourSteps:
           type: array
           maxItems: 6
@@ -1789,58 +1819,6 @@ components:
           type: string
           maxLength: 32
           description: Bubble placement hint (e.g. top, bottom); empty uses the default
-    SkillGuideStep:
-      type: object
-      additionalProperties: false
-      required: [title, hint, prompt]
-      properties:
-        title:
-          type: string
-          minLength: 1
-          maxLength: 40
-        hint:
-          type: string
-          maxLength: 120
-          description: Secondary copy shown under the step title
-        prompt:
-          type: string
-          minLength: 1
-          maxLength: 200
-          description: Draft text injected into the composer when the step is tapped
-    SkillCapability:
-      type: object
-      additionalProperties: false
-      required: [label, description]
-      properties:
-        label:
-          type: string
-          minLength: 1
-          maxLength: 24
-        description:
-          type: string
-          maxLength: 120
-    SkillGreeting:
-      type: object
-      additionalProperties: false
-      required: [title, subtitle, steps, capabilities]
-      properties:
-        title:
-          type: string
-          minLength: 1
-          maxLength: 60
-        subtitle:
-          type: string
-          maxLength: 120
-        steps:
-          type: array
-          maxItems: 6
-          items:
-            $ref: "#/components/schemas/SkillGuideStep"
-        capabilities:
-          type: array
-          maxItems: 8
-          items:
-            $ref: "#/components/schemas/SkillCapability"
     SkillList:
       type: object
       additionalProperties: false
@@ -1859,6 +1837,17 @@ components:
           properties:
             data:
               $ref: "#/components/schemas/SkillList"
+    SkillEntryFormResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          additionalProperties: false
+          required: [data]
+          properties:
+            data:
+              anyOf:
+                - $ref: "#/components/schemas/FormResult"
+                - type: "null"
     FormOptionsRequest:
       type: object
       additionalProperties: false

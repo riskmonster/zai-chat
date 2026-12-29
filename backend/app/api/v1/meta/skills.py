@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Query, Request
 
 from app.capabilities.prompts import (
     SkillManifest,
@@ -7,12 +9,13 @@ from app.capabilities.prompts import (
 )
 from app.core.request_context import get_request_id
 from app.domains.auth.dependencies import CurrentUserDep
+from app.domains.chat.generation.sop import resolve_entry_form
+from app.domains.chat.schemas.message import FormResult
 from app.schemas.common import ApiEnvelope
 from app.schemas.skill import (
     SkillListOut,
     SkillOut,
     SkillSubSkillOut,
-    greeting_to_out,
     tour_steps_to_out,
 )
 
@@ -30,7 +33,6 @@ def _to_sub_skill_out(item: SkillSubSkill) -> SkillSubSkillOut:
         follow_up_suggestions=(
             list(ui.follow_up_suggestions) if ui is not None else []
         ),
-        greeting=greeting_to_out(ui.greeting) if ui is not None else None,
         tour_steps=tour_steps_to_out(ui.tour_steps) if ui is not None else [],
     )
 
@@ -49,8 +51,14 @@ def _to_skill_out(manifest: SkillManifest) -> SkillOut:
         follow_up_suggestions=list(ui.follow_up_suggestions),
         params_schema=dict(manifest.params_schema),
         sub_skills=[_to_sub_skill_out(item) for item in manifest.sub_skills.values()],
-        greeting=greeting_to_out(ui.greeting),
         tour_steps=tour_steps_to_out(ui.tour_steps),
+    )
+
+
+def _manifest_by_id(skill_id: str) -> SkillManifest | None:
+    return next(
+        (m for m in list_skill_manifests() if m.skill_id == skill_id),
+        None,
     )
 
 
@@ -69,3 +77,20 @@ def list_skills(
         data=SkillListOut(items=[_to_skill_out(item) for item in _visible_manifests()]),
         request_id=get_request_id(request),
     )
+
+
+@router.get(
+    "/{skill_id}/entry-form",
+    response_model=ApiEnvelope[FormResult | None],
+    operation_id="getSkillEntryForm",
+)
+def get_skill_entry_form(
+    skill_id: str,
+    request: Request,
+    current_user: CurrentUserDep,
+    sub_skill_id: Annotated[str | None, Query(alias="subSkillId")] = None,
+) -> ApiEnvelope[FormResult | None]:
+    _ = current_user
+    manifest = _manifest_by_id(skill_id)
+    form = resolve_entry_form(manifest, sub_skill_id)
+    return ApiEnvelope(data=form, request_id=get_request_id(request))

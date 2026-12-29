@@ -141,41 +141,45 @@ def test_literature_prompt_keeps_deterministic_orchestration_contract() -> None:
     assert "## 输出契约" not in sub
 
 
-def test_declared_greetings_have_complete_contract() -> None:
-    """Any ``ui.greeting`` block must be render-complete: title, steps with
-    composer-injectable prompts, and capability chips — the frontend renders
-    it verbatim with no hardcoded fallbacks."""
+def test_declared_entry_steps_have_complete_contract() -> None:
+    """Any ``entry_step`` declaration must resolve to a collect step carrying
+    a render-complete form — the frontend renders it verbatim as the skill
+    entry surface with no hardcoded fallbacks."""
     snapshot = load_prompt_catalog(PROMPTS_DIR, RULES_DIR)
     for manifest in snapshot.skills.values():
-        candidates = [manifest.ui]
-        candidates.extend(sub.ui for sub in manifest.sub_skills.values() if sub.ui)
-        for ui in candidates:
-            greeting = ui.greeting
-            if greeting is None:
-                continue
-            assert greeting.title, f"{manifest.skill_id}: greeting missing title"
-            for step in greeting.steps:
-                assert step.title and step.prompt, (
-                    f"{manifest.skill_id}: greeting step missing title/prompt"
-                )
-            for capability in greeting.capabilities:
-                assert capability.label, (
-                    f"{manifest.skill_id}: capability missing label"
-                )
+        for node_key, step_id in manifest.prompt_entry_steps.items():
+            step = next(
+                (s for s in manifest.sop_for_prompt(node_key) if s.id == step_id),
+                None,
+            )
+            assert step is not None and step.form is not None, (
+                f"{manifest.skill_id}: prompts.{node_key}.entry_step {step_id!r} "
+                "did not resolve to a collect form step"
+            )
+            assert step.form.fields, (
+                f"{manifest.skill_id}: entry form has no fields"
+            )
 
 
-def test_literature_greeting_covers_entry_sop() -> None:
-    """The literature greeting mirrors its four-level cascade: language,
-    discipline, document and depth steps plus corpus capability chips."""
+def test_literature_entry_step_is_scope_collect() -> None:
+    """The literature entry form is the four-level scope cascade plus depth —
+    the same collect step the run-time SOP emits as a fallback."""
     snapshot = load_prompt_catalog(PROMPTS_DIR, RULES_DIR)
     manifest = snapshot.skills["literature"]
-    greeting = manifest.ui.greeting
-    assert greeting is not None
-    step_titles = [step.title for step in greeting.steps]
-    assert step_titles == ["选语言", "选学科", "选文献", "选深度"]
-    sub = manifest.sub_skills["translate-clinical"]
-    assert sub.ui is not None and sub.ui.greeting is not None
-    assert sub.ui.greeting.title
+    assert manifest.entry_step_for_prompt(None) == "collect-scope"
+    assert manifest.entry_step_for_prompt("translate-clinical") == "collect-scope"
+    step = next(
+        s for s in manifest.sop_for_prompt(None) if s.id == "collect-scope"
+    )
+    assert step.form is not None
+    field_types = {field.key: field.type for field in step.form.fields}
+    assert field_types == {"scope": "cascade", "depth": "select"}
+    cascade = step.form.fields[0]
+    assert [level.key for level in cascade.levels or []] == [
+        "lang",
+        "discipline",
+        "document",
+    ]
 
 
 def test_literature_params_are_guided_selections() -> None:

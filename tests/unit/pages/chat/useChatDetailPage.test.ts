@@ -6,43 +6,45 @@ import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
 
 const USER_ID = '11111111-1111-4111-8111-111111111111'
 
-const { controllerMock, detailModel, routerParams, didShowCallbackRef } = vi.hoisted(() => {
-  const detailModel: {
-    conversationId: string | null
-    messages: unknown[]
-    runPhase: 'idle'
-    runError: null
-    messageError: null
-    messagePhase: 'empty'
-    canRetry: boolean
-    shouldShowRunRetry: boolean
-    isRunToolActive: boolean
-  } = {
-    conversationId: 'conv-1',
-    messages: [],
-    runPhase: 'idle',
-    runError: null,
-    messageError: null,
-    messagePhase: 'empty',
-    canRetry: false,
-    shouldShowRunRetry: false,
-    isRunToolActive: false,
-  }
-  const routerParams: Record<string, string | undefined> = {}
-  return {
-    didShowCallbackRef: { current: undefined as undefined | (() => void) },
-    controllerMock: {
-      openConversation: vi.fn(),
-      startNewConversation: vi.fn(),
-      loadMessages: vi.fn(),
-      retryGeneration: vi.fn(),
-      sendText: vi.fn(),
-      stopGeneration: vi.fn(),
-    },
-    detailModel,
-    routerParams,
-  }
-})
+const { controllerMock, detailModel, routerParams, didShowCallbackRef, getEntryFormMock } =
+  vi.hoisted(() => {
+    const detailModel: {
+      conversationId: string | null
+      messages: unknown[]
+      runPhase: 'idle'
+      runError: null
+      messageError: null
+      messagePhase: 'empty'
+      canRetry: boolean
+      shouldShowRunRetry: boolean
+      isRunToolActive: boolean
+    } = {
+      conversationId: 'conv-1',
+      messages: [],
+      runPhase: 'idle',
+      runError: null,
+      messageError: null,
+      messagePhase: 'empty',
+      canRetry: false,
+      shouldShowRunRetry: false,
+      isRunToolActive: false,
+    }
+    const routerParams: Record<string, string | undefined> = {}
+    return {
+      didShowCallbackRef: { current: undefined as undefined | (() => void) },
+      controllerMock: {
+        openConversation: vi.fn(),
+        startNewConversation: vi.fn(),
+        loadMessages: vi.fn(),
+        retryGeneration: vi.fn(),
+        sendText: vi.fn(),
+        stopGeneration: vi.fn(),
+      },
+      detailModel,
+      routerParams,
+      getEntryFormMock: vi.fn(() => Promise.resolve(undefined)),
+    }
+  })
 
 vi.mock('tarojs-router-next', () => ({
   NavigateType: {
@@ -91,6 +93,10 @@ vi.mock('@/pages/chat/hooks/useChatDetailModel', () => ({
   useChatDetailModel: () => detailModel,
 }))
 
+vi.mock('@/pages/chat/services/entry-form.service', () => ({
+  entryFormService: { getEntryForm: getEntryFormMock },
+}))
+
 vi.mock('@/shared/skills/skill-catalog.service', () => ({
   fetchSkillCatalog: vi.fn(() =>
     Promise.resolve([
@@ -101,6 +107,15 @@ vi.mock('@/shared/skills/skill-catalog.service', () => ({
         description: '基于医学文献库的临床问答，给出有出处、有证据等级的循证解答。',
         placeholder: '提出临床问题，说说学科与想了解的深度',
         suggestions: ['高血压一线用药怎么选'],
+        paramsSchema: {
+          type: 'object',
+          properties: {
+            lang: { type: 'string' },
+            discipline: { type: 'string' },
+            document: { type: 'string' },
+            depth: { type: 'string' },
+          },
+        },
         subSkills: [
           {
             id: 'translate-clinical',
@@ -118,6 +133,8 @@ vi.mock('@/shared/skills/skill-catalog.service', () => ({
 describe('useChatDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    getEntryFormMock.mockReset()
+    getEntryFormMock.mockResolvedValue(undefined)
     useSkillCatalogStore.setState({ status: 'idle', skills: [] })
     for (const key of Object.keys(routerParams)) {
       routerParams[key] = undefined
@@ -275,6 +292,59 @@ describe('useChatDetailPage', () => {
     await act(async () => {
       resolveSend?.({ accepted: true, conversationId: 'conv-created' })
       await sendPromise
+    })
+  })
+
+  it('skill entry loads the entry form and submits params without sending', async () => {
+    routerParams.entry = 'new'
+    routerParams.skill = 'literature'
+    getEntryFormMock.mockResolvedValue({
+      title: '选择问答范围',
+      submitLabel: '开始解答',
+      fields: [
+        {
+          key: 'scope',
+          label: '语言 / 学科 / 文献',
+          type: 'cascade',
+          required: true,
+          levels: [
+            { key: 'lang', label: '语言', options: ['中文', '日本語'] },
+            { key: 'discipline', label: '学科' },
+            { key: 'document', label: '文献' },
+          ],
+        },
+        { key: 'depth', label: '深度', type: 'select', required: true },
+      ],
+    })
+
+    const { result } = renderHook(() => useChatDetailPage())
+
+    act(() => {
+      didShowCallbackRef.current?.()
+    })
+
+    await waitFor(() => {
+      expect(getEntryFormMock).toHaveBeenCalledWith('literature', undefined)
+      expect(result.current.model.entryForm?.title).toBe('选择问答范围')
+    })
+    expect(result.current.model.isEntryFormLoading).toBe(false)
+
+    act(() => {
+      result.current.actions.handleEntryFormSubmit({
+        scope: '["中文","内科学","内科学教材"]',
+        depth: '详细展开',
+      })
+    })
+
+    // 入口表单提交不发送消息；参数随首条消息 params 通道下发
+    expect(controllerMock.sendText).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await result.current.actions.sendText('高血压一线用药')
+    })
+    expect(controllerMock.sendText).toHaveBeenCalledWith(null, '高血压一线用药', 'literature', {
+      subSkillId: null,
+      params: { lang: '中文', discipline: '内科学', document: '内科学教材', depth: '详细展开' },
     })
   })
 

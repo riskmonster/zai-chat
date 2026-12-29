@@ -37,29 +37,6 @@ class PromptFileError(ValueError):
     """Raised when a prompt file or skill spec is malformed."""
 
 
-class GuideStepSpec(BaseModel):
-    """One ordered greeting step shown on the skill entry empty state.
-
-    ``prompt`` is the draft text injected into the composer when the user
-    taps the step, so every step must be a valid standalone question seed.
-    """
-
-    model_config = ConfigDict(extra="forbid")
-
-    title: str = Field(min_length=1, max_length=40)
-    hint: str = Field(default="", max_length=120)
-    prompt: str = Field(min_length=1, max_length=200)
-
-
-class CapabilitySpec(BaseModel):
-    """One user-facing capability chip declared for the greeting block."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    label: str = Field(min_length=1, max_length=24)
-    description: str = Field(default="", max_length=120)
-
-
 class TourStepSpec(BaseModel):
     """One step of the first-entry guided tour rendered by the frontend."""
 
@@ -70,34 +47,8 @@ class TourStepSpec(BaseModel):
     placement: str = Field(default="", max_length=32)
 
 
-def _empty_guide_steps() -> list["GuideStepSpec"]:
-    return []
-
-
-def _empty_capabilities() -> list["CapabilitySpec"]:
-    return []
-
-
 def _empty_tour_steps() -> list["TourStepSpec"]:
     return []
-
-
-class GreetingSpec(BaseModel):
-    """Skill entry greeting: salutation, SOP-style steps and capability chips.
-
-    Declarative UI copy served through ``GET /skills``; the frontend renders
-    it with native components (never markdown) and never persists it as a
-    message.
-    """
-
-    model_config = ConfigDict(extra="forbid")
-
-    title: str = Field(min_length=1, max_length=60)
-    subtitle: str = Field(default="", max_length=120)
-    steps: list[GuideStepSpec] = Field(default_factory=_empty_guide_steps, max_length=6)
-    capabilities: list[CapabilitySpec] = Field(
-        default_factory=_empty_capabilities, max_length=8
-    )
 
 
 class UiFrontMatter(BaseModel):
@@ -116,7 +67,6 @@ class UiFrontMatter(BaseModel):
     description: str = Field(default="", max_length=500)
     suggestions: list[str] = Field(default_factory=list, max_length=10)
     follow_up_suggestions: list[str] = Field(default_factory=list, max_length=10)
-    greeting: GreetingSpec | None = None
     tour_steps: list[TourStepSpec] = Field(
         default_factory=_empty_tour_steps, max_length=6
     )
@@ -172,6 +122,7 @@ class SkillManifest:
     sub_skills: Mapping[str, SkillSubSkill]
     prompt_tools: Mapping[str, frozenset[str]]
     prompt_sops: Mapping[str, tuple["SopStep", ...]]
+    prompt_entry_steps: Mapping[str, str]
     prompt_body: str = field(repr=False)
     ui: UiFrontMatter = field(default_factory=UiFrontMatter)
 
@@ -200,6 +151,19 @@ class SkillManifest:
             if steps is not None:
                 return steps
         return self.prompt_sops.get(MAIN_PROMPT_KEY, ())
+
+    def entry_step_for_prompt(self, sub_skill_id: str | None) -> str | None:
+        """Effective ``entry_step`` id for a run's prompt node.
+
+        A sub-skill node's own declaration wins; otherwise ``main``'s applies.
+        The returned id always resolves inside :meth:`sop_for_prompt` output
+        because sub steps are merged before ``main``'s ``answer`` step.
+        """
+        if sub_skill_id is not None:
+            step_id = self.prompt_entry_steps.get(sub_skill_id)
+            if step_id is not None:
+                return step_id
+        return self.prompt_entry_steps.get(MAIN_PROMPT_KEY)
 
 
 @dataclass(frozen=True, slots=True)
@@ -253,6 +217,13 @@ class PromptToolsNode(BaseModel):
     # Sub-node steps are composed before ``main``'s first ``answer`` step at
     # load time (参属扩展); ``None``/``[]`` inherit ``main``'s procedure.
     sop: list[SopStep] | None = None
+    # Optional id of a ``collect`` sop step whose form is also served as the
+    # skill entry form (GET /skills/{id}/entry-form) for pre-message param
+    # collection. The step's ``when`` clause is not evaluated for the entry
+    # surface — the declaration itself is the contract.
+    entry_step: str | None = Field(
+        default=None, min_length=1, max_length=64, pattern=r"^[a-z0-9][a-z0-9-]*$"
+    )
 
     @field_validator("tools")
     @classmethod

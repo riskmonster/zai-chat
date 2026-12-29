@@ -8,6 +8,8 @@ question plus merged skill params. The first matching collect step yields a
 LLM call, no prompt-level instruction required.
 """
 
+from collections.abc import Mapping
+
 from app.capabilities.prompts.manifest import SkillManifest, SopStep
 from app.capabilities.tools.base import ToolContext
 from app.capabilities.tools.runtime.rules import (
@@ -26,7 +28,9 @@ from app.domains.rag_document.form_options import FORM_OPTIONS_RESOLVERS
 _condition_cache: dict[tuple[str, str], Condition] = {}
 
 
-def _resolve_form_options(form: FormResult, ctx: ToolContext) -> FormResult | None:
+def _resolve_form_options(
+    form: FormResult, params: Mapping[str, object]
+) -> FormResult | None:
     """Materialize ``options_from`` fields; ``None`` skips the step.
 
     Static ``options`` are kept as leading entries (escape hatches such as
@@ -60,7 +64,7 @@ def _resolve_form_options(form: FormResult, ctx: ToolContext) -> FormResult | No
         if resolver is None:
             raise RouteConfigError(f"unknown form options_from source {source!r}")
         options = list(
-            dict.fromkeys([*(field.options or []), *resolver(ctx.params)])
+            dict.fromkeys([*(field.options or []), *resolver(params)])
         )
         if field.type == "select" and field.required and not options:
             return None
@@ -108,7 +112,7 @@ def collect_form_for_run(
             continue
         if not _compiled_condition(manifest, step).matches(ctx):
             continue
-        form = _resolve_form_options(step.form, ctx)
+        form = _resolve_form_options(step.form, ctx.params)
         if form is not None:
             return form
     return None
@@ -119,8 +123,32 @@ def form_message_content(form: FormResult) -> dict[str, object]:
     return dump_message_content(FormMessageContent(result=form))
 
 
+def resolve_entry_form(
+    manifest: SkillManifest | None,
+    sub_skill_id: str | None,
+) -> FormResult | None:
+    """Return the skill entry collect form declared via ``entry_step``.
+
+    The step's ``when`` clause is intentionally not evaluated: the entry
+    surface has no question text, and the declaration itself is the contract
+    that this form collects params before the first message. Option sources
+    are materialized against empty params — the same treatment flat ``select``
+    fields get at emit time; cascade levels stay lazy for the client.
+    """
+    if manifest is None:
+        return None
+    step_id = manifest.entry_step_for_prompt(sub_skill_id)
+    if step_id is None:
+        return None
+    for step in manifest.sop_for_prompt(sub_skill_id):
+        if step.id == step_id and step.form is not None:
+            return _resolve_form_options(step.form, {})
+    return None
+
+
 __all__ = [
     "RouteConfigError",
     "collect_form_for_run",
     "form_message_content",
+    "resolve_entry_form",
 ]

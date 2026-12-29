@@ -67,43 +67,19 @@ ui:
   - target: chat-composer
     content: 在这里输入临床问题，或点击下方建议直接开始
     placement: top
-  - target: chat-entry-guide
-    content: 语料目录可按语言、学科、文献三级浏览，点击即带参数提问
-    placement: bottom
+  - target: chat-entry-form
+    content: 先在表单中选择语言、学科与文献范围，选完即可开始解答
+    placement: top
   - target: chat-message-list
     content: 级联表单会逐级收敛语言、学科与文献，选完即可开始解答
     placement: top
-  greeting:
-    title: 你好，我是文献解答助手
-    subtitle: 基于院内医学语料库的循证问答，覆盖中日文教材、指南与论文
-    steps:
-    - title: 选语言
-      hint: 中文或日文语料问答，选定后全程强制该语言
-      prompt: 我想用中文查内科学相关文献
-    - title: 选学科
-      hint: 学科选项按所选语言过滤
-      prompt: 高血压一线用药怎么选
-    - title: 选文献
-      hint: 教材、指南、论文，或不限定单一文献综合检索
-      prompt: 高血压管理指南里怎么讲
-    - title: 选深度
-      hint: 简明速览、详细展开、循证详解或查看原文
-      prompt: 用循证详解讲一下这个问题
-    capabilities:
-    - label: 语料检索
-      description: 覆盖中日文教材、指南、共识与论文
-    - label: 教材原文
-      description: 按书名与章节返回语料库原文
-    - label: 循证分级
-      description: 区分指南推荐、共识、教材与单项研究
-    - label: 中日互译
-      description: 中文提问可返回对应日文语料原文
 prompts:
   main:
     tools:
     - corpus.list_discipline_documents
     - corpus.read_corpus_document
     - corpus.read_discipline_documents
+    entry_step: collect-scope
     sop:
     - id: collect-scope
       kind: collect
@@ -164,26 +140,3 @@ prompts:
         - 围绕刚才的答案继续追问诊疗细节
         - 查一下相关指南的推荐级别
         - 换一个学科问类似问题
-        greeting:
-          title: 你好，我是临床文献助手
-          subtitle: 面向临床诊疗的循证问答，优先引用指南与教材原文
-          steps:
-          - title: 选语言
-            hint: 中文或日文语料问答
-            prompt: 我想用中文查临床文献
-          - title: 选学科
-            hint: 学科选项按所选语言过滤
-            prompt: 这个病的发病机制和诊疗要点
-          - title: 选文献
-            hint: 教材、指南、论文，或综合检索
-            prompt: 内科学教材里怎么讲
-          - title: 选深度
-            hint: 简明速览、详细展开、循证详解或查看原文
-            prompt: 用循证详解讲一下这个问题
-          capabilities:
-          - label: 指南共识
-            description: 优先引用最新指南与专家共识
-          - label: 教材章节
-            description: 按教材章节定位原文出处
-          - label: 证据分级
-            description: 标注推荐级别与证据等级

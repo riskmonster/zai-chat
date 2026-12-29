@@ -29,6 +29,13 @@ routes:
     tag: Skills
     auth: bearer
     response: envelope
+  - id: meta.get_skill_entry_form
+    method: GET
+    path: /api/v1/skills/{skill_id}/entry-form
+    operation_id: getSkillEntryForm
+    tag: Skills
+    auth: bearer
+    response: envelope
   - id: meta.corpus_catalog
     method: GET
     path: /api/v1/corpus/catalog

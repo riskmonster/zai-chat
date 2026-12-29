@@ -190,6 +190,8 @@ Windows 使用 `pnpm.cmd`。
    按 CommandLine 匹配 `app.worker`/`app.main` 清理），多个 worker 并存会用旧代码抢任务。
 4. 微信开发者工具需勾选「不校验合法域名」才能请求 `http://127.0.0.1:8000`。
 5. mock 接受任意 `wx.login` code，登录链路与生产一致（users upsert → JWT）。
+6. 本地 Postgres（127.0.0.1:5432）是后端 integration/contract 测试的前置；实例停止时用
+   `D:\DevTools\Databases\PostgreSQL\scripts\start-postgres.cmd` 启动（详见同目录 README.md）。
 
 ## 微信开发者工具 CLI（wechatide）
 

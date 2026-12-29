@@ -509,6 +509,72 @@ def test_real_catalog_travel_sop() -> None:
         ]
 
 
+def _sop_catalog_with_entry(tmp_path: Path, entry_yaml: str) -> Path:
+    root = tmp_path / "prompts"
+    write_prompt(tmp_path / "rules", "global.md", GLOBAL_MD)
+    write_prompt(root, "skills/demo/skill.yaml", entry_yaml)
+    write_prompt(root, "skills/demo/main.md", SOP_MAIN_MD)
+    write_prompt(root, "skills/demo/subs/demo-a.md", SOP_SUB_MD)
+    write_prompt(root, "skills/demo/subs/demo-b.md", SOP_SUB_MD)
+    write_prompt(root, "skills/demo/subs/demo-c.md", SOP_SUB_MD)
+    write_prompt(root, "skills/chat/skill.yaml", CHAT_YAML)
+    write_prompt(root, "skills/chat/main.md", CHAT_MD)
+    return root
+
+
+def test_entry_step_resolves_and_inherits(tmp_path: Path) -> None:
+    yaml_text = SOP_YAML.replace(
+        "    tools: [demo.tool]\n    sop:",
+        "    tools: [demo.tool]\n    entry_step: collect-destination\n    sop:",
+    )
+    root = _sop_catalog_with_entry(tmp_path, yaml_text)
+    manifest = load_prompt_catalog(root).skills["demo"]
+    assert manifest.prompt_entry_steps == {"main": "collect-destination"}
+    assert manifest.entry_step_for_prompt(None) == "collect-destination"
+    # sub nodes without their own declaration inherit main's entry step; the
+    # referenced step exists in every merged SOP
+    for sub_id in ("demo-a", "demo-b", "demo-c"):
+        assert manifest.entry_step_for_prompt(sub_id) == "collect-destination"
+
+
+def test_entry_step_on_sub_overrides_main(tmp_path: Path) -> None:
+    yaml_text = SOP_YAML.replace(
+        "    tools: [demo.tool]\n    sop:",
+        "    tools: [demo.tool]\n    entry_step: collect-destination\n    sop:",
+    ).replace(
+        "      params:\n        focus: preset-focus\n      sop:\n"
+        "      - id: collect-focus",
+        "      params:\n        focus: preset-focus\n"
+        "      entry_step: collect-focus\n      sop:\n"
+        "      - id: collect-focus",
+    )
+    root = _sop_catalog_with_entry(tmp_path, yaml_text)
+    manifest = load_prompt_catalog(root).skills["demo"]
+    assert manifest.prompt_entry_steps["demo-c"] == "collect-focus"
+    assert manifest.entry_step_for_prompt("demo-c") == "collect-focus"
+    assert manifest.entry_step_for_prompt("demo-a") == "collect-destination"
+
+
+def test_entry_step_unknown_step_rejected(tmp_path: Path) -> None:
+    yaml_text = SOP_YAML.replace(
+        "    tools: [demo.tool]\n    sop:",
+        "    tools: [demo.tool]\n    entry_step: collect-missing\n    sop:",
+    )
+    root = _sop_catalog_with_entry(tmp_path, yaml_text)
+    with pytest.raises(PromptFileError, match="entry_step"):
+        load_prompt_catalog(root)
+
+
+def test_entry_step_non_collect_step_rejected(tmp_path: Path) -> None:
+    yaml_text = SOP_YAML.replace(
+        "    tools: [demo.tool]\n    sop:",
+        "    tools: [demo.tool]\n    entry_step: answer\n    sop:",
+    )
+    root = _sop_catalog_with_entry(tmp_path, yaml_text)
+    with pytest.raises(PromptFileError, match="entry_step"):
+        load_prompt_catalog(root)
+
+
 def test_catalog_cache_keeps_previous_on_bad_reload(tmp_path: Path) -> None:
     root = make_catalog_dir(tmp_path)
     cache = PromptCatalogCache(root)

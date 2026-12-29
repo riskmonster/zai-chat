@@ -1,10 +1,7 @@
 import { formatChatDayLabel } from '@/shared/lib/datetime'
 import type { ChatRunState, ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage, ChatMessageAction } from '@/shared/ui/chat/models/chat-message.model'
-import type {
-  ChatCatalogDiscipline,
-  ChatGreeting,
-} from '@/shared/ui/chat/entry-guide/models/chat-entry-guide.model'
+import type { ChatFormSchema } from '@/shared/ui/chat/form/models/chat-form.model'
 import type { ChatDetailModel, ChatMessageView } from './chat-view-model'
 
 export enum ChatMessageActionId {
@@ -28,16 +25,16 @@ interface ChatDetailPageModel extends ChatDetailModel {
   sessionKey: string
   /** 技能入口预设的输入框占位文案 */
   composerPlaceholder: string | undefined
-  /** 技能模块新建入口：空态渲染引导，输入栏禁用语音切换 */
+  /** 技能模块新建入口：空态渲染入口表单，输入栏禁用语音切换 */
   isSkillEntry: boolean
-  /** 技能入口打招呼块（后端 ui.greeting 下发）；无 greeting 时为空态不渲染引导 */
-  entryGreeting: ChatGreeting | undefined
+  /** 技能入口表单（GET /skills/{id}/entry-form 归一化）；undefined 表示加载中或该技能无入口表单 */
+  entryForm: ChatFormSchema | undefined
+  /** 入口表单拉取进行中：空态暂不渲染欢迎兜底，避免闪烁 */
+  isEntryFormLoading: boolean
   /** 首进引导 Tour 步骤（后端 ui.tour_steps 下发，二级覆盖一级） */
   skillTourSteps: readonly ChatSkillTourStep[]
   /** 首进 Tour 是否打开（每个一级 skillId 仅首次空态展示一次） */
   isSkillTourOpen: boolean
-  /** 语料库目录（GET /corpus/catalog）；undefined 表示加载中 */
-  corpusCatalog: readonly ChatCatalogDiscipline[] | undefined
   /** 引导步骤/目录条目点击后的输入框草稿注入 */
   draftSeed: { text: string; seq: number } | undefined
   composerNotice: string | undefined
@@ -56,8 +53,8 @@ interface ChatDetailPageActions {
   /** 关闭首进 Tour 并写入 seen 标记 */
   closeSkillTour: () => void
   handleVoiceSubmit: (voice: ChatVoiceMessage) => void
-  pressGuideStep: (prompt: string) => void
-  pressCatalogItem: (selection: { params: Record<string, unknown>; draft: string }) => void
+  /** 入口表单提交：值收敛为 params 暂存，不发送消息 */
+  handleEntryFormSubmit: (values: Record<string, string>) => void
   handleFormSubmit: (messageId: string, values: Record<string, string>) => void
   resolveMessageActions: (message: ChatMessage) => readonly ChatMessageAction[]
   handleMessageAction: (messageId: string, actionId: string) => void
@@ -85,6 +82,7 @@ export const CHAT_DETAIL_PAGE_COPY = {
   stoppingActivity: '正在停止',
   sendErrorFallback: '发送失败',
   sendErrorHint: '请检查网络后重试',
+  entryFormSubmitted: '已记录参数，发送消息后生效',
 } as const
 
 const MESSAGE_ACTION_LABELS: Record<ChatMessageActionId, string> = {

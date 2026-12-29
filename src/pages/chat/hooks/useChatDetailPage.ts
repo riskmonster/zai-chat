@@ -8,7 +8,7 @@ import { resolveChatSkillPreset } from '@/shared/config/chat-skills'
 import { useSkillCatalog } from '@/shared/skills/hooks/useSkillCatalog'
 import type { ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
-import type { ChatCatalogDiscipline } from '@/shared/ui/chat/entry-guide/models/chat-entry-guide.model'
+import type { ChatFormSchema } from '@/shared/ui/chat/form/models/chat-form.model'
 
 import {
   parseChatPanelEntry,
@@ -20,7 +20,7 @@ import {
   expandCascadeFormValues,
   pickSkillParams,
 } from '../models/chat-params.model'
-import { corpusCatalogService } from '../services/corpus-catalog.service'
+import { entryFormService } from '../services/entry-form.service'
 import { formOptionsService } from '../services/form-options.service'
 import { chatService } from '../services/chat.service'
 import { voiceService } from '../services/voice.service'
@@ -93,16 +93,15 @@ export function useChatDetailPage(): ChatDetailPageController {
     effectiveSkill.skillId === null
       ? undefined
       : catalogSkills.find((skill) => skill.id === effectiveSkill.skillId)?.paramsSchema
-  // 技能入口引导：语料目录（懒加载一次）+ 步骤/目录点击的草稿注入序号
-  const [corpusCatalog, setCorpusCatalog] = useState<readonly ChatCatalogDiscipline[] | undefined>(
-    undefined,
-  )
-  // 草稿注入单轨：路由预填、引导步骤与目录条目点击统一走 draftSeed（seq 单调递增）
-  const [draftSeed, setDraftSeed] = useState<{ text: string; seq: number } | undefined>(() => {
+  // 技能入口表单：GET /skills/{id}/entry-form 拉取一次；null 表示无入口表单或拉取失败
+  const [entryForm, setEntryForm] = useState<ChatFormSchema | null>(null)
+  const [isEntryFormLoading, setIsEntryFormLoading] = useState(isSkillEntry)
+  const entryFormRequestedRef = useRef(false)
+  // 草稿注入单轨：路由预填统一走 draftSeed
+  const [draftSeed] = useState<{ text: string; seq: number } | undefined>(() => {
     const prompt = entryContext.initialPrompt.trim()
     return prompt.length > 0 ? { text: prompt, seq: 1 } : undefined
   })
-  const draftSeedSeqRef = useRef(1)
 
   useDidShow(() => {
     if (user === null) {
@@ -127,30 +126,23 @@ export function useChatDetailPage(): ChatDetailPageController {
       return
     }
     chatController.startNewConversation()
+    // 技能入口空态：拉取入口表单（collect 步声明的 FormResult）；失败静默回退欢迎态。
+    // 入口上下文在会话生命周期内固定，ref 守卫保证只请求一次。
+    if (isSkillEntry && effectiveSkill.skillId !== null && !entryFormRequestedRef.current) {
+      entryFormRequestedRef.current = true
+      void entryFormService
+        .getEntryForm(effectiveSkill.skillId, effectiveSkill.subSkillId ?? undefined)
+        .then((form) => {
+          setEntryForm(form ?? null)
+        })
+        .catch(() => {
+          setEntryForm(null)
+        })
+        .finally(() => {
+          setIsEntryFormLoading(false)
+        })
+    }
   })
-
-  // 技能入口空态：拉取一次语料目录供引导块展示；失败静默（目录为增强信息）
-  useEffect(() => {
-    if (!isSkillEntry || corpusCatalog !== undefined) {
-      return
-    }
-    let isCancelled = false
-    void corpusCatalogService
-      .getCatalog()
-      .then((catalog) => {
-        if (!isCancelled) {
-          setCorpusCatalog(catalog)
-        }
-      })
-      .catch(() => {
-        if (!isCancelled) {
-          setCorpusCatalog([])
-        }
-      })
-    return () => {
-      isCancelled = true
-    }
-  }, [isSkillEntry, corpusCatalog])
 
   // 首进 Tour：空态引导渲染完成后延迟打开，确保 target 元素已挂载；
   // 每个一级 skillId 只展示一次，关闭（含遮罩点击）即写 seen 标记。
@@ -189,31 +181,20 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
   }, [tourSkillId])
 
-  const injectDraft = useCallback((text: string) => {
-    const content = text.trim()
-    if (content.length === 0) {
+  // 入口表单提交：cascade JSON 路径展开 + params_schema 收敛后暂存，
+  // 随首条消息的 params 通道在首个 run 落库；不发送消息。
+  const handleEntryFormSubmit = (values: Record<string, string>) => {
+    if (entryForm === null) {
       return
     }
-    draftSeedSeqRef.current += 1
-    setDraftSeed({ text: content, seq: draftSeedSeqRef.current })
-  }, [])
-
-  const pressGuideStep = useCallback(
-    (prompt: string) => {
-      injectDraft(prompt)
-    },
-    [injectDraft],
-  )
-
-  // 目录条目点击：预置 lang/discipline/document 参数并注入草稿，
-  // 发送时 SOP 级联自动跳过前三步直达深度选择。
-  const pressCatalogItem = useCallback(
-    (selection: { params: Record<string, unknown>; draft: string }) => {
-      pageStore.getState().mergeConfirmedParams(selection.params)
-      injectDraft(selection.draft)
-    },
-    [injectDraft, pageStore],
-  )
+    const expandedValues = expandCascadeFormValues(entryForm.fields, values)
+    const pickedParams = pickSkillParams(skillParamsSchema, expandedValues)
+    if (Object.keys(pickedParams).length === 0) {
+      return
+    }
+    pageStore.getState().mergeConfirmedParams(pickedParams)
+    void Taro.showToast({ title: CHAT_DETAIL_PAGE_COPY.entryFormSubmitted, icon: 'none' })
+  }
 
   const latestAssistant = [...detailModel.messages]
     .reverse()
@@ -379,10 +360,10 @@ export function useChatDetailPage(): ChatDetailPageController {
       sessionKey: entryContext.sessionKey,
       composerPlaceholder: presetSkill?.placeholder,
       isSkillEntry,
-      entryGreeting: presetSkill?.greeting,
+      entryForm: entryForm ?? undefined,
+      isEntryFormLoading,
       skillTourSteps: presetSkill?.tourSteps ?? [],
       isSkillTourOpen,
-      corpusCatalog,
       draftSeed,
       composerNotice:
         detailModel.messages.length === 0 &&
@@ -400,8 +381,7 @@ export function useChatDetailPage(): ChatDetailPageController {
       resolveFormOptions,
       closeSkillTour,
       handleVoiceSubmit,
-      pressGuideStep,
-      pressCatalogItem,
+      handleEntryFormSubmit,
       handleFormSubmit,
       resolveMessageActions,
       handleMessageAction,

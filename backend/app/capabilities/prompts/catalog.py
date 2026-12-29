@@ -165,6 +165,38 @@ def _resolve_prompt_sops(
     return resolved
 
 
+def _resolve_prompt_entry_steps(
+    spec: SkillSpec,
+    prompt_sops: dict[str, tuple[SopStep, ...]],
+    skill_dir: Path,
+) -> dict[str, str]:
+    """Resolve declared ``entry_step`` ids against each node's effective SOP.
+
+    An entry step must reference a ``collect`` step carrying a ``form`` inside
+    the node's resolved step list (sub nodes see ``main``'s steps merged in),
+    so the entry surface can never point at a step that cannot emit a form.
+    """
+    declarations: dict[str, str | None] = {
+        MAIN_PROMPT_KEY: spec.prompts.main.entry_step,
+        **{sub_id: node.entry_step for sub_id, node in spec.prompts.subs.items()},
+    }
+    resolved: dict[str, str] = {}
+    for node_key, step_id in declarations.items():
+        if step_id is None:
+            continue
+        step = next(
+            (item for item in prompt_sops.get(node_key, ()) if item.id == step_id),
+            None,
+        )
+        if step is None or step.kind != "collect" or step.form is None:
+            raise PromptFileError(
+                f"{skill_dir / SKILL_SPEC_FILE}: prompts.{node_key}.entry_step "
+                f"{step_id!r} must reference a collect sop step with a form"
+            )
+        resolved[node_key] = step_id
+    return resolved
+
+
 def _load_skill_dir(skill_dir: Path, global_raw: str) -> SkillManifest:
     spec, spec_raw = _load_skill_spec(skill_dir)
     if spec.skill_id != skill_dir.name:
@@ -224,6 +256,7 @@ def _load_skill_dir(skill_dir: Path, global_raw: str) -> SkillManifest:
         {tool_id for tools in prompt_tools.values() for tool_id in tools}
     )
     prompt_sops = _resolve_prompt_sops(spec, skill_dir)
+    prompt_entry_steps = _resolve_prompt_entry_steps(spec, prompt_sops, skill_dir)
     digest = hashlib.sha256("\n\x00\n".join(digest_parts).encode()).hexdigest()
     return SkillManifest(
         skill_id=spec.skill_id,
@@ -240,6 +273,7 @@ def _load_skill_dir(skill_dir: Path, global_raw: str) -> SkillManifest:
         prompt_body=main_body,
         prompt_tools=prompt_tools,
         prompt_sops=prompt_sops,
+        prompt_entry_steps=prompt_entry_steps,
     )
 
 

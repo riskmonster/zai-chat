@@ -863,31 +863,15 @@ export type Skill = {
   /** JSON Schema validating the `params` field of SendMessageRequest */
   paramsSchema: Record<string, unknown>;
   subSkills: SkillSubSkill[];
-  /** Entry greeting rendered on the skill chat empty state */
-  greeting?: SkillGreeting | null;
   /** First-entry guided tour steps rendered once per skill */
   tourSteps?: SkillTourStep[];
 };
 
-export type SkillCapability = {
-  label: string;
-  description: string;
-};
-
-export type SkillGreeting = {
-  title: string;
-  subtitle: string;
-  steps: SkillGuideStep[];
-  capabilities: SkillCapability[];
-};
-
-export type SkillGuideStep = {
-  title: string;
-  /** Secondary copy shown under the step title */
-  hint: string;
-  /** Draft text injected into the composer when the step is tapped */
-  prompt: string;
-};
+export type SkillEntryFormResponse =
+  // #/components/schemas/ApiResponseBase
+  ApiResponseBase & {
+    data: FormResult | null;
+  };
 
 export type SkillList = {
   items: Skill[];
@@ -899,6 +883,27 @@ export type SkillListResponse =
     data: SkillList;
   };
 
+export type SkillsSkillIdEntryFormUsingGetParams = {
+  skillId: string;
+  /** Optional sub-skill whose own `entry_step` declaration wins over `main`'s */
+  subSkillId?: string;
+};
+
+export type SkillsSkillIdEntryFormUsingGetResponses = {
+  /**
+   * Entry form or null when the skill has none
+   */
+  200: SkillEntryFormResponse;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
 export type SkillSubSkill = {
   id: string;
   name: string;
@@ -909,8 +914,6 @@ export type SkillSubSkill = {
   suggestions: string[];
   /** Follow-up suggestion chips emitted after answers under this sub-skill */
   followUpSuggestions?: string[];
-  /** Entry greeting override for this sub-skill */
-  greeting?: SkillGreeting | null;
   /** First-entry guided tour steps for this sub-skill */
   tourSteps?: SkillTourStep[];
 };

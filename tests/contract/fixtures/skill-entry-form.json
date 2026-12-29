@@ -1,0 +1,42 @@
+{
+  "code": 0,
+  "message": "ok",
+  "requestId": "req_fixture_entry_form",
+  "data": {
+    "title": "选择问答范围",
+    "submitLabel": "开始解答",
+    "fields": [
+      {
+        "key": "scope",
+        "label": "语言 / 学科 / 文献",
+        "type": "cascade",
+        "required": true,
+        "levels": [
+          {
+            "key": "lang",
+            "label": "语言",
+            "options": ["中文", "日本語"]
+          },
+          {
+            "key": "discipline",
+            "label": "学科",
+            "optionsFrom": "corpus.disciplines"
+          },
+          {
+            "key": "document",
+            "label": "文献",
+            "options": ["综合检索（不限定单一文献）"],
+            "optionsFrom": "corpus.documents"
+          }
+        ]
+      },
+      {
+        "key": "depth",
+        "label": "深度",
+        "type": "select",
+        "required": true,
+        "options": ["简明速览", "详细展开", "循证详解", "查看原文"]
+      }
+    ]
+  }
+}

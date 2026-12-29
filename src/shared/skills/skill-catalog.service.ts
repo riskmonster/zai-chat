@@ -1,36 +1,11 @@
 import type {
   Skill as SkillDto,
-  SkillGreeting as SkillGreetingDto,
   SkillSubSkill as SkillSubSkillDto,
   SkillTourStep as SkillTourStepDto,
 } from '@/generated/openapi/types'
 import { skillsApi } from '@/shared/api/skills'
 
-import type {
-  ChatGreeting,
-  ChatSkill,
-  ChatSubSkill,
-  ChatTourStep,
-} from '@/shared/config/chat-skills'
-
-function toChatGreeting(dto: SkillGreetingDto | null | undefined): ChatGreeting | undefined {
-  if (dto === null || dto === undefined) {
-    return undefined
-  }
-  return {
-    title: dto.title,
-    subtitle: dto.subtitle,
-    steps: dto.steps.map((step) => ({
-      title: step.title,
-      hint: step.hint,
-      prompt: step.prompt,
-    })),
-    capabilities: dto.capabilities.map((item) => ({
-      label: item.label,
-      description: item.description,
-    })),
-  }
-}
+import type { ChatSkill, ChatSubSkill, ChatTourStep } from '@/shared/config/chat-skills'
 
 function toChatTourSteps(
   steps: readonly SkillTourStepDto[] | undefined,
@@ -52,7 +27,6 @@ function toChatSubSkill(dto: SkillSubSkillDto): ChatSubSkill {
     description: dto.description,
     placeholder: dto.placeholder,
     suggestions: dto.suggestions,
-    greeting: toChatGreeting(dto.greeting),
     tourSteps: toChatTourSteps(dto.tourSteps),
   }
 }
@@ -67,7 +41,6 @@ function toChatSkill(dto: SkillDto): ChatSkill {
     suggestions: dto.suggestions,
     subSkills: dto.subSkills.map(toChatSubSkill),
     paramsSchema: dto.paramsSchema,
-    greeting: toChatGreeting(dto.greeting),
     tourSteps: toChatTourSteps(dto.tourSteps),
   }
 }

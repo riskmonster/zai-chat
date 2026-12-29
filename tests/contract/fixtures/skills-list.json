@@ -15,18 +15,6 @@
           "type": "object",
           "properties": { "occasion": { "type": "string" } }
         },
-        "greeting": {
-          "title": "你好，我是穿搭助手",
-          "subtitle": "按场合给出可照着穿的搭配",
-          "steps": [
-            {
-              "title": "说场合",
-              "hint": "通勤、约会、旅行",
-              "prompt": "帮我搭一套通勤装"
-            }
-          ],
-          "capabilities": [{ "label": "场景搭配", "description": "按场合推荐穿搭" }]
-        },
         "subSkills": [
           {
             "id": "wear-commute",
