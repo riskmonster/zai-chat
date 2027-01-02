@@ -127,9 +127,9 @@ async def soft_delete_all_conversations(
     *,
     user_id: UUID,
     now: datetime | None = None,
-) -> int:
+) -> None:
     timestamp = now if now is not None else datetime.now(UTC)
-    result = await session.execute(
+    await session.execute(
         update(Conversation)
         .where(
             Conversation.user_id == user_id,
@@ -137,7 +137,6 @@ async def soft_delete_all_conversations(
         )
         .values(deleted_at=timestamp, updated_at=timestamp),
     )
-    return int(result.rowcount or 0)
 
 
 async def touch_conversation(

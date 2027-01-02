@@ -143,8 +143,8 @@ async def clear_user_conversations(
     session: AsyncSession,
     *,
     user_id: UUID,
-) -> int:
-    return await soft_delete_all_conversations(session, user_id=user_id)
+) -> None:
+    await soft_delete_all_conversations(session, user_id=user_id)
 
 
 async def persist_message(
