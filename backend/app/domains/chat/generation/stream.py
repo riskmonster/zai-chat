@@ -13,7 +13,6 @@ from app.capabilities.llm.answer_check import AnswerIssue, check_answer_content
 from app.capabilities.llm.envelope_stream import EnvelopeDeltaExtractor
 from app.capabilities.llm.structured import (
     ENVELOPE_RESPONSE_FORMAT,
-    markdown_message_content,
     parse_envelope_content,
 )
 from app.capabilities.prompts import get_skill_manifest
@@ -23,6 +22,7 @@ from app.db.models.generation_run import GenerationRun
 from app.db.session import async_session_factory
 from app.domains.chat.generation.prepare import PreparedRun
 from app.domains.chat.generation.run_state import is_cancel_requested
+from app.domains.chat.schemas.message import FALLBACK_BLOCKS_TEXT, fallback_blocks_content
 from app.repositories.chat.messages import update_assistant_message
 from app.repositories.chat.runs import get_run_by_id, mark_run_terminal
 
@@ -67,23 +67,17 @@ async def stream_llm_answer(
             )
             return
         answer = outcome.answer
-        # 模型偶发返回纯空白补全(尤其多轮历史下); 空白绝不落库为
-        # completed, 否则会污染后续历史并诱发会话级退化, 重试一次后仍空
-        # 则按可重试错误失败。
+        # 模型偶发返回纯空白补全(尤其多轮历史下); 重试一次后仍空则落库为
+        # 固定 blocks 兜底(非空文本), 避免空白内容污染历史并诱发退化。
         if answer.strip():
             break
     else:
-        await fail_run(
-            run_id=run_id,
-            prepared=prepared,
-            publisher=publisher,
-            code="MODEL_EMPTY_RESPONSE",
-            message="模型未返回有效内容，请重试",
-            retryable=True,
-        )
-        return
+        answer = FALLBACK_BLOCKS_TEXT
 
-    content = parse_envelope_content(answer) or markdown_message_content(answer)
+    content = parse_envelope_content(answer)
+    if content is None:
+        answer = FALLBACK_BLOCKS_TEXT
+        content = fallback_blocks_content()
     issues = check_final_answer(prepared, content, settings)
     if issues:
         logger.info(

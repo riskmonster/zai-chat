@@ -252,6 +252,24 @@ def markdown_message_content(text: str) -> dict[str, Any]:
     return dump_message_content(content)
 
 
+FALLBACK_BLOCKS_TEXT = "抱歉，这次没有生成有效回答。"
+
+
+def fallback_blocks_content() -> dict[str, Any]:
+    """Fixed ``blocks`` envelope used when the model emits no usable content."""
+    content = BlocksMessageContent.model_validate(
+        {
+            "result": {
+                "blocks": [
+                    {"type": "markdown", "text": FALLBACK_BLOCKS_TEXT},
+                    {"type": "list", "items": ["换个说法重新提问", "或稍后再试"]},
+                ],
+            },
+        },
+    )
+    return dump_message_content(content)
+
+
 class CreatePersistedMessageRequest(CamelModel):
     client_message_id: UUID
     content: UserMessageContent

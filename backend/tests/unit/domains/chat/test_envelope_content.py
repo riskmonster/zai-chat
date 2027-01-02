@@ -5,7 +5,11 @@ from app.capabilities.llm.structured import (
     markdown_message_content,
     parse_envelope_content,
 )
-from app.domains.chat.schemas.message import message_content_to_text
+from app.domains.chat.schemas.message import (
+    FALLBACK_BLOCKS_TEXT,
+    fallback_blocks_content,
+    message_content_to_text,
+)
 
 
 def test_parse_envelope_content_accepts_markdown() -> None:
@@ -182,6 +186,16 @@ def test_envelope_output_instruction_rejects_unknown_type() -> None:
 def test_markdown_message_content_wraps_raw_text() -> None:
     content = markdown_message_content("raw answer")
     assert content == {"type": "markdown", "result": {"text": "raw answer"}}
+
+
+def test_fallback_blocks_content_is_a_fixed_blocks_envelope() -> None:
+    content = fallback_blocks_content()
+    assert content["type"] == "blocks"
+    blocks = content["result"]["blocks"]
+    assert [block["type"] for block in blocks] == ["markdown", "list"]
+    assert blocks[0]["text"] == FALLBACK_BLOCKS_TEXT
+    assert blocks[1]["items"] == ["换个说法重新提问", "或稍后再试"]
+    assert message_content_to_text(content).startswith(FALLBACK_BLOCKS_TEXT)
 
 
 def test_envelope_output_instruction_contains_schema() -> None:

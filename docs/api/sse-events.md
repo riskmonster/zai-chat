@@ -40,11 +40,12 @@ data: {"sequence":12,"type":"delta","runId":"run_x","messageId":"msg_a","data":{
 注意：助手回复为结构化信封（各技能按 `output_types`
 声明可用类型），模型输出的 JSON 载荷在流结束后校验并落库为
 `{"type":"markdown|table|form|blocks","result":{...}}`（`blocks` 的 `result.blocks`
-为 markdown/card/list/table/source 异构区块序列），校验失败降级为
-`{"type":"markdown","result":{"text":...}}`。流式期间服务端对 `markdown` 信封增量解码
-`result.text`（或模型未走 JSON 时的纯文本输出）发布 `delta`，供客户端即时预览；
-`table`/`form`/`blocks` 等非 markdown 信封不发布 `delta`。客户端仍应在 `done`
-后拉取最终消息（`GET /messages`）按 `content.type` 渲染，以持久化结果为准。
+为 markdown/card/list/table/source 异构区块序列）。校验失败或模型未返回有效内容时，服务端落库为固定的
+`blocks` 兜底信封：`result.blocks`
+首块为 markdown 文案「抱歉，这次没有生成有效回答。」，第二块为 list 重试引导（「换个说法重新提问」「或稍后再试」）。流式期间服务端对
+`markdown` 信封增量解码 `result.text`（或模型未走 JSON 时的纯文本输出）发布
+`delta`，供客户端即时预览； `table`/`form`/`blocks` 等非 markdown 信封不发布 `delta`。客户端仍应在
+`done` 后拉取最终消息（`GET /messages`）按 `content.type` 渲染，以持久化结果为准。
 
 ### usage
 

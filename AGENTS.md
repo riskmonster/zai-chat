@@ -278,6 +278,28 @@ pnpm build:weapp:release / pnpm release:verify       # 仅构建/校验
 
 前后端一体化发版 SOP 已封装为 skill：`.devin/skills/release/SKILL.md`（触发词：发版/发生产/部署/release:all/deploy:backend）。
 
+## 小程序运行时与 Node/浏览器解析差异（踩坑清单）
+
+Taro 在小程序逻辑层用 `@tarojs/runtime`
+模拟 DOM/BOM，但只是精简子集，不是完整浏览器/Node 环境（Context7
+/taro-docs 确认）。单测（jsdom/Node）通过、小程序报错时，优先怀疑运行时全局对象或 WHATWG 语义差异，用
+`wechatide get_simulator_console` 取证，不要只看单测。
+
+已踩坑实例：
+
+- JSON Schema 运行时校验：`$id` 带路径 + 片段 `$ref`（`#/$defs/...`）时，小程序 `new URL`
+  会丢掉 base 路径，导致 `$ref` 解析到 origin 而 `$defs` 注册在带路径 URI 下，报
+  `Unresolved $ref`。修复模式：运行时构造校验器前去掉 schema 的 `$id`，让 `$ref` 与 `$defs`
+  共用同一无路径 base（见 `src/pages/chat/models/chat-render-validator.ts`）。
+
+通用规则：
+
+- 逻辑层不假设存在 Node/浏览器全局（`Buffer`/`process`/`TextEncoder`/`TextDecoder`/完整
+  `URL`/`fetch`），二进制与平台能力优先走 Taro 封装（如 `Taro.arrayBufferToBase64`）。
+- URL/URI 解析、JSON Schema `$ref`、正则（lookbehind/Unicode 属性转义）、`Intl`、`WeakRef`
+  等易出现两端不一致，涉及这些的新增逻辑必须过微信开发者工具/真机冒烟。
+- 新增运行时解析类依赖前，先在 weapp 构建 + 模拟器/真机冒烟，再合并。
+
 ## 交付门禁
 
 1. `pnpm contract:check`
