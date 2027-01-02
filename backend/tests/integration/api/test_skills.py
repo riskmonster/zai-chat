@@ -39,10 +39,18 @@ async def test_skills_catalog_endpoint(client: httpx.AsyncClient) -> None:
         # entry-step collect form is served by GET /skills/{id}/entry-form,
         # not inlined into the catalog payload.
         assert "greeting" not in literature
+        assert "tourSteps" not in literature
+        guide = literature["guide"]
+        assert guide is not None
+        assert guide["title"]
+        assert guide["ctaLabel"]
+        assert len(guide["steps"]) == 3
+        assert all(step["title"] for step in guide["steps"])
         translate = next(
             sub for sub in literature["subSkills"] if sub["id"] == "translate-clinical"
         )
         assert "greeting" not in translate
+        assert "tourSteps" not in translate
     finally:
         await cleanup_user(openid)
 

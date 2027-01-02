@@ -1,9 +1,6 @@
-/** 首进引导 Tour 步骤：target 为页面元素 id，content 为气泡文案 */
-export interface ChatTourStep {
-  target: string
-  content: string
-  placement: string
-}
+import type { ChatGuideSchema, ChatGuideStep } from '@/shared/ui/chat/guide/models/chat-guide.model'
+
+export type { ChatGuideSchema, ChatGuideStep }
 
 export interface ChatSubSkill {
   id: string
@@ -11,7 +8,8 @@ export interface ChatSubSkill {
   description: string
   placeholder?: string
   suggestions?: readonly string[]
-  tourSteps?: readonly ChatTourStep[] | undefined
+  /** 首进引导：问候语 + 分步操作提示 + CTA；二级覆盖一级 */
+  guide?: ChatGuideSchema | undefined
 }
 
 export interface ChatSkill {
@@ -27,7 +25,7 @@ export interface ChatSkill {
   subSkills: readonly ChatSubSkill[]
   /** 后端下发的 params_schema（JSON Schema）；表单值→params 收敛的键契约 */
   paramsSchema?: Record<string, unknown>
-  tourSteps?: readonly ChatTourStep[] | undefined
+  guide?: ChatGuideSchema | undefined
 }
 
 export interface ChatSkillPreset {
@@ -37,7 +35,7 @@ export interface ChatSkillPreset {
   name: string
   placeholder: string
   suggestions: readonly string[]
-  tourSteps?: readonly ChatTourStep[] | undefined
+  guide?: ChatGuideSchema | undefined
 }
 
 /** 前端新会话入口暂时只开放文献技能；后端目录仍保留其他技能以便灰度恢复。 */
@@ -50,7 +48,7 @@ export function filterVisibleChatSkills(skills: readonly ChatSkill[]): readonly 
 
 /**
  * 解析路由入口的技能预设：skillId 为一级分类，subSkillId 为可选二级分类。
- * 二级命中时覆盖 placeholder/suggestions，否则回退一级默认值。
+ * 二级命中时覆盖 placeholder/suggestions/guide，否则回退一级默认值。
  * 目录数据由后端 GET /skills 下发（见 shared/skills/skill-catalog.store）。
  */
 export function resolveChatSkillPreset(
@@ -72,6 +70,6 @@ export function resolveChatSkillPreset(
     name: subSkill === undefined ? category.name : `${category.name} · ${subSkill.name}`,
     placeholder: subSkill?.placeholder ?? category.placeholder,
     suggestions: subSkill?.suggestions ?? category.suggestions,
-    tourSteps: subSkill?.tourSteps ?? category.tourSteps,
+    guide: subSkill?.guide ?? category.guide,
   }
 }

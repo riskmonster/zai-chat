@@ -182,6 +182,35 @@ def test_literature_entry_step_is_scope_collect() -> None:
     ]
 
 
+def test_visible_skill_guides_have_ordered_steps() -> None:
+    """Any declared ``ui.guide`` must carry at least one titled step so the
+    entry guide renders a complete greeting -> steps -> CTA loop."""
+    snapshot = load_prompt_catalog(PROMPTS_DIR, RULES_DIR)
+    for manifest in snapshot.skills.values():
+        if not manifest.ui.visible or manifest.ui.guide is None:
+            continue
+        guide = manifest.ui.guide
+        assert guide.steps, f"{manifest.skill_id}: guide has no steps"
+        assert len(guide.steps) <= 6
+        for index, step in enumerate(guide.steps, start=1):
+            assert step.title.strip(), (
+                f"{manifest.skill_id}: guide step {index} has empty title"
+            )
+
+
+def test_literature_guide_covers_entry_flow() -> None:
+    """The literature guide mirrors the real entry flow: pick the cascade
+    scope in the entry form, then ask in the composer."""
+    snapshot = load_prompt_catalog(PROMPTS_DIR, RULES_DIR)
+    guide = snapshot.skills["literature"].ui.guide
+    assert guide is not None
+    assert guide.title
+    assert guide.cta_label
+    assert len(guide.steps) == 3
+    titles = [step.title for step in guide.steps]
+    assert all(title.strip() for title in titles)
+
+
 def test_literature_params_are_guided_selections() -> None:
     """User-facing params must be guided selections: enum-backed params stay
     closed enums; ``document`` is a dynamic select materialized from the

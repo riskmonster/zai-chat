@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useChatDetailPage } from '@/pages/chat/hooks/useChatDetailPage'
 import { useSkillCatalogStore } from '@/shared/skills/skill-catalog.store'
+import type { ChatFormSchema } from '@/shared/ui/chat/form/models/chat-form.model'
 
 const USER_ID = '11111111-1111-4111-8111-111111111111'
 
@@ -42,7 +43,9 @@ const { controllerMock, detailModel, routerParams, didShowCallbackRef, getEntryF
       },
       detailModel,
       routerParams,
-      getEntryFormMock: vi.fn(() => Promise.resolve(undefined)),
+      getEntryFormMock: vi.fn<() => Promise<ChatFormSchema | undefined>>(() =>
+        Promise.resolve(undefined),
+      ),
     }
   })
 
@@ -107,6 +110,16 @@ vi.mock('@/shared/skills/skill-catalog.service', () => ({
         description: '基于医学文献库的临床问答，给出有出处、有证据等级的循证解答。',
         placeholder: '提出临床问题，说说学科与想了解的深度',
         suggestions: ['高血压一线用药怎么选'],
+        guide: {
+          title: '文献解答助手',
+          description: '基于医学文献库的临床问答',
+          steps: [
+            { title: '选择文献范围', description: '在下方表单中选择语言、学科与文献范围' },
+            { title: '补充临床问题', description: '在输入框描述你的问题' },
+            { title: '获取循证解答', description: '提交后生成带出处的回答' },
+          ],
+          ctaLabel: '开始问答',
+        },
         paramsSchema: {
           type: 'object',
           properties: {
@@ -346,6 +359,55 @@ describe('useChatDetailPage', () => {
       subSkillId: null,
       params: { lang: '中文', discipline: '内科学', document: '内科学教材', depth: '详细展开' },
     })
+  })
+
+  it('skill entry exposes the guide and focuses composer on guide start without entry form', async () => {
+    routerParams.entry = 'new'
+    routerParams.skill = 'literature'
+
+    const { result } = renderHook(() => useChatDetailPage())
+
+    act(() => {
+      didShowCallbackRef.current?.()
+    })
+
+    await waitFor(() => {
+      expect(result.current.model.entryGuide?.title).toBe('文献解答助手')
+    })
+    expect(result.current.model.entryGuide?.steps).toHaveLength(3)
+
+    act(() => {
+      result.current.actions.handleGuideStart()
+    })
+
+    expect(result.current.model.composerFocusSeed).toEqual({ seq: 1 })
+    expect(result.current.model.entryScrollIntoView).toBeUndefined()
+  })
+
+  it('guide start scrolls to the entry form anchor when a form exists', async () => {
+    routerParams.entry = 'new'
+    routerParams.skill = 'literature'
+    getEntryFormMock.mockResolvedValue({
+      title: '选择问答范围',
+      fields: [{ key: 'depth', label: '深度', type: 'select', required: true }],
+    })
+
+    const { result } = renderHook(() => useChatDetailPage())
+
+    act(() => {
+      didShowCallbackRef.current?.()
+    })
+
+    await waitFor(() => {
+      expect(result.current.model.entryForm?.title).toBe('选择问答范围')
+    })
+
+    act(() => {
+      result.current.actions.handleGuideStart()
+    })
+
+    expect(result.current.model.entryScrollIntoView).toBe('chat-entry-form-1')
+    expect(result.current.model.composerFocusSeed).toBeUndefined()
   })
 
   it('non-skill new entry is not a skill entry', async () => {

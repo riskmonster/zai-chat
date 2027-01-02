@@ -63,16 +63,17 @@ ui:
   - 换一种深度重新解答这个问题
   - 换一个学科问类似问题
   - 继续读下一部分原文
-  tour_steps:
-  - target: chat-composer
-    content: 在这里输入临床问题，或点击下方建议直接开始
-    placement: top
-  - target: chat-entry-form
-    content: 先在表单中选择语言、学科与文献范围，选完即可开始解答
-    placement: top
-  - target: chat-message-list
-    content: 级联表单会逐级收敛语言、学科与文献，选完即可开始解答
-    placement: top
+  guide:
+    title: 文献循证问答
+    description: 基于医学文献库的临床问答，给出有出处、有证据等级的循证解答。
+    steps:
+    - title: 选择文献范围
+      description: 在下方表单中选择语言、学科与文献范围
+    - title: 补充临床问题
+      description: 在输入框描述你的问题，或点击建议直接开始
+    - title: 获取循证解答
+      description: 提交后生成带出处与证据等级的回答
+    cta_label: 开始问答
 prompts:
   main:
     tools:

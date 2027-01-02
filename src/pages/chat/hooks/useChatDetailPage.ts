@@ -1,5 +1,5 @@
 import Taro, { useDidShow } from '@tarojs/taro'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Router } from 'tarojs-router-next'
 import { useStore } from 'zustand'
 
@@ -85,10 +85,6 @@ export function useChatDetailPage(): ChatDetailPageController {
       formOptionsService.resolveOptions(source, selections),
     [],
   )
-  // 首进引导 Tour：每个一级 skillId 仅展示一次（storage 标记）
-  const [isSkillTourOpen, setIsSkillTourOpen] = useState(false)
-  const skillTourSteps = presetSkill?.tourSteps
-  const tourSkillId = effectiveSkill.skillId
   const skillParamsSchema =
     effectiveSkill.skillId === null
       ? undefined
@@ -102,6 +98,9 @@ export function useChatDetailPage(): ChatDetailPageController {
     const prompt = entryContext.initialPrompt.trim()
     return prompt.length > 0 ? { text: prompt, seq: 1 } : undefined
   })
+  // 「开始问答」CTA：seq 递增驱动面板滚动/输入框聚焦；0 表示尚未触发
+  const [entryScrollSeq, setEntryScrollSeq] = useState(0)
+  const [composerFocusSeq, setComposerFocusSeq] = useState(0)
 
   useDidShow(() => {
     if (user === null) {
@@ -144,42 +143,15 @@ export function useChatDetailPage(): ChatDetailPageController {
     }
   })
 
-  // 首进 Tour：空态引导渲染完成后延迟打开，确保 target 元素已挂载；
-  // 每个一级 skillId 只展示一次，关闭（含遮罩点击）即写 seen 标记。
-  useEffect(() => {
-    if (!isSkillEntry || tourSkillId === null || skillTourSteps === undefined) {
-      return
+  // 「开始问答」CTA：有入口表单时把面板滚动定位到表单锚点；
+  // 无表单时聚焦输入框，让用户直接开始问答。
+  const handleGuideStart = useCallback(() => {
+    if (entryForm !== null) {
+      setEntryScrollSeq((seq) => seq + 1)
+    } else {
+      setComposerFocusSeq((seq) => seq + 1)
     }
-    if (skillTourSteps.length === 0 || detailModel.messages.length > 0) {
-      return
-    }
-    if (detailModel.messagePhase === 'loading') {
-      return
-    }
-    const seenKey = `chat-tour-seen:${tourSkillId}`
-    if (Taro.getStorageSync(seenKey) === '1') {
-      return
-    }
-    const timer = setTimeout(() => {
-      setIsSkillTourOpen(true)
-    }, 400)
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [
-    isSkillEntry,
-    tourSkillId,
-    skillTourSteps,
-    detailModel.messages.length,
-    detailModel.messagePhase,
-  ])
-
-  const closeSkillTour = useCallback(() => {
-    setIsSkillTourOpen(false)
-    if (tourSkillId !== null) {
-      Taro.setStorageSync(`chat-tour-seen:${tourSkillId}`, '1')
-    }
-  }, [tourSkillId])
+  }, [entryForm])
 
   // 入口表单提交：cascade JSON 路径展开 + params_schema 收敛后暂存，
   // 随首条消息的 params 通道在首个 run 落库；不发送消息。
@@ -360,11 +332,13 @@ export function useChatDetailPage(): ChatDetailPageController {
       sessionKey: entryContext.sessionKey,
       composerPlaceholder: presetSkill?.placeholder,
       isSkillEntry,
+      entryGuide: presetSkill?.guide,
       entryForm: entryForm ?? undefined,
       isEntryFormLoading,
-      skillTourSteps: presetSkill?.tourSteps ?? [],
-      isSkillTourOpen,
+      entryScrollIntoView:
+        entryScrollSeq === 0 ? undefined : `chat-entry-form-${String(entryScrollSeq)}`,
       draftSeed,
+      composerFocusSeed: composerFocusSeq === 0 ? undefined : { seq: composerFocusSeq },
       composerNotice:
         detailModel.messages.length === 0 &&
         detailModel.runPhase !== 'failed' &&
@@ -379,7 +353,7 @@ export function useChatDetailPage(): ChatDetailPageController {
       sendText,
       submitChatText,
       resolveFormOptions,
-      closeSkillTour,
+      handleGuideStart,
       handleVoiceSubmit,
       handleEntryFormSubmit,
       handleFormSubmit,

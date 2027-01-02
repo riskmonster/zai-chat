@@ -11,6 +11,10 @@ export interface ChatProps {
   placeholder?: string | undefined
   /** 外部草稿注入：seq 变化时把 text 写入输入框（引导步骤点击、路由预填等场景） */
   draftSeed?: { text: string; seq: number } | undefined
+  /** 外部聚焦请求：seq 变化时聚焦输入框（引导 CTA 等场景） */
+  composerFocusSeed?: { seq: number } | undefined
+  /** 空态入口面板：消息列表为空时接管消息区与输入栏之间的内容区（问候引导/入口表单等）；有消息时忽略 */
+  entryContent?: ReactNode
   /** 消息区顶部的提示条（错误/通知），业务方注入 */
   notice?: ReactNode
   /** 消息列表顶部的工具条（如文档翻译入口），业务方注入 */

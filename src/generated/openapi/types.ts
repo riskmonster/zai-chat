@@ -863,8 +863,8 @@ export type Skill = {
   /** JSON Schema validating the `params` field of SendMessageRequest */
   paramsSchema: Record<string, unknown>;
   subSkills: SkillSubSkill[];
-  /** First-entry guided tour steps rendered once per skill */
-  tourSteps?: SkillTourStep[];
+  /** First-entry greeting and step-by-step guide rendered on the skill entry */
+  guide?: SkillGuide | null;
 };
 
 export type SkillEntryFormResponse =
@@ -872,6 +872,21 @@ export type SkillEntryFormResponse =
   ApiResponseBase & {
     data: FormResult | null;
   };
+
+export type SkillGuide = {
+  title?: string;
+  /** Greeting copy shown above the steps */
+  description?: string;
+  /** Ordered usage steps; numbering is rendered by the client */
+  steps?: SkillGuideStep[];
+  /** Label of the start call-to-action; empty uses the client default */
+  ctaLabel?: string;
+};
+
+export type SkillGuideStep = {
+  title: string;
+  description?: string;
+};
 
 export type SkillList = {
   items: Skill[];
@@ -914,8 +929,8 @@ export type SkillSubSkill = {
   suggestions: string[];
   /** Follow-up suggestion chips emitted after answers under this sub-skill */
   followUpSuggestions?: string[];
-  /** First-entry guided tour steps for this sub-skill */
-  tourSteps?: SkillTourStep[];
+  /** First-entry greeting and step-by-step guide for this sub-skill */
+  guide?: SkillGuide | null;
 };
 
 export type SkillsUsingGetResponses = {
@@ -931,14 +946,6 @@ export type SkillsUsingGetResponses = {
    * Internal error without provider or secret details
    */
   500: ErrorResponse;
-};
-
-export type SkillTourStep = {
-  /** Element id highlighted by the tour bubble */
-  target: string;
-  content: string;
-  /** Bubble placement hint (e.g. top, bottom); empty uses the default */
-  placement: string;
 };
 
 export type SourceBlock = {

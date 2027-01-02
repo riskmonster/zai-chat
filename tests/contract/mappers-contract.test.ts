@@ -205,5 +205,9 @@ describe('mapper contract: skill catalog fixture', () => {
     const wear = catalog[0]
     expect(wear?.subSkills.map((sub) => sub.id)).toEqual(['wear-commute'])
     expect(wear?.suggestions).toEqual(['通勤穿搭', '约会穿搭'])
+    expect(wear?.guide?.title).toBe('穿搭助手')
+    expect(wear?.guide?.steps).toHaveLength(3)
+    expect(wear?.guide?.ctaLabel).toBe('开始搭配')
+    expect(catalog[1]?.guide).toBeUndefined()
   })
 })

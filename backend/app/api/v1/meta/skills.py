@@ -16,7 +16,7 @@ from app.schemas.skill import (
     SkillListOut,
     SkillOut,
     SkillSubSkillOut,
-    tour_steps_to_out,
+    guide_to_out,
 )
 
 router = APIRouter(prefix="/skills", tags=["Skills"])
@@ -33,7 +33,7 @@ def _to_sub_skill_out(item: SkillSubSkill) -> SkillSubSkillOut:
         follow_up_suggestions=(
             list(ui.follow_up_suggestions) if ui is not None else []
         ),
-        tour_steps=tour_steps_to_out(ui.tour_steps) if ui is not None else [],
+        guide=guide_to_out(ui.guide) if ui is not None else None,
     )
 
 
@@ -51,7 +51,7 @@ def _to_skill_out(manifest: SkillManifest) -> SkillOut:
         follow_up_suggestions=list(ui.follow_up_suggestions),
         params_schema=dict(manifest.params_schema),
         sub_skills=[_to_sub_skill_out(item) for item in manifest.sub_skills.values()],
-        tour_steps=tour_steps_to_out(ui.tour_steps),
+        guide=guide_to_out(ui.guide),
     )
 
 

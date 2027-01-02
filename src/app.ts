@@ -29,7 +29,6 @@ import '@taroify/core/skeleton/style/index.js'
 import '@taroify/core/swipe-cell/style/index.js'
 import '@taroify/core/tag/style/index.js'
 import '@taroify/core/textarea/style/index.js'
-import '@taroify/core/tour/style/index.js'
 import '@taroify/icons/style/index.js'
 import '@/styles/app.scss'
 

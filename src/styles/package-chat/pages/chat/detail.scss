@@ -11,6 +11,30 @@
   min-height: 0;
 }
 
+// 技能入口面板：独立纵向滚动区，与 composer 共同构成 flex 列骨架，
+// 保证引导与表单任何屏高下完整可达、互不重叠。
+.chat-entry__scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.chat-entry__body {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--app-space-5);
+  padding: var(--app-space-5) var(--chat-content-gutter) var(--app-space-6);
+  box-sizing: border-box;
+}
+
+.chat-entry__form {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+}
+
 .chat-detail-error {
   display: flex;
   align-items: center;

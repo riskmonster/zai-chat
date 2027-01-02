@@ -11,6 +11,16 @@
         "shortLabel": "穿搭",
         "placeholder": "描述你的穿搭需求",
         "suggestions": ["通勤穿搭", "约会穿搭"],
+        "guide": {
+          "title": "穿搭助手",
+          "description": "描述场景与风格，获取搭配建议",
+          "steps": [
+            { "title": "选择场景", "description": "在下方表单中选择场合" },
+            { "title": "描述需求", "description": "在输入框补充你的偏好" },
+            { "title": "获取建议", "description": "提交后生成搭配方案" }
+          ],
+          "ctaLabel": "开始搭配"
+        },
         "paramsSchema": {
           "type": "object",
           "properties": { "occasion": { "type": "string" } }

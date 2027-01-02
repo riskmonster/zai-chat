@@ -1732,12 +1732,11 @@ components:
             type: string
             maxLength: 100
           description: Follow-up suggestion chips emitted after answers under this sub-skill
-        tourSteps:
-          type: array
-          maxItems: 6
-          items:
-            $ref: "#/components/schemas/SkillTourStep"
-          description: First-entry guided tour steps for this sub-skill
+        guide:
+          anyOf:
+            - $ref: "#/components/schemas/SkillGuide"
+            - type: "null"
+          description: First-entry greeting and step-by-step guide for this sub-skill
     Skill:
       type: object
       additionalProperties: false
@@ -1795,30 +1794,44 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SkillSubSkill"
-        tourSteps:
+        guide:
+          anyOf:
+            - $ref: "#/components/schemas/SkillGuide"
+            - type: "null"
+          description: First-entry greeting and step-by-step guide rendered on the skill entry
+    SkillGuide:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          maxLength: 40
+        description:
+          type: string
+          maxLength: 200
+          description: Greeting copy shown above the steps
+        steps:
           type: array
           maxItems: 6
           items:
-            $ref: "#/components/schemas/SkillTourStep"
-          description: First-entry guided tour steps rendered once per skill
-    SkillTourStep:
+            $ref: "#/components/schemas/SkillGuideStep"
+          description: Ordered usage steps; numbering is rendered by the client
+        ctaLabel:
+          type: string
+          maxLength: 20
+          description: Label of the start call-to-action; empty uses the client default
+    SkillGuideStep:
       type: object
       additionalProperties: false
-      required: [target, content, placement]
+      required: [title]
       properties:
-        target:
+        title:
           type: string
           minLength: 1
+          maxLength: 40
+        description:
+          type: string
           maxLength: 120
-          description: Element id highlighted by the tour bubble
-        content:
-          type: string
-          minLength: 1
-          maxLength: 200
-        placement:
-          type: string
-          maxLength: 32
-          description: Bubble placement hint (e.g. top, bottom); empty uses the default
     SkillList:
       type: object
       additionalProperties: false

@@ -22,6 +22,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     runState = 'idle',
     placeholder = CHAT_COMPOSER_COPY.inputPlaceholder,
     draftSeed,
+    focusSeed,
     composerNotice,
     isVoiceDisabled = false,
     onSubmit,
@@ -68,8 +69,20 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     }
   }
 
+  const [isInputFocused, setIsInputFocused] = useState(false)
+  const focusSeedSeq = focusSeed?.seq
+  const [lastFocusSeedSeq, setLastFocusSeedSeq] = useState(focusSeedSeq)
+  if (focusSeedSeq !== lastFocusSeedSeq) {
+    setLastFocusSeedSeq(focusSeedSeq)
+    setIsInputFocused(focusSeedSeq !== undefined)
+  }
+
   const handleInput = (event: ChatInputEvent) => {
     composerStore.getState().setDraft(event.detail.value)
+  }
+
+  const handleInputBlur = () => {
+    setIsInputFocused(false)
   }
 
   const handlePrimaryAction = () => {
@@ -266,6 +279,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
     composerNotice,
     hasVoiceToggle,
     composerMode: effectiveComposerMode,
+    isInputFocused,
     isVoiceRecording,
     isVoiceCancelHint,
     voiceElapsedSeconds,
@@ -273,6 +287,7 @@ export function useChatComposer(props: ChatComposerProps): ChatComposerControlle
 
   const actions: ChatComposerActions = {
     handleInput,
+    handleInputBlur,
     handlePrimaryAction,
     handleToggleVoiceMode,
     handleVoiceTouchStart,

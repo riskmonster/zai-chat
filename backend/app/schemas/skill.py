@@ -2,25 +2,40 @@ from typing import Any
 
 from pydantic import Field
 
-from app.capabilities.prompts.manifest import TourStepSpec
+from app.capabilities.prompts.manifest import GuideSpec
 from app.schemas.common import CamelModel
 
 
-class SkillTourStepOut(CamelModel):
-    target: str
-    content: str
-    placement: str = ""
+class SkillGuideStepOut(CamelModel):
+    title: str
+    description: str = ""
 
 
-def _empty_tour_steps() -> list[SkillTourStepOut]:
+def _empty_guide_step_outs() -> list[SkillGuideStepOut]:
     return []
 
 
-def tour_steps_to_out(steps: list[TourStepSpec]) -> list[SkillTourStepOut]:
-    return [
-        SkillTourStepOut(target=step.target, content=step.content, placement=step.placement)
-        for step in steps
-    ]
+class SkillGuideOut(CamelModel):
+    title: str = ""
+    description: str = ""
+    steps: list[SkillGuideStepOut] = Field(
+        default_factory=_empty_guide_step_outs
+    )
+    cta_label: str = ""
+
+
+def guide_to_out(spec: GuideSpec | None) -> SkillGuideOut | None:
+    if spec is None:
+        return None
+    return SkillGuideOut(
+        title=spec.title,
+        description=spec.description,
+        steps=[
+            SkillGuideStepOut(title=step.title, description=step.description)
+            for step in spec.steps
+        ],
+        cta_label=spec.cta_label,
+    )
 
 
 class SkillSubSkillOut(CamelModel):
@@ -30,7 +45,7 @@ class SkillSubSkillOut(CamelModel):
     placeholder: str = ""
     suggestions: list[str] = Field(default_factory=list)
     follow_up_suggestions: list[str] = Field(default_factory=list)
-    tour_steps: list[SkillTourStepOut] = Field(default_factory=_empty_tour_steps)
+    guide: SkillGuideOut | None = None
 
 
 class SkillOut(CamelModel):
@@ -43,7 +58,7 @@ class SkillOut(CamelModel):
     follow_up_suggestions: list[str] = Field(default_factory=list)
     params_schema: dict[str, Any]
     sub_skills: list[SkillSubSkillOut]
-    tour_steps: list[SkillTourStepOut] = Field(default_factory=_empty_tour_steps)
+    guide: SkillGuideOut | None = None
 
 
 class SkillListOut(CamelModel):

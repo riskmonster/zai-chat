@@ -14,6 +14,12 @@ const SKILLS: readonly ChatSkill[] = [
     description: '按场合、天气和风格，给你能直接照着穿的搭配方案。',
     placeholder: '描述场合、天气，或上传想搭配的单品',
     suggestions: ['今天通勤怎么穿'],
+    guide: {
+      title: '穿搭助手',
+      description: '描述场景与风格，获取搭配建议',
+      steps: [{ title: '选择场景' }, { title: '描述需求' }],
+      ctaLabel: '开始搭配',
+    },
     subSkills: [
       {
         id: 'wear-commute',
@@ -21,6 +27,10 @@ const SKILLS: readonly ChatSkill[] = [
         description: '写字楼、通勤路上与差旅场合的得体搭配。',
         placeholder: '说说通勤场景、公司着装要求和天气',
         suggestions: ['通勤一周穿搭计划'],
+        guide: {
+          title: '通勤穿搭助手',
+          steps: [{ title: '说明场景' }],
+        },
       },
     ],
   },
@@ -56,6 +66,31 @@ describe('resolveChatSkillPreset', () => {
     expect(preset?.name).toBe('穿搭 · 通勤穿搭')
     expect(preset?.placeholder).toBe('说说通勤场景、公司着装要求和天气')
     expect(preset?.suggestions).toContain('通勤一周穿搭计划')
+    expect(preset?.guide?.title).toBe('通勤穿搭助手')
+  })
+
+  it('falls back to level-1 guide when sub skill has none', () => {
+    const wear = SKILLS.find((skill) => skill.id === 'wear')
+    expect(wear).toBeDefined()
+    if (wear === undefined) {
+      return
+    }
+    const skills: readonly ChatSkill[] = [
+      {
+        ...wear,
+        subSkills: [
+          {
+            id: 'wear-date',
+            name: '约会穿搭',
+            description: '约会场景搭配。',
+            suggestions: [],
+          },
+        ],
+      },
+    ]
+    const preset = resolveChatSkillPreset(skills, 'wear', 'wear-date')
+
+    expect(preset?.guide?.title).toBe('穿搭助手')
   })
 
   it('ignores sub skill that does not belong to the level-1 category', () => {

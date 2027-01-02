@@ -7,3 +7,12 @@
   flex-direction: column;
   background: var(--app-bg);
 }
+
+// 空态入口面板：接管消息区，与 composer 共同构成 flex 列骨架；
+// 内部滚动由业务方注入的 ScrollView 承担，本容器只保证不被挤压。
+.chat__entry {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}

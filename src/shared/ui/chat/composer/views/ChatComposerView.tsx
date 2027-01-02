@@ -137,11 +137,13 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
               ariaLabel={CHAT_COMPOSER_COPY.inputPlaceholder}
               autoHeight
               cursorSpacing={24}
+              focus={model.isInputFocused}
               maxlength={CHAT_COMPOSER_COPY.maxLength}
               placeholder={model.placeholder}
               placeholderStyle='text-align:center'
               showConfirmBar={false}
               value={model.draft}
+              onBlur={actions.handleInputBlur}
               onChange={actions.handleInput}
             />
           </View>

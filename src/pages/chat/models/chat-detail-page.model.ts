@@ -2,6 +2,7 @@ import { formatChatDayLabel } from '@/shared/lib/datetime'
 import type { ChatRunState, ChatVoiceMessage } from '@/shared/ui/chat/models/chat-composer.model'
 import type { ChatMessage, ChatMessageAction } from '@/shared/ui/chat/models/chat-message.model'
 import type { ChatFormSchema } from '@/shared/ui/chat/form/models/chat-form.model'
+import type { ChatGuideSchema } from '@/shared/ui/chat/guide/models/chat-guide.model'
 import type { ChatDetailModel, ChatMessageView } from './chat-view-model'
 
 export enum ChatMessageActionId {
@@ -11,13 +12,6 @@ export enum ChatMessageActionId {
   RETRY = 'retry',
 }
 
-/** 首进引导 Tour 步骤（结构对齐后端 ui.tour_steps / ChatTourStep） */
-export interface ChatSkillTourStep {
-  target: string
-  content: string
-  placement: string
-}
-
 interface ChatDetailPageModel extends ChatDetailModel {
   chatMessages: readonly ChatMessage[]
   chatRunState: ChatRunState
@@ -25,18 +19,20 @@ interface ChatDetailPageModel extends ChatDetailModel {
   sessionKey: string
   /** 技能入口预设的输入框占位文案 */
   composerPlaceholder: string | undefined
-  /** 技能模块新建入口：空态渲染入口表单，输入栏禁用语音切换 */
+  /** 技能模块新建入口：空态渲染入口面板（引导 + 入口表单），输入栏禁用语音切换 */
   isSkillEntry: boolean
-  /** 技能入口表单（GET /skills/{id}/entry-form 归一化）；undefined 表示加载中或该技能无入口表单 */
+  /** 首进引导：问候语 + 分步提示 + CTA（后端 ui.guide 下发，二级覆盖一级） */
+  entryGuide: ChatGuideSchema | undefined
+  /** 入口表单（GET /skills/{id}/entry-form 归一化）；undefined 表示加载中或该技能无入口表单 */
   entryForm: ChatFormSchema | undefined
-  /** 入口表单拉取进行中：空态暂不渲染欢迎兜底，避免闪烁 */
+  /** 入口表单拉取进行中：面板内表单区暂不渲染，避免闪烁 */
   isEntryFormLoading: boolean
-  /** 首进引导 Tour 步骤（后端 ui.tour_steps 下发，二级覆盖一级） */
-  skillTourSteps: readonly ChatSkillTourStep[]
-  /** 首进 Tour 是否打开（每个一级 skillId 仅首次空态展示一次） */
-  isSkillTourOpen: boolean
+  /** 「开始问答」CTA 触发的面板滚动目标；undefined 表示尚未触发 */
+  entryScrollIntoView: string | undefined
   /** 引导步骤/目录条目点击后的输入框草稿注入 */
   draftSeed: { text: string; seq: number } | undefined
+  /** 「开始问答」CTA 触发的输入框聚焦请求；undefined 表示尚未触发 */
+  composerFocusSeed: { seq: number } | undefined
   composerNotice: string | undefined
 }
 
@@ -50,8 +46,8 @@ interface ChatDetailPageActions {
     source: string,
     selections: Record<string, string>,
   ) => Promise<readonly string[]>
-  /** 关闭首进 Tour 并写入 seen 标记 */
-  closeSkillTour: () => void
+  /** 「开始问答」CTA：有入口表单时滚动定位到表单，无表单时聚焦输入框 */
+  handleGuideStart: () => void
   handleVoiceSubmit: (voice: ChatVoiceMessage) => void
   /** 入口表单提交：值收敛为 params 暂存，不发送消息 */
   handleEntryFormSubmit: (values: Record<string, string>) => void

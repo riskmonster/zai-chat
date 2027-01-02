@@ -1,23 +1,42 @@
 import type {
   Skill as SkillDto,
+  SkillGuide as SkillGuideDto,
   SkillSubSkill as SkillSubSkillDto,
-  SkillTourStep as SkillTourStepDto,
 } from '@/generated/openapi/types'
 import { skillsApi } from '@/shared/api/skills'
+import type {
+  ChatGuideSchema,
+  ChatGuideStep,
+  ChatSkill,
+  ChatSubSkill,
+} from '@/shared/config/chat-skills'
 
-import type { ChatSkill, ChatSubSkill, ChatTourStep } from '@/shared/config/chat-skills'
+function toChatGuideSteps(
+  steps: readonly { title: string; description?: string | undefined }[] | undefined,
+): readonly ChatGuideStep[] {
+  return (steps ?? [])
+    .filter((step) => step.title.trim().length > 0)
+    .map((step) => ({
+      title: step.title,
+      description: step.description ?? undefined,
+    }))
+}
 
-function toChatTourSteps(
-  steps: readonly SkillTourStepDto[] | undefined,
-): readonly ChatTourStep[] | undefined {
-  if (steps === undefined || steps.length === 0) {
+function toChatGuide(dto: SkillGuideDto | null | undefined): ChatGuideSchema | undefined {
+  if (dto === null || dto === undefined) {
     return undefined
   }
-  return steps.map((step) => ({
-    target: step.target,
-    content: step.content,
-    placement: step.placement,
-  }))
+  const steps = toChatGuideSteps(dto.steps)
+  if (steps.length === 0) {
+    return undefined
+  }
+  return {
+    title: dto.title !== undefined && dto.title.length > 0 ? dto.title : undefined,
+    description:
+      dto.description !== undefined && dto.description.length > 0 ? dto.description : undefined,
+    steps,
+    ctaLabel: dto.ctaLabel !== undefined && dto.ctaLabel.length > 0 ? dto.ctaLabel : undefined,
+  }
 }
 
 function toChatSubSkill(dto: SkillSubSkillDto): ChatSubSkill {
@@ -27,7 +46,7 @@ function toChatSubSkill(dto: SkillSubSkillDto): ChatSubSkill {
     description: dto.description,
     placeholder: dto.placeholder,
     suggestions: dto.suggestions,
-    tourSteps: toChatTourSteps(dto.tourSteps),
+    guide: toChatGuide(dto.guide),
   }
 }
 
@@ -41,7 +60,7 @@ function toChatSkill(dto: SkillDto): ChatSkill {
     suggestions: dto.suggestions,
     subSkills: dto.subSkills.map(toChatSubSkill),
     paramsSchema: dto.paramsSchema,
-    tourSteps: toChatTourSteps(dto.tourSteps),
+    guide: toChatGuide(dto.guide),
   }
 }
 

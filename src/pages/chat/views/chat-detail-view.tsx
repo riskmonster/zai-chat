@@ -1,56 +1,14 @@
 import type { ReactElement } from 'react'
 
-import {
-  Button,
-  Chat as ChatIcon,
-  Empty,
-  Text,
-  Tour,
-  View,
-  type TourPlacement,
-  type TourStep,
-} from '@/shared/ui/shell'
+import { Button, Chat as ChatIcon, Empty, ScrollView, Text, View } from '@/shared/ui/shell'
 import { Chat } from '@/shared/ui/chat/Chat'
-import { ChatForm } from '@/shared/ui/chat/form/ChatForm'
+import { ChatGuide } from '@/shared/ui/chat/guide/ChatGuide'
+import { ChatRender } from '@/shared/ui/chat/blocks/ChatRender'
 import { SuggestionChips } from '@/shared/ui/chat/suggestion-chips/SuggestionChips'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
 
-import {
-  CHAT_DETAIL_PAGE_COPY,
-  isChatRunBusy,
-  type ChatSkillTourStep,
-} from '../models/chat-detail-page.model'
+import { CHAT_DETAIL_PAGE_COPY, isChatRunBusy } from '../models/chat-detail-page.model'
 import type { ChatDetailViewProps } from './chat-detail-view.model'
-
-const TOUR_PLACEMENTS: ReadonlySet<string> = new Set([
-  'top',
-  'top-start',
-  'top-end',
-  'bottom',
-  'bottom-start',
-  'bottom-end',
-  'left',
-  'left-start',
-  'left-end',
-  'right',
-  'right-start',
-  'right-end',
-])
-
-function toTourPlacement(raw: string): TourPlacement | undefined {
-  return TOUR_PLACEMENTS.has(raw) ? (raw as TourPlacement) : undefined
-}
-
-function toTourSteps(steps: readonly ChatSkillTourStep[]): TourStep[] {
-  return steps.map((step) => {
-    const placement = toTourPlacement(step.placement)
-    return {
-      target: step.target,
-      content: step.content,
-      ...(placement !== undefined ? { placement } : {}),
-    }
-  })
-}
 
 export default function ChatDetailView({ model, actions }: ChatDetailViewProps): ReactElement {
   const notice =
@@ -88,6 +46,57 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
 
   const isSendErrorEmpty = model.messages.length === 0 && model.runPhase === 'failed'
 
+  // 空态入口面板：消息区与输入栏之间的独立滚动区，承载首进引导与入口表单；
+  // 面板接管空态后，欢迎/错误兜底由列表 emptyContent 继续负责非面板场景。
+  const hasEntryPanel =
+    model.isSkillEntry &&
+    model.messages.length === 0 &&
+    !isSendErrorEmpty &&
+    model.messagePhase !== 'loading' &&
+    (model.entryGuide !== undefined || model.isEntryFormLoading || model.entryForm !== undefined)
+
+  const entryContent = hasEntryPanel ? (
+    <ScrollView
+      className='chat-entry__scroll'
+      enhanced
+      scrollIntoView={model.entryScrollIntoView ?? ''}
+      scrollY
+      showScrollbar={false}
+    >
+      <View className='chat-entry__body'>
+        {model.entryGuide !== undefined ? (
+          <ChatGuide
+            guide={model.entryGuide}
+            onStart={actions.handleGuideStart}
+          />
+        ) : null}
+        {model.entryForm !== undefined ? (
+          <View
+            className='chat-entry__form'
+            id={model.entryScrollIntoView ?? 'chat-entry-form'}
+          >
+            <ChatRender
+              context={{
+                onFormSubmit: (values) => {
+                  actions.handleEntryFormSubmit(values)
+                },
+                resolveFormOptions: actions.resolveFormOptions,
+              }}
+              render={{
+                kind: 'form',
+                ...(model.entryForm.title !== undefined ? { title: model.entryForm.title } : {}),
+                ...(model.entryForm.submitLabel !== undefined
+                  ? { submitLabel: model.entryForm.submitLabel }
+                  : {}),
+                fields: model.entryForm.fields,
+              }}
+            />
+          </View>
+        ) : null}
+      </View>
+    </ScrollView>
+  ) : undefined
+
   const renderEmptyContent = (): ReactElement | null => {
     if (isSendErrorEmpty) {
       return (
@@ -103,24 +112,6 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
           </Empty.Description>
         </Empty>
       )
-    }
-    // 技能入口：优先渲染入口表单（collect 步 FormResult）；加载中留白，
-    // 无入口表单的技能回退欢迎态
-    if (model.isSkillEntry) {
-      if (model.isEntryFormLoading) {
-        return null
-      }
-      if (model.entryForm !== undefined) {
-        return (
-          <ChatForm
-            form={model.entryForm}
-            resolveFormOptions={actions.resolveFormOptions}
-            onSubmit={(values) => {
-              actions.handleEntryFormSubmit(values)
-            }}
-          />
-        )
-      }
     }
     return (
       <View className='chat-detail-welcome'>
@@ -168,9 +159,11 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
       <Chat
         key={model.sessionKey}
         className='chat-detail-panel'
+        composerFocusSeed={model.composerFocusSeed}
         composerNotice={model.composerNotice}
         draftSeed={model.draftSeed}
         emptyContent={emptyContent}
+        entryContent={entryContent}
         isLoading={model.messagePhase === 'loading'}
         isVoiceDisabled={model.isSkillEntry}
         listFooter={retryFooter}
@@ -187,15 +180,6 @@ export default function ChatDetailView({ model, actions }: ChatDetailViewProps):
         onSubmit={actions.submitChatText}
         onVoiceSubmit={actions.handleVoiceSubmit}
       />
-      {model.isSkillTourOpen && model.skillTourSteps.length > 0 ? (
-        <Tour
-          closeOnOverlayClick
-          lock={false}
-          list={toTourSteps(model.skillTourSteps)}
-          open={model.isSkillTourOpen}
-          onClose={actions.closeSkillTour}
-        />
-      ) : null}
     </View>
   )
 }

@@ -10,6 +10,7 @@ export function Chat(props: ChatProps): ReactElement {
     <ChatView
       className={controller.className}
       composerProps={controller.composerProps}
+      entryContent={controller.entryContent}
       listProps={controller.listProps}
     />
   )

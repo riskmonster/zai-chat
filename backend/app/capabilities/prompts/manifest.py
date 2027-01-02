@@ -37,18 +37,30 @@ class PromptFileError(ValueError):
     """Raised when a prompt file or skill spec is malformed."""
 
 
-class TourStepSpec(BaseModel):
-    """One step of the first-entry guided tour rendered by the frontend."""
+class GuideStepSpec(BaseModel):
+    """One numbered step of the first-entry guide rendered by the frontend."""
 
     model_config = ConfigDict(extra="forbid")
 
-    target: str = Field(min_length=1, max_length=120)
-    content: str = Field(min_length=1, max_length=200)
-    placement: str = Field(default="", max_length=32)
+    title: str = Field(min_length=1, max_length=40)
+    description: str = Field(default="", max_length=120)
 
 
-def _empty_tour_steps() -> list["TourStepSpec"]:
+def _empty_guide_steps() -> list[GuideStepSpec]:
     return []
+
+
+class GuideSpec(BaseModel):
+    """First-entry greeting + step-by-step usage guide for a skill entry page."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(default="", max_length=40)
+    description: str = Field(default="", max_length=200)
+    steps: list[GuideStepSpec] = Field(
+        default_factory=_empty_guide_steps, max_length=6
+    )
+    cta_label: str = Field(default="", max_length=20)
 
 
 class UiFrontMatter(BaseModel):
@@ -67,9 +79,7 @@ class UiFrontMatter(BaseModel):
     description: str = Field(default="", max_length=500)
     suggestions: list[str] = Field(default_factory=list, max_length=10)
     follow_up_suggestions: list[str] = Field(default_factory=list, max_length=10)
-    tour_steps: list[TourStepSpec] = Field(
-        default_factory=_empty_tour_steps, max_length=6
-    )
+    guide: GuideSpec | None = None
 
     @field_validator("suggestions", "follow_up_suggestions")
     @classmethod
