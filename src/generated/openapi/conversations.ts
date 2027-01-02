@@ -43,6 +43,18 @@ export function conversationsUsingPost({
   });
 }
 
+/** Clear all conversations DELETE /api/v1/conversations */
+export function conversationsUsingDelete({
+  options,
+}: {
+  options?: CustomRequestOptions;
+}) {
+  return request<unknown>('/api/v1/conversations', {
+    method: 'DELETE',
+    ...(options || {}),
+  });
+}
+
 /** Get a conversation owned by the current user GET /api/v1/conversations/${param0} */
 export function conversationsConversationIdUsingGet({
   params,

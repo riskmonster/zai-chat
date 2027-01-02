@@ -21,6 +21,8 @@ export interface MenuCellProps {
   items?: readonly MenuCellItem[]
   /** 跳转路由；由组件内部执行导航 */
   url?: string
+  /** 动作型条目的点击回调；与 url 二选一，优先级高于 url */
+  onPress?: () => void
   className?: string
 }
 

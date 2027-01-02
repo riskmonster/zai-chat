@@ -10,7 +10,8 @@ export type ChatFormSubmitForMessage = (
 
 export interface ChatMessageItemViewProps {
   message: ChatMessageView
-  thinkingPercent: number
+  /** 当前思考中的消息已用时（秒）；仅 isThinking 消息使用 */
+  activeThinkingSeconds: number
   renderers?: ChatRenderers | undefined
   renderMessageExtra?: ((message: ChatMessage) => ReactNode) | undefined
   onFormSubmit?: ChatFormSubmitForMessage | undefined

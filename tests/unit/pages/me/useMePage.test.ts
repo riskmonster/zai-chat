@@ -105,8 +105,12 @@ describe('useMePage', () => {
     expect(result.current.model.metaLabel).toMatch(/^注册于 \d{4}-\d{2}-\d{2}$/)
     expect(result.current.model.groups).toHaveLength(1)
     const items = result.current.model.groups[0]?.items ?? []
-    expect(items).toHaveLength(1)
-    expect(items[0]?.url).toBe('/package-mine/pages/me/about/index')
+    expect(items).toHaveLength(3)
+    expect(items[0]?.id).toBe('clearHistory')
+    expect(items[0]?.action).toBe('clearHistory')
+    expect(items[0]?.url).toBeUndefined()
+    expect(items[1]?.url).toBe('/package-mine/pages/me/privacy/index')
+    expect(items[2]?.url).toBe('/package-mine/pages/me/about/index')
   })
 
   it('copies the derived user id', async () => {

@@ -1,0 +1,22 @@
+.privacy-page {
+  min-height: 100vh;
+  padding: 32px;
+  box-sizing: border-box;
+  background: var(--app-bg);
+}
+
+.privacy-page__title {
+  display: block;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--app-text);
+}
+
+.privacy-page__content {
+  display: block;
+  margin-top: 24px;
+  font-size: 28px;
+  line-height: 1.7;
+  color: var(--app-text-secondary);
+  white-space: pre-line;
+}

@@ -29,7 +29,7 @@ export const ABOUT_CHAT_ENTRY = {
 } as const
 
 export const ABOUT_PAGE_COPY = {
-  versionNote: 'Taro React 技术基线 · 4.3.2',
+  versionNote: 'v4.3.2',
   loadFailed: '加载失败，请重试',
   retry: '重试',
   chatCta: '去问问小翟',

@@ -23,6 +23,11 @@ export interface CascaderFieldNode {
 export interface CascaderFieldProps {
   /** 触发器左侧标签 */
   label: string
+  /**
+   * 弹层形态：`sheet` 为贴视口底部的抽屉；`inline` 为表单内联展开，
+   * 面板随表单向上展开，避免覆盖聊天输入区。
+   */
+  variant?: 'sheet' | 'inline'
   /** 级联选项数据源 */
   options: readonly CascaderFieldOption[]
   /** 受控选中路径（各级 value 组成的数组）；未选中传空数组或不传 */
@@ -47,6 +52,7 @@ export interface CascaderFieldProps {
 
 interface CascaderFieldModel {
   label: string
+  variant: 'sheet' | 'inline'
   title: string
   placeholder: string
   displayText: string

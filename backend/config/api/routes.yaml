@@ -119,6 +119,13 @@ routes:
     tag: Conversations
     auth: bearer
     response: envelope
+  - id: chat.clear_conversations
+    method: DELETE
+    path: /api/v1/conversations
+    operation_id: clearConversations
+    tag: Conversations
+    auth: bearer
+    response: empty
   - id: chat.get_conversation
     method: GET
     path: /api/v1/conversations/{conversation_id}

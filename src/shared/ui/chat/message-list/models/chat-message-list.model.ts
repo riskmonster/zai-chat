@@ -44,7 +44,8 @@ export interface ChatMessageListModel {
   activeMessage: ChatMessage | null
   messageActions: readonly ChatMessageAction[]
   messageSheetActions: readonly { name: string; value: string }[]
-  thinkingPercent: number
+  /** 当前思考中的消息已用时（秒） */
+  thinkingSeconds: number
 }
 
 export interface ChatMessageListActions {

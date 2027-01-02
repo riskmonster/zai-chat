@@ -1,12 +1,14 @@
-export type MeMenuIconKey = 'info'
+export type MeMenuIconKey = 'info' | 'clear' | 'privacy'
 type MeMenuTone = 'primary' | 'info' | 'warning' | 'neutral'
 
 interface MeMenuItem {
-  id: 'about'
+  id: 'about' | 'privacy' | 'clearHistory'
   iconKey: MeMenuIconKey
   tone: MeMenuTone
   label: string
-  url: string
+  url?: string
+  /** 动作型条目（如清除历史）；与 url 二选一 */
+  action?: 'clearHistory'
 }
 
 export interface MeMenuGroup {
@@ -23,6 +25,8 @@ interface MePageModel {
   groups: readonly MeMenuGroup[]
   isLogoutDialogOpen: boolean
   isLoggingOut: boolean
+  isClearHistoryDialogOpen: boolean
+  isClearingHistory: boolean
   isProfileEditOpen: boolean
   profileDraftNickname: string
   profileDraftAvatarUrl: string
@@ -40,6 +44,9 @@ interface MePageActions {
   openLogoutDialog: () => void
   closeLogoutDialog: () => void
   confirmLogout: () => void
+  openClearHistoryDialog: () => void
+  closeClearHistoryDialog: () => void
+  confirmClearHistory: () => void
 }
 
 export interface MePageController {
@@ -71,6 +78,17 @@ export const ME_PROFILE_EDIT_COPY = {
 
 const ME_MENU_COPY = {
   about: '关于小翟',
+  privacy: '隐私协议',
+  clearHistory: '清除历史',
+} as const
+
+export const ME_CLEAR_HISTORY_COPY = {
+  dialogTitle: '清除全部历史？',
+  dialogMessage: '将删除所有会话记录，且无法恢复。',
+  confirm: '清除',
+  cancel: '取消',
+  cleared: '已清除历史',
+  failed: '清除失败，请重试',
 } as const
 
 export const ME_LOGOUT_COPY = {
@@ -83,7 +101,7 @@ export const ME_LOGOUT_COPY = {
 } as const
 
 export const ME_FOOTER_COPY = {
-  versionNote: 'Taro React 技术基线 · 4.3.2',
+  versionNote: 'v4.3.2',
 } as const
 
 export function formatJoinDate(createdAt: string): string {
@@ -100,8 +118,22 @@ export function formatJoinDate(createdAt: string): string {
 export function buildMeMenuGroups(): readonly MeMenuGroup[] {
   return [
     {
-      id: 'settings',
+      id: 'general',
       items: [
+        {
+          id: 'clearHistory',
+          iconKey: 'clear',
+          tone: 'warning',
+          label: ME_MENU_COPY.clearHistory,
+          action: 'clearHistory',
+        },
+        {
+          id: 'privacy',
+          iconKey: 'privacy',
+          tone: 'info',
+          label: ME_MENU_COPY.privacy,
+          url: '/package-mine/pages/me/privacy/index',
+        },
         {
           id: 'about',
           iconKey: 'info',

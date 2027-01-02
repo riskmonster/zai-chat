@@ -41,7 +41,7 @@ describe('useAboutPage', () => {
     expect(result.current.model.title).toBe('小翟')
     expect(result.current.model.version).toBe('v1.0.0')
     expect(result.current.model.content).toBe('第一行\n第二行')
-    expect(result.current.model.versionNote).toBe('Taro React 技术基线 · 4.3.2')
+    expect(result.current.model.versionNote).toBe('v4.3.2')
   })
 
   it('surfaces an error state and retries', async () => {

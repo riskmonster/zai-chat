@@ -1,10 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { createChatComposerStore } from '@/shared/ui/chat/stores/chat-composer.store'
 import {
-  CHAT_THINKING,
+  formatThinkingDoneLabel,
   resolveChatMessageLayoutMode,
-  thinkingPercentForElapsed,
 } from '@/shared/ui/chat/models/chat-message.model'
 import { createChatMessageListStore } from '@/shared/ui/chat/stores/chat-message-list.store'
 import type { ChatMessage } from '@/shared/ui/chat/models/chat-message.model'
@@ -60,24 +59,30 @@ describe('createChatMessageListStore', () => {
     expect(store.getState().isFollowingLatest).toBe(false)
   })
 
-  it('advances thinking progress within bounds', () => {
-    const store = createChatMessageListStore()
-    store.getState().startThinkingProgress()
-    store.getState().tickThinkingProgress()
-    const percent = store.getState().thinkingPercent
-    expect(percent).toBeGreaterThanOrEqual(CHAT_THINKING.initialPercent)
-    expect(percent).toBeLessThanOrEqual(CHAT_THINKING.maxPercent)
+  it('tracks thinking elapsed seconds and records done duration', () => {
+    vi.useFakeTimers()
+    try {
+      const store = createChatMessageListStore()
+      store.getState().startThinkingProgress()
+      expect(store.getState().thinkingSeconds).toBe(0)
+
+      vi.advanceTimersByTime(3200)
+      store.getState().tickThinkingProgress()
+      expect(store.getState().thinkingSeconds).toBe(3)
+
+      store.getState().finishThinkingProgress('m-1')
+      expect(store.getState().thinkingSeconds).toBe(0)
+      expect(store.getState().thinkingDurations['m-1']).toBe(3)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
-describe('thinkingPercentForElapsed', () => {
-  it('starts at initial, grows with elapsed, caps at max', () => {
-    expect(thinkingPercentForElapsed(0)).toBe(CHAT_THINKING.initialPercent)
-    expect(thinkingPercentForElapsed(-100)).toBe(CHAT_THINKING.initialPercent)
-    const mid = thinkingPercentForElapsed(10_000)
-    expect(mid).toBeGreaterThan(CHAT_THINKING.initialPercent)
-    expect(mid).toBeLessThan(CHAT_THINKING.maxPercent)
-    expect(thinkingPercentForElapsed(10 * 60 * 1000)).toBe(CHAT_THINKING.maxPercent)
+describe('formatThinkingDoneLabel', () => {
+  it('formats seconds with a one-second floor', () => {
+    expect(formatThinkingDoneLabel(0)).toBe('已深度思考（用时 1 秒）')
+    expect(formatThinkingDoneLabel(8.9)).toBe('已深度思考（用时 8 秒）')
   })
 })
 

@@ -292,6 +292,14 @@
   height: 8px;
 }
 
+.chat-message__thinking-done {
+  display: block;
+  margin-bottom: var(--app-space-2);
+  color: var(--app-muted);
+  font-size: var(--app-font-size-xs);
+  line-height: var(--app-line-height-normal);
+}
+
 .chat-message__cursor {
   margin-left: 2px;
   color: inherit;

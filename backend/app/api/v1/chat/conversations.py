@@ -12,6 +12,7 @@ from app.core.request_context import get_request_id
 from app.domains.auth.dependencies import CurrentUserDep
 from app.domains.chat.generation import create_generation_run
 from app.domains.chat.message import (
+    clear_user_conversations,
     create_new_conversation,
     delete_user_conversation,
     get_message_page,
@@ -81,6 +82,20 @@ async def create_conversation(
         data=ConversationOut.model_validate(conversation),
         request_id=get_request_id(request),
     )
+
+
+@router.delete(
+    "",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="clearConversations",
+)
+async def clear_conversations(
+    current_user: CurrentUserDep,
+    session: SessionDep,
+) -> Response:
+    await clear_user_conversations(session, user_id=current_user.id)
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get(

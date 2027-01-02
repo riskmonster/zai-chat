@@ -2,6 +2,30 @@
   opacity: 0.5;
 }
 
+/* 内联形态：面板随表单展开，不覆盖聊天输入区 */
+.cascader-field--inline .cascader-field__mask {
+  display: none;
+}
+
+.cascader-field--inline .cascader-field__sheet {
+  position: static;
+  bottom: auto;
+  max-height: none;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+}
+
+.cascader-field--inline .cascader-field__handle {
+  display: none;
+}
+
+.cascader-field--inline .cascader-field__options {
+  flex: none;
+  height: 300px;
+  min-height: 0;
+  max-height: none;
+}
+
 .cascader-field__trigger {
   display: flex;
   align-items: center;

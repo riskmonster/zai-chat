@@ -6,6 +6,7 @@ import {
   conversationsConversationIdUsingPut,
   conversationsUsingGet,
   conversationsUsingPost,
+  conversationsUsingDelete,
   runsRunIdCancelUsingPost,
   runsRunIdRetryUsingPost,
   runsRunIdUsingGet,
@@ -90,6 +91,9 @@ export const chatApi = {
     return conversationsConversationIdUsingDelete({
       params: { conversationId },
     })
+  },
+  clearConversations(): ReturnType<typeof conversationsUsingDelete> {
+    return conversationsUsingDelete({})
   },
   getRun(runId: string): ReturnType<typeof runsRunIdUsingGet> {
     return runsRunIdUsingGet({

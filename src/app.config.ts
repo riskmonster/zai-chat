@@ -7,7 +7,7 @@ export default defineAppConfig({
     },
     {
       root: 'package-mine',
-      pages: ['pages/skills/detail', 'pages/me/about/index'],
+      pages: ['pages/skills/detail', 'pages/me/about/index', 'pages/me/privacy/index'],
     },
   ],
   preloadRule: {

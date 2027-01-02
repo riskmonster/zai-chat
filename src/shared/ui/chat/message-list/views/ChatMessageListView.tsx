@@ -76,7 +76,7 @@ export default function ChatMessageListView(props: ChatMessageListViewProps): Re
                     ) : null}
                     <ChatMessageItemView
                       message={message}
-                      thinkingPercent={model.thinkingPercent}
+                      activeThinkingSeconds={model.thinkingSeconds}
                       renderers={props.renderers}
                       renderMessageExtra={props.renderMessageExtra}
                       onFormSubmit={props.onFormSubmit}

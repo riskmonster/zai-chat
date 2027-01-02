@@ -14,6 +14,7 @@ export default function CascaderFieldView({
   const rootClassName = [
     'cascader-field',
     model.isTriggerDisabled ? 'cascader-field--disabled' : '',
+    model.variant === 'inline' ? 'cascader-field--inline' : '',
     model.className,
   ]
     .filter((part) => part.length > 0)

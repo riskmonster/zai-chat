@@ -39,6 +39,7 @@ function nodesForPath(
 
 export function useCascaderField({
   label,
+  variant = 'sheet',
   options,
   value,
   placeholder = CASCADER_FIELD_COPY.defaultPlaceholder,
@@ -116,6 +117,7 @@ export function useCascaderField({
   return {
     model: {
       label,
+      variant,
       title: title ?? label,
       placeholder,
       displayText,

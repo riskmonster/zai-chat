@@ -15,6 +15,8 @@ export interface ChatMessage {
   isStreaming?: boolean | undefined
   /** 思考态阶段文案；缺省回退 CHAT_MESSAGE_LIST_COPY.thinking */
   activityLabel?: string | undefined
+  /** 思考完成后的耗时（秒）；存在且大于 0 时渲染「已深度思考（用时 N 秒）」 */
+  thinkingSeconds?: number | undefined
   /** 气泡下方状态文案，如「已停止」「生成失败」 */
   stateLabel?: string | null | undefined
   isErrorState?: boolean | undefined
@@ -43,27 +45,23 @@ export interface ChatMessageAction {
 export const CHAT_MESSAGE_LIST_COPY = {
   assistantName: 'AI 助手',
   thinking: '正在思考',
+  thinkingDone: '已深度思考',
   jumpToLatest: '回到最新',
   messageSheetTitle: '消息操作',
   cancel: '取消',
 } as const
 
 export const CHAT_THINKING = {
-  initialPercent: 10,
-  maxPercent: 90,
-  tickMs: 600,
-  /** 缓动时间常数：percent = max - (max-initial) * e^(-elapsed/tau) */
-  tauMs: 4000,
+  /** 思考时长刷新周期：秒级计时，不用假百分比 */
+  tickMs: 1000,
+  /** 思考完成后的最短展示时长，避免出现 0 秒 */
+  minDoneSeconds: 1,
 } as const
 
 export const CHAT_SKELETON_ROWS = [0, 1, 2] as const
 
-/** 思考态假进度：随耗时指数缓动逼近 maxPercent，封顶避免展示假完成感 */
-export function thinkingPercentForElapsed(elapsedMs: number): number {
-  if (elapsedMs <= 0) {
-    return CHAT_THINKING.initialPercent
-  }
-  const span = CHAT_THINKING.maxPercent - CHAT_THINKING.initialPercent
-  const percent = CHAT_THINKING.maxPercent - span * Math.exp(-elapsedMs / CHAT_THINKING.tauMs)
-  return percent >= CHAT_THINKING.maxPercent - 0.5 ? CHAT_THINKING.maxPercent : percent
+/** 「已深度思考（用时 N 秒）」完成态文案；秒数向下取整并保底 */
+export function formatThinkingDoneLabel(seconds: number): string {
+  const normalized = Math.max(CHAT_THINKING.minDoneSeconds, Math.floor(seconds))
+  return `${CHAT_MESSAGE_LIST_COPY.thinkingDone}（用时 ${String(normalized)} 秒）`
 }

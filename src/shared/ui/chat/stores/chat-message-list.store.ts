@@ -1,19 +1,25 @@
 import { createStore, type StoreApi } from 'zustand'
 
 import type { ChatMessage } from '../models/chat-message.model'
-import { CHAT_THINKING, thinkingPercentForElapsed } from '../models/chat-message.model'
+import { CHAT_THINKING } from '../models/chat-message.model'
 
 interface ChatMessageListState {
   isMessageSheetOpen: boolean
   activeMessage: ChatMessage | null
   isFollowingLatest: boolean
   thinkingAnchorAt: number
-  thinkingPercent: number
+  thinkingSeconds: number
+  thinkingDurations: Record<string, number>
   openMessageSheet: (message: ChatMessage) => void
   closeMessageSheet: () => void
   setFollowingLatest: (following: boolean) => void
   startThinkingProgress: () => void
   tickThinkingProgress: () => void
+  finishThinkingProgress: (messageId: string) => void
+}
+
+function elapsedSeconds(anchorAt: number): number {
+  return Math.floor((Date.now() - anchorAt) / 1000)
 }
 
 export function createChatMessageListStore(): StoreApi<ChatMessageListState> {
@@ -22,7 +28,8 @@ export function createChatMessageListStore(): StoreApi<ChatMessageListState> {
     activeMessage: null,
     isFollowingLatest: true,
     thinkingAnchorAt: 0,
-    thinkingPercent: CHAT_THINKING.initialPercent,
+    thinkingSeconds: 0,
+    thinkingDurations: {},
     openMessageSheet: (activeMessage) => {
       set({ activeMessage, isMessageSheetOpen: true })
     },
@@ -35,13 +42,29 @@ export function createChatMessageListStore(): StoreApi<ChatMessageListState> {
     startThinkingProgress: () => {
       set({
         thinkingAnchorAt: Date.now(),
-        thinkingPercent: CHAT_THINKING.initialPercent,
+        thinkingSeconds: 0,
       })
     },
     tickThinkingProgress: () => {
       set((state) => ({
-        thinkingPercent: thinkingPercentForElapsed(Date.now() - state.thinkingAnchorAt),
+        thinkingSeconds: elapsedSeconds(state.thinkingAnchorAt),
       }))
+    },
+    finishThinkingProgress: (messageId) => {
+      set((state) => {
+        const seconds =
+          state.thinkingAnchorAt > 0
+            ? Math.max(CHAT_THINKING.minDoneSeconds, elapsedSeconds(state.thinkingAnchorAt))
+            : 0
+        return {
+          thinkingAnchorAt: 0,
+          thinkingSeconds: 0,
+          thinkingDurations:
+            seconds > 0
+              ? { ...state.thinkingDurations, [messageId]: seconds }
+              : state.thinkingDurations,
+        }
+      })
     },
   }))
 }

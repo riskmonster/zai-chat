@@ -4,17 +4,20 @@ import {
   Avatar,
   Button,
   CellGroup,
+  DeleteOutlined,
   Dialog,
   InfoOutlined,
   Input,
   MenuCell,
   Photograph,
   Popup,
+  ShieldOutlined,
   Text,
   View,
 } from '@/shared/ui/shell'
 
 import {
+  ME_CLEAR_HISTORY_COPY,
   ME_FOOTER_COPY,
   ME_LOGOUT_COPY,
   ME_PROFILE_COPY,
@@ -25,6 +28,8 @@ import type { MeViewProps } from './me-view.model'
 
 const MENU_ICONS: Record<MeMenuIconKey, ReactNode> = {
   info: <InfoOutlined size={30} />,
+  clear: <DeleteOutlined size={30} />,
+  privacy: <ShieldOutlined size={30} />,
 }
 
 export default function MeView({ model, actions }: MeViewProps): ReactElement {
@@ -33,45 +38,44 @@ export default function MeView({ model, actions }: MeViewProps): ReactElement {
 
   return (
     <View className='me-page'>
-      <View className='me-profile-card'>
-        <View className='me-profile-card__cover' />
-        <View className='me-profile-card__body'>
-          <Avatar
-            className='me-profile-card__avatar'
-            shape='circle'
-            size='large'
-            {...(model.avatarUrl !== undefined && model.avatarUrl.length > 0
-              ? { src: model.avatarUrl }
-              : {})}
-          >
-            {model.avatarFallback}
-          </Avatar>
+      <View className='me-hero'>
+        <Avatar
+          className='me-hero__avatar'
+          shape='circle'
+          size='large'
+          {...(model.avatarUrl !== undefined && model.avatarUrl.length > 0
+            ? { src: model.avatarUrl }
+            : {})}
+        >
+          {model.avatarFallback}
+        </Avatar>
+        <View className='me-hero__info'>
           <Text
-            className='me-profile-card__name me-profile-card__name--pressable'
+            className='me-hero__name me-hero__name--pressable'
             onClick={actions.copyUserId}
           >
             {model.displayName}
           </Text>
           {model.idLabel.length > 0 ? (
             <Text
-              className='me-profile-card__meta me-profile-card__meta--pressable'
+              className='me-hero__id me-hero__id--pressable'
               onClick={actions.copyUserId}
             >
               {model.idLabel}
             </Text>
           ) : null}
           {model.metaLabel.length > 0 ? (
-            <Text className='me-profile-card__meta'>{model.metaLabel}</Text>
+            <Text className='me-hero__meta'>{model.metaLabel}</Text>
           ) : null}
-          <Button
-            className='me-profile-card__edit'
-            size='small'
-            variant='outlined'
-            onClick={actions.openProfileEdit}
-          >
-            {ME_PROFILE_COPY.editProfile}
-          </Button>
         </View>
+        <Button
+          className='me-hero__edit'
+          size='small'
+          variant='outlined'
+          onClick={actions.openProfileEdit}
+        >
+          {ME_PROFILE_COPY.editProfile}
+        </Button>
       </View>
 
       {model.groups.map((group) => (
@@ -93,7 +97,10 @@ export default function MeView({ model, actions }: MeViewProps): ReactElement {
                   </View>
                 }
                 label={item.label}
-                url={item.url}
+                {...(item.url !== undefined ? { url: item.url } : {})}
+                {...(item.action === 'clearHistory'
+                  ? { onPress: actions.openClearHistoryDialog }
+                  : {})}
               />
             ))}
           </CellGroup>
@@ -196,6 +203,16 @@ export default function MeView({ model, actions }: MeViewProps): ReactElement {
         title={ME_LOGOUT_COPY.dialogTitle}
         onCancel={actions.closeLogoutDialog}
         onConfirm={actions.confirmLogout}
+      />
+
+      <Dialog
+        cancel={ME_CLEAR_HISTORY_COPY.cancel}
+        confirm={ME_CLEAR_HISTORY_COPY.confirm}
+        message={ME_CLEAR_HISTORY_COPY.dialogMessage}
+        open={model.isClearHistoryDialogOpen}
+        title={ME_CLEAR_HISTORY_COPY.dialogTitle}
+        onCancel={actions.closeClearHistoryDialog}
+        onConfirm={actions.confirmClearHistory}
       />
     </View>
   )

@@ -8,10 +8,12 @@ import { useRequireAuth } from '@/shared/auth/auth-hooks'
 import { toAppError } from '@/shared/lib/errors'
 
 import { updateProfile } from '../services/profile.service'
+import { clearChatHistory } from '../services/history.service'
 
 import {
   buildMeMenuGroups,
   formatJoinDate,
+  ME_CLEAR_HISTORY_COPY,
   ME_LOGOUT_COPY,
   ME_PROFILE_COPY,
   ME_PROFILE_EDIT_COPY,
@@ -42,6 +44,8 @@ export function useMePage(): MePageController {
   const [pageStore] = useState(() => createMePageStore())
   const isLogoutDialogOpen = useStore(pageStore, (state) => state.isLogoutDialogOpen)
   const isLoggingOut = useStore(pageStore, (state) => state.isLoggingOut)
+  const isClearHistoryDialogOpen = useStore(pageStore, (state) => state.isClearHistoryDialogOpen)
+  const isClearingHistory = useStore(pageStore, (state) => state.isClearingHistory)
   const isProfileEditOpen = useStore(pageStore, (state) => state.isProfileEditOpen)
   const profileDraftNickname = useStore(pageStore, (state) => state.profileDraftNickname)
   const profileDraftAvatarUrl = useStore(pageStore, (state) => state.profileDraftAvatarUrl)
@@ -155,6 +159,36 @@ export function useMePage(): MePageController {
     })()
   }
 
+  const openClearHistoryDialog = () => {
+    if (!isClearingHistory) {
+      pageStore.getState().setIsClearHistoryDialogOpen(true)
+    }
+  }
+
+  const closeClearHistoryDialog = () => {
+    if (!isClearingHistory) {
+      pageStore.getState().setIsClearHistoryDialogOpen(false)
+    }
+  }
+
+  const confirmClearHistory = () => {
+    if (isClearingHistory) {
+      return
+    }
+    pageStore.getState().setIsClearHistoryDialogOpen(false)
+    pageStore.getState().setIsClearingHistory(true)
+    void clearChatHistory()
+      .then(() => {
+        void Taro.showToast({ title: ME_CLEAR_HISTORY_COPY.cleared, icon: 'none' })
+      })
+      .catch(() => {
+        void Taro.showToast({ title: ME_CLEAR_HISTORY_COPY.failed, icon: 'none' })
+      })
+      .finally(() => {
+        pageStore.getState().setIsClearingHistory(false)
+      })
+  }
+
   return {
     model: {
       displayName,
@@ -165,6 +199,8 @@ export function useMePage(): MePageController {
       groups: buildMeMenuGroups(),
       isLogoutDialogOpen,
       isLoggingOut,
+      isClearHistoryDialogOpen,
+      isClearingHistory,
       isProfileEditOpen,
       profileDraftNickname,
       profileDraftAvatarUrl,
@@ -181,6 +217,9 @@ export function useMePage(): MePageController {
       openLogoutDialog,
       closeLogoutDialog,
       confirmLogout,
+      openClearHistoryDialog,
+      closeClearHistoryDialog,
+      confirmClearHistory,
     },
   }
 }

@@ -31,29 +31,41 @@ export function useChatMessageList(props: ChatMessageListProps): ChatMessageList
   const isMessageSheetOpen = useStore(listStore, (state) => state.isMessageSheetOpen)
   const activeMessage = useStore(listStore, (state) => state.activeMessage)
   const isFollowingLatest = useStore(listStore, (state) => state.isFollowingLatest)
-  const thinkingPercent = useStore(listStore, (state) => state.thinkingPercent)
+  const thinkingSeconds = useStore(listStore, (state) => state.thinkingSeconds)
+  const thinkingDurations = useStore(listStore, (state) => state.thinkingDurations)
   const lastScrollTopRef = useRef(0)
+  const previousThinkingIdRef = useRef<string | null>(null)
 
   const isEmpty = messages.length === 0
-  const hasThinkingMessage = messages.some((message) => message.isThinking === true)
+  const thinkingMessageId = messages.find((message) => message.isThinking === true)?.id
 
   useEffect(() => {
-    if (!hasThinkingMessage) {
-      return
+    if (thinkingMessageId !== undefined) {
+      if (previousThinkingIdRef.current === null) {
+        listStore.getState().startThinkingProgress()
+      }
+      previousThinkingIdRef.current = thinkingMessageId
+      const timer = setInterval(() => {
+        listStore.getState().tickThinkingProgress()
+      }, CHAT_THINKING.tickMs)
+      return () => {
+        clearInterval(timer)
+      }
     }
-    listStore.getState().startThinkingProgress()
-    const timer = setInterval(() => {
-      listStore.getState().tickThinkingProgress()
-    }, CHAT_THINKING.tickMs)
-    return () => {
-      clearInterval(timer)
+    const finishedThinkingId = previousThinkingIdRef.current
+    previousThinkingIdRef.current = null
+    if (finishedThinkingId !== null) {
+      listStore.getState().finishThinkingProgress(finishedThinkingId)
     }
-  }, [hasThinkingMessage, listStore])
+    return undefined
+  }, [thinkingMessageId, listStore])
 
   const messageViews = messages.map((message, index) => {
     const previous = messages[index - 1]
+    const thinkingDuration = thinkingDurations[message.id]
     return {
       ...message,
+      ...(thinkingDuration !== undefined ? { thinkingSeconds: thinkingDuration } : {}),
       showAvatar: message.role === 'assistant' && previous?.role !== 'assistant',
       layoutMode: resolveChatMessageLayoutMode(message),
     }
@@ -117,7 +129,7 @@ export function useChatMessageList(props: ChatMessageListProps): ChatMessageList
       name: action.label,
       value: action.id,
     })),
-    thinkingPercent,
+    thinkingSeconds,
   }
 
   const actions: ChatMessageListActions = {

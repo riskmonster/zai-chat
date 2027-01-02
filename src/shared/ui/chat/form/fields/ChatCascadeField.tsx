@@ -31,6 +31,7 @@ export function ChatCascadeField({
         loadData={loadData}
         options={rootOptions}
         placeholder='请选择'
+        variant='inline'
         value={path}
         onChange={onPathChange}
       />

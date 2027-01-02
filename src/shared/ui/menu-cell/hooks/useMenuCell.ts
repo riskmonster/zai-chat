@@ -6,7 +6,7 @@ import { createMenuCellStore } from '../menu-cell.store'
 import type { MenuCellController, MenuCellItem, MenuCellProps } from '../models/menu-cell.model'
 
 export function useMenuCell(props: MenuCellProps): MenuCellController {
-  const { icon, label, items = [], url, className = '' } = props
+  const { icon, label, items = [], url, onPress, className = '' } = props
   const hasItems = items.length > 0
   const [cellStore] = useState(() => createMenuCellStore())
   const isInnerOpen = useStore(cellStore, (state) => state.isInnerOpen)
@@ -25,7 +25,7 @@ export function useMenuCell(props: MenuCellProps): MenuCellController {
       items,
       hasItems,
       isOpen,
-      canPress: !hasItems && url !== undefined,
+      canPress: !hasItems && (url !== undefined || onPress !== undefined),
       className,
     },
     actions: {
@@ -37,6 +37,10 @@ export function useMenuCell(props: MenuCellProps): MenuCellController {
         navigate(item.url)
       },
       handlePress: () => {
+        if (onPress !== undefined) {
+          onPress()
+          return
+        }
         navigate(url)
       },
     },

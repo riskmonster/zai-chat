@@ -355,6 +355,25 @@ export type ConversationsConversationIdUsingPutResponses = {
   500: ErrorResponse;
 };
 
+export type ConversationsUsingDeleteResponses = {
+  /**
+   * All conversations cleared
+   */
+  204: unknown;
+  /**
+   * Missing, invalid, or expired authentication
+   */
+  401: ErrorResponse;
+  /**
+   * Rate limit or token quota exceeded
+   */
+  429: ErrorResponse;
+  /**
+   * Internal error without provider or secret details
+   */
+  500: ErrorResponse;
+};
+
 export type ConversationsUsingGetParams = {
   /** Opaque cursor returned by a previous page */
   cursor?: string;

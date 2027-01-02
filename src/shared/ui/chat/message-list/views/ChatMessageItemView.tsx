@@ -1,37 +1,30 @@
 import type { ReactElement } from 'react'
 
-import { Chat as ChatIcon, Flex, Progress, Text, View } from '@/shared/ui/shell'
+import { Chat as ChatIcon, Flex, Text, View } from '@/shared/ui/shell'
 
 import '@/styles/shared/ui/chat/message-list.scss'
 
 import { ChatRender } from '../../blocks/ChatRender'
 import type { ChatRenderContext } from '../../models/chat-content.model'
-import { CHAT_MESSAGE_LIST_COPY } from '../../models/chat-message.model'
+import { CHAT_MESSAGE_LIST_COPY, formatThinkingDoneLabel } from '../../models/chat-message.model'
 
 import type { ChatMessageItemViewProps } from './chat-message-item-view.model'
 
 function renderBubbleContent(props: ChatMessageItemViewProps): ReactElement | null {
-  const { message, thinkingPercent } = props
+  const { message, activeThinkingSeconds } = props
   if (message.isThinking === true) {
     return (
       <View className='chat-message__thinking'>
         <View className='chat-message__thinking-status'>
-          <Text className='chat-message__thinking-text'>
-            {message.activityLabel ?? CHAT_MESSAGE_LIST_COPY.thinking}
-          </Text>
+          <Text className='chat-message__thinking-text'>{`${
+            message.activityLabel ?? CHAT_MESSAGE_LIST_COPY.thinking
+          } · ${String(activeThinkingSeconds)}s`}</Text>
           <View className='chat-message__thinking-dots'>
             <View className='chat-message__thinking-dot' />
             <View className='chat-message__thinking-dot' />
             <View className='chat-message__thinking-dot' />
           </View>
         </View>
-        <Progress
-          animated
-          className='chat-message__thinking-progress'
-          label={false}
-          percent={thinkingPercent}
-          striped
-        />
       </View>
     )
   }
@@ -54,13 +47,22 @@ function renderBubbleContent(props: ChatMessageItemViewProps): ReactElement | nu
               ? {}
               : { resolveFormOptions: props.resolveFormOptions }),
           }
+    const thinkingDoneLabel =
+      message.thinkingSeconds !== undefined && message.thinkingSeconds > 0
+        ? formatThinkingDoneLabel(message.thinkingSeconds)
+        : undefined
     const content = (
-      <ChatRender
-        context={context}
-        isStreaming={message.isStreaming === true}
-        render={message.render}
-        renderers={props.renderers}
-      />
+      <>
+        {thinkingDoneLabel !== undefined ? (
+          <Text className='chat-message__thinking-done'>{thinkingDoneLabel}</Text>
+        ) : null}
+        <ChatRender
+          context={context}
+          isStreaming={message.isStreaming === true}
+          render={message.render}
+          renderers={props.renderers}
+        />
+      </>
     )
     if (message.isStreaming === true) {
       return (

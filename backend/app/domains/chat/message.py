@@ -15,6 +15,7 @@ from app.repositories.chat.conversations import (
     get_conversation_for_user,
     list_conversations,
     rename_conversation,
+    soft_delete_all_conversations,
     soft_delete_conversation,
 )
 from app.repositories.chat.messages import (
@@ -136,6 +137,14 @@ async def delete_user_conversation(
     conversation: Conversation,
 ) -> None:
     await soft_delete_conversation(session, conversation=conversation)
+
+
+async def clear_user_conversations(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+) -> int:
+    return await soft_delete_all_conversations(session, user_id=user_id)
 
 
 async def persist_message(
