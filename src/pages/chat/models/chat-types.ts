@@ -30,13 +30,6 @@ export interface ConversationPage {
   nextCursor?: string
 }
 
-/** 翻译任务卡片引用：历史消息 content 回读用（功能已下线，仅存量数据） */
-export interface ChatTranslationJobRef {
-  jobId: string
-  fileName: string
-  status: string
-}
-
 /** 消息内容领域契约：block/form 字段类型复用 shared/ui/chat 渲染协议，避免双轨定义 */
 export type MessageContent =
   | {
@@ -63,16 +56,6 @@ export type MessageContent =
       type: 'blocks'
       result: { blocks: ChatBlock[] }
     }
-  | {
-      /** Legacy multi-block document content from historical rows. */
-      type: 'doc'
-      blocks: ChatBlock[]
-    }
-  | {
-      /** 历史翻译任务卡片（功能已下线）：按文本投影回读 */
-      type: 'translation_jobs'
-      result: { jobs: ChatTranslationJobRef[] }
-    }
 
 export function toMessageRender(content: MessageContent): ChatRender {
   if (content.type === 'markdown') {
@@ -93,19 +76,7 @@ export function toMessageRender(content: MessageContent): ChatRender {
   if (content.type === 'blocks') {
     return { kind: 'blocks', blocks: content.result.blocks }
   }
-  if (content.type === 'doc') {
-    return { kind: 'doc', blocks: content.blocks }
-  }
-  if (content.type === 'translation_jobs') {
-    return { kind: 'markdown', text: translationJobsToText(content.result.jobs) }
-  }
   return { kind: 'markdown', text: content.text }
-}
-
-/** 翻译任务卡片的纯文本投影：会话列表预览、复制、兜底渲染共用 */
-function translationJobsToText(jobs: readonly ChatTranslationJobRef[]): string {
-  const names = jobs.map((job) => job.fileName).filter((name) => name.length > 0)
-  return names.length > 0 ? `翻译任务：${names.join('、')}` : '翻译任务'
 }
 
 function chatBlockToText(block: ChatBlock): string {
@@ -137,9 +108,6 @@ function chatBlocksToText(blocks: readonly ChatBlock[]): string {
 
 /** Plain-text projection used for previews, copy actions and prompt history. */
 export function messageContentToText(content: MessageContent): string {
-  if (content.type === 'text') {
-    return content.text
-  }
   if (content.type === 'markdown') {
     return content.result.text
   }
@@ -163,10 +131,7 @@ export function messageContentToText(content: MessageContent): string {
   if (content.type === 'blocks') {
     return chatBlocksToText(content.result.blocks)
   }
-  if (content.type === 'translation_jobs') {
-    return translationJobsToText(content.result.jobs)
-  }
-  return chatBlocksToText(content.blocks)
+  return content.text
 }
 
 export interface Message {

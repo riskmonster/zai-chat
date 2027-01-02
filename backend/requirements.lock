@@ -230,6 +230,7 @@ jsonschema==4.26.0
     #   -c requirements.lock
     #   litellm
     #   mcp
+    #   zai-wp-chat-backend (pyproject.toml)
 jsonschema-specifications==2025.9.1
     # via
     #   -c requirements.lock

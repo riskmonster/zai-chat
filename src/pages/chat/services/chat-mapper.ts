@@ -15,7 +15,6 @@ import type {
 } from '@/shared/ui/chat/models/chat-content.model'
 
 import type {
-  ChatTranslationJobRef,
   Conversation,
   ConversationPage,
   Message,
@@ -160,33 +159,9 @@ export function toChatFormResult(
   }
 }
 
-function toTranslationJobRefs(raw: unknown): ChatTranslationJobRef[] {
-  if (!isRecord(raw) || !Array.isArray(raw.jobs)) {
-    return []
-  }
-  return raw.jobs.flatMap((item) => {
-    if (!isRecord(item)) {
-      return []
-    }
-    const jobId = item.jobId
-    const fileName = item.fileName
-    const status = item.status
-    if (typeof jobId !== 'string' || typeof fileName !== 'string' || typeof status !== 'string') {
-      return []
-    }
-    return [{ jobId, fileName, status }]
-  })
-}
-
 function toMessageContent(raw: MessageDto['content']): MessageContent {
   if (raw.type === 'text' && typeof raw.text === 'string') {
     return { type: 'text', text: raw.text }
-  }
-  if (raw.type === 'translation_jobs' && isRecord(raw.result)) {
-    return {
-      type: 'translation_jobs',
-      result: { jobs: toTranslationJobRefs(raw.result) },
-    }
   }
   if (raw.type === 'markdown' && isRecord(raw.result) && typeof raw.result.text === 'string') {
     return { type: 'markdown', result: { text: raw.result.text } }
@@ -215,14 +190,6 @@ function toMessageContent(raw: MessageDto['content']): MessageContent {
           .map(toContentBlock)
           .filter((block): block is ChatBlock => block !== undefined),
       },
-    }
-  }
-  if (raw.type === 'doc' && Array.isArray(raw.blocks)) {
-    return {
-      type: 'doc',
-      blocks: raw.blocks
-        .map(toContentBlock)
-        .filter((block): block is ChatBlock => block !== undefined),
     }
   }
   return { type: 'text', text: '' }

@@ -184,14 +184,14 @@ FastAPI 是唯一可信后端和模型网关。模型密钥、供应商地址、
 - 路由：使用 Taro 文件路由和 `definePageConfig`，不在生成目录中手写路由。
 - 底部导航：页面内 `src/shared/ui/app-tab-bar/` 毛玻璃吸底组件（Taroify 图标字体），tab 页互跳走
   `redirectTo`。
-- API：`src/features/*/api/` 负责业务流程与 DTO 映射，`src/generated/openapi/`
-  是 OpenAPI 生成物，统一走 `src/shared/api/openapi-request.ts`。
+- API：`src/shared/api/*` 负责各领域传输薄封装，页面 `services/` 负责 DTO→领域映射，
+  `src/generated/openapi/` 是 OpenAPI 生成物，统一走 `src/shared/api/openapi-request.ts`。
 - 流式请求：单独增加 SSE/chunk 适配层，不把普通 JSON 请求包装强行改造成流式。
-- 状态：`src/features/chat/store/chat-slice.ts`
-  只管理可序列化状态；`src/features/chat/application/chat-controller.ts`
-  负责请求、SSE、取消、重试和对账。
-- 通用聊天组件放在 `src/features/chat/ui/`，页面只使用 feature public
-  API、ViewModel 和用户意图命令。
+- 状态：Zustand 两级——共享/持久状态用 `create()` 单例（如
+  `src/pages/chat/store/chat.store.ts`），页面级状态用 `createStore()`
+  实例 store；Store 只管理可序列化状态与同步 transition。
+- 请求、SSE、取消、重试和对账等副作用进入页面 `services/`/`hooks/` 层。
+- 通用聊天组件放在 `src/shared/ui/chat/**`，页面只组合 shared UI 与本页领域模型/视图。
 - Taro 与 Taroify 基础组件、图标统一从 `src/shared/ui/shell.ts` 引入。
 - 交互型 View 使用 `View + use同名Hook + Model` 三层结构；View 不持有 React 状态、Effect 或 Taro
   API。

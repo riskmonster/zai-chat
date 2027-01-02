@@ -60,13 +60,6 @@ ChatBlock = Annotated[
 ]
 
 
-class DocContent(CamelModel):
-    """Legacy multi-block document content kept for reading historical rows."""
-
-    type: Literal["doc"] = "doc"
-    blocks: list[ChatBlock]
-
-
 class MarkdownResult(CamelModel):
     text: str
 
@@ -155,23 +148,6 @@ class BlocksMessageContent(_AssistantContentBase):
     result: BlocksResult
 
 
-class TranslationJobRef(CamelModel):
-    """Legacy read model: translation jobs were removed; historical rows only."""
-
-    job_id: UUID
-    file_name: str = Field(min_length=1, max_length=255)
-    status: str = Field(min_length=1, max_length=32)
-
-
-class TranslationJobsResult(CamelModel):
-    jobs: list[TranslationJobRef] = Field(min_length=1)
-
-
-class TranslationJobsMessageContent(CamelModel):
-    type: Literal["translation_jobs"] = "translation_jobs"
-    result: TranslationJobsResult
-
-
 EnvelopeOutputType = Literal["markdown", "table", "form", "blocks"]
 OUTPUT_TYPES: tuple[str, ...] = ("markdown", "table", "form", "blocks")
 
@@ -185,14 +161,12 @@ MessageContent = Annotated[
     | MarkdownMessageContent
     | TableMessageContent
     | FormMessageContent
-    | BlocksMessageContent
-    | TranslationJobsMessageContent
-    | DocContent,
+    | BlocksMessageContent,
     Field(discriminator="type"),
 ]
 
 
-def _doc_blocks_to_text(blocks: list[ChatBlock]) -> str:
+def _blocks_to_text(blocks: list[ChatBlock]) -> str:
     parts: list[str] = []
     for block in blocks:
         if isinstance(block, MarkdownBlock):
@@ -260,20 +234,7 @@ def message_content_to_text(content: Mapping[str, object]) -> str:
             blocks_content = BlocksMessageContent.model_validate(content)
         except ValidationError:
             return ""
-        return _doc_blocks_to_text(blocks_content.result.blocks)
-    if content_type == "doc":
-        try:
-            doc = DocContent.model_validate(content)
-        except ValidationError:
-            return ""
-        return _doc_blocks_to_text(doc.blocks)
-    if content_type == "translation_jobs":
-        try:
-            jobs_content = TranslationJobsMessageContent.model_validate(content)
-        except ValidationError:
-            return ""
-        names = "、".join(job.file_name for job in jobs_content.result.jobs)
-        return f"[文档翻译任务] {names}"
+        return _blocks_to_text(blocks_content.result.blocks)
     return ""
 
 

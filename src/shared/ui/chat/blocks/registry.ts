@@ -10,5 +10,4 @@ export const CHAT_RENDERERS: Record<ChatRenderKind, ChatRenderer> = {
   table: TableRender as ChatRenderer,
   form: FormRender as ChatRenderer,
   blocks: BlocksRender as ChatRenderer,
-  doc: BlocksRender as ChatRenderer,
 }

@@ -12,6 +12,9 @@ patchedDependencies:
   '@babel/helper-compilation-targets@7.22.10':
     hash: 00e8a3f5ee0ec8dca4c134d8f2f79897590a2c28b3f1940cb6023d6d5116b4b9
     path: patches/@babel__helper-compilation-targets@7.22.10.patch
+  '@cfworker/json-schema@4.6.1':
+    hash: 21c831abd200a1fab9e75efd21c9244834a2d6373c0cdd434e23e79539e8edde
+    path: patches/@cfworker__json-schema@4.6.1.patch
   vfile@6.0.3:
     hash: 716d4b045e2e9b6feb07f9f5e173bc4c1081fedbc0ca9af4bb78047cbeabf402
     path: patches/vfile@6.0.3.patch
@@ -23,6 +26,9 @@ importers:
       '@babel/runtime':
         specifier: ^7.24.4
         version: 7.29.13
+      '@cfworker/json-schema':
+        specifier: ^4.6.1
+        version: 4.6.1(patch_hash=21c831abd200a1fab9e75efd21c9244834a2d6373c0cdd434e23e79539e8edde)
       '@fluxdown/taro':
         specifier: 0.1.5
         version: 0.1.5(@tarojs/components@4.3.2(@tarojs/helper@4.3.2)(@types/react@18.3.31)(postcss@8.5.32)(rollup@3.30.0))(@tarojs/taro@4.3.2(@tarojs/components@4.3.2(@tarojs/helper@4.3.2)(@types/react@18.3.31)(postcss@8.5.32)(rollup@3.30.0))(@tarojs/helper@4.3.2)(@tarojs/shared@4.3.2)(@types/react@18.3.31)(postcss@8.5.32)(rollup@3.30.0))(@types/react@18.3.31)(micromark@4.0.3)(react@18.3.1)
@@ -1648,6 +1654,9 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
+
+  '@cfworker/json-schema@4.6.1':
+    resolution: {integrity: sha512-LIEnWB9ZhSS1iKFrxKUuNwHLv1+kCojBHWks9p1+oG46fYeSoha6su3+csd3CfflNy5dTqS7eGpjMQSeiHu4yA==}
 
   '@clack/core@0.5.0':
     resolution: {integrity: sha512-p3y0FIOwaYRUPRcMO7+dlmLh8PSRcrjuTndsiA0WAFbWES0mLZlrjVoBRZ9DzkPFJZG6KGkJmoEAY0ZcVWTkow==}
@@ -12049,6 +12058,8 @@ snapshots:
     dependencies:
       hashery: 1.5.1
       keyv: 5.6.0
+
+  '@cfworker/json-schema@4.6.1(patch_hash=21c831abd200a1fab9e75efd21c9244834a2d6373c0cdd434e23e79539e8edde)': {}
 
   '@clack/core@0.5.0':
     dependencies:

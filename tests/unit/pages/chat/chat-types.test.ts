@@ -11,15 +11,17 @@ describe('messageContentToText', () => {
     expect(messageContentToText({ type: 'text', text: '你好' })).toBe('你好')
   })
 
-  it('projects doc blocks into plain text', () => {
+  it('projects blocks envelope into plain text', () => {
     const text = messageContentToText({
-      type: 'doc',
-      blocks: [
-        { type: 'markdown', text: '## 标题' },
-        { type: 'card', title: '卡片', body: '正文' },
-        { type: 'list', items: ['a', 'b'] },
-        { type: 'table', columns: ['列1', '列2'], rows: [['x', 'y']] },
-      ],
+      type: 'blocks',
+      result: {
+        blocks: [
+          { type: 'markdown', text: '## 标题' },
+          { type: 'card', title: '卡片', body: '正文' },
+          { type: 'list', items: ['a', 'b'] },
+          { type: 'table', columns: ['列1', '列2'], rows: [['x', 'y']] },
+        ],
+      },
     })
 
     expect(text).toContain('## 标题')

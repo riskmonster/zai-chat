@@ -5,6 +5,8 @@ coverage/
 .cache/
 src/generated/
 src/index.html
+docs/api/render-envelope.schema.json
+src/pages/chat/models/render-envelope.schema.json
 pnpm-lock.yaml
 backend/
 .tmp/

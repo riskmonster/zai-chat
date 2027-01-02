@@ -4,6 +4,7 @@ import type { ChatRender } from '@/shared/ui/chat/models/chat-content.model'
 import type { Conversation, Message } from './chat-types'
 import { messageContentToText, toMessageRender } from './chat-types'
 import { describeRunErrorCode } from './chat-error-messages'
+import { validateMessageContent } from './chat-render-validator'
 
 export interface ConversationView {
   id: string
@@ -68,7 +69,8 @@ export function toConversationViews(conversations: Conversation[]): Conversation
 export function toChatMessageViews(messages: Message[]): ChatMessageView[] {
   return messages.map((message) => {
     const role = message.role === 'user' ? 'user' : 'assistant'
-    const text = messageContentToText(message.content)
+    const content = role === 'assistant' ? validateMessageContent(message.content) : message.content
+    const text = messageContentToText(content)
     // pending 覆盖 queued/submitting 等待期；streaming 仅在尚无文本时算思考，
     // 有增量文本后进入正常渲染 + 光标，保证 SSE 流式预览即时可见。
     const isThinking =
@@ -82,7 +84,7 @@ export function toChatMessageViews(messages: Message[]): ChatMessageView[] {
       stateLabel = describeRunErrorCode(message.errorCode)
     }
 
-    const render = toMessageRender(message.content)
+    const render = toMessageRender(content)
 
     return {
       id: message.id,

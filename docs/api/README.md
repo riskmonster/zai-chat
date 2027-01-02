@@ -97,8 +97,24 @@ pnpm.cmd contract:check
 - 输出：`src/generated/openapi/**`
 - 请求适配：`src/shared/api/openapi-request.ts`
 - 生成目录禁止手改
-- SSE 路径从普通生成代码中排除，由 `src/shared/api/sse/` 和 `src/features/chat/api/chat-stream.ts`
-  分层适配
+- SSE 路径从普通生成代码中排除，由 `src/shared/api/sse/` 和
+  `src/pages/chat/services/chat-stream.service.ts` 分层适配
+
+## 渲染信封 schema
+
+消息内容信封（`text`/`markdown`/`table`/`form`/`blocks`）另有一份独立 JSON Schema 事实源：
+`docs/api/render-envelope.schema.json`。它由后端 Pydantic `MessageContent`
+判别联合导出，前端在渲染前用无 `eval` 的校验器按此 schema 校验回读内容。
+
+再生成（在后端目录执行）：
+
+```bash
+cd backend
+.venv/Scripts/python.exe scripts/export_render_schema.py
+```
+
+该文件与 `openapi.yaml` 的 `MessageContent` 组件由
+`backend/tests/contract/test_render_envelope_schema.py` 锁定一致；修改消息内容模型时必须同步再生成。
 
 ## 兼容性
 

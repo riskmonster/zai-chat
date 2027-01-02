@@ -125,65 +125,65 @@ export function streamRunEvents(options: StreamRunEventsOptions): StreamConnecti
 const nonEmptyString = v.pipe(v.string(), v.minLength(1))
 
 const eventBaseFields = {
-  sequence: v.pipe(v.number(), v.integer(), v.minValue(0)),
+  sequence: v.pipe(v.number(), v.integer(), v.minValue(1)),
   runId: nonEmptyString,
   messageId: v.optional(nonEmptyString),
 } as const
 
 const chatRunEventSchema = v.variant('type', [
-  v.object({
+  v.strictObject({
     ...eventBaseFields,
     type: v.literal('meta'),
-    data: v.object({
+    data: v.strictObject({
       messageId: nonEmptyString,
       modelAlias: nonEmptyString,
       requestId: nonEmptyString,
     }),
   }),
-  v.object({
+  v.strictObject({
     ...eventBaseFields,
     type: v.literal('delta'),
-    data: v.object({ text: v.string() }),
+    data: v.strictObject({ text: v.string() }),
   }),
-  v.object({
+  v.strictObject({
     ...eventBaseFields,
     type: v.literal('usage'),
-    data: v.object({
-      inputTokens: v.number(),
-      outputTokens: v.number(),
+    data: v.strictObject({
+      inputTokens: v.pipe(v.number(), v.integer(), v.minValue(0)),
+      outputTokens: v.pipe(v.number(), v.integer(), v.minValue(0)),
     }),
   }),
-  v.object({
+  v.strictObject({
     ...eventBaseFields,
     type: v.literal('tool'),
-    data: v.object({
+    data: v.strictObject({
       tool: nonEmptyString,
       status: v.picklist(['started', 'succeeded', 'failed']),
       code: v.optional(v.string()),
     }),
   }),
-  v.object({
+  v.strictObject({
     ...eventBaseFields,
     type: v.literal('done'),
-    data: v.object({
+    data: v.strictObject({
       status: v.picklist(['completed', 'cancelled', 'failed']),
       completedAt: nonEmptyString,
       suggestions: v.optional(v.array(nonEmptyString)),
     }),
   }),
-  v.object({
+  v.strictObject({
     ...eventBaseFields,
     type: v.literal('error'),
-    data: v.object({
+    data: v.strictObject({
       code: nonEmptyString,
       message: nonEmptyString,
       retryable: v.boolean(),
     }),
   }),
-  v.object({
+  v.strictObject({
     ...eventBaseFields,
     type: v.literal('heartbeat'),
-    data: v.object({ serverTime: nonEmptyString }),
+    data: v.strictObject({ serverTime: nonEmptyString }),
   }),
 ])
 

@@ -456,12 +456,6 @@ export type CreatePersistedMessageRequest = {
   content: UserMessageContent;
 };
 
-export type DocMessageContent = {
-  type: 'doc';
-  /** Ordered structured blocks rendered by the client. */
-  blocks: ChatBlock[];
-};
-
 export type ErrorResponse = {
   /** Stable machine-readable error code */
   code: string;
@@ -1051,22 +1045,6 @@ export type TranscriptionResult = {
   text: string;
 };
 
-export type TranslationJobRef = {
-  jobId: string;
-  fileName: string;
-  /** Translation job status snapshot at write time */
-  status: string;
-};
-
-export type TranslationJobsMessageContent = {
-  type: 'translation_jobs';
-  result: TranslationJobsResult;
-};
-
-export type TranslationJobsResult = {
-  jobs: TranslationJobRef[];
-};
-
 export enum TypeEnum {
   text = 'text',
 }
@@ -1108,52 +1086,40 @@ export enum TypeEnum6 {
 export type ITypeEnum6 = keyof typeof TypeEnum6;
 
 export enum TypeEnum7 {
-  translation_jobs = 'translation_jobs',
+  markdown = 'markdown',
 }
 
 export type ITypeEnum7 = keyof typeof TypeEnum7;
 
 export enum TypeEnum8 {
-  doc = 'doc',
+  card = 'card',
 }
 
 export type ITypeEnum8 = keyof typeof TypeEnum8;
 
 export enum TypeEnum9 {
-  markdown = 'markdown',
+  list = 'list',
 }
 
 export type ITypeEnum9 = keyof typeof TypeEnum9;
 
 export enum TypeEnum10 {
-  card = 'card',
+  table = 'table',
 }
 
 export type ITypeEnum10 = keyof typeof TypeEnum10;
 
 export enum TypeEnum11 {
-  list = 'list',
+  source = 'source',
 }
 
 export type ITypeEnum11 = keyof typeof TypeEnum11;
 
 export enum TypeEnum12 {
-  table = 'table',
-}
-
-export type ITypeEnum12 = keyof typeof TypeEnum12;
-
-export enum TypeEnum13 {
-  source = 'source',
-}
-
-export type ITypeEnum13 = keyof typeof TypeEnum13;
-
-export enum TypeEnum14 {
   text = 'text',
 }
 
-export type ITypeEnum14 = keyof typeof TypeEnum14;
+export type ITypeEnum12 = keyof typeof TypeEnum12;
 
 export type UpdateConversationRequest = {
   title: string;

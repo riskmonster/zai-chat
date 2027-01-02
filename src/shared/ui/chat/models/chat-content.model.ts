@@ -87,7 +87,6 @@ export type ChatRender =
       fields: readonly ChatFormField[]
     }
   | { kind: 'blocks'; blocks: readonly ChatBlock[] }
-  | { kind: 'doc'; blocks: readonly ChatBlock[] }
 
 export type ChatRenderKind = ChatRender['kind']
 

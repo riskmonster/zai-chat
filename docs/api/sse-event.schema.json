@@ -120,6 +120,12 @@
         "completedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "suggestions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },

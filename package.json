@@ -61,6 +61,7 @@
   "author": "riskmonster",
   "dependencies": {
     "@babel/runtime": "^7.24.4",
+    "@cfworker/json-schema": "^4.6.1",
     "@fluxdown/taro": "0.1.5",
     "@taroify/core": "1.0.6",
     "@taroify/icons": "1.0.6",
@@ -149,7 +150,8 @@
     ],
     "patchedDependencies": {
       "@babel/helper-compilation-targets@7.22.10": "patches/@babel__helper-compilation-targets@7.22.10.patch",
-      "vfile@6.0.3": "patches/vfile@6.0.3.patch"
+      "vfile@6.0.3": "patches/vfile@6.0.3.patch",
+      "@cfworker/json-schema@4.6.1": "patches/@cfworker__json-schema@4.6.1.patch"
     }
   }
 }

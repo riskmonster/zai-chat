@@ -3,7 +3,10 @@
 import json
 import re
 from collections.abc import Mapping
-from typing import cast
+from typing import Any, cast
+
+from jsonschema import FormatChecker, SchemaError, ValidationError
+from jsonschema import validate as validate_json_schema
 
 from app.capabilities.prompts.manifest import SkillManifest, SkillSubSkill
 
@@ -33,103 +36,18 @@ def merge_skill_params(
     return effective
 
 
-def _validate_value(
-    schema: Mapping[str, object],
-    value: object,
-    *,
-    path: str,
-) -> None:
-    expected = schema.get("type")
-    type_names: set[str] = set()
-    if isinstance(expected, str):
-        type_names.add(expected)
-    elif isinstance(expected, list):
-        type_names = {item for item in cast("list[object]", expected) if isinstance(item, str)}
-    if type_names:
-        matched = False
-        for type_name in type_names:
-            if _matches_json_type(type_name, value):
-                matched = True
-                break
-        if not matched:
-            raise SkillParamsError(f"{path}: expected type {sorted(type_names)}")
-
-    enum = schema.get("enum")
-    if isinstance(enum, list) and value not in cast("list[object]", enum):
-        raise SkillParamsError(f"{path}: value not in allowed enum")
-
+def _enforce_string_length_guard(value: object) -> None:
+    """Global safety cap on any string inside submitted skill params."""
     if isinstance(value, str):
-        min_length = schema.get("minLength")
-        max_length = schema.get("maxLength")
-        if isinstance(min_length, int) and len(value) < min_length:
-            raise SkillParamsError(f"{path}: shorter than {min_length}")
-        if isinstance(max_length, int) and len(value) > max_length:
-            raise SkillParamsError(f"{path}: longer than {max_length}")
         if len(value) > MAX_PARAM_STRING_LENGTH:
-            raise SkillParamsError(f"{path}: string too long")
-
-    if isinstance(value, (int, float)) and not isinstance(value, bool):
-        minimum = schema.get("minimum")
-        maximum = schema.get("maximum")
-        if isinstance(minimum, (int, float)) and value < minimum:
-            raise SkillParamsError(f"{path}: below minimum {minimum}")
-        if isinstance(maximum, (int, float)) and value > maximum:
-            raise SkillParamsError(f"{path}: above maximum {maximum}")
-
+            raise SkillParamsError("string too long")
+        return
     if isinstance(value, dict):
-        value_map = cast("dict[str, object]", value)
-        properties = schema.get("properties")
-        prop_map = cast("dict[str, object]", properties) if isinstance(properties, dict) else {}
-        required = schema.get("required")
-        required_keys = (
-            [item for item in cast("list[object]", required) if isinstance(item, str)]
-            if isinstance(required, list)
-            else []
-        )
-        additional = schema.get("additionalProperties", True)
-        for key in required_keys:
-            if key not in value_map:
-                raise SkillParamsError(f"{path}: missing required '{key}'")
-        for key, item in value_map.items():
-            child_schema = prop_map.get(key)
-            if isinstance(child_schema, dict):
-                _validate_value(cast("dict[str, object]", child_schema), item, path=f"{path}.{key}")
-            elif additional is False:
-                raise SkillParamsError(f"{path}: unexpected param '{key}'")
-            elif isinstance(additional, dict):
-                _validate_value(cast("dict[str, object]", additional), item, path=f"{path}.{key}")
-
-    if isinstance(value, list):
-        value_list = cast("list[object]", value)
-        min_items = schema.get("minItems")
-        max_items = schema.get("maxItems")
-        if isinstance(min_items, int) and len(value_list) < min_items:
-            raise SkillParamsError(f"{path}: fewer than {min_items} items")
-        if isinstance(max_items, int) and len(value_list) > max_items:
-            raise SkillParamsError(f"{path}: more than {max_items} items")
-        items_schema = schema.get("items")
-        if isinstance(items_schema, dict):
-            item_schema = cast("dict[str, object]", items_schema)
-            for index, item in enumerate(value_list):
-                _validate_value(item_schema, item, path=f"{path}[{index}]")
-
-
-def _matches_json_type(type_name: str, value: object) -> bool:
-    if type_name == "string":
-        return isinstance(value, str)
-    if type_name == "integer":
-        return isinstance(value, int) and not isinstance(value, bool)
-    if type_name == "number":
-        return isinstance(value, (int, float)) and not isinstance(value, bool)
-    if type_name == "boolean":
-        return isinstance(value, bool)
-    if type_name == "object":
-        return isinstance(value, dict)
-    if type_name == "array":
-        return isinstance(value, list)
-    if type_name == "null":
-        return value is None
-    return False
+        for item in cast("dict[Any, Any]", value).values():
+            _enforce_string_length_guard(item)
+    elif isinstance(value, list):
+        for item in cast("list[Any]", value):
+            _enforce_string_length_guard(item)
 
 
 def validate_skill_params(
@@ -138,12 +56,23 @@ def validate_skill_params(
 ) -> None:
     if len(params) > MAX_PARAMS_COUNT:
         raise SkillParamsError("too many params")
+    _enforce_string_length_guard(params)
     schema = manifest.params_schema
     if not schema:
         if params:
             raise SkillParamsError("skill accepts no params")
         return
-    _validate_value(schema, dict(params), path="params")
+    try:
+        validate_json_schema(
+            instance=dict(params),
+            schema=schema,
+            format_checker=FormatChecker(),
+        )
+    except ValidationError as error:
+        path = error.json_path or "$"
+        raise SkillParamsError(f"{path}: {error.message}") from error
+    except SchemaError as error:
+        raise SkillParamsError(f"invalid params_schema: {error.message}") from error
 
 
 def _format_param_value(value: object) -> str:

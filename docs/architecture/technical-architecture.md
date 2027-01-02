@@ -71,13 +71,13 @@ token 使用短期 JWT；refresh token 使用高熵随机值，数据库只保�
 
 ## 前端编排
 
-- 页面只组合 feature public API 和 shared UI。
+- 页面只组合 `src/shared/*` 与本页领域（`models/services/store/hooks`）。
 - `View + use同名Hook + Model` 保持三层结构。
-- 网络调用进入 auth/chat application 层，Store 不执行网络副作用。
+- 网络调用进入页面 `services` 层（经 `src/shared/api/*` 传输），Store 不执行网络副作用。
 - 默认会话发送后立即进入 `queued`，通过 SSE 更新助手占位消息；SSE 断线按 `after`
   序号自动重连，超限降级 `GET /runs/{runId}` 轮询。
 - 聊天输入区提供固定的“衣 / 食 / 住 / 行”四个 Skill 入口，配置集中在
-  `src/features/chat/model/chat-skills.ts`；`skillId` 随消息/run 请求贯通到后端做 capability 路由。
+  `src/shared/config/chat-skills.ts`；`skillId` 随消息/run 请求贯通到后端做 capability 路由。
 - `build:weapp` 产出 DevTools 可运行包；正式发布必须使用 `build:weapp:release`，并配置 HTTPS
   API 域名。
 - `scripts/release/`

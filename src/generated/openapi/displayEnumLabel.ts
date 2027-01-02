@@ -100,33 +100,25 @@ export function displayTypeEnum6(field: API.TypeEnum6) {
 }
 
 export function displayTypeEnum7(field: API.TypeEnum7) {
-  return { translation_jobs: 'translation_jobs' }[field];
-}
-
-export function displayTypeEnum8(field: API.TypeEnum8) {
-  return { doc: 'doc' }[field];
-}
-
-export function displayTypeEnum9(field: API.TypeEnum9) {
   return { markdown: 'markdown' }[field];
 }
 
-export function displayTypeEnum10(field: API.TypeEnum10) {
+export function displayTypeEnum8(field: API.TypeEnum8) {
   return { card: 'card' }[field];
 }
 
-export function displayTypeEnum11(field: API.TypeEnum11) {
+export function displayTypeEnum9(field: API.TypeEnum9) {
   return { list: 'list' }[field];
 }
 
-export function displayTypeEnum12(field: API.TypeEnum12) {
+export function displayTypeEnum10(field: API.TypeEnum10) {
   return { table: 'table' }[field];
 }
 
-export function displayTypeEnum13(field: API.TypeEnum13) {
+export function displayTypeEnum11(field: API.TypeEnum11) {
   return { source: 'source' }[field];
 }
 
-export function displayTypeEnum14(field: API.TypeEnum14) {
+export function displayTypeEnum12(field: API.TypeEnum12) {
   return { text: 'text' }[field];
 }

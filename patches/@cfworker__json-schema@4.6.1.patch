@@ -1,0 +1,76 @@
+diff --git a/dist/commonjs/validate.js b/dist/commonjs/validate.js
+index baf8b549e77c5ddd3fba889019c1c8db26429aa6..625f11ab42706c770e0c97cb74022d91f60af3b0 100644
+--- a/dist/commonjs/validate.js
++++ b/dist/commonjs/validate.js
+@@ -14,31 +14,13 @@ function hasOwnProperty(instance, key) {
+     return Object.prototype.hasOwnProperty.call(instance, key);
+ }
+ function decimalInteger(value) {
+-    const coefficientAndExponent = Math.abs(value).toString().split('e');
+-    const coefficient = coefficientAndExponent[0];
+-    const exponent = coefficientAndExponent[1] ?? '0';
+-    const point = coefficient.indexOf('.');
+-    const fractionLength = point === -1 ? 0 : coefficient.length - point - 1;
+-    return [
+-        BigInt(coefficient.replace('.', '')),
+-        Number(exponent) - fractionLength
+-    ];
++    return [Number(value), 0];
+ }
+ function isMultipleOf(instance, divisor) {
+     if (!Number.isFinite(instance) || !Number.isFinite(divisor) || divisor <= 0) {
+         return false;
+     }
+-    const [instanceCoefficient, instanceExponent] = decimalInteger(instance);
+-    const [divisorCoefficient, divisorExponent] = decimalInteger(divisor);
+-    const exponentDifference = instanceExponent - divisorExponent;
+-    if (exponentDifference >= 0) {
+-        return ((instanceCoefficient * 10n ** BigInt(exponentDifference)) %
+-            divisorCoefficient ===
+-            0n);
+-    }
+-    return (instanceCoefficient %
+-        (divisorCoefficient * 10n ** BigInt(-exponentDifference)) ===
+-        0n);
++    return instance % divisor === 0;
+ }
+ function validate(instance, schema, draftOrOptions, lookup = (0, dereference_js_1.dereference)(schema), shortCircuit = true, recursiveAnchor, instanceLocation, schemaLocation, evaluated, dynamicScope) {
+     const options = resolveOptions(schema, lookup, draftOrOptions, shortCircuit);
+diff --git a/dist/esm/validate.js b/dist/esm/validate.js
+index 88bd7ddb3d10c6c918e704496779fd98924e863e..0aa403b2292a4f353e45b90cfc973393b37005f7 100644
+--- a/dist/esm/validate.js
++++ b/dist/esm/validate.js
+@@ -9,31 +9,13 @@ function hasOwnProperty(instance, key) {
+     return Object.prototype.hasOwnProperty.call(instance, key);
+ }
+ function decimalInteger(value) {
+-    const coefficientAndExponent = Math.abs(value).toString().split('e');
+-    const coefficient = coefficientAndExponent[0];
+-    const exponent = coefficientAndExponent[1] ?? '0';
+-    const point = coefficient.indexOf('.');
+-    const fractionLength = point === -1 ? 0 : coefficient.length - point - 1;
+-    return [
+-        BigInt(coefficient.replace('.', '')),
+-        Number(exponent) - fractionLength
+-    ];
++    return [Number(value), 0];
+ }
+ function isMultipleOf(instance, divisor) {
+     if (!Number.isFinite(instance) || !Number.isFinite(divisor) || divisor <= 0) {
+         return false;
+     }
+-    const [instanceCoefficient, instanceExponent] = decimalInteger(instance);
+-    const [divisorCoefficient, divisorExponent] = decimalInteger(divisor);
+-    const exponentDifference = instanceExponent - divisorExponent;
+-    if (exponentDifference >= 0) {
+-        return ((instanceCoefficient * 10n ** BigInt(exponentDifference)) %
+-            divisorCoefficient ===
+-            0n);
+-    }
+-    return (instanceCoefficient %
+-        (divisorCoefficient * 10n ** BigInt(-exponentDifference)) ===
+-        0n);
++    return instance % divisor === 0;
+ }
+ export function validate(instance, schema, draftOrOptions, lookup = dereference(schema), shortCircuit = true, recursiveAnchor, instanceLocation, schemaLocation, evaluated, dynamicScope) {
+     const options = resolveOptions(schema, lookup, draftOrOptions, shortCircuit);

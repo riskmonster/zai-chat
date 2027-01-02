@@ -1088,17 +1088,15 @@ components:
               $ref: "#/components/schemas/ConversationPage"
     MessageContent:
       description: |
-        Assistant messages are always persisted as a render envelope
-        (`markdown`/`table`/`form`/`blocks` with a `result` payload). `text` and
-        `doc` variants exist only for user messages and legacy historical rows.
+        Assistant messages are persisted as a render envelope
+        (`markdown`/`table`/`form`/`blocks` with a `result` payload). `text` is
+        used for user messages.
       oneOf:
         - $ref: "#/components/schemas/TextMessageContent"
         - $ref: "#/components/schemas/MarkdownMessageContent"
         - $ref: "#/components/schemas/TableMessageContent"
         - $ref: "#/components/schemas/FormMessageContent"
         - $ref: "#/components/schemas/BlocksMessageContent"
-        - $ref: "#/components/schemas/TranslationJobsMessageContent"
-        - $ref: "#/components/schemas/DocMessageContent"
       discriminator:
         propertyName: type
     TextMessageContent:
@@ -1294,57 +1292,6 @@ components:
           minItems: 1
           maxItems: 12
           description: Ordered heterogeneous blocks rendered by the client.
-          items:
-            $ref: "#/components/schemas/ChatBlock"
-    TranslationJobsMessageContent:
-      deprecated: true
-      description: Legacy translation-job card content; read-only compatibility for historical rows.
-      type: object
-      additionalProperties: false
-      required: [type, result]
-      properties:
-        type:
-          type: string
-          enum: [translation_jobs]
-        result:
-          $ref: "#/components/schemas/TranslationJobsResult"
-    TranslationJobsResult:
-      type: object
-      additionalProperties: false
-      required: [jobs]
-      properties:
-        jobs:
-          type: array
-          minItems: 1
-          items:
-            $ref: "#/components/schemas/TranslationJobRef"
-    TranslationJobRef:
-      type: object
-      additionalProperties: false
-      required: [jobId, fileName, status]
-      properties:
-        jobId:
-          type: string
-          format: uuid
-        fileName:
-          type: string
-          maxLength: 255
-        status:
-          type: string
-          description: Translation job status snapshot at write time
-    DocMessageContent:
-      deprecated: true
-      description: Legacy multi-block document content; read-only compatibility for historical rows.
-      type: object
-      additionalProperties: false
-      required: [type, blocks]
-      properties:
-        type:
-          type: string
-          enum: [doc]
-        blocks:
-          type: array
-          description: Ordered structured blocks rendered by the client.
           items:
             $ref: "#/components/schemas/ChatBlock"
     ChatBlock:

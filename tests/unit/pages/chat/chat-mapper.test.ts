@@ -38,13 +38,29 @@ describe('chat mappers', () => {
     expect(message.completedAt).toBe('2026-11-07T10:00:01.000Z')
   })
 
-  it('maps doc message content into structured blocks', () => {
+  it('maps blocks message content into structured blocks', () => {
     const message = toMessage({
-      id: 'message-doc',
+      id: 'message-blocks',
       conversationId: 'conversation-1',
       role: 'assistant',
       content: {
-        type: 'doc',
+        type: 'blocks',
+        result: {
+          blocks: [
+            { type: 'markdown', text: '你好' },
+            { type: 'card', title: '卡片', body: '正文' },
+            { type: 'list', items: ['a', 'b'] },
+            { type: 'table', columns: ['列1', '列2'], rows: [['x', 'y']] },
+          ],
+        },
+      },
+      status: 'completed',
+      createdAt: '2026-11-07T10:00:00.000Z',
+    })
+
+    expect(message.content).toEqual({
+      type: 'blocks',
+      result: {
         blocks: [
           { type: 'markdown', text: '你好' },
           { type: 'card', title: '卡片', body: '正文' },
@@ -52,41 +68,31 @@ describe('chat mappers', () => {
           { type: 'table', columns: ['列1', '列2'], rows: [['x', 'y']] },
         ],
       },
-      status: 'completed',
-      createdAt: '2026-11-07T10:00:00.000Z',
-    })
-
-    expect(message.content).toEqual({
-      type: 'doc',
-      blocks: [
-        { type: 'markdown', text: '你好' },
-        { type: 'card', title: '卡片', body: '正文' },
-        { type: 'list', items: ['a', 'b'] },
-        { type: 'table', columns: ['列1', '列2'], rows: [['x', 'y']] },
-      ],
     })
   })
 
-  it('drops invalid doc blocks and falls back for unknown content', () => {
+  it('drops invalid blocks and falls back for unknown content', () => {
     const message = toMessage({
       id: 'message-bad',
       conversationId: 'conversation-1',
       role: 'assistant',
       content: {
-        type: 'doc',
-        blocks: [
-          { type: 'markdown', text: '保留' },
-          { type: 'unknown', text: '丢弃' },
-          { type: 'list', items: [1, 2] },
-        ],
+        type: 'blocks',
+        result: {
+          blocks: [
+            { type: 'markdown', text: '保留' },
+            { type: 'unknown', text: '丢弃' },
+            { type: 'list', items: [1, 2] },
+          ],
+        },
       },
       status: 'completed',
       createdAt: '2026-11-07T10:00:00.000Z',
     })
 
     expect(message.content).toEqual({
-      type: 'doc',
-      blocks: [{ type: 'markdown', text: '保留' }],
+      type: 'blocks',
+      result: { blocks: [{ type: 'markdown', text: '保留' }] },
     })
 
     const fallback = toMessage({
