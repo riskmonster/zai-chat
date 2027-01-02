@@ -1,0 +1,63 @@
+{
+  "code": 0,
+  "message": "ok",
+  "requestId": "req_fixture_cascade",
+  "data": {
+    "items": [
+      {
+        "id": "918293a4-b5c6-4a3b-8c4d-6e7f8091a2b3",
+        "conversationId": "1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d",
+        "role": "assistant",
+        "content": {
+          "type": "form",
+          "result": {
+            "title": "选择问答范围",
+            "submitLabel": "开始解答",
+            "fields": [
+              {
+                "key": "scope",
+                "label": "语言 / 学科 / 文献",
+                "type": "cascade",
+                "required": true,
+                "options": null,
+                "optionsFrom": null,
+                "levels": [
+                  {
+                    "key": "lang",
+                    "label": "语言",
+                    "options": ["中文", "日本語"],
+                    "optionsFrom": null
+                  },
+                  {
+                    "key": "discipline",
+                    "label": "学科",
+                    "options": null,
+                    "optionsFrom": "corpus.disciplines"
+                  },
+                  {
+                    "key": "document",
+                    "label": "文献",
+                    "options": ["综合检索（不限定单一文献）"],
+                    "optionsFrom": "corpus.documents"
+                  }
+                ]
+              },
+              {
+                "key": "depth",
+                "label": "深度",
+                "type": "select",
+                "required": true,
+                "options": ["简明速览", "详细展开", "循证详解"]
+              }
+            ]
+          }
+        },
+        "status": "completed",
+        "createdAt": "2026-01-05T09:12:00.000Z",
+        "completedAt": "2026-01-05T09:12:30.000Z",
+        "errorCode": null
+      }
+    ],
+    "nextCursor": null
+  }
+}
