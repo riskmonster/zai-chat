@@ -42,7 +42,7 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
           ariaLabel={CHAT_COMPOSER_COPY.stopAria}
           className='chat-composer__action'
           color='danger'
-          icon={<Stop size={34} />}
+          icon={<Stop size={40} />}
           shape='round'
           size='small'
           onClick={actions.handlePrimaryAction}
@@ -55,7 +55,7 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
         className='chat-composer__action'
         color='primary'
         disabled={!model.canSubmit}
-        icon={<Tosend size={34} />}
+        icon={<Tosend size={40} />}
         loading={model.isSubmitting}
         shape='round'
         size='small'

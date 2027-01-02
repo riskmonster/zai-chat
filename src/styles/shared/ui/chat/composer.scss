@@ -18,8 +18,8 @@
 }
 
 .chat-composer__icon-button {
-  width: 72px;
-  height: 72px;
+  width: 88px;
+  height: 88px;
   flex-shrink: 0;
   color: var(--app-muted);
 }
@@ -42,13 +42,13 @@
   padding: 0;
   background: transparent;
   color: var(--app-text);
-  font-size: var(--app-font-size-md);
+  font-size: var(--app-font-size-lg);
   line-height: var(--app-line-height-normal);
 }
 
 .chat-composer__action {
-  --button-height-small: 64px;
-  --button-width-small: 64px;
+  --button-height-small: 88px;
+  --button-width-small: 88px;
   --button-padding-small: 0;
 
   flex-shrink: 0;
