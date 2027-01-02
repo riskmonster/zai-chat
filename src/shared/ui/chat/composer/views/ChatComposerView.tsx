@@ -1,19 +1,9 @@
 import type { ReactElement } from 'react'
 
-import {
-  Audio,
-  Button,
-  Flex,
-  Icon,
-  SafeArea,
-  Stop,
-  Text,
-  Textarea,
-  Tosend,
-  View,
-} from '@/shared/ui/shell'
+import { Audio, Button, Flex, Icon, SafeArea, Stop, Text, Textarea, View } from '@/shared/ui/shell'
 
 import micIcon from '@/assets/icons/mic.svg'
+import sendIcon from '@/assets/icons/send.svg'
 
 import '@/styles/shared/ui/chat/composer.scss'
 
@@ -55,7 +45,12 @@ export default function ChatComposerView({ model, actions }: ChatComposerViewPro
         className='chat-composer__action'
         color='primary'
         disabled={!model.canSubmit}
-        icon={<Tosend size={40} />}
+        icon={
+          <Icon
+            src={sendIcon}
+            size={40}
+          />
+        }
         loading={model.isSubmitting}
         shape='round'
         size='small'

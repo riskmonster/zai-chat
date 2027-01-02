@@ -29,8 +29,9 @@
   min-width: 0;
   flex: 1;
   align-items: center;
-  padding: 12px 12px 12px 24px;
-  border-radius: var(--app-radius-lg);
+  min-height: 88px;
+  padding: 12px 24px;
+  border-radius: var(--app-radius-pill);
   background: var(--app-surface-code);
 }
 
@@ -60,9 +61,9 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  height: 80px;
+  height: 88px;
   padding: 0 24px;
-  border-radius: var(--app-radius-lg);
+  border-radius: var(--app-radius-pill);
   background: var(--app-surface-code);
   color: var(--app-text);
   font-size: var(--app-font-size-md);
