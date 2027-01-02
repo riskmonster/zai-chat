@@ -288,3 +288,55 @@ pnpm build:weapp:release / pnpm release:verify       # 仅构建/校验
 6. `pnpm format:check`
 7. 微信开发者工具 Console 无新增错误
 8. 自定义 tabbar、Taroify、聊天输入区和安全区可见
+
+## AI Skills 工作流配置
+
+本节用于约束项目引入的外部 skills。根
+`AGENTS.md`、用户当前指令及仓库交付门禁始终高于外部 skill；外部 skill 的默认触发规则与本项目冲突时，以本节为准。配置背景与调研依据见
+`docs/decisions/0012-ai-skills-adoption.md`。
+
+### OpenSpec（项目级，默认启用）
+
+- 工具：`@fission-ai/openspec@2.5.0`；配置：`openspec/config.yaml`；Codex skills：
+  `.agents/skills/openspec-*`。常用入口为 `$openspec-explore`、`$openspec-propose`、
+  `$openspec-apply-change`、`$openspec-sync-specs`、`$openspec-update-change`、
+  `$openspec-archive-change`。
+- 适用于跨前端、后端、OpenAPI、SSE、Store 或契约测试的中大型行为变更。单行修复、纯样式微调、机械重命名和依赖升级不强制创建 change。
+- 事实源分工：`AGENTS.md` 管工程约束；`docs/api/openapi.yaml` 与 `docs/api/sse-events.md`
+  管接口传输契约；OpenSpec 管本次行为增量、验收场景、技术设计与任务归档。不得在 OpenSpec 中复制完整 schema，不得把
+  `docs/product/prd.md` 和既有 ADR 批量改写成规格。
+- 中大型变更先形成 OpenSpec
+  artifacts，再实施并在任务完成后回写任务状态；只有交付门禁及适用的微信模拟器证据通过后才归档。实施中若偏离设计，先更新当前 change，再继续写代码。
+
+### Superpowers（官方插件 v7.1.0，选择性启用）
+
+- 不要自动加载 `using-superpowers` 全量方法论，也不要对每个任务自动运行
+  `brainstorming`、`writing-plans`、worktree、TDD 或 subagent 流程。
+- Bug、测试失败、构建异常和不可解释行为必须先按 `systematic-debugging` 找根因；完成声明前必须按
+  `verification-before-completion` 取得新鲜命令输出。
+- 大型或跨层任务使用 `writing-plans` /
+  `executing-plans`；大型变更、发版前或用户要求时使用代码审查类 skill。小修、配置调整、纯展示 Taro 标记不强行套用完整计划或 TDD。
+- 有意义的纯逻辑、状态机、解析、契约映射和 Bug 回归测试采用 RED-GREEN-REFACTOR。纯视觉展示、无逻辑的组件编排、配置和生成物不为了满足教条制造低价值测试，改用 typecheck、lint、build、契约测试与微信模拟器证据验证。不得删除已经存在且正确的实现，仅因没有先写失败测试。
+- `subagent-driven-development`、`dispatching-parallel-agents` 和 `using-git-worktrees`
+  仅在用户明确授权相应方式且 Git 基线干净时使用；当前存在未提交改动时不得自动创建 worktree 或把脏改动留在原目录。
+- OpenSpec 与 Superpowers 同时适用时：OpenSpec
+  artifacts 是唯一变更计划，Superpowers 只提供调试、TDD、审查和完成前验证纪律；不要另建
+  `docs/superpowers/plans/*`
+  重复计划。用户要求自动完成时，不为非重大歧义停在方案选择或设计审批上，应采用保守方案并把假设写入当前变更。
+
+### Ponytail（官方插件 v5.4.0，默认关闭，仅限显式试验）
+
+- 全局配置 `%APPDATA%\ponytail\config.json` 已设
+  `defaultMode: off`。日常会话不得自动启用；只有用户明确要求“开始 Ponytail 试验”或直接调用 Ponytail
+  skill 时才为当前任务启用，默认先用 `full`。试验结束或用户说 `stop ponytail` / `normal mode`
+  后回到普通模式。
+- 试验时坚持复用仓库已有组件、服务、helper 和依赖；不得为追求短 diff 跳过 `views/models/hooks/store`
+  分层、契约夹具、测试或交付门禁，也不得削减校验、错误处理、安全、可访问性和数据丢失保护。
+- 每个试验任务记录到
+  `docs/qa/ponytail-trial.md`：代码增删行、是否新增依赖、工具/模型耗时、测试与门禁结果、返工或风险。至少覆盖 3 个典型任务后再决定是否继续使用。
+
+### 暂不启用
+
+- Impeccable：样式冻结期间不安装、不允许 live 自动改版。解除冻结且明确进入 H5/设计系统升级阶段后，再评估只读
+  `critique` / `audit`，微信端结论仍以微信开发者工具和真机为准。
+- Webdesign Agency Skills：不安装；其旧版 Claude Code 命令与当前 Impeccable/Codex 不兼容。

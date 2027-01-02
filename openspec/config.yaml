@@ -1,0 +1,85 @@
+schema: spec-driven
+
+context: |
+  Language: zh-CN
+  All artifacts must be written in zh-CN.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Product: 微信小程序优先的 AI 聊天智能体。
+  Stack: Taro 4.3.2 + React 18 + TypeScript + Sass + Taroify + Zustand;
+  FastAPI + PostgreSQL；普通 API 走 OpenAPI 生成客户端，流式输出走 SSE。
+  Platform: 微信小程序是第一目标，H5 只保证可编译；涉及界面的规格必须分别说明
+  WeChat 与 H5 的适用性，不得用 H5 浏览器结果代替微信开发者工具或真机验收。
+
+  Authoritative sources:
+  - Root AGENTS.md 是工程约束、目录分层、命名、质量门禁与发版流程的最高优先级事实源。
+  - docs/product/prd.md 是现有产品基线，只作为本次变更的背景材料，不批量改写成 OpenSpec。
+  - docs/api/openapi.yaml 与 docs/api/sse-events.md 是传输层接口事实源；OpenSpec 只描述
+    可观察行为与验收场景，不复制完整 schema、事件字段表或生成代码。
+  - docs/decisions/ 中的 ADR 记录已经决策；新变更若推翻既有 ADR，必须明确写出替代关系。
+
+  Scope:
+  - 适合跨前端、后端、OpenAPI、SSE、Store 或契约测试的中大型行为变更。
+  - 单行修复、纯样式微调、机械重命名、依赖升级不强制创建 OpenSpec change。
+  - 不要求为存量系统补写完整规格；只记录即将发生的行为增量，并在归档后成为现行规格。
+
+  Engineering constraints:
+  - 遵守 View + Hook + Model、页面分层、样式镜像、禁止新增第二套 UI/状态/样式框架。
+  - 不手改 src/generated/openapi/**；接口变化必须更新契约并重新生成客户端。
+  - 当前处于样式冻结期：不提出新增自定义样式、视觉常量、手写图标或未经授权的视觉重设计。
+  - 交付证据以仓库现有门禁为准：format、contract、typecheck、lint、unit/contract tests、
+    weapp/H5 build，以及适用的微信开发者工具模拟器证据。
+skillsScope: project
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
+
+rules:
+  proposal:
+    - State the problem, intended behavior, in-scope and out-of-scope explicitly.
+    - Name affected layers and whether WeChat, H5, backend, OpenAPI or SSE contracts change.
+    - Explain how existing AGENTS.md, PRD, ADR and API/SSE sources constrain the change.
+  specs:
+    - Express observable behavior as testable requirements and concrete scenarios.
+    - Keep OpenSpec headings and SHALL/MUST keywords in English; write content in zh-CN.
+    - Reference existing API/SSE contracts instead of duplicating their fields or schemas.
+    - Include WeChat-first acceptance and state any H5-only limitation explicitly.
+  design:
+    - Map decisions to exact existing files or bounded new files that follow AGENTS.md layering.
+    - Identify contract generation, migration, rollback and compatibility impact where applicable.
+    - Do not introduce a new dependency or abstraction when an existing component, service, helper
+      or installed dependency fully solves the need.
+  tasks:
+    - Order tasks as independently verifiable slices, including tests and contract updates.
+    - Include concrete verification commands and simulator or manual checks for UI behavior.
+    - Do not include unrelated cleanup, speculative refactors or style redesign.
+
+operations:
+  apply:
+    guidance:
+      - Read root AGENTS.md, this context and the active change before editing files.
+      - Do not hand-edit generated OpenAPI files; update the contract source and regenerate.
+      - Record deviations in the active change artifacts before continuing implementation.
+  archive:
+    guidance:
+      - Archive only after required quality gates and applicable WeChat simulator checks pass.
+      - Report merged delta specs, remaining risks and any intentionally deferred tasks.
