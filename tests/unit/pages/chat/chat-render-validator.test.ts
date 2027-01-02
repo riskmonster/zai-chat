@@ -4,6 +4,11 @@ import { validateMessageContent } from '@/pages/chat/models/chat-render-validato
 import type { MessageContent } from '@/pages/chat/models/chat-types'
 
 describe('validateMessageContent', () => {
+  it('accepts a valid text envelope', () => {
+    const content: MessageContent = { type: 'text', text: '你好' }
+    expect(validateMessageContent(content)).toBe(content)
+  })
+
   it('accepts a valid markdown envelope', () => {
     const content: MessageContent = { type: 'markdown', result: { text: '## 标题' } }
     expect(validateMessageContent(content)).toBe(content)
