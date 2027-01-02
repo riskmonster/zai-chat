@@ -24,7 +24,7 @@
 
 - [x] 3.1 增加 guide 映射、二级回退、入口面板与 CTA 聚焦/滚动测试，运行 `pnpm test:run` 验证
 - [x] 3.2 运行 `pnpm check` 验证格式、契约、类型、Lint、单测、工具链、weapp 与 H5 构建
-- [ ] 3.3 在微信开发者工具检查入口引导、Console 无错误并记录模拟器证据
+- [x] 3.3 在微信开发者工具检查入口引导、Console 无错误并记录模拟器证据
 - [x] 3.4 将本次 Ponytail `full` 试验结果写入 `docs/qa/ponytail-trial.md`
 
 ## Workflow follow-up
